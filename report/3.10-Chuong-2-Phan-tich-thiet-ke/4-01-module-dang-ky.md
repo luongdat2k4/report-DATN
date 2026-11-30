@@ -8,8 +8,8 @@ Kịch bản dưới đây mô tả trình tự tương tác được thể hi�
 
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Màn hình hoặc thành phần giao diện tương ứng; chỉ trao đổi với backend qua API. |
+| U | **Actor** | Tác nhân bên ngoài hệ thống | Khách chưa đăng nhập, thực hiện đăng ký tài khoản mới. |
+| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện đăng ký tài khoản: biểu mẫu nhập họ tên, thư điện tử, số điện thoại tùy chọn, mật khẩu và xác nhận mật khẩu; gửi yêu cầu đăng ký, hiển thị lỗi và chuyển đến màn hình chính khi thành công. |
 | C | **Control** | Tầng API của `authen-service` | `AuthController`: nhận yêu cầu đăng ký và trả phản hồi. |
 | S | **Control** | Tầng nghiệp vụ của `authen-service` | `AuthService` (thực thi `AuthServiceImpl`), phối hợp `TokenService` và `AuditLogService`: tạo tài khoản, cấp token, ghi nhật ký. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `authen-service` và MongoDB `weather_auth_db` | `UserRepository` → `users`; `UserCredentialRepository` → `user_credentials`; `RefreshTokenRepository` → `refresh_tokens`; `AuditLogRepository` → `audit_logs`. |
@@ -20,14 +20,14 @@ Kịch bản dưới đây mô tả trình tự tương tác được thể hi�
 
 **Kịch bản:**
 
-1. Người dùng nhập thông tin vào biểu mẫu trên giao diện và chọn **Đăng ký**.
-2. Giao diện gửi thông tin đăng ký đến bộ điều khiển `AuthController`.
+1. Người dùng nhập thông tin vào biểu mẫu trên giao diện đăng ký tài khoản và chọn **Đăng ký**.
+2. Giao diện đăng ký tài khoản gửi thông tin đăng ký đến bộ điều khiển `AuthController`.
 3. Bộ điều khiển `AuthController` chuyển yêu cầu đến dịch vụ `AuthService` để kiểm tra và xử lý đăng ký.
 4. Dịch vụ `AuthService` yêu cầu kho dữ liệu tra cứu thư điện tử và số điện thoại nếu có để kiểm tra định danh đã được sử dụng hay chưa.
 5. Kho dữ liệu trả kết quả kiểm tra định danh cho dịch vụ `AuthService`.
 6. Nếu dữ liệu không hợp lệ hoặc trùng định danh, dịch vụ `AuthService` trả lỗi đăng ký cho bộ điều khiển `AuthController`.
-7. Bộ điều khiển `AuthController` trả mã lỗi và nội dung cần sửa về giao diện.
-8. Giao diện hiển thị lỗi cho người dùng và giữ nguyên biểu mẫu đăng ký, kết thúc xử lý yêu cầu trong trường hợp này.
+7. Bộ điều khiển `AuthController` trả mã lỗi và nội dung cần sửa về giao diện đăng ký tài khoản.
+8. Giao diện đăng ký tài khoản hiển thị lỗi cho người dùng và giữ nguyên biểu mẫu, kết thúc xử lý yêu cầu trong trường hợp này.
 9. Nếu thông tin hợp lệ, dịch vụ `AuthService` thực hiện băm mật khẩu và gán vai trò `USER` cho tài khoản.
 10. Dịch vụ `AuthService` yêu cầu kho dữ liệu tạo tài khoản `User` và thông tin xác thực `UserCredential`.
 11. Kho dữ liệu trả thông tin tài khoản đã tạo cho dịch vụ `AuthService`.
@@ -35,14 +35,14 @@ Kịch bản dưới đây mô tả trình tự tương tác được thể hi�
 13. Dịch vụ `AuthService` yêu cầu kho dữ liệu lưu bản băm refresh token và nhật ký đăng ký.
 14. Kho dữ liệu trả kết quả lưu cho dịch vụ `AuthService`.
 15. Dịch vụ `AuthService` trả thông tin tài khoản và cặp token cho bộ điều khiển `AuthController`.
-16. Bộ điều khiển `AuthController` trả phản hồi đăng ký thành công về giao diện.
-17. Giao diện mở màn hình chính để người dùng bắt đầu sử dụng hệ thống.
+16. Bộ điều khiển `AuthController` trả phản hồi đăng ký thành công về giao diện đăng ký tài khoản.
+17. Giao diện đăng ký tài khoản chuyển người dùng đến màn hình chính để bắt đầu sử dụng hệ thống.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện
+    participant UI as «boundary» Giao diện đăng ký tài khoản
     participant C as «control» AuthController
     participant S as «control» AuthService / TokenService
     participant D as Repository / weather_auth_db (Lifeline gộp)

@@ -9,7 +9,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Màn hình hoặc thành phần giao diện tương ứng; chỉ trao đổi với backend qua API. |
+| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện tra cứu và xuất dữ liệu: bộ lọc, bảng kết quả phân trang, nút Xuất Excel, phần theo dõi công việc xuất và thao tác tải tệp. |
 | C | **Control** | Tầng API của `simulation-service` | `ObservationController`, `IngestionController`, `ExportController`: tiếp nhận tra cứu, tạo yêu cầu xuất, kiểm tra trạng thái và tải tệp. |
 | S | **Control** | Tầng nghiệp vụ của `simulation-service` | `ObservationService`, `IngestionService`, `ExportService`: kiểm tra bộ lọc, quyền và thông tin công việc. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `ExportJobRepository` → `export_jobs`; `ObservedWeatherHistoryRepository` → `observed_weather_history`; `RawWeatherIngestionRepository` → `raw_weather_ingestions`; `SimulationSessionRepository` → `simulation_sessions`; `SimulationResultRepository` → `simulation_results`; `WeatherDataSourceRepository` → `weather_data_sources`. |
@@ -22,51 +22,51 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 
 **Kịch bản:**
 
-1. Người dùng chọn bộ lọc và chọn Áp dụng trên giao diện.
-2. Giao diện gửi yêu cầu tra cứu dữ liệu kèm JWT đến API dữ liệu và xuất tệp.
+1. Người dùng chọn bộ lọc và chọn Áp dụng trên giao diện tra cứu và xuất dữ liệu.
+2. Giao diện tra cứu và xuất dữ liệu gửi yêu cầu tra cứu dữ liệu kèm JWT đến API dữ liệu và xuất tệp.
 3. API yêu cầu dịch vụ xử lý kiểm tra quyền và bộ lọc.
 4. Dịch vụ xử lý yêu cầu kho dữ liệu truy vấn dữ liệu có phân trang.
 5. Kho dữ liệu trả các bản ghi và tổng số cho dịch vụ xử lý.
 6. Dịch vụ xử lý trả kết quả tra cứu cho API.
-7. API trả bảng dữ liệu về giao diện.
-8. Giao diện hiển thị kết quả cho người dùng.
-9. Người dùng chọn Xuất Excel trên giao diện.
-10. Giao diện gửi yêu cầu xuất theo bộ lọc đến API.
+7. API trả bảng dữ liệu về giao diện tra cứu và xuất dữ liệu.
+8. Giao diện tra cứu và xuất dữ liệu hiển thị kết quả cho người dùng.
+9. Người dùng chọn Xuất Excel trên giao diện tra cứu và xuất dữ liệu.
+10. Giao diện tra cứu và xuất dữ liệu gửi yêu cầu xuất theo bộ lọc đến API.
 11. API yêu cầu dịch vụ xử lý kiểm tra và tạo yêu cầu xuất.
 12. Dịch vụ xử lý yêu cầu kho dữ liệu lưu ExportJob ở trạng thái PENDING.
 13. Kho dữ liệu trả mã công việc cho dịch vụ xử lý.
 14. Dịch vụ xử lý giao việc tạo tệp cho tác vụ ExportGenerationService chạy trong nền.
 15. Nếu hàng đợi đầy, dịch vụ xử lý yêu cầu kho dữ liệu xóa yêu cầu vừa tạo.
 16. Dịch vụ xử lý trả lỗi không tiếp nhận công việc cho API.
-17. API trả thông báo thử lại về giao diện.
+17. API trả thông báo thử lại về giao diện tra cứu và xuất dữ liệu.
 18. Nếu công việc được tiếp nhận, dịch vụ xử lý trả mã công việc và trạng thái ban đầu cho API.
-19. API trả thông tin theo dõi yêu cầu xuất về giao diện.
+19. API trả thông tin theo dõi yêu cầu xuất về giao diện tra cứu và xuất dữ liệu.
 20. Trong quá trình sinh tệp nền, tác vụ ExportGenerationService yêu cầu kho dữ liệu cập nhật trạng thái RUNNING và đọc dữ liệu.
 21. Kho dữ liệu trả dữ liệu xuất cho tác vụ ExportGenerationService.
 22. Tác vụ ExportGenerationService yêu cầu kho tệp tạo tệp Excel.
 23. Nếu tạo tệp thành công, kho tệp trả đường dẫn và thông tin tệp cho tác vụ ExportGenerationService.
 24. Tác vụ ExportGenerationService yêu cầu kho dữ liệu cập nhật trạng thái COMPLETED, số dòng và thời hạn.
 25. Nếu tạo tệp thất bại, tác vụ ExportGenerationService yêu cầu kho dữ liệu cập nhật trạng thái FAILED và lý do.
-26. Song song với việc sinh tệp, giao diện lặp lại yêu cầu lấy trạng thái xuất gửi đến API trong khi chờ công việc kết thúc.
+26. Song song với việc sinh tệp, giao diện tra cứu và xuất dữ liệu lặp lại yêu cầu lấy trạng thái xuất gửi đến API trong khi chờ công việc kết thúc.
 27. API yêu cầu dịch vụ xử lý đọc công việc mà người dùng được phép truy cập.
 28. Dịch vụ xử lý yêu cầu kho dữ liệu đọc ExportJob.
 29. Kho dữ liệu trả thông tin công việc cho dịch vụ xử lý.
 30. Dịch vụ xử lý trả trạng thái hiện tại cho API.
-31. API trả tiến độ hoặc kết quả về giao diện.
-32. Khi tệp đã hoàn tất và muốn tải xuống, người dùng chọn tải tệp trên giao diện.
-33. Giao diện gửi yêu cầu tải theo mã công việc đến API.
+31. API trả tiến độ hoặc kết quả về giao diện tra cứu và xuất dữ liệu.
+32. Khi tệp đã hoàn tất và muốn tải xuống, người dùng chọn tải tệp trên giao diện tra cứu và xuất dữ liệu.
+33. Giao diện tra cứu và xuất dữ liệu gửi yêu cầu tải theo mã công việc đến API.
 34. API yêu cầu dịch vụ xử lý kiểm tra quyền, trạng thái và thời hạn.
 35. Dịch vụ xử lý yêu cầu kho tệp đọc tệp nếu còn hiệu lực.
 36. Kho tệp trả nội dung Excel hoặc lỗi tệp cho dịch vụ xử lý.
 37. Dịch vụ xử lý trả tệp tải xuống hoặc lý do từ chối cho API.
-38. API trả kết quả tải tệp về giao diện.
-39. Giao diện cho người dùng lưu tệp Excel hoặc hiển thị lỗi.
+38. API trả kết quả tải tệp về giao diện tra cứu và xuất dữ liệu.
+39. Giao diện tra cứu và xuất dữ liệu cho người dùng lưu tệp Excel hoặc hiển thị lỗi.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện
+    participant UI as «boundary» Giao diện tra cứu và xuất dữ liệu
     participant C as «control» API dữ liệu và xuất tệp
     participant S as «control» Dịch vụ tra cứu / ExportService
     participant D as Repository / weather_db (Lifeline gộp)

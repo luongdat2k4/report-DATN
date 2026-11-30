@@ -9,7 +9,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.11.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Màn hình hoặc thành phần giao diện tương ứng; chỉ trao đổi với backend qua API. |
+| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện tài khoản cá nhân: phần xem và chỉnh sửa hồ sơ, tùy chọn cá nhân và phần Lịch sử cá nhân để tra cứu hoạt động của chính tài khoản. |
 | C | **Control** | Tầng API thuộc hai dịch vụ backend | `AuthController` của `authen-service` nhận hồ sơ, mật khẩu và lịch sử cá nhân; `PreferenceController` của `service1` nhận tùy chọn. Hình gộp đầu mối để mô tả cùng module nghiệp vụ. |
 | S | **Control** | Tầng nghiệp vụ của `authen-service` và `service1` | `AuthService`, `TokenService`, `AuditLogService` xử lý tài khoản; `PreferenceService` xử lý tùy chọn. Đây là các lớp và lời gọi riêng, không phải một service duy nhất dùng chung hai database. |
 | D | **Lifeline thường** — nhóm Repository/Database | Nhóm repository và dữ liệu của hai dịch vụ | Phía `authen-service`: `UserRepository`, `UserCredentialRepository`, `RefreshTokenRepository`, `AuditLogRepository` truy cập `weather_auth_db.users`, `user_credentials`, `refresh_tokens`, `audit_logs`. Phía `service1`: `UserPreferenceRepository` truy cập `weather_db.user_preferences`. Việc gộp đường sống không biểu thị giao dịch liên dịch vụ. |
@@ -20,39 +20,39 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.11.
 
 **Kịch bản:**
 
-1. Người dùng mở tài khoản và chọn phần cần xem trên giao diện.
-2. Giao diện gửi yêu cầu lấy hồ sơ hoặc tùy chọn kèm JWT đến API tài khoản và tùy chọn.
+1. Người dùng mở tài khoản và chọn phần cần xem trên giao diện tài khoản cá nhân.
+2. Giao diện tài khoản cá nhân gửi yêu cầu lấy hồ sơ hoặc tùy chọn kèm JWT đến API tài khoản và tùy chọn.
 3. API yêu cầu dịch vụ xử lý đọc dữ liệu theo người dùng hiện tại.
 4. Dịch vụ xử lý yêu cầu kho dữ liệu truy vấn hồ sơ hoặc tùy chọn.
 5. Kho dữ liệu trả dữ liệu đã lưu hoặc giá trị mặc định cho dịch vụ xử lý.
 6. Dịch vụ xử lý trả dữ liệu hiển thị cho API.
-7. API trả thông tin tài khoản về giao diện.
-8. Người dùng chỉnh sửa thông tin và chọn Lưu trên giao diện.
-9. Giao diện gửi thay đổi đến API tương ứng.
+7. API trả thông tin tài khoản về giao diện tài khoản cá nhân.
+8. Người dùng chỉnh sửa thông tin và chọn Lưu trên giao diện tài khoản cá nhân.
+9. Giao diện tài khoản cá nhân gửi thay đổi đến API tương ứng.
 10. API yêu cầu dịch vụ xử lý kiểm tra nội dung và danh tính.
 11. Nếu dữ liệu không hợp lệ, dịch vụ xử lý trả lỗi trường dữ liệu hoặc quy tắc nghiệp vụ cho API.
-12. API trả nội dung cần sửa về giao diện.
-13. Giao diện giữ thông tin đã lưu của người dùng.
+12. API trả nội dung cần sửa về giao diện tài khoản cá nhân.
+13. Giao diện tài khoản cá nhân giữ thông tin đã lưu của người dùng.
 14. Nếu thay đổi hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu lưu hồ sơ hoặc tùy chọn của tài khoản.
 15. Kho dữ liệu trả giá trị sau cập nhật cho dịch vụ xử lý.
 16. Nếu thao tác là cập nhật hồ sơ, dịch vụ xử lý yêu cầu kho dữ liệu ghi nhật ký thay đổi hồ sơ.
 17. Dịch vụ xử lý trả dữ liệu đã lưu cho API.
-18. API trả kết quả cập nhật về giao diện.
-19. Giao diện áp dụng thông tin và tùy chọn mới cho người dùng.
-20. Khi muốn xem lịch sử hoạt động, người dùng mở Lịch sử cá nhân trên giao diện.
-21. Giao diện yêu cầu API cung cấp nhật ký của chính người dùng.
+18. API trả kết quả cập nhật về giao diện tài khoản cá nhân.
+19. Giao diện tài khoản cá nhân áp dụng thông tin và tùy chọn mới cho người dùng.
+20. Khi muốn xem lịch sử hoạt động, người dùng mở Lịch sử cá nhân trên giao diện tài khoản cá nhân.
+21. Giao diện tài khoản cá nhân yêu cầu API cung cấp nhật ký của chính người dùng.
 22. API yêu cầu dịch vụ xử lý tra cứu theo định danh trong JWT.
 23. Dịch vụ xử lý yêu cầu kho dữ liệu lọc nhật ký theo người dùng hiện tại.
 24. Kho dữ liệu trả hoạt động cá nhân cho dịch vụ xử lý.
 25. Dịch vụ xử lý trả danh sách nhật ký cho API.
-26. API trả kết quả lịch sử về giao diện.
-27. Giao diện hiển thị hoạt động cá nhân cho người dùng.
+26. API trả kết quả lịch sử về giao diện tài khoản cá nhân.
+27. Giao diện tài khoản cá nhân hiển thị hoạt động cá nhân cho người dùng.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện
+    participant UI as «boundary» Giao diện tài khoản cá nhân
     participant C as «control» API tài khoản / tùy chọn
     participant S as «control» AuthService / PreferenceService
     participant D as Repository / hai database (Lifeline gộp)

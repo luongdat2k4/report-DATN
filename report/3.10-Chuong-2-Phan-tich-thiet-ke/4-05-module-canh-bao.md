@@ -9,7 +9,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.5.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Màn hình hoặc thành phần giao diện tương ứng; chỉ trao đổi với backend qua API. |
+| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện cảnh báo và địa điểm yêu thích: bộ chọn tỉnh, danh sách và chi tiết cảnh báo, phần lưu địa điểm cùng khung giờ theo tài khoản. |
 | C | **Control** | Tầng API của `service1` | `AdvisoryController` và `FavoriteController`: tiếp nhận truy vấn cảnh báo, lưu địa điểm và khung giờ. |
 | S | **Control** | Tầng nghiệp vụ của `service1` | `AdvisoryService` và `FavoriteService`; phối hợp `WeatherSnapshotService`, `MarineService`, `StormService`, `FloodService` khi cần. |
 | D | **Lifeline thường** — nhóm Repository/Database | Nhóm lưu trữ của `service1`: repository/MongoDB và bộ nhớ đệm Hazelcast | `UserPreferenceRepository` → `weather_db.user_preferences` để lưu địa điểm/khung giờ. Dữ liệu liên quan gồm `marine_forecasts`, `tropical_cyclones`, `river_stations`, `river_discharge` qua các repository tương ứng. Snapshot cảnh báo và chuỗi dự báo được truy cập qua `GeoCache` trên Hazelcast; không có collection MongoDB riêng mang tên “cảnh báo” trong kịch bản này. `ForecastServiceClient` gọi `service2` khi cần lấy chuỗi dự báo. |
@@ -20,34 +20,34 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.5.
 
 **Kịch bản:**
 
-1. Người dùng mở cảnh báo và chọn tỉnh trên giao diện.
-2. Giao diện yêu cầu API cảnh báo và địa điểm lấy cảnh báo theo khu vực.
+1. Người dùng mở cảnh báo và chọn tỉnh trên giao diện cảnh báo và địa điểm yêu thích.
+2. Giao diện cảnh báo và địa điểm yêu thích yêu cầu API cảnh báo và địa điểm lấy cảnh báo theo khu vực.
 3. API yêu cầu dịch vụ xử lý đọc cảnh báo và thông tin liên quan.
 4. Dịch vụ xử lý yêu cầu kho dữ liệu đọc snapshot cảnh báo, chuỗi dự báo trong bộ nhớ đệm và dữ liệu liên quan.
 5. Kho dữ liệu trả kết quả cảnh báo cho dịch vụ xử lý.
 6. Dịch vụ xử lý trả danh sách cảnh báo, mức độ và thời gian cho API.
-7. API trả thông tin cảnh báo về giao diện.
-8. Giao diện hiển thị chi tiết cảnh báo cho người dùng.
-9. Khi muốn lưu địa điểm hoặc khung giờ, người dùng chọn địa điểm, nhập giờ và chọn Lưu trên giao diện.
-10. Giao diện gửi yêu cầu cập nhật kèm JWT đến API.
-11. Nếu chưa có phiên hợp lệ, API trả phản hồi từ chối yêu cầu được bảo vệ về giao diện.
-12. Giao diện mời người dùng đăng nhập.
+7. API trả thông tin cảnh báo về giao diện cảnh báo và địa điểm yêu thích.
+8. Giao diện cảnh báo và địa điểm yêu thích hiển thị chi tiết cảnh báo cho người dùng.
+9. Khi muốn lưu địa điểm hoặc khung giờ, người dùng chọn địa điểm, nhập giờ và chọn Lưu trên giao diện cảnh báo và địa điểm yêu thích.
+10. Giao diện cảnh báo và địa điểm yêu thích gửi yêu cầu cập nhật kèm JWT đến API.
+11. Nếu chưa có phiên hợp lệ, API trả phản hồi từ chối yêu cầu được bảo vệ về giao diện cảnh báo và địa điểm yêu thích.
+12. Giao diện cảnh báo và địa điểm yêu thích mời người dùng đăng nhập.
 13. Nếu có phiên hợp lệ, API yêu cầu dịch vụ xử lý lưu lựa chọn theo tài khoản.
 14. Dịch vụ xử lý kiểm tra tỉnh, khung giờ và giới hạn cho phép.
 15. Nếu dữ liệu không hợp lệ, dịch vụ xử lý trả lỗi cho API và không ghi cập nhật.
-16. API trả nội dung cần sửa về giao diện.
-17. Giao diện giữ lựa chọn đã lưu của người dùng.
+16. API trả nội dung cần sửa về giao diện cảnh báo và địa điểm yêu thích.
+17. Giao diện cảnh báo và địa điểm yêu thích giữ lựa chọn đã lưu của người dùng.
 18. Nếu dữ liệu hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu cập nhật tùy chọn của người dùng.
 19. Kho dữ liệu trả danh sách sau cập nhật cho dịch vụ xử lý.
 20. Dịch vụ xử lý trả địa điểm và thông tin liên quan cho API.
-21. API trả kết quả lưu về giao diện.
-22. Giao diện cập nhật danh sách cá nhân để người dùng xem.
+21. API trả kết quả lưu về giao diện cảnh báo và địa điểm yêu thích.
+22. Giao diện cảnh báo và địa điểm yêu thích cập nhật danh sách cá nhân để người dùng xem.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện
+    participant UI as «boundary» Giao diện cảnh báo và địa điểm yêu thích
     participant C as «control» API cảnh báo và địa điểm (service1)
     participant S as «control» AdvisoryService / FavoriteService
     participant D as Repository / MongoDB và Hazelcast (Lifeline gộp)

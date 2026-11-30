@@ -9,7 +9,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.9.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Màn hình hoặc thành phần giao diện tương ứng; chỉ trao đổi với backend qua API. |
+| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện quản lý nguồn dữ liệu và mô hình AI dành cho quản trị viên: danh sách nguồn, danh sách phiên bản mô hình, biểu mẫu chỉnh sửa, thao tác chuyển trạng thái và phần đối chiếu trạng thái engine thực tế. |
 | C | **Control** | Tầng API của `simulation-service` | `DataSourceController`, `ModelVersionController`: quản lý nguồn và phiên bản mô hình. |
 | S | **Control** | Tầng nghiệp vụ của `simulation-service` | `DataSourceService`, `ModelVersionService`, phối hợp `EngineStatusService`: kiểm tra, cập nhật danh mục và đối chiếu trạng thái engine. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `WeatherDataSourceRepository` → `weather_data_sources`; `AiModelVersionRepository` → `ai_model_versions`; `RawWeatherIngestionRepository` → `raw_weather_ingestions` và `SimulationSessionRepository` → `simulation_sessions` phục vụ kiểm tra các ràng buộc liên quan. |
@@ -21,43 +21,43 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.9.
 
 **Kịch bản:**
 
-1. Quản trị viên mở phần nguồn dữ liệu hoặc mô hình trên giao diện.
-2. Giao diện gửi yêu cầu lấy danh sách kèm JWT quản trị đến API nguồn dữ liệu và mô hình.
+1. Quản trị viên mở phần nguồn dữ liệu hoặc mô hình trên giao diện quản lý nguồn dữ liệu và mô hình AI.
+2. Giao diện quản lý nguồn dữ liệu và mô hình AI gửi yêu cầu lấy danh sách kèm JWT quản trị đến API nguồn dữ liệu và mô hình.
 3. API yêu cầu dịch vụ xử lý kiểm tra quyền và đọc danh mục.
 4. Dịch vụ xử lý yêu cầu kho dữ liệu truy vấn nguồn dữ liệu hoặc mô hình.
 5. Kho dữ liệu trả danh sách hiện tại cho dịch vụ xử lý.
 6. Dịch vụ xử lý trả dữ liệu danh mục cho API.
-7. API trả danh sách về giao diện để hiển thị.
-8. Quản trị viên nhập thay đổi và xác nhận trên giao diện.
-9. Giao diện gửi yêu cầu lưu hoặc chuyển trạng thái đến API.
+7. API trả danh sách về giao diện quản lý nguồn dữ liệu và mô hình AI để hiển thị.
+8. Quản trị viên nhập thay đổi và xác nhận trên giao diện quản lý nguồn dữ liệu và mô hình AI.
+9. Giao diện quản lý nguồn dữ liệu và mô hình AI gửi yêu cầu lưu hoặc chuyển trạng thái đến API.
 10. API yêu cầu dịch vụ xử lý kiểm tra và xử lý cập nhật.
 11. Nếu thông tin hoặc thao tác không hợp lệ, dịch vụ xử lý trả lỗi nghiệp vụ cho API.
-12. API trả thông báo về giao diện, cho biết thay đổi bị từ chối không được ghi.
-13. Giao diện yêu cầu quản trị viên chỉnh sửa.
+12. API trả thông báo về giao diện quản lý nguồn dữ liệu và mô hình AI, cho biết thay đổi bị từ chối không được ghi.
+13. Giao diện quản lý nguồn dữ liệu và mô hình AI yêu cầu quản trị viên chỉnh sửa.
 14. Nếu cập nhật nguồn dữ liệu hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu lưu thông tin hoặc trạng thái nguồn.
 15. Kho dữ liệu trả nguồn sau cập nhật cho dịch vụ xử lý.
 16. Dịch vụ xử lý trả kết quả lưu cho API.
-17. API trả danh sách nguồn đã cập nhật về giao diện.
+17. API trả danh sách nguồn đã cập nhật về giao diện quản lý nguồn dữ liệu và mô hình AI.
 18. Nếu chuyển trạng thái mô hình hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu lưu trạng thái và thời điểm triển khai nếu có.
 19. Nếu phiên bản mới được triển khai, dịch vụ xử lý yêu cầu kho dữ liệu chuyển các bản DEPLOYED khác cùng mục đích sang RETIRED.
 20. Dịch vụ xử lý yêu cầu ai-engine nạp lại mô hình.
 21. ai-engine trả kết quả gọi hoặc lỗi kết nối cho dịch vụ xử lý.
 22. Dịch vụ xử lý vô hiệu hóa trạng thái engine đã lưu trong bộ nhớ đệm.
 23. Dịch vụ xử lý trả thông tin phiên bản đã lưu cho API.
-24. API trả trạng thái quản lý đã cập nhật về giao diện.
-25. Giao diện yêu cầu API kiểm tra trạng thái mô hình thực tế.
+24. API trả trạng thái quản lý đã cập nhật về giao diện quản lý nguồn dữ liệu và mô hình AI.
+25. Giao diện quản lý nguồn dữ liệu và mô hình AI yêu cầu API kiểm tra trạng thái mô hình thực tế.
 26. API yêu cầu dịch vụ xử lý lấy trạng thái engine.
 27. Dịch vụ xử lý truy vấn ai-engine khi cần làm mới trạng thái.
 28. ai-engine trả thông tin mô hình đã nạp hoặc tình trạng không khả dụng cho dịch vụ xử lý.
 29. Dịch vụ xử lý trả trạng thái thực tế cho API.
-30. API trả thông tin đối chiếu về giao diện.
-31. Giao diện hiển thị mô hình sẵn sàng hoặc cảnh báo cho quản trị viên.
+30. API trả thông tin đối chiếu về giao diện quản lý nguồn dữ liệu và mô hình AI.
+31. Giao diện quản lý nguồn dữ liệu và mô hình AI hiển thị mô hình sẵn sàng hoặc cảnh báo cho quản trị viên.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện
+    participant UI as «boundary» Giao diện quản lý nguồn dữ liệu và mô hình AI
     participant C as «control» API nguồn dữ liệu và mô hình
     participant S as «control» DataSourceService / ModelVersionService
     participant D as Repository / weather_db (Lifeline gộp)

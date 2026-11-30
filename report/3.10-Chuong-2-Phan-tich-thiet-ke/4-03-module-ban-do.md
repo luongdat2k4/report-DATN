@@ -9,7 +9,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.3.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Màn hình hoặc thành phần giao diện tương ứng; chỉ trao đổi với backend qua API. |
+| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện bản đồ thời tiết: bản đồ, bộ chọn lớp dữ liệu, khu vực, mốc thời gian và chú giải; hiển thị dữ liệu cùng cảnh báo thời điểm cập nhật. |
 | C | **Control** | Tầng API của `service1` | Nhóm `MapController`, `BoundaryController`, `WeatherMapController`: cung cấp cấu hình, ranh giới và giá trị thời tiết. |
 | S | **Control** | Tầng nghiệp vụ của `service1` | Nhóm `MapConfigService`, `BoundaryService`, `WeatherQueryService`, `GridService`: dựng cấu hình và truy vấn dữ liệu hiển thị. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `service1` và MongoDB `weather_db` | Tiêu biểu: `WeatherLayerConfigRepository` → `weather_layer_configs`; `AdministrativeBoundaryRepository` → `administrative_boundaries`; `GridPointRepository` → `grid_points`; `RegionWeatherCurrentRepository` → `region_weather_current`; `WeatherGridForecastRepository` → `weather_grid_forecast`. Một số dữ liệu tham chiếu/cấu hình còn được đọc từ tài nguyên và cấu hình ứng dụng; cache được lược giản trong hình. |
@@ -20,33 +20,33 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.3.
 
 **Kịch bản:**
 
-1. Người dùng mở chức năng Bản đồ trên giao diện.
-2. Giao diện yêu cầu API bản đồ cung cấp cấu hình lớp, ranh giới và các mốc thời gian khả dụng.
+1. Người dùng mở chức năng Bản đồ trên giao diện bản đồ thời tiết.
+2. Giao diện bản đồ thời tiết yêu cầu API bản đồ cung cấp cấu hình lớp, ranh giới và các mốc thời gian khả dụng.
 3. API bản đồ yêu cầu dịch vụ xử lý đọc cấu hình và dữ liệu tham chiếu.
 4. Dịch vụ xử lý yêu cầu kho dữ liệu truy vấn cấu hình và ranh giới.
 5. Kho dữ liệu trả dữ liệu tham chiếu cho dịch vụ xử lý.
 6. Dịch vụ xử lý trả cấu hình bản đồ cho API bản đồ.
-7. API bản đồ trả thông tin dựng bản đồ về giao diện.
-8. Giao diện hiển thị bản đồ và danh sách lớp cho người dùng.
-9. Người dùng chọn lớp dữ liệu, khu vực và thời điểm trên giao diện.
-10. Giao diện gửi yêu cầu truy vấn dữ liệu bản đồ đến API bản đồ.
+7. API bản đồ trả thông tin dựng bản đồ về giao diện bản đồ thời tiết.
+8. Giao diện bản đồ thời tiết hiển thị bản đồ và danh sách lớp cho người dùng.
+9. Người dùng chọn lớp dữ liệu, khu vực và thời điểm trên giao diện bản đồ thời tiết.
+10. Giao diện bản đồ thời tiết gửi yêu cầu truy vấn dữ liệu bản đồ đến API bản đồ.
 11. API bản đồ yêu cầu dịch vụ xử lý kiểm tra lựa chọn và lấy dữ liệu.
 12. Dịch vụ xử lý yêu cầu kho dữ liệu đọc dữ liệu lưới hoặc dữ liệu theo đơn vị hành chính.
 13. Kho dữ liệu trả dữ liệu cùng thời điểm cập nhật cho dịch vụ xử lý.
 14. Nếu lựa chọn không hợp lệ hoặc không có dữ liệu, dịch vụ xử lý trả lỗi hoặc kết quả không có dữ liệu cho API bản đồ.
-15. API bản đồ chuyển thông tin phản hồi về giao diện.
-16. Nếu mốc thời gian nằm ngoài phạm vi hỗ trợ, giao diện tự đưa lựa chọn về mốc hợp lệ gần nhất.
-17. Giao diện thông báo cho người dùng và hiển thị lựa chọn hợp lệ.
+15. API bản đồ chuyển thông tin phản hồi về giao diện bản đồ thời tiết.
+16. Nếu mốc thời gian nằm ngoài phạm vi hỗ trợ, giao diện bản đồ thời tiết tự đưa lựa chọn về mốc hợp lệ gần nhất.
+17. Giao diện bản đồ thời tiết thông báo cho người dùng và hiển thị lựa chọn hợp lệ.
 18. Nếu có dữ liệu, dịch vụ xử lý trả giá trị của lớp và thông tin thời điểm cho API bản đồ.
-19. API bản đồ trả dữ liệu hiển thị bản đồ về giao diện.
-20. Giao diện cập nhật màu, chú giải và đơn vị đo để người dùng quan sát.
-21. Nếu dữ liệu cũ so với ngưỡng hiển thị, giao diện cảnh báo thời điểm cập nhật cho người dùng.
+19. API bản đồ trả dữ liệu hiển thị bản đồ về giao diện bản đồ thời tiết.
+20. Giao diện bản đồ thời tiết cập nhật màu, chú giải và đơn vị đo để người dùng quan sát.
+21. Nếu dữ liệu cũ so với ngưỡng hiển thị, giao diện bản đồ thời tiết cảnh báo thời điểm cập nhật cho người dùng.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện
+    participant UI as «boundary» Giao diện bản đồ thời tiết
     participant C as «control» API bản đồ (service1)
     participant S as «control» Dịch vụ cấu hình / lưới / thời tiết
     participant D as Repository / weather_db (Lifeline gộp)

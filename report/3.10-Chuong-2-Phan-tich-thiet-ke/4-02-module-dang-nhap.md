@@ -9,7 +9,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.2.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Màn hình hoặc thành phần giao diện tương ứng; chỉ trao đổi với backend qua API. |
+| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện đăng nhập: biểu mẫu nhập thư điện tử hoặc số điện thoại và mật khẩu, hiển thị lỗi và chuyển đến màn hình chính khi thành công. Ở nhánh cấp lại phiên, UI đại diện cho ứng dụng khách đang sử dụng, tự gửi refresh token và mở lại màn hình đăng nhập nếu bị từ chối. |
 | C | **Control** | Tầng API của `authen-service` | `AuthController`: tiếp nhận đăng nhập và yêu cầu cấp lại token. |
 | S | **Control** | Tầng nghiệp vụ của `authen-service` | `AuthService`, `TokenService` và `AuditLogService`: kiểm tra xác thực, cấp/thay thế token và ghi nhật ký. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `authen-service` và MongoDB `weather_auth_db` | `UserRepository`, `UserCredentialRepository`, `RefreshTokenRepository`, `AuditLogRepository` truy cập lần lượt `users`, `user_credentials`, `refresh_tokens`, `audit_logs`. Luồng OTP/SSO thay thế còn dùng `otp_codes` hoặc `social_accounts`. |
@@ -20,36 +20,36 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.2.
 
 **Kịch bản:**
 
-1. Người dùng nhập thư điện tử hoặc số điện thoại cùng mật khẩu trên giao diện.
-2. Giao diện gửi yêu cầu đăng nhập đến AuthController.
+1. Người dùng nhập thư điện tử hoặc số điện thoại cùng mật khẩu trên giao diện đăng nhập.
+2. Giao diện đăng nhập gửi yêu cầu đăng nhập đến AuthController.
 3. AuthController yêu cầu AuthService xác thực thông tin đăng nhập.
 4. AuthService yêu cầu kho dữ liệu đọc tài khoản và thông tin đăng nhập.
 5. Kho dữ liệu trả tài khoản, trạng thái và bản băm mật khẩu cho AuthService.
 6. AuthService kiểm tra trạng thái tài khoản và đối chiếu mật khẩu.
 7. Nếu xác thực thất bại, AuthService yêu cầu kho dữ liệu ghi nhật ký đăng nhập thất bại.
 8. AuthService trả lỗi xác thực hoặc lỗi tài khoản bị khóa cho AuthController.
-9. AuthController trả thông báo đăng nhập thất bại về giao diện.
-10. Giao diện cho phép người dùng nhập lại thông tin đăng nhập.
+9. AuthController trả thông báo đăng nhập thất bại về giao diện đăng nhập.
+10. Giao diện đăng nhập cho phép người dùng nhập lại thông tin đăng nhập.
 11. Nếu xác thực thành công, AuthService phối hợp TokenService sinh cặp token.
 12. AuthService yêu cầu kho dữ liệu cập nhật tài khoản, lưu bản băm token và nhật ký đăng nhập.
 13. AuthService trả thông tin tài khoản và cặp token cho AuthController.
-14. AuthController trả kết quả đăng nhập về giao diện.
-15. Giao diện mở màn hình chính cho người dùng.
-16. Khi access token hết hạn trong quá trình sử dụng, giao diện gửi refresh token đến AuthController để yêu cầu cấp lại phiên.
+14. AuthController trả kết quả đăng nhập về giao diện đăng nhập.
+15. Giao diện đăng nhập mở màn hình chính cho người dùng.
+16. Khi access token hết hạn trong quá trình sử dụng, ứng dụng khách gửi refresh token đến AuthController để yêu cầu cấp lại phiên.
 17. AuthController yêu cầu AuthService kiểm tra và thay thế refresh token.
 18. AuthService yêu cầu kho dữ liệu đọc token và tài khoản, đồng thời cập nhật token nếu hợp lệ.
 19. Kho dữ liệu trả kết quả kiểm tra và cập nhật cho AuthService.
 20. Nếu refresh token hợp lệ, AuthService trả cặp token mới cho AuthController.
-21. AuthController trả phiên mới về giao diện.
+21. AuthController trả phiên mới về ứng dụng khách.
 22. Nếu refresh token không hợp lệ, AuthService thông báo từ chối cấp lại phiên cho AuthController.
-23. AuthController yêu cầu giao diện chuyển người dùng về bước đăng nhập.
-24. Giao diện hiển thị màn hình đăng nhập cho người dùng.
+23. AuthController yêu cầu ứng dụng khách chuyển người dùng về màn hình đăng nhập.
+24. Ứng dụng khách hiển thị màn hình đăng nhập cho người dùng.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện
+    participant UI as «boundary» Giao diện đăng nhập / ứng dụng khách
     participant C as «control» AuthController
     participant S as «control» AuthService / TokenService
     participant D as Repository / weather_auth_db (Lifeline gộp)

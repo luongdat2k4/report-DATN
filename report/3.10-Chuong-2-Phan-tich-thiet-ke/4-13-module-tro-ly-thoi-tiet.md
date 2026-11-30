@@ -9,7 +9,7 @@ Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏ
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Màn hình hoặc thành phần giao diện tương ứng; chỉ trao đổi với backend qua API. |
+| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Khung hội thoại trợ lý thời tiết: phần chọn hội thoại, nhập câu hỏi, hiển thị phản hồi và thẻ đề xuất mô phỏng với nút Xác nhận hoặc Hủy; hiển thị kết quả hoặc hướng dẫn theo dõi phiên. |
 | C | **Control** | Tầng API của `chatbot-service` | `ChatController`: hội thoại, tin nhắn và xác nhận/hủy đề xuất. |
 | S | **Control** | Tầng nghiệp vụ và thành phần hỗ trợ của `chatbot-service` | `ChatService` (thực thi `ChatServiceImpl`), phối hợp `QueryUnderstanding`, `IntentFallbackParser`, `ProvinceGazetteer`, `ReplyComposer`, `WeatherReplyBuilder`. Đây là nhóm xử lý được gộp thành một đường sống. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `chatbot-service` và MongoDB `weather_db` | `ChatConversationRepository` → `chat_conversations`; `ChatMessageRepository` → `chat_messages`. `pendingAction` chứa `PendingSimulationAction` là đối tượng nhúng trong tin nhắn, không phải collection riêng. Việc đối chiếu địa danh còn dùng `AdministrativeProvinceRepository` trên `administrative_boundaries`, được lược giản ở đường sống nhận diện. |
@@ -25,14 +25,14 @@ Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏ
 
 **Kịch bản:**
 
-1. Người dùng chọn hội thoại và nhập câu hỏi trong khung hội thoại.
-2. Khung hội thoại gửi tin nhắn kèm JWT đến ChatController.
+1. Người dùng chọn hội thoại và nhập câu hỏi trong khung hội thoại trợ lý thời tiết.
+2. Khung hội thoại trợ lý thời tiết gửi tin nhắn kèm JWT đến ChatController.
 3. ChatController yêu cầu ChatService xử lý câu hỏi.
 4. ChatService yêu cầu kho hội thoại đọc hội thoại theo mã và chủ sở hữu.
 5. Kho hội thoại trả hội thoại hoặc kết quả không tìm thấy cho ChatService.
 6. Nếu hội thoại không được phép truy cập, ChatService thông báo không tìm thấy hội thoại cho ChatController.
-7. ChatController trả phản hồi lỗi về khung hội thoại.
-8. Khung hội thoại yêu cầu người dùng chọn lại hội thoại.
+7. ChatController trả phản hồi lỗi về khung hội thoại trợ lý thời tiết.
+8. Khung hội thoại trợ lý thời tiết yêu cầu người dùng chọn lại hội thoại.
 9. Nếu hội thoại hợp lệ, ChatService yêu cầu kho hội thoại lưu tin nhắn USER.
 10. ChatService nhận diện câu hỏi bằng luật và ngữ cảnh.
 11. Nếu cần mô hình hỗ trợ hiểu câu hỏi, ChatService gửi yêu cầu nhận diện theo khuôn JSON đến Ollama.
@@ -45,14 +45,14 @@ Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏ
 18. ChatService yêu cầu kho hội thoại lưu tin nhắn ASSISTANT và cập nhật ngữ cảnh hội thoại.
 19. Kho hội thoại trả hội thoại và tin nhắn sau cập nhật cho ChatService.
 20. ChatService trả cặp tin nhắn và hội thoại mới nhất cho ChatController.
-21. ChatController trả phản hồi của trợ lý về khung hội thoại.
-22. Khung hội thoại hiển thị câu trả lời hoặc câu hỏi bổ sung cho người dùng.
+21. ChatController trả phản hồi của trợ lý về khung hội thoại trợ lý thời tiết.
+22. Khung hội thoại trợ lý thời tiết hiển thị câu trả lời hoặc câu hỏi bổ sung cho người dùng.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Khung hội thoại
+    participant UI as «boundary» Khung hội thoại trợ lý thời tiết
     participant C as «control» ChatController
     participant S as «control» ChatService / bộ phận hiểu câu hỏi
     participant D as Repository hội thoại / weather_db (Lifeline gộp)
@@ -98,30 +98,30 @@ sequenceDiagram
 
 **Kịch bản:**
 
-1. Người dùng có quyền mô phỏng nhập yêu cầu mô phỏng trong khung hội thoại.
-2. Khung hội thoại gửi tin nhắn kèm JWT đến ChatController.
+1. Người dùng có quyền mô phỏng nhập yêu cầu mô phỏng trong khung hội thoại trợ lý thời tiết.
+2. Khung hội thoại trợ lý thời tiết gửi tin nhắn kèm JWT đến ChatController.
 3. ChatController yêu cầu ChatService hiểu đề xuất và kiểm tra vai trò.
 4. ChatService yêu cầu simulation-service cung cấp tham số và giới hạn bằng token người dùng.
 5. simulation-service trả danh mục tham số và giới hạn cho ChatService.
 6. ChatService kiểm tra tỉnh, thời lượng và các điều chỉnh.
 7. Nếu đề xuất chưa hợp lệ, ChatService trả câu hỏi bổ sung hoặc lý do từ chối cho ChatController.
-8. ChatController trả phản hồi cần chỉnh về khung hội thoại.
-9. Khung hội thoại hiển thị hướng dẫn cho người dùng.
+8. ChatController trả phản hồi cần chỉnh về khung hội thoại trợ lý thời tiết.
+9. Khung hội thoại trợ lý thời tiết hiển thị hướng dẫn cho người dùng.
 10. Nếu đề xuất hợp lệ, ChatService yêu cầu kho hội thoại lưu tin nhắn với pendingAction ở trạng thái PENDING.
 11. ChatService trả thẻ thông số chờ xác nhận cho ChatController.
-12. ChatController chuyển thẻ về khung hội thoại để hiển thị.
-13. Khung hội thoại hiển thị lựa chọn Xác nhận hoặc Hủy cho người dùng.
-14. Nếu quyết định hủy, người dùng chọn Hủy trong khung hội thoại.
-15. Khung hội thoại gửi yêu cầu hủy thẻ đến ChatController.
+12. ChatController chuyển thẻ về khung hội thoại trợ lý thời tiết để hiển thị.
+13. Khung hội thoại trợ lý thời tiết hiển thị lựa chọn Xác nhận hoặc Hủy cho người dùng.
+14. Nếu quyết định hủy, người dùng chọn Hủy trong khung hội thoại trợ lý thời tiết.
+15. Khung hội thoại trợ lý thời tiết gửi yêu cầu hủy thẻ đến ChatController.
 16. ChatController yêu cầu ChatService kiểm tra chủ sở hữu và trạng thái PENDING.
 17. ChatService yêu cầu kho hội thoại cập nhật trạng thái CANCELLED nếu thẻ hợp lệ.
 18. ChatService trả thẻ đã hủy hoặc lỗi trạng thái cho ChatController.
-19. ChatController trả thông tin cập nhật thẻ về khung hội thoại.
-20. Nếu quyết định thực thi, người dùng chọn Xác nhận trong khung hội thoại.
-21. Khung hội thoại gửi yêu cầu xác nhận thẻ đến ChatController.
+19. ChatController trả thông tin cập nhật thẻ về khung hội thoại trợ lý thời tiết.
+20. Nếu quyết định thực thi, người dùng chọn Xác nhận trong khung hội thoại trợ lý thời tiết.
+21. Khung hội thoại trợ lý thời tiết gửi yêu cầu xác nhận thẻ đến ChatController.
 22. ChatController yêu cầu ChatService kiểm tra lại chủ sở hữu, trạng thái PENDING và vai trò.
 23. Nếu xác nhận không hợp lệ, ChatService trả lỗi quyền hoặc trạng thái thẻ cho ChatController.
-24. ChatController trả phản hồi không thực thi lại đề xuất về khung hội thoại.
+24. ChatController trả phản hồi không thực thi lại đề xuất về khung hội thoại trợ lý thời tiết.
 25. Nếu xác nhận hợp lệ, ChatService yêu cầu simulation-service tạo kịch bản bằng token người dùng.
 26. simulation-service trả mã kịch bản hoặc lỗi cho ChatService.
 27. Nếu tạo kịch bản thành công, ChatService yêu cầu simulation-service chạy kịch bản.
@@ -133,14 +133,14 @@ sequenceDiagram
 33. ChatService tạo phần giải thích, thông tin mã phiên đang chạy hoặc lý do lỗi theo kết quả xử lý.
 34. ChatService yêu cầu kho hội thoại lưu thẻ ở trạng thái CONFIRMED hoặc FAILED cùng các mã đã tạo.
 35. ChatService trả tin nhắn đã cập nhật cho ChatController.
-36. ChatController trả kết quả xử lý xác nhận về khung hội thoại.
-37. Khung hội thoại hiển thị kết quả hoặc hướng dẫn theo dõi phiên cho người dùng.
+36. ChatController trả kết quả xử lý xác nhận về khung hội thoại trợ lý thời tiết.
+37. Khung hội thoại trợ lý thời tiết hiển thị kết quả hoặc hướng dẫn theo dõi phiên cho người dùng.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng có quyền mô phỏng
-    participant UI as «boundary» Khung hội thoại
+    participant UI as «boundary» Khung hội thoại trợ lý thời tiết
     participant C as «control» ChatController
     participant S as «control» ChatService
     participant D as Repository hội thoại / weather_db (Lifeline gộp)
