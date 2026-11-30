@@ -1,8 +1,8 @@
 ### 4.1. Module đăng ký tài khoản
 
-Kịch bản này làm rõ tương tác của chức năng tại mục 2.1.
+Kịch bản dưới đây mô tả trình tự tương tác được thể hiện trong biểu đồ tuần tự đăng ký tài khoản, tương ứng với chức năng tại mục 2.1.
 
-**Phạm vi đối chiếu với use case:** Hình mô tả luồng đăng ký bằng mật khẩu thành công và nhánh dữ liệu không hợp lệ/trùng định danh của mục 2.1, bắt đầu từ lúc khách gửi biểu mẫu. Đăng ký qua nhà cung cấp bên ngoài là luồng thay thế tại mục 2.1, không được triển khai chi tiết trong hình này.
+**Phạm vi biểu đồ:** Đăng ký bằng thư điện tử và mật khẩu, bắt đầu khi khách gửi biểu mẫu. Biểu đồ thể hiện quá trình kiểm tra thông tin, phản hồi khi dữ liệu không hợp lệ hoặc trùng định danh, và tạo tài khoản kèm phiên đăng nhập khi thông tin hợp lệ.
 
 **Các đối tượng tham gia và loại UML khi vẽ:**
 
@@ -16,24 +16,27 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.1.
 
 **Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
 
-**Mục tiêu và điều kiện:** Khách tạo tài khoản bằng thư điện tử và mật khẩu, nhận phiên đăng nhập để sử dụng ngay. Thông tin đăng ký đầy đủ; thư điện tử và số điện thoại nếu có chưa được sử dụng. Không yêu cầu phiên đăng nhập trước đó.
+**Mục tiêu và điều kiện:** Khách gửi thông tin đăng ký bằng thư điện tử và mật khẩu để tạo tài khoản và nhận phiên đăng nhập. Khách đang ở biểu mẫu đăng ký; chức năng không yêu cầu đăng nhập trước đó.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Khách chọn chức năng **Đăng ký tài khoản** trên màn hình chào hoặc màn hình đăng nhập.
-2. Hệ thống hiển thị biểu mẫu gồm họ tên, thư điện tử, số điện thoại tùy chọn, mật khẩu và xác nhận mật khẩu.
-3. Khách nhập thông tin vào biểu mẫu và chọn **Đăng ký**.
-4. Hệ thống kiểm tra thông tin bắt buộc, định dạng thư điện tử, số điện thoại nếu có và sự trùng khớp của hai mật khẩu.
-5. Hệ thống kiểm tra thư điện tử và số điện thoại đã được sử dụng hay chưa. Khi thông tin hợp lệ, hệ thống tạo tài khoản với quyền người dùng thông thường và bảo vệ mật khẩu trước khi lưu.
-6. Hệ thống thiết lập phiên đăng nhập cho tài khoản vừa tạo và thông báo đăng ký thành công.
-7. Khách được chuyển tới màn hình chính và có thể sử dụng các chức năng dành cho tài khoản đã đăng nhập.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Khách nhập thiếu hoặc sai thông tin. Hệ thống chỉ rõ nội dung cần sửa và giữ khách tại biểu mẫu đăng ký.
-2. Khách nhập thư điện tử hoặc số điện thoại đã được sử dụng. Hệ thống thông báo thông tin bị trùng và yêu cầu khách chọn thông tin khác.
-3. Khách chọn đăng ký bằng nhà cung cấp tài khoản bên ngoài đang được hỗ trợ. Hệ thống hướng dẫn xác thực tại nhà cung cấp, sau đó tạo hoặc liên kết tài khoản và đăng nhập khi thành công.
-4. Hệ thống không thể hoàn thành việc tạo tài khoản do lỗi xử lý. Hệ thống thông báo chưa thể đăng ký và hướng dẫn khách thử lại.
+1. Người dùng nhập thông tin vào biểu mẫu trên giao diện và chọn **Đăng ký**.
+2. Giao diện gửi thông tin đăng ký đến bộ điều khiển `AuthController`.
+3. Bộ điều khiển `AuthController` chuyển yêu cầu đến dịch vụ `AuthService` để kiểm tra và xử lý đăng ký.
+4. Dịch vụ `AuthService` yêu cầu kho dữ liệu tra cứu thư điện tử và số điện thoại nếu có để kiểm tra định danh đã được sử dụng hay chưa.
+5. Kho dữ liệu trả kết quả kiểm tra định danh cho dịch vụ `AuthService`.
+6. Nếu dữ liệu không hợp lệ hoặc trùng định danh, dịch vụ `AuthService` trả lỗi đăng ký cho bộ điều khiển `AuthController`.
+7. Bộ điều khiển `AuthController` trả mã lỗi và nội dung cần sửa về giao diện.
+8. Giao diện hiển thị lỗi cho người dùng và giữ nguyên biểu mẫu đăng ký, kết thúc xử lý yêu cầu trong trường hợp này.
+9. Nếu thông tin hợp lệ, dịch vụ `AuthService` thực hiện băm mật khẩu và gán vai trò `USER` cho tài khoản.
+10. Dịch vụ `AuthService` yêu cầu kho dữ liệu tạo tài khoản `User` và thông tin xác thực `UserCredential`.
+11. Kho dữ liệu trả thông tin tài khoản đã tạo cho dịch vụ `AuthService`.
+12. Dịch vụ `AuthService` sinh cặp access token và refresh token cho tài khoản vừa tạo.
+13. Dịch vụ `AuthService` yêu cầu kho dữ liệu lưu bản băm refresh token và nhật ký đăng ký.
+14. Kho dữ liệu trả kết quả lưu cho dịch vụ `AuthService`.
+15. Dịch vụ `AuthService` trả thông tin tài khoản và cặp token cho bộ điều khiển `AuthController`.
+16. Bộ điều khiển `AuthController` trả phản hồi đăng ký thành công về giao diện.
+17. Giao diện mở màn hình chính để người dùng bắt đầu sử dụng hệ thống.
 
 ```mermaid
 sequenceDiagram

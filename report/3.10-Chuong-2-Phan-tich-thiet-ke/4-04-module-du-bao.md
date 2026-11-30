@@ -18,24 +18,24 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.4.
 
 **Mục tiêu và điều kiện:** Tra cứu dự báo theo giờ/ngày hoặc dữ liệu thời tiết đã qua của một vị trí. Chức năng công khai; vị trí tồn tại. Tra cứu lịch sử cần khoảng ngày hợp lệ và có dữ liệu quan trắc tương ứng.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Người dùng mở chức năng **Dự báo thời tiết**.
-2. Hệ thống hiển thị vị trí hiện tại hoặc vị trí mặc định cùng thông tin thời tiết đang có.
-3. Người dùng tìm kiếm địa danh, chọn vị trí trên bản đồ hoặc cho phép sử dụng vị trí thiết bị.
-4. Hệ thống xác định vị trí và hiển thị các chế độ tra cứu phù hợp.
-5. Người dùng chọn dự báo theo giờ hoặc theo ngày; khi tra cứu thời tiết đã qua, người dùng chọn thêm khoảng ngày cần xem.
-6. Hệ thống kiểm tra vị trí và thời gian, sau đó lấy đúng dữ liệu dự báo hoặc quan trắc lịch sử theo lựa chọn.
-7. Hệ thống trả về các chỉ số thời tiết và hiển thị dưới dạng bảng hoặc biểu đồ, kèm thông tin thời gian và đơn vị đo.
-8. Người dùng chọn một giờ hoặc ngày để xem chi tiết các chỉ số tại thời điểm đó.
-9. Hệ thống hiển thị thông tin chi tiết và ghi chú các giá trị còn thiếu nếu có.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng không cấp quyền vị trí thiết bị. Hệ thống cho phép tìm kiếm và chọn địa điểm thủ công.
-2. Người dùng chọn địa điểm không tìm thấy hoặc khoảng ngày không hợp lệ. Hệ thống thông báo và yêu cầu điều chỉnh lựa chọn.
-3. Hệ thống không có dữ liệu cho một phần hoặc toàn bộ thời gian được hỏi. Hệ thống ghi rõ phần còn thiếu, không tự thay bằng số không hoặc dữ liệu của thời điểm khác.
-4. Người dùng chọn đối chiếu ngày hôm trước trên chức năng hỗ trợ. Hệ thống hiển thị dự báo đã phát hành và quan trắc tương ứng để người dùng so sánh.
+1. Người dùng chọn vị trí và chế độ xem trên giao diện.
+2. Giao diện gửi vị trí, chế độ và tham số thời gian đến ForecastController.
+3. ForecastController yêu cầu dịch vụ xử lý tra cứu thông tin thời tiết.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu đọc thông tin vị trí.
+5. Kho dữ liệu trả vị trí phù hợp cho dịch vụ xử lý.
+6. Nếu vị trí hoặc khoảng thời gian không hợp lệ, dịch vụ xử lý trả lỗi kiểm tra đầu vào cho ForecastController.
+7. ForecastController trả thông báo cần sửa về giao diện.
+8. Giao diện cho phép người dùng chọn lại vị trí hoặc thời gian.
+9. Nếu yêu cầu hợp lệ và người dùng xem dự báo theo giờ hoặc ngày, dịch vụ xử lý yêu cầu kho dữ liệu đọc dự báo theo vị trí và thời gian.
+10. Nếu người dùng xem thời tiết đã qua, dịch vụ xử lý yêu cầu kho dữ liệu đọc quan trắc lịch sử theo khoảng ngày.
+11. Nếu người dùng đối chiếu hôm qua, dịch vụ xử lý yêu cầu kho dữ liệu đọc dự báo lưu trữ và quan trắc tương ứng.
+12. Kho dữ liệu trả các bản ghi phù hợp với chế độ đã chọn cho dịch vụ xử lý.
+13. Dịch vụ xử lý tổng hợp và ánh xạ dữ liệu phản hồi.
+14. Dịch vụ xử lý trả chuỗi chỉ số và thông tin thời gian cho ForecastController.
+15. ForecastController trả kết quả tra cứu về giao diện.
+16. Giao diện hiển thị biểu đồ, bảng và ghi chú phần dữ liệu còn thiếu cho người dùng.
 
 ```mermaid
 sequenceDiagram

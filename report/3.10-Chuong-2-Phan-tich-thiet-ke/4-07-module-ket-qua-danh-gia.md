@@ -18,23 +18,32 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.7.
 
 **Mục tiêu và điều kiện:** Xem chuỗi kết quả theo tỉnh/giờ và tính đánh giá với quan trắc khi đã đủ dữ liệu. Có vai trò nghiên cứu hoặc quản trị; phiên thuộc người dùng hoặc được ADMIN truy cập. Xem kết quả cần phiên hoàn tất; đánh giá cần quan trắc phù hợp.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Nhà nghiên cứu hoặc quản trị viên mở danh sách phiên mô phỏng và chọn một phiên đã hoàn tất.
-2. Hệ thống kiểm tra quyền truy cập, sau đó hiển thị thông tin phiên và kết quả mô phỏng.
-3. Người dùng chọn tỉnh và mốc thời gian cần xem.
-4. Hệ thống hiển thị bản đồ, bảng giá trị hoặc biểu đồ của lựa chọn, kèm dữ liệu nền để đối chiếu.
-5. Người dùng chọn **Đánh giá** để so sánh kết quả mô phỏng với quan trắc thực tế.
-6. Hệ thống kiểm tra các thời điểm đã qua và tìm các cặp dữ liệu mô phỏng, quan trắc tương ứng.
-7. Hệ thống tính sai số, tổng hợp mức độ phủ dữ liệu và lưu kết quả đánh giá nếu có các cặp dữ liệu hợp lệ.
-8. Hệ thống trả về các chỉ số đánh giá để người dùng xem và nhận xét kết quả mô phỏng.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng chọn phiên không được phép truy cập. Hệ thống từ chối và thông báo không đủ quyền.
-2. Người dùng chọn phiên chưa hoàn tất hoặc đã thất bại. Hệ thống hiển thị trạng thái và lý do nếu có, chưa cho xem như một kết quả hoàn chỉnh.
-3. Người dùng yêu cầu đánh giá khi chưa có quan trắc phù hợp. Hệ thống thông báo chưa thể đánh giá và giữ nguyên kết quả mô phỏng đang xem.
-4. Người dùng mở lại một đánh giá đã lưu hoặc nhập ghi chú cho phiên. Hệ thống hiển thị đánh giá có sẵn hoặc lưu ghi chú hợp lệ theo yêu cầu.
+1. Người dùng chọn phiên và tỉnh cần xem trên giao diện.
+2. Giao diện gửi yêu cầu lấy phiên và kết quả kèm JWT đến API kết quả và đánh giá.
+3. API yêu cầu dịch vụ xử lý kiểm tra quyền và trạng thái phiên.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu đọc phiên và kết quả theo tỉnh, giờ.
+5. Kho dữ liệu trả phiên, đường nền và giá trị mô phỏng cho dịch vụ xử lý.
+6. Nếu người dùng không được truy cập hoặc phiên chưa hoàn tất, dịch vụ xử lý trả lỗi quyền hoặc trạng thái phiên cho API.
+7. API chuyển thông tin phản hồi về giao diện.
+8. Giao diện hiển thị trạng thái hoặc lý do cho người dùng.
+9. Nếu phiên được phép xem, dịch vụ xử lý trả kết quả và đường nền cho API.
+10. API trả dữ liệu hiển thị về giao diện.
+11. Giao diện hiển thị bản đồ, bảng và biểu đồ cho người dùng.
+12. Khi muốn tính đánh giá, người dùng chọn Đánh giá trên giao diện.
+13. Giao diện gửi yêu cầu đánh giá phiên đến API.
+14. API yêu cầu dịch vụ xử lý đối chiếu kết quả với quan trắc.
+15. Dịch vụ xử lý yêu cầu kho dữ liệu đọc kết quả và quan trắc cho các giờ đã qua.
+16. Kho dữ liệu trả các chuỗi dữ liệu liên quan cho dịch vụ xử lý.
+17. Nếu không đủ quan trắc phù hợp, dịch vụ xử lý thông báo chưa thể đánh giá cho API.
+18. API trả trạng thái thiếu dữ liệu về giao diện.
+19. Giao diện giữ kết quả mô phỏng mà người dùng đang xem.
+20. Nếu có các cặp dữ liệu hợp lệ, dịch vụ xử lý ghép cặp, tính sai số và mức độ phủ.
+21. Dịch vụ xử lý yêu cầu kho dữ liệu lưu đánh giá và thông tin tổng hợp.
+22. Dịch vụ xử lý trả kết quả đánh giá cho API.
+23. API trả các chỉ số và mức độ phủ về giao diện.
+24. Giao diện hiển thị đánh giá cho người dùng.
 
 ```mermaid
 sequenceDiagram

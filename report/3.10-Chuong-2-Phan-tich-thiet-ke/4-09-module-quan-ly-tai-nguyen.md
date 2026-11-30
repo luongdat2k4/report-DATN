@@ -19,25 +19,39 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.9.
 
 **Mục tiêu và điều kiện:** Cập nhật nguồn dữ liệu hoặc chuyển trạng thái phiên bản mô hình và kiểm tra mô hình thực tế đã nạp. Tài khoản ADMIN hợp lệ. Thông tin nguồn và mô hình đáp ứng quy tắc kiểm tra; triển khai cần đường dẫn artifact.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Quản trị viên mở chức năng **Dữ liệu** và chọn **Nguồn dữ liệu**.
-2. Hệ thống hiển thị danh sách nguồn cùng thông tin và trạng thái hiện tại.
-3. Quản trị viên chọn thêm, sửa hoặc đổi trạng thái một nguồn, nhập thông tin cần thiết và xác nhận.
-4. Hệ thống kiểm tra dữ liệu, lưu thay đổi hợp lệ và trả về danh sách nguồn đã cập nhật.
-5. Quản trị viên chuyển sang phần **Mô hình AI** và chọn một phiên bản cần quản lý.
-6. Hệ thống hiển thị thông tin phiên bản, gói mô hình và trạng thái quản lý.
-7. Quản trị viên yêu cầu chuyển trạng thái phiên bản, chẳng hạn chuyển sang triển khai.
-8. Hệ thống kiểm tra điều kiện, lưu trạng thái mới và yêu cầu máy chủ suy luận nạp lại mô hình. Khi triển khai bản mới, hệ thống chuyển các bản đang triển khai cùng mục đích sang ngừng sử dụng.
-9. Quản trị viên kiểm tra trạng thái mô hình thực tế đã được nạp.
-10. Hệ thống trả về tình trạng máy chủ suy luận và mô hình đang nạp để quản trị viên đối chiếu với trạng thái quản lý.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Quản trị viên nhập mã nguồn hoặc tên, số phiên bản mô hình bị trùng hay thiếu thông tin bắt buộc. Hệ thống thông báo nội dung cần sửa và không lưu thay đổi bị từ chối.
-2. Quản trị viên chọn đồng bộ ngay một nguồn được hỗ trợ. Hệ thống gửi yêu cầu đồng bộ và trả trạng thái tiếp nhận hoặc lý do chưa thể thực hiện.
-3. Quản trị viên yêu cầu xóa nguồn đang có ràng buộc dữ liệu hoặc tác vụ. Hệ thống từ chối và cho phép cân nhắc tạm ngừng nguồn.
-4. Hệ thống đã lưu trạng thái triển khai nhưng chưa yêu cầu được máy chủ suy luận nạp mô hình. Hệ thống trả thông tin quản lý đã lưu; khi kiểm tra trạng thái thực tế, hệ thống thể hiện mô hình chưa sẵn sàng để quản trị viên xử lý.
+1. Quản trị viên mở phần nguồn dữ liệu hoặc mô hình trên giao diện.
+2. Giao diện gửi yêu cầu lấy danh sách kèm JWT quản trị đến API nguồn dữ liệu và mô hình.
+3. API yêu cầu dịch vụ xử lý kiểm tra quyền và đọc danh mục.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu truy vấn nguồn dữ liệu hoặc mô hình.
+5. Kho dữ liệu trả danh sách hiện tại cho dịch vụ xử lý.
+6. Dịch vụ xử lý trả dữ liệu danh mục cho API.
+7. API trả danh sách về giao diện để hiển thị.
+8. Quản trị viên nhập thay đổi và xác nhận trên giao diện.
+9. Giao diện gửi yêu cầu lưu hoặc chuyển trạng thái đến API.
+10. API yêu cầu dịch vụ xử lý kiểm tra và xử lý cập nhật.
+11. Nếu thông tin hoặc thao tác không hợp lệ, dịch vụ xử lý trả lỗi nghiệp vụ cho API.
+12. API trả thông báo về giao diện, cho biết thay đổi bị từ chối không được ghi.
+13. Giao diện yêu cầu quản trị viên chỉnh sửa.
+14. Nếu cập nhật nguồn dữ liệu hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu lưu thông tin hoặc trạng thái nguồn.
+15. Kho dữ liệu trả nguồn sau cập nhật cho dịch vụ xử lý.
+16. Dịch vụ xử lý trả kết quả lưu cho API.
+17. API trả danh sách nguồn đã cập nhật về giao diện.
+18. Nếu chuyển trạng thái mô hình hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu lưu trạng thái và thời điểm triển khai nếu có.
+19. Nếu phiên bản mới được triển khai, dịch vụ xử lý yêu cầu kho dữ liệu chuyển các bản DEPLOYED khác cùng mục đích sang RETIRED.
+20. Dịch vụ xử lý yêu cầu ai-engine nạp lại mô hình.
+21. ai-engine trả kết quả gọi hoặc lỗi kết nối cho dịch vụ xử lý.
+22. Dịch vụ xử lý vô hiệu hóa trạng thái engine đã lưu trong bộ nhớ đệm.
+23. Dịch vụ xử lý trả thông tin phiên bản đã lưu cho API.
+24. API trả trạng thái quản lý đã cập nhật về giao diện.
+25. Giao diện yêu cầu API kiểm tra trạng thái mô hình thực tế.
+26. API yêu cầu dịch vụ xử lý lấy trạng thái engine.
+27. Dịch vụ xử lý truy vấn ai-engine khi cần làm mới trạng thái.
+28. ai-engine trả thông tin mô hình đã nạp hoặc tình trạng không khả dụng cho dịch vụ xử lý.
+29. Dịch vụ xử lý trả trạng thái thực tế cho API.
+30. API trả thông tin đối chiếu về giao diện.
+31. Giao diện hiển thị mô hình sẵn sàng hoặc cảnh báo cho quản trị viên.
 
 ```mermaid
 sequenceDiagram

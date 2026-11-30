@@ -18,23 +18,32 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.2.
 
 **Mục tiêu và điều kiện:** Xác thực bằng mật khẩu và duy trì phiên bằng refresh token khi access token hết hạn. Tài khoản có thông tin đăng nhập phù hợp; thao tác cấp lại phiên cần refresh token còn hiệu lực.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Người dùng chọn chức năng **Đăng nhập**.
-2. Hệ thống hiển thị màn hình đăng nhập và các phương thức xác thực đang được hỗ trợ.
-3. Người dùng nhập thư điện tử hoặc số điện thoại cùng mật khẩu, sau đó chọn **Đăng nhập**.
-4. Hệ thống kiểm tra thông tin xác thực và trạng thái hoạt động của tài khoản.
-5. Hệ thống thiết lập phiên đăng nhập, ghi nhận lần đăng nhập và trả về thông tin tài khoản khi xác thực thành công.
-6. Người dùng được chuyển tới màn hình chính và tiếp tục thao tác với quyền của tài khoản.
-7. Hệ thống kiểm tra phiên khi người dùng tiếp tục sử dụng. Khi mã truy cập hết hạn, hệ thống tự yêu cầu cấp lại phiên bằng mã làm mới còn hiệu lực.
-8. Hệ thống cấp phiên mới nếu đủ điều kiện, giúp người dùng tiếp tục thao tác mà không phải nhập lại mật khẩu.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng nhập sai thông tin đăng nhập. Hệ thống thông báo xác thực thất bại và cho phép nhập lại.
-2. Người dùng đăng nhập bằng tài khoản đã bị khóa. Hệ thống thông báo tài khoản không thể đăng nhập và không cấp phiên.
-3. Người dùng chọn đăng nhập bằng mã xác thực qua điện thoại hoặc Google/Microsoft khi phương thức đó khả dụng. Hệ thống hướng dẫn xác thực và mở màn hình chính nếu thành công.
-4. Hệ thống không thể cấp lại phiên do mã làm mới hết hạn hoặc không hợp lệ. Hệ thống yêu cầu người dùng đăng nhập lại.
+1. Người dùng nhập thư điện tử hoặc số điện thoại cùng mật khẩu trên giao diện.
+2. Giao diện gửi yêu cầu đăng nhập đến AuthController.
+3. AuthController yêu cầu AuthService xác thực thông tin đăng nhập.
+4. AuthService yêu cầu kho dữ liệu đọc tài khoản và thông tin đăng nhập.
+5. Kho dữ liệu trả tài khoản, trạng thái và bản băm mật khẩu cho AuthService.
+6. AuthService kiểm tra trạng thái tài khoản và đối chiếu mật khẩu.
+7. Nếu xác thực thất bại, AuthService yêu cầu kho dữ liệu ghi nhật ký đăng nhập thất bại.
+8. AuthService trả lỗi xác thực hoặc lỗi tài khoản bị khóa cho AuthController.
+9. AuthController trả thông báo đăng nhập thất bại về giao diện.
+10. Giao diện cho phép người dùng nhập lại thông tin đăng nhập.
+11. Nếu xác thực thành công, AuthService phối hợp TokenService sinh cặp token.
+12. AuthService yêu cầu kho dữ liệu cập nhật tài khoản, lưu bản băm token và nhật ký đăng nhập.
+13. AuthService trả thông tin tài khoản và cặp token cho AuthController.
+14. AuthController trả kết quả đăng nhập về giao diện.
+15. Giao diện mở màn hình chính cho người dùng.
+16. Khi access token hết hạn trong quá trình sử dụng, giao diện gửi refresh token đến AuthController để yêu cầu cấp lại phiên.
+17. AuthController yêu cầu AuthService kiểm tra và thay thế refresh token.
+18. AuthService yêu cầu kho dữ liệu đọc token và tài khoản, đồng thời cập nhật token nếu hợp lệ.
+19. Kho dữ liệu trả kết quả kiểm tra và cập nhật cho AuthService.
+20. Nếu refresh token hợp lệ, AuthService trả cặp token mới cho AuthController.
+21. AuthController trả phiên mới về giao diện.
+22. Nếu refresh token không hợp lệ, AuthService thông báo từ chối cấp lại phiên cho AuthController.
+23. AuthController yêu cầu giao diện chuyển người dùng về bước đăng nhập.
+24. Giao diện hiển thị màn hình đăng nhập cho người dùng.
 
 ```mermaid
 sequenceDiagram

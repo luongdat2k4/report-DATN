@@ -18,24 +18,30 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.5.
 
 **Mục tiêu và điều kiện:** Xem cảnh báo theo tỉnh, lưu địa điểm quan tâm và khung giờ đi làm để sử dụng lại. Xem cảnh báo công khai; lưu địa điểm và khung giờ phải có JWT hợp lệ. Tỉnh và dữ liệu khung giờ đáp ứng quy tắc kiểm tra.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Người dùng mở phần **Cảnh báo thời tiết**.
-2. Hệ thống hiển thị danh sách khu vực có cảnh báo, loại hiện tượng, mức độ và thời gian hiệu lực.
-3. Người dùng chọn một tỉnh cần theo dõi.
-4. Hệ thống hiển thị cảnh báo chi tiết của tỉnh và thông tin liên quan đến khung giờ đi làm nếu đã có cài đặt.
-5. Người dùng đã đăng nhập chọn **Lưu địa điểm** để thêm tỉnh vào danh sách quan tâm.
-6. Hệ thống kiểm tra địa điểm, lưu lựa chọn theo tài khoản và trả về danh sách đã cập nhật.
-7. Người dùng nhập hoặc điều chỉnh khung giờ đi làm rồi chọn **Lưu**.
-8. Hệ thống kiểm tra khung giờ, lưu thông tin hợp lệ và thông báo thành công.
-9. Người dùng xem lại địa điểm yêu thích và đánh giá thời tiết trong khung giờ đã lưu.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Khách chưa đăng nhập yêu cầu lưu địa điểm hoặc khung giờ. Hệ thống mời khách đăng nhập trước khi lưu, nhưng vẫn cho xem cảnh báo công khai.
-2. Người dùng nhập khung giờ sai hoặc chọn địa điểm không hợp lệ. Hệ thống thông báo nội dung cần sửa và giữ lựa chọn đã lưu trước đó.
-3. Hệ thống không có cảnh báo hiện hành cho khu vực. Hệ thống hiển thị trạng thái chưa có cảnh báo thay vì báo lỗi truy cập dữ liệu.
-4. Hệ thống không lấy được dữ liệu cảnh báo. Hệ thống thông báo chưa thể tải thông tin để người dùng thử lại.
+1. Người dùng mở cảnh báo và chọn tỉnh trên giao diện.
+2. Giao diện yêu cầu API cảnh báo và địa điểm lấy cảnh báo theo khu vực.
+3. API yêu cầu dịch vụ xử lý đọc cảnh báo và thông tin liên quan.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu đọc snapshot cảnh báo, chuỗi dự báo trong bộ nhớ đệm và dữ liệu liên quan.
+5. Kho dữ liệu trả kết quả cảnh báo cho dịch vụ xử lý.
+6. Dịch vụ xử lý trả danh sách cảnh báo, mức độ và thời gian cho API.
+7. API trả thông tin cảnh báo về giao diện.
+8. Giao diện hiển thị chi tiết cảnh báo cho người dùng.
+9. Khi muốn lưu địa điểm hoặc khung giờ, người dùng chọn địa điểm, nhập giờ và chọn Lưu trên giao diện.
+10. Giao diện gửi yêu cầu cập nhật kèm JWT đến API.
+11. Nếu chưa có phiên hợp lệ, API trả phản hồi từ chối yêu cầu được bảo vệ về giao diện.
+12. Giao diện mời người dùng đăng nhập.
+13. Nếu có phiên hợp lệ, API yêu cầu dịch vụ xử lý lưu lựa chọn theo tài khoản.
+14. Dịch vụ xử lý kiểm tra tỉnh, khung giờ và giới hạn cho phép.
+15. Nếu dữ liệu không hợp lệ, dịch vụ xử lý trả lỗi cho API và không ghi cập nhật.
+16. API trả nội dung cần sửa về giao diện.
+17. Giao diện giữ lựa chọn đã lưu của người dùng.
+18. Nếu dữ liệu hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu cập nhật tùy chọn của người dùng.
+19. Kho dữ liệu trả danh sách sau cập nhật cho dịch vụ xử lý.
+20. Dịch vụ xử lý trả địa điểm và thông tin liên quan cho API.
+21. API trả kết quả lưu về giao diện.
+22. Giao diện cập nhật danh sách cá nhân để người dùng xem.
 
 ```mermaid
 sequenceDiagram

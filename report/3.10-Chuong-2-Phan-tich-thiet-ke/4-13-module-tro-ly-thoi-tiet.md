@@ -23,27 +23,30 @@ Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏ
 
 **Mục tiêu và điều kiện:** Người dùng đã đăng nhập hỏi về thời tiết, chất lượng không khí hoặc hiện tượng nguy hiểm trong hội thoại thuộc tài khoản của mình. Backend cần truy cập được dịch vụ dữ liệu tương ứng; Ollama hỗ trợ hiểu câu hỏi khi cần, không đóng vai trò nguồn số liệu thời tiết.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Người dùng đã đăng nhập mở trợ lý thời tiết.
-2. Hệ thống hiển thị danh sách hội thoại còn trong thời hạn lưu và lựa chọn tạo hội thoại mới.
-3. Người dùng tạo hội thoại mới hoặc mở một hội thoại của mình, sau đó nhập câu hỏi và chọn **Gửi**.
-4. Hệ thống kiểm tra nội dung và quyền truy cập hội thoại, lưu câu hỏi rồi xác định chủ đề, địa điểm và thời gian cần tra cứu.
-5. Hệ thống sử dụng ngữ cảnh trước đó khi phù hợp và lấy thông tin từ các chức năng thời tiết liên quan.
-6. Hệ thống xây dựng câu trả lời từ dữ liệu thực tế, lưu nội dung trả lời và cập nhật ngữ cảnh hội thoại.
-7. Hệ thống hiển thị câu trả lời cho người dùng trong khung chat.
-8. Người dùng đặt câu hỏi tiếp nối, chẳng hạn “còn ngày mai?”.
-9. Hệ thống kết hợp câu hỏi mới với ngữ cảnh đã nhớ và trả về thông tin tương ứng.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng gửi câu hỏi rỗng hoặc quá dài. Hệ thống thông báo giới hạn và yêu cầu sửa nội dung trước khi xử lý.
-2. Người dùng hỏi nhưng chưa nêu đủ địa điểm, thời gian hoặc thông tin cần thiết. Hệ thống hỏi lại để người dùng bổ sung.
-3. Người dùng đặt câu hỏi ngoài phạm vi hỗ trợ hoặc hệ thống chưa hiểu được. Hệ thống hiển thị hướng dẫn thay vì tự đưa ra số liệu.
-4. Hệ thống không có dữ liệu nguồn phù hợp. Hệ thống thông báo chưa thể trả lời bằng số liệu và không tự tạo thông tin thời tiết.
-5. Người dùng chọn hội thoại không tồn tại hoặc không thuộc tài khoản. Hệ thống thông báo không tìm thấy và yêu cầu chọn lại.
-6. Người dùng yêu cầu giải thích một phiên mô phỏng. Hệ thống kiểm tra quyền truy cập phiên, lấy kết quả đã có và trả phần giải thích; không tạo phiên mới.
-7. Người dùng yêu cầu xem lại hoặc xóa hội thoại của mình. Hệ thống trả lịch sử còn hiệu lực hoặc xóa hội thoại cùng tin nhắn theo yêu cầu.
+1. Người dùng chọn hội thoại và nhập câu hỏi trong khung hội thoại.
+2. Khung hội thoại gửi tin nhắn kèm JWT đến ChatController.
+3. ChatController yêu cầu ChatService xử lý câu hỏi.
+4. ChatService yêu cầu kho hội thoại đọc hội thoại theo mã và chủ sở hữu.
+5. Kho hội thoại trả hội thoại hoặc kết quả không tìm thấy cho ChatService.
+6. Nếu hội thoại không được phép truy cập, ChatService thông báo không tìm thấy hội thoại cho ChatController.
+7. ChatController trả phản hồi lỗi về khung hội thoại.
+8. Khung hội thoại yêu cầu người dùng chọn lại hội thoại.
+9. Nếu hội thoại hợp lệ, ChatService yêu cầu kho hội thoại lưu tin nhắn USER.
+10. ChatService nhận diện câu hỏi bằng luật và ngữ cảnh.
+11. Nếu cần mô hình hỗ trợ hiểu câu hỏi, ChatService gửi yêu cầu nhận diện theo khuôn JSON đến Ollama.
+12. Ollama trả ý định, địa danh hoặc phản hồi không có kết quả cho ChatService.
+13. ChatService đối chiếu địa danh và thông tin cần thiết.
+14. Nếu thiếu thông tin hoặc câu hỏi ngoài phạm vi, ChatService tạo câu hỏi bổ sung hoặc hướng dẫn.
+15. Nếu có thể truy vấn dữ liệu, ChatService yêu cầu các dịch vụ service1 hoặc service2 cung cấp dữ liệu nghiệp vụ bằng token người dùng.
+16. Dịch vụ được gọi trả dữ liệu nguồn hoặc trạng thái thiếu dữ liệu cho ChatService.
+17. ChatService tạo phản hồi từ dữ liệu thực tế.
+18. ChatService yêu cầu kho hội thoại lưu tin nhắn ASSISTANT và cập nhật ngữ cảnh hội thoại.
+19. Kho hội thoại trả hội thoại và tin nhắn sau cập nhật cho ChatService.
+20. ChatService trả cặp tin nhắn và hội thoại mới nhất cho ChatController.
+21. ChatController trả phản hồi của trợ lý về khung hội thoại.
+22. Khung hội thoại hiển thị câu trả lời hoặc câu hỏi bổ sung cho người dùng.
 
 ```mermaid
 sequenceDiagram
@@ -93,25 +96,45 @@ sequenceDiagram
 
 **Mục tiêu và điều kiện:** Tài khoản RESEARCHER hoặc ADMIN mô tả một mô phỏng theo tỉnh và quyết định thực thi sau khi xem thông số. Hội thoại và tin nhắn đề xuất phải thuộc tài khoản; thao tác xác nhận hoặc hủy chỉ chấp nhận thẻ đang PENDING. Khi thực thi, simulation-service tiếp tục kiểm tra mô hình và quyền của người dùng.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Người dùng có quyền nghiên cứu hoặc quản trị nhập yêu cầu mô phỏng, nêu tỉnh, thời lượng và các thông số muốn điều chỉnh.
-2. Hệ thống kiểm tra quyền của người dùng, xác định nội dung yêu cầu và đối chiếu giới hạn cho phép.
-3. Hệ thống hiển thị thẻ đề xuất gồm tên kịch bản, khu vực, thời lượng và các thông số điều chỉnh, kèm nút **Xác nhận** và **Hủy**.
-4. Người dùng đọc lại đề xuất và chọn **Xác nhận**.
-5. Hệ thống kiểm tra lại quyền truy cập và trạng thái chờ xác nhận của thẻ, sau đó tạo kịch bản và yêu cầu chạy mô phỏng bằng quyền của người dùng.
-6. Hệ thống nhận mã phiên, lưu thông tin vào hội thoại và theo dõi trạng thái trong thời gian chờ cho phép.
-7. Hệ thống trả kết quả cùng phần giải thích nếu phiên đã hoàn tất; nếu phiên còn chạy, hệ thống trả mã phiên và hướng dẫn tiếp tục theo dõi.
-8. Người dùng xem kết quả trong hội thoại hoặc mở chức năng **Mô phỏng** để theo dõi phiên được cung cấp.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng chưa có quyền chạy mô phỏng yêu cầu tạo đề xuất. Hệ thống thông báo không đủ quyền và không thực hiện mô phỏng.
-2. Người dùng chưa nêu tỉnh, thời lượng cần thiết hoặc nhập thông số vượt giới hạn. Hệ thống yêu cầu bổ sung hoặc sửa nội dung trước khi đưa ra đề xuất hợp lệ.
-3. Người dùng chọn **Hủy** trên thẻ đang chờ. Hệ thống kiểm tra thẻ, cập nhật trạng thái đã hủy và không tạo kịch bản hay phiên chạy từ đề xuất đó.
-4. Người dùng xác nhận hoặc hủy một thẻ đã được xử lý. Hệ thống từ chối thực hiện lại và thông báo trạng thái hiện tại.
-5. Hệ thống không thể khởi chạy do mô hình chưa sẵn sàng hoặc gặp lỗi xử lý. Hệ thống cập nhật thẻ thất bại và hiển thị lý do; nếu kịch bản đã tạo trước lỗi khởi chạy, hệ thống không mặc nhiên xóa kịch bản đó.
-6. Hệ thống đã tiếp nhận phiên nhưng chưa chạy xong trong thời gian chờ. Hệ thống thông báo phiên còn xử lý và cung cấp mã phiên; việc đã xác nhận không được hiển thị như đã hoàn tất mô phỏng.
+1. Người dùng có quyền mô phỏng nhập yêu cầu mô phỏng trong khung hội thoại.
+2. Khung hội thoại gửi tin nhắn kèm JWT đến ChatController.
+3. ChatController yêu cầu ChatService hiểu đề xuất và kiểm tra vai trò.
+4. ChatService yêu cầu simulation-service cung cấp tham số và giới hạn bằng token người dùng.
+5. simulation-service trả danh mục tham số và giới hạn cho ChatService.
+6. ChatService kiểm tra tỉnh, thời lượng và các điều chỉnh.
+7. Nếu đề xuất chưa hợp lệ, ChatService trả câu hỏi bổ sung hoặc lý do từ chối cho ChatController.
+8. ChatController trả phản hồi cần chỉnh về khung hội thoại.
+9. Khung hội thoại hiển thị hướng dẫn cho người dùng.
+10. Nếu đề xuất hợp lệ, ChatService yêu cầu kho hội thoại lưu tin nhắn với pendingAction ở trạng thái PENDING.
+11. ChatService trả thẻ thông số chờ xác nhận cho ChatController.
+12. ChatController chuyển thẻ về khung hội thoại để hiển thị.
+13. Khung hội thoại hiển thị lựa chọn Xác nhận hoặc Hủy cho người dùng.
+14. Nếu quyết định hủy, người dùng chọn Hủy trong khung hội thoại.
+15. Khung hội thoại gửi yêu cầu hủy thẻ đến ChatController.
+16. ChatController yêu cầu ChatService kiểm tra chủ sở hữu và trạng thái PENDING.
+17. ChatService yêu cầu kho hội thoại cập nhật trạng thái CANCELLED nếu thẻ hợp lệ.
+18. ChatService trả thẻ đã hủy hoặc lỗi trạng thái cho ChatController.
+19. ChatController trả thông tin cập nhật thẻ về khung hội thoại.
+20. Nếu quyết định thực thi, người dùng chọn Xác nhận trong khung hội thoại.
+21. Khung hội thoại gửi yêu cầu xác nhận thẻ đến ChatController.
+22. ChatController yêu cầu ChatService kiểm tra lại chủ sở hữu, trạng thái PENDING và vai trò.
+23. Nếu xác nhận không hợp lệ, ChatService trả lỗi quyền hoặc trạng thái thẻ cho ChatController.
+24. ChatController trả phản hồi không thực thi lại đề xuất về khung hội thoại.
+25. Nếu xác nhận hợp lệ, ChatService yêu cầu simulation-service tạo kịch bản bằng token người dùng.
+26. simulation-service trả mã kịch bản hoặc lỗi cho ChatService.
+27. Nếu tạo kịch bản thành công, ChatService yêu cầu simulation-service chạy kịch bản.
+28. simulation-service trả mã phiên hoặc lỗi khởi chạy cho ChatService.
+29. Nếu đã khởi chạy phiên, ChatService lặp lại yêu cầu lấy trạng thái gửi đến simulation-service khi phiên chưa kết thúc và còn thời gian chờ.
+30. simulation-service trả trạng thái hiện tại cho ChatService ở mỗi lần kiểm tra.
+31. Nếu phiên hoàn tất, ChatService yêu cầu simulation-service lấy kết quả theo tỉnh.
+32. simulation-service trả đường nền và chuỗi kết quả cho ChatService.
+33. ChatService tạo phần giải thích, thông tin mã phiên đang chạy hoặc lý do lỗi theo kết quả xử lý.
+34. ChatService yêu cầu kho hội thoại lưu thẻ ở trạng thái CONFIRMED hoặc FAILED cùng các mã đã tạo.
+35. ChatService trả tin nhắn đã cập nhật cho ChatController.
+36. ChatController trả kết quả xử lý xác nhận về khung hội thoại.
+37. Khung hội thoại hiển thị kết quả hoặc hướng dẫn theo dõi phiên cho người dùng.
 
 ```mermaid
 sequenceDiagram

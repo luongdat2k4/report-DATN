@@ -18,23 +18,29 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.3.
 
 **Mục tiêu và điều kiện:** Hiển thị lớp dữ liệu thời tiết tại khu vực và mốc thời gian người dùng chọn. Chức năng công khai; cấu hình lớp và dữ liệu tương ứng đã được tác vụ nền thu thập. Thiết bị hỗ trợ bản đồ.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Người dùng mở chức năng **Bản đồ thời tiết**.
-2. Hệ thống hiển thị bản đồ Việt Nam, lớp thời tiết mặc định, danh sách lớp và chú giải.
-3. Người dùng chọn lớp dữ liệu muốn xem, chẳng hạn nhiệt độ, lượng mưa hoặc gió.
-4. Hệ thống kiểm tra lựa chọn và hiển thị giá trị của lớp dữ liệu tương ứng trên bản đồ.
-5. Người dùng chọn tỉnh hoặc xã, thay đổi mức phóng to và chọn mốc thời gian cần quan sát.
-6. Hệ thống lấy dữ liệu phù hợp với khu vực và thời điểm đã chọn, đồng thời cập nhật bản đồ, chú giải và đơn vị đo.
-7. Người dùng xem thông tin tại khu vực đang quan tâm.
-8. Hệ thống hiển thị thời điểm dữ liệu để người dùng nhận biết độ mới của thông tin.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng chọn lớp hoặc thời điểm chưa có dữ liệu. Hệ thống thông báo thiếu dữ liệu và cho phép chọn lại.
-2. Người dùng chọn mốc thời gian nằm ngoài phạm vi hỗ trợ. Hệ thống thông báo và đưa lựa chọn về mốc hợp lệ gần nhất.
-3. Hệ thống nhận thấy dữ liệu đã cũ so với ngưỡng hiển thị. Hệ thống ghi rõ thời điểm cập nhật và cảnh báo độ mới.
-4. Người dùng bật lớp phủ biển, bão hoặc lũ. Hệ thống hiển thị dữ liệu lớp phủ nếu khả dụng; nếu tải thất bại, hệ thống thông báo và giữ bản đồ chính.
+1. Người dùng mở chức năng Bản đồ trên giao diện.
+2. Giao diện yêu cầu API bản đồ cung cấp cấu hình lớp, ranh giới và các mốc thời gian khả dụng.
+3. API bản đồ yêu cầu dịch vụ xử lý đọc cấu hình và dữ liệu tham chiếu.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu truy vấn cấu hình và ranh giới.
+5. Kho dữ liệu trả dữ liệu tham chiếu cho dịch vụ xử lý.
+6. Dịch vụ xử lý trả cấu hình bản đồ cho API bản đồ.
+7. API bản đồ trả thông tin dựng bản đồ về giao diện.
+8. Giao diện hiển thị bản đồ và danh sách lớp cho người dùng.
+9. Người dùng chọn lớp dữ liệu, khu vực và thời điểm trên giao diện.
+10. Giao diện gửi yêu cầu truy vấn dữ liệu bản đồ đến API bản đồ.
+11. API bản đồ yêu cầu dịch vụ xử lý kiểm tra lựa chọn và lấy dữ liệu.
+12. Dịch vụ xử lý yêu cầu kho dữ liệu đọc dữ liệu lưới hoặc dữ liệu theo đơn vị hành chính.
+13. Kho dữ liệu trả dữ liệu cùng thời điểm cập nhật cho dịch vụ xử lý.
+14. Nếu lựa chọn không hợp lệ hoặc không có dữ liệu, dịch vụ xử lý trả lỗi hoặc kết quả không có dữ liệu cho API bản đồ.
+15. API bản đồ chuyển thông tin phản hồi về giao diện.
+16. Nếu mốc thời gian nằm ngoài phạm vi hỗ trợ, giao diện tự đưa lựa chọn về mốc hợp lệ gần nhất.
+17. Giao diện thông báo cho người dùng và hiển thị lựa chọn hợp lệ.
+18. Nếu có dữ liệu, dịch vụ xử lý trả giá trị của lớp và thông tin thời điểm cho API bản đồ.
+19. API bản đồ trả dữ liệu hiển thị bản đồ về giao diện.
+20. Giao diện cập nhật màu, chú giải và đơn vị đo để người dùng quan sát.
+21. Nếu dữ liệu cũ so với ngưỡng hiển thị, giao diện cảnh báo thời điểm cập nhật cho người dùng.
 
 ```mermaid
 sequenceDiagram

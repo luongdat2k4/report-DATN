@@ -18,23 +18,35 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.11.
 
 **Mục tiêu và điều kiện:** Người dùng cập nhật hồ sơ hoặc tùy chọn và xem lịch sử hoạt động của chính mình. Có phiên hợp lệ; định danh người thao tác được lấy từ JWT, không lấy tùy ý từ biểu mẫu.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Người dùng đã đăng nhập mở chức năng **Tài khoản** và chọn **Hồ sơ** hoặc **Tùy chọn**.
-2. Hệ thống hiển thị thông tin đã lưu và các trường cho phép chỉnh sửa.
-3. Người dùng sửa họ tên, số điện thoại, đơn vị công tác hoặc chọn vị trí mặc định, ngôn ngữ, đơn vị đo và chế độ giao diện theo nhu cầu. Thư điện tử và vai trò chỉ được xem trong chức năng hồ sơ.
-4. Người dùng kiểm tra nội dung vừa nhập và chọn **Lưu**.
-5. Hệ thống xác định tài khoản hiện tại, kiểm tra dữ liệu và lưu các thay đổi hợp lệ.
-6. Hệ thống trả về thông tin đã lưu, thông báo thành công và cập nhật cách hiển thị theo tùy chọn mới.
-7. Người dùng chọn phần **Lịch sử hoạt động** để xem các thao tác đã thực hiện.
-8. Hệ thống trả về danh sách hoạt động của chính tài khoản đang đăng nhập.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng nhập thông tin sai định dạng hoặc trùng định danh. Hệ thống chỉ rõ nội dung cần sửa và giữ thông tin đã lưu trước đó.
-2. Người dùng chọn **Đổi mật khẩu**, nhập mật khẩu hiện tại nếu tài khoản đã có mật khẩu, mật khẩu mới và xác nhận mật khẩu mới. Hệ thống kiểm tra, lưu mật khẩu hợp lệ và cấp lại phiên theo kết quả xử lý.
-3. Người dùng nhập sai mật khẩu hiện tại hoặc hai mật khẩu mới không khớp. Hệ thống từ chối thay đổi và yêu cầu nhập lại.
-4. Hệ thống phát hiện phiên đăng nhập không còn hợp lệ và không thể cấp lại theo mục 2.2. Hệ thống yêu cầu xác thực lại trước khi tiếp tục truy cập dữ liệu cá nhân.
+1. Người dùng mở tài khoản và chọn phần cần xem trên giao diện.
+2. Giao diện gửi yêu cầu lấy hồ sơ hoặc tùy chọn kèm JWT đến API tài khoản và tùy chọn.
+3. API yêu cầu dịch vụ xử lý đọc dữ liệu theo người dùng hiện tại.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu truy vấn hồ sơ hoặc tùy chọn.
+5. Kho dữ liệu trả dữ liệu đã lưu hoặc giá trị mặc định cho dịch vụ xử lý.
+6. Dịch vụ xử lý trả dữ liệu hiển thị cho API.
+7. API trả thông tin tài khoản về giao diện.
+8. Người dùng chỉnh sửa thông tin và chọn Lưu trên giao diện.
+9. Giao diện gửi thay đổi đến API tương ứng.
+10. API yêu cầu dịch vụ xử lý kiểm tra nội dung và danh tính.
+11. Nếu dữ liệu không hợp lệ, dịch vụ xử lý trả lỗi trường dữ liệu hoặc quy tắc nghiệp vụ cho API.
+12. API trả nội dung cần sửa về giao diện.
+13. Giao diện giữ thông tin đã lưu của người dùng.
+14. Nếu thay đổi hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu lưu hồ sơ hoặc tùy chọn của tài khoản.
+15. Kho dữ liệu trả giá trị sau cập nhật cho dịch vụ xử lý.
+16. Nếu thao tác là cập nhật hồ sơ, dịch vụ xử lý yêu cầu kho dữ liệu ghi nhật ký thay đổi hồ sơ.
+17. Dịch vụ xử lý trả dữ liệu đã lưu cho API.
+18. API trả kết quả cập nhật về giao diện.
+19. Giao diện áp dụng thông tin và tùy chọn mới cho người dùng.
+20. Khi muốn xem lịch sử hoạt động, người dùng mở Lịch sử cá nhân trên giao diện.
+21. Giao diện yêu cầu API cung cấp nhật ký của chính người dùng.
+22. API yêu cầu dịch vụ xử lý tra cứu theo định danh trong JWT.
+23. Dịch vụ xử lý yêu cầu kho dữ liệu lọc nhật ký theo người dùng hiện tại.
+24. Kho dữ liệu trả hoạt động cá nhân cho dịch vụ xử lý.
+25. Dịch vụ xử lý trả danh sách nhật ký cho API.
+26. API trả kết quả lịch sử về giao diện.
+27. Giao diện hiển thị hoạt động cá nhân cho người dùng.
 
 ```mermaid
 sequenceDiagram

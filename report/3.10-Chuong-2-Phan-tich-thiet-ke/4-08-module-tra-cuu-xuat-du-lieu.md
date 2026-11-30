@@ -20,26 +20,47 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 
 **Mục tiêu và điều kiện:** Tra cứu dữ liệu nghiệp vụ rồi tạo, theo dõi và tải tệp Excel theo bộ lọc. Có quyền nghiên cứu hoặc quản trị; bộ lọc trong giới hạn. Tệp tải xuống thuộc người yêu cầu hoặc ADMIN, đã hoàn tất và còn hiệu lực.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Người dùng có quyền nghiên cứu hoặc quản trị mở chức năng **Dữ liệu** và chọn phần tra cứu.
-2. Hệ thống hiển thị bộ lọc tỉnh, khoảng thời gian, loại dữ liệu và độ chi tiết phù hợp.
-3. Người dùng thiết lập bộ lọc và chọn **Áp dụng**.
-4. Hệ thống kiểm tra bộ lọc và trả về bảng số liệu, tổng số bản ghi cùng các trang kết quả.
-5. Người dùng chọn **Xuất Excel** để xuất dữ liệu theo bộ lọc đang xem.
-6. Hệ thống kiểm tra điều kiện xuất, tiếp nhận yêu cầu và hiển thị mã yêu cầu cùng trạng thái chờ xử lý.
-7. Hệ thống tạo tệp trong nền và cập nhật trạng thái trong danh sách yêu cầu xuất.
-8. Người dùng theo dõi trạng thái và chọn **Tải xuống** khi tệp đã hoàn tất.
-9. Hệ thống kiểm tra quyền tải, thời hạn và sự tồn tại của tệp, sau đó trả về tệp Excel.
-10. Người dùng lưu tệp về thiết bị để phân tích hoặc sử dụng ngoài hệ thống.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng chọn bộ lọc sai hoặc khoảng thời gian vượt giới hạn. Hệ thống thông báo và yêu cầu thu hẹp hoặc sửa bộ lọc.
-2. Hệ thống không tìm thấy dữ liệu phù hợp. Hệ thống hiển thị bảng rỗng kèm trạng thái không có dữ liệu và giữ bộ lọc để chỉnh sửa.
-3. Hệ thống không tiếp nhận được yêu cầu xuất hoặc tạo tệp thất bại. Hệ thống trả lý do và cho người dùng thử lại.
-4. Người dùng yêu cầu tải tệp chưa hoàn tất, đã hết hạn hoặc không được phép truy cập. Hệ thống từ chối tải và hiển thị trạng thái tương ứng.
-5. Hệ thống phải giới hạn số dòng xuất. Hệ thống ghi rõ tệp bị cắt bớt để người dùng thu hẹp bộ lọc nếu cần xuất đầy đủ.
+1. Người dùng chọn bộ lọc và chọn Áp dụng trên giao diện.
+2. Giao diện gửi yêu cầu tra cứu dữ liệu kèm JWT đến API dữ liệu và xuất tệp.
+3. API yêu cầu dịch vụ xử lý kiểm tra quyền và bộ lọc.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu truy vấn dữ liệu có phân trang.
+5. Kho dữ liệu trả các bản ghi và tổng số cho dịch vụ xử lý.
+6. Dịch vụ xử lý trả kết quả tra cứu cho API.
+7. API trả bảng dữ liệu về giao diện.
+8. Giao diện hiển thị kết quả cho người dùng.
+9. Người dùng chọn Xuất Excel trên giao diện.
+10. Giao diện gửi yêu cầu xuất theo bộ lọc đến API.
+11. API yêu cầu dịch vụ xử lý kiểm tra và tạo yêu cầu xuất.
+12. Dịch vụ xử lý yêu cầu kho dữ liệu lưu ExportJob ở trạng thái PENDING.
+13. Kho dữ liệu trả mã công việc cho dịch vụ xử lý.
+14. Dịch vụ xử lý giao việc tạo tệp cho tác vụ ExportGenerationService chạy trong nền.
+15. Nếu hàng đợi đầy, dịch vụ xử lý yêu cầu kho dữ liệu xóa yêu cầu vừa tạo.
+16. Dịch vụ xử lý trả lỗi không tiếp nhận công việc cho API.
+17. API trả thông báo thử lại về giao diện.
+18. Nếu công việc được tiếp nhận, dịch vụ xử lý trả mã công việc và trạng thái ban đầu cho API.
+19. API trả thông tin theo dõi yêu cầu xuất về giao diện.
+20. Trong quá trình sinh tệp nền, tác vụ ExportGenerationService yêu cầu kho dữ liệu cập nhật trạng thái RUNNING và đọc dữ liệu.
+21. Kho dữ liệu trả dữ liệu xuất cho tác vụ ExportGenerationService.
+22. Tác vụ ExportGenerationService yêu cầu kho tệp tạo tệp Excel.
+23. Nếu tạo tệp thành công, kho tệp trả đường dẫn và thông tin tệp cho tác vụ ExportGenerationService.
+24. Tác vụ ExportGenerationService yêu cầu kho dữ liệu cập nhật trạng thái COMPLETED, số dòng và thời hạn.
+25. Nếu tạo tệp thất bại, tác vụ ExportGenerationService yêu cầu kho dữ liệu cập nhật trạng thái FAILED và lý do.
+26. Song song với việc sinh tệp, giao diện lặp lại yêu cầu lấy trạng thái xuất gửi đến API trong khi chờ công việc kết thúc.
+27. API yêu cầu dịch vụ xử lý đọc công việc mà người dùng được phép truy cập.
+28. Dịch vụ xử lý yêu cầu kho dữ liệu đọc ExportJob.
+29. Kho dữ liệu trả thông tin công việc cho dịch vụ xử lý.
+30. Dịch vụ xử lý trả trạng thái hiện tại cho API.
+31. API trả tiến độ hoặc kết quả về giao diện.
+32. Khi tệp đã hoàn tất và muốn tải xuống, người dùng chọn tải tệp trên giao diện.
+33. Giao diện gửi yêu cầu tải theo mã công việc đến API.
+34. API yêu cầu dịch vụ xử lý kiểm tra quyền, trạng thái và thời hạn.
+35. Dịch vụ xử lý yêu cầu kho tệp đọc tệp nếu còn hiệu lực.
+36. Kho tệp trả nội dung Excel hoặc lỗi tệp cho dịch vụ xử lý.
+37. Dịch vụ xử lý trả tệp tải xuống hoặc lý do từ chối cho API.
+38. API trả kết quả tải tệp về giao diện.
+39. Giao diện cho người dùng lưu tệp Excel hoặc hiển thị lỗi.
 
 ```mermaid
 sequenceDiagram

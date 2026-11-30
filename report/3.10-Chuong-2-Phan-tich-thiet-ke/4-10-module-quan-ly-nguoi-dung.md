@@ -18,24 +18,37 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.10.
 
 **Mục tiêu và điều kiện:** Quản trị viên đổi vai trò hoặc trạng thái tài khoản và tra cứu dấu vết thao tác. Tài khoản thực hiện còn hoạt động và có vai trò ADMIN; đối tượng cập nhật tồn tại.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Quản trị viên mở chức năng **Quản trị** và chọn **Người dùng**.
-2. Hệ thống kiểm tra quyền quản trị và hiển thị danh sách tài khoản.
-3. Quản trị viên nhập từ khóa hoặc chọn bộ lọc để tìm tài khoản cần quản lý.
-4. Hệ thống trả về danh sách phù hợp và hiển thị chi tiết khi quản trị viên chọn một tài khoản.
-5. Quản trị viên chỉnh vai trò hoặc chọn khóa, mở khóa tài khoản, nhập lý do khi cần và xác nhận thao tác.
-6. Hệ thống kiểm tra quy tắc bảo vệ tài khoản quản trị, sau đó cập nhật thay đổi hợp lệ và ghi nhật ký trước, sau.
-7. Hệ thống trả về thông tin tài khoản sau cập nhật và thông báo thao tác thành công.
-8. Quản trị viên chuyển sang phần **Nhật ký**, chọn người thực hiện, hành động, kết quả hoặc khoảng thời gian cần xem.
-9. Hệ thống kiểm tra bộ lọc và hiển thị các bản ghi nhật ký phù hợp cùng thông tin truy vết.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng không còn quyền quản trị yêu cầu mở hoặc thao tác chức năng này. Hệ thống từ chối truy cập.
-2. Quản trị viên tự gỡ quyền quản trị, tự khóa tài khoản hoặc thực hiện thay đổi làm mất quản trị viên hoạt động cuối cùng. Hệ thống thông báo vi phạm quy tắc và giữ dữ liệu cũ.
-3. Quản trị viên nhập bộ lọc nhật ký không hợp lệ. Hệ thống yêu cầu chỉnh sửa trước khi tra cứu.
-4. Quản trị viên thay đổi vai trò một tài khoản. Hệ thống lưu vai trò mới; quyền trong mã truy cập của tài khoản đó được cập nhật ở lần cấp mã tiếp theo.
+1. Quản trị viên tìm kiếm và chọn tài khoản trên giao diện.
+2. Giao diện gửi yêu cầu lấy danh sách hoặc chi tiết tài khoản kèm JWT đến API quản trị tài khoản.
+3. API yêu cầu dịch vụ xử lý kiểm tra quyền quản trị hiện tại.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu đọc tài khoản và danh sách phù hợp.
+5. Kho dữ liệu trả thông tin người dùng cho dịch vụ xử lý.
+6. Dịch vụ xử lý trả danh sách hoặc chi tiết tài khoản cho API.
+7. API trả thông tin tài khoản về giao diện để hiển thị.
+8. Quản trị viên chọn đổi vai trò, khóa hoặc mở khóa tài khoản trên giao diện.
+9. Giao diện gửi thay đổi và lý do đến API.
+10. API yêu cầu dịch vụ xử lý kiểm tra các quy tắc cập nhật.
+11. Dịch vụ xử lý yêu cầu kho dữ liệu đọc trạng thái trước thay đổi và các điều kiện quản trị.
+12. Kho dữ liệu trả dữ liệu kiểm tra cho dịch vụ xử lý.
+13. Nếu vi phạm quy tắc bảo vệ quản trị, dịch vụ xử lý thông báo từ chối thay đổi cho API.
+14. API trả thông báo quy tắc bị vi phạm về giao diện.
+15. Giao diện giữ thông tin cũ để quản trị viên xem.
+16. Nếu thay đổi được phép, dịch vụ xử lý yêu cầu kho dữ liệu cập nhật tài khoản.
+17. Kho dữ liệu trả trạng thái sau cập nhật cho dịch vụ xử lý.
+18. Dịch vụ xử lý yêu cầu kho dữ liệu ghi nhật ký gồm người thực hiện và trạng thái trước, sau thay đổi.
+19. Dịch vụ xử lý trả kết quả cập nhật cho API.
+20. API trả thông tin mới về giao diện.
+21. Giao diện thông báo thành công cho quản trị viên.
+22. Khi muốn xem nhật ký, quản trị viên chọn bộ lọc nhật ký trên giao diện.
+23. Giao diện gửi yêu cầu tra cứu nhật ký kèm JWT đến API.
+24. API yêu cầu dịch vụ xử lý kiểm tra quyền và bộ lọc.
+25. Dịch vụ xử lý yêu cầu kho dữ liệu đọc nhật ký phù hợp.
+26. Kho dữ liệu trả danh sách nhật ký cho dịch vụ xử lý.
+27. Dịch vụ xử lý trả kết quả tra cứu cho API.
+28. API trả nhật ký cùng trạng thái trước và sau thay đổi về giao diện.
+29. Giao diện hiển thị dữ liệu truy vết cho quản trị viên.
 
 ```mermaid
 sequenceDiagram

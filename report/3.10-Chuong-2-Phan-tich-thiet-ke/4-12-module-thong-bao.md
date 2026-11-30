@@ -20,24 +20,40 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.12.
 
 **Mục tiêu và điều kiện:** Đọc và cập nhật trạng thái thông báo, đồng thời hỗ trợ đăng ký thiết bị nhận thông báo đẩy. JWT hợp lệ; chỉ thao tác thông báo của mình. Nhận đẩy cần thiết bị đã đăng ký, quyền nhận thông báo và FCM được cấu hình.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Người dùng đã đăng nhập chọn biểu tượng chuông hoặc mở chức năng **Thông báo**.
-2. Hệ thống hiển thị số thông báo chưa đọc và danh sách thông báo của tài khoản.
-3. Người dùng chọn bộ lọc và mở một thông báo cần xem.
-4. Hệ thống trả về nội dung thông báo và cập nhật trạng thái đã đọc theo thao tác của người dùng.
-5. Người dùng chọn đánh dấu tất cả đã đọc hoặc ẩn một thông báo khỏi danh sách cá nhân.
-6. Hệ thống kiểm tra quyền, cập nhật trạng thái và trả về danh sách cùng số chưa đọc mới.
-7. Người dùng mở **Cài đặt thông báo**, thay đổi lựa chọn và chọn **Lưu**.
-8. Hệ thống kiểm tra cài đặt, lưu giá trị hợp lệ và thông báo cập nhật thành công.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng truy cập thông báo không thuộc tài khoản hoặc không còn tồn tại. Hệ thống từ chối xem hoặc cập nhật và thông báo lý do.
-2. Người dùng cấp quyền nhận thông báo trên ứng dụng di động. Hệ thống tiếp nhận đăng ký thiết bị; khi có thông báo mới và dịch vụ gửi đẩy khả dụng, hệ thống gửi thông báo tới thiết bị đã đăng ký.
-3. Người dùng đăng xuất khỏi ứng dụng di động. Ứng dụng yêu cầu hệ thống hủy đăng ký thiết bị trước khi hoàn tất đăng xuất.
-4. Quản trị viên mở phần gửi thông báo hệ thống, nhập nội dung và xác nhận. Hệ thống kiểm tra quyền, ghi nhận thông báo hợp lệ và thực hiện phân phối.
-5. Hệ thống không gửi được thông báo đẩy hoặc thiết bị chưa cho phép nhận. Hệ thống không coi việc gửi đẩy thất bại là xóa thông báo; người dùng vẫn có thể xem danh sách khi truy cập hợp lệ.
+1. Người dùng mở chức năng Thông báo trên giao diện.
+2. Giao diện gửi yêu cầu lấy danh sách thông báo và số chưa đọc kèm JWT đến NotificationController.
+3. NotificationController yêu cầu dịch vụ xử lý tra cứu thông báo theo người dùng.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu đọc thông báo và trạng thái người nhận.
+5. Kho dữ liệu trả danh sách thông báo và số chưa đọc cho dịch vụ xử lý.
+6. Dịch vụ xử lý trả kết quả thông báo cho NotificationController.
+7. NotificationController trả dữ liệu hiển thị về giao diện.
+8. Giao diện hiển thị danh sách thông báo cho người dùng.
+9. Người dùng chọn đọc, đánh dấu hoặc ẩn thông báo trên giao diện.
+10. Giao diện gửi yêu cầu cập nhật trạng thái thông báo đến NotificationController.
+11. NotificationController yêu cầu dịch vụ xử lý kiểm tra quyền và xử lý cập nhật.
+12. Nếu thông báo không thuộc tài khoản hoặc không tồn tại, dịch vụ xử lý thông báo từ chối cập nhật cho NotificationController.
+13. NotificationController trả thông báo lỗi về giao diện.
+14. Nếu thông báo hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu cập nhật bản ghi người nhận.
+15. Kho dữ liệu trả trạng thái mới cho dịch vụ xử lý.
+16. Dịch vụ xử lý trả kết quả cập nhật cho NotificationController.
+17. NotificationController trả danh sách và số chưa đọc đã cập nhật về giao diện.
+18. Khi ứng dụng đăng ký thiết bị nhận thông báo đẩy, giao diện gửi token thiết bị, nền tảng và ngôn ngữ đến NotificationController.
+19. NotificationController yêu cầu dịch vụ xử lý gắn thiết bị với tài khoản trong JWT.
+20. Dịch vụ xử lý yêu cầu kho dữ liệu lưu hoặc cập nhật UserDevice.
+21. Dịch vụ xử lý trả kết quả đăng ký cho NotificationController.
+22. NotificationController thông báo thiết bị đã đăng ký về giao diện.
+23. Khi có thông báo mới từ nghiệp vụ, thành phần nghiệp vụ yêu cầu dịch vụ xử lý phân phối thông báo.
+24. Dịch vụ xử lý yêu cầu kho dữ liệu lưu sự kiện và thông báo của người nhận.
+25. Nếu FCM khả dụng và có thiết bị phù hợp, dịch vụ xử lý gửi yêu cầu đẩy đến Firebase Cloud Messaging qua tác vụ nền.
+26. Firebase Cloud Messaging chuyển thông báo đến ứng dụng trên thiết bị khi gửi thành công.
+27. Ứng dụng hiển thị thông báo cho người dùng theo quyền thông báo của thiết bị.
+28. Khi ứng dụng chuẩn bị đăng xuất, giao diện gửi yêu cầu hủy đăng ký token thiết bị đến NotificationController.
+29. NotificationController yêu cầu dịch vụ xử lý xóa đăng ký thuộc tài khoản.
+30. Dịch vụ xử lý yêu cầu kho dữ liệu bỏ liên kết thiết bị nhận thông báo đẩy.
+31. Dịch vụ xử lý trả kết quả hủy cho NotificationController.
+32. NotificationController trả phản hồi cho phép giao diện tiếp tục quá trình đăng xuất.
 
 ```mermaid
 sequenceDiagram

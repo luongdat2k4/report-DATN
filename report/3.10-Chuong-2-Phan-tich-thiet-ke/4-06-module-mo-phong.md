@@ -20,27 +20,44 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.6.
 
 **Mục tiêu và điều kiện:** Lưu kịch bản và khởi chạy phiên mô phỏng bằng mô hình SIMULATION đã sẵn sàng. Người dùng có quyền RESEARCHER hoặc ADMIN; thao tác chạy cần quyền truy cập kịch bản, phiên bản mô hình phù hợp và ai-engine đã nạp mô hình.
 
-**Kịch bản tương tác chính:**
+**Kịch bản:**
 
-1. Nhà nghiên cứu hoặc quản trị viên mở chức năng **Mô phỏng** và chọn tạo kịch bản mới.
-2. Hệ thống hiển thị biểu mẫu chọn vùng, thời gian, các tham số điều chỉnh và giới hạn cho phép.
-3. Người dùng chọn một tỉnh, một vùng khí hậu hoặc vẽ vùng tác động, sau đó nhập thời điểm bắt đầu, thời lượng và thông số muốn thay đổi.
-4. Hệ thống hiển thị dữ liệu nền để người dùng đối chiếu trước khi lưu.
-5. Người dùng kiểm tra thông tin và chọn **Lưu kịch bản**.
-6. Hệ thống kiểm tra tính hợp lệ, lưu kịch bản và trả về thông tin kịch bản đã tạo.
-7. Người dùng chọn **Chạy mô phỏng** trên kịch bản đã lưu.
-8. Hệ thống kiểm tra quyền truy cập, phiên bản mô hình và khả năng thực thi. Khi đủ điều kiện, hệ thống tiếp nhận phiên chạy và hiển thị trạng thái chờ xử lý.
-9. Hệ thống thực hiện mô phỏng trong nền, cập nhật tiến độ và lưu kết quả khi xử lý hoàn tất.
-10. Người dùng theo dõi tiến độ của phiên trên giao diện.
-11. Hệ thống trả về trạng thái hoàn tất và cho phép người dùng mở kết quả mô phỏng.
-
-**Luồng thay thế và ngoại lệ:**
-
-1. Người dùng nhập vùng, thời lượng hoặc thông số không hợp lệ. Hệ thống chỉ rõ phần cần sửa và không lưu kịch bản bị từ chối.
-2. Người dùng chỉ muốn chuẩn bị kịch bản. Hệ thống lưu kịch bản hợp lệ để người dùng chạy vào lần sau.
-3. Người dùng yêu cầu chạy khi mô hình chưa sẵn sàng hoặc không có quyền truy cập. Hệ thống thông báo lý do và giữ kịch bản đã lưu.
-4. Hệ thống không tiếp nhận được tác vụ do hàng đợi đầy. Hệ thống thông báo chưa thể khởi chạy và không giữ phiên vừa tạo ở trạng thái chờ.
-5. Hệ thống gặp lỗi trong lúc mô phỏng. Hệ thống cập nhật trạng thái thất bại, hiển thị lý do và cho người dùng thực hiện lại khi điều kiện được khắc phục.
+1. Người dùng chọn vùng, thời gian và điều chỉnh tham số trên giao diện.
+2. Giao diện gửi yêu cầu lưu kịch bản kèm JWT đến API kịch bản và phiên mô phỏng.
+3. API yêu cầu dịch vụ xử lý kiểm tra quyền và nội dung kịch bản.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu xác định vùng ảnh hưởng và lưu kịch bản hợp lệ.
+5. Kho dữ liệu trả kịch bản đã lưu cho dịch vụ xử lý.
+6. Dịch vụ xử lý trả thông tin kịch bản cho API.
+7. API trả mã kịch bản về giao diện.
+8. Người dùng chọn Chạy mô phỏng trên giao diện.
+9. Giao diện gửi yêu cầu chạy kịch bản đến API.
+10. API yêu cầu dịch vụ xử lý kiểm tra chủ sở hữu và mức độ sẵn sàng của mô hình.
+11. Dịch vụ xử lý yêu cầu kho dữ liệu đọc kịch bản và phiên bản mô hình.
+12. Kho dữ liệu trả dữ liệu kiểm tra cho dịch vụ xử lý.
+13. Nếu không đủ quyền hoặc mô hình chưa sẵn sàng, dịch vụ xử lý thông báo từ chối khởi chạy cho API.
+14. API trả lý do không thể chạy về giao diện.
+15. Giao diện giữ kịch bản để người dùng xử lý sau.
+16. Nếu đủ điều kiện, dịch vụ xử lý yêu cầu kho dữ liệu tạo phiên ở trạng thái QUEUED.
+17. Kho dữ liệu trả mã phiên cho dịch vụ xử lý.
+18. Dịch vụ xử lý giao việc thực thi phiên cho tác vụ SimulationExecutionService chạy trong nền.
+19. Nếu hàng đợi từ chối tác vụ, dịch vụ xử lý yêu cầu kho dữ liệu xóa phiên vừa tạo.
+20. Dịch vụ xử lý trả lỗi hàng đợi đầy cho API.
+21. API thông báo không tiếp nhận phiên về giao diện.
+22. Nếu tác vụ được tiếp nhận, dịch vụ xử lý trả mã phiên và trạng thái ban đầu cho API.
+23. API trả kết quả khởi chạy về giao diện.
+24. Trong quá trình thực thi nền, tác vụ SimulationExecutionService yêu cầu kho dữ liệu đọc phiên, dựng đầu vào và cập nhật trạng thái RUNNING.
+25. Tác vụ SimulationExecutionService gửi yêu cầu mô phỏng đến ai-engine.
+26. Nếu suy luận thành công, ai-engine trả chuỗi kết quả cho tác vụ SimulationExecutionService.
+27. Tác vụ SimulationExecutionService yêu cầu kho dữ liệu lưu kết quả và cập nhật trạng thái COMPLETED.
+28. Nếu suy luận thất bại, ai-engine trả lỗi hoặc phản hồi không hợp lệ cho tác vụ SimulationExecutionService.
+29. Tác vụ SimulationExecutionService yêu cầu kho dữ liệu cập nhật trạng thái FAILED và lý do.
+30. Song song với việc thực thi nền, giao diện lặp lại yêu cầu lấy trạng thái phiên gửi đến API khi còn theo dõi phiên.
+31. API yêu cầu dịch vụ xử lý lấy phiên mà người dùng được phép truy cập.
+32. Dịch vụ xử lý yêu cầu kho dữ liệu đọc trạng thái phiên.
+33. Kho dữ liệu trả trạng thái và tiến độ cho dịch vụ xử lý.
+34. Dịch vụ xử lý trả thông tin phiên cho API.
+35. API trả thông tin cập nhật phiên về giao diện.
+36. Giao diện mở kết quả hoặc thông báo lỗi cho người dùng.
 
 ```mermaid
 sequenceDiagram
