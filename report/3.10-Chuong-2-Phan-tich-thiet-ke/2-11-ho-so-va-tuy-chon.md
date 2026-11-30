@@ -1,0 +1,31 @@
+### 2.11. Quản lý hồ sơ và tùy chọn cá nhân
+
+Chức năng này cho phép người dùng đã đăng nhập xem và cập nhật hồ sơ, đổi hoặc đặt mật khẩu, xem lịch sử hoạt động của chính mình và lưu các tùy chọn hiển thị. Hồ sơ gồm họ tên, số điện thoại và đơn vị công tác; địa chỉ thư điện tử và vai trò chỉ được xem, không thay đổi qua chức năng cập nhật hồ sơ. Các tùy chọn gồm vị trí mặc định, đơn vị nhiệt độ, đơn vị tốc độ gió, ngôn ngữ và chế độ giao diện.
+
+**Bảng 14: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân**
+
+<table border="1" cellspacing="0" cellpadding="6" width="100%">
+  <tr><td><strong>Tên use case</strong></td><td>Quản lý hồ sơ và tùy chọn cá nhân</td></tr>
+  <tr><td><strong>Tác nhân chính</strong></td><td>Người dùng đã đăng nhập</td></tr>
+  <tr><td><strong>Kênh giao diện</strong></td><td>Web và ứng dụng di động</td></tr>
+  <tr><td><strong>Điều kiện</strong></td><td>Người dùng có phiên đăng nhập hợp lệ</td></tr>
+  <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Yêu cầu không hợp lệ không làm thay đổi hồ sơ, mật khẩu hoặc tùy chọn đã lưu</td></tr>
+  <tr><td><strong>Đảm bảo thành công</strong></td><td>Dữ liệu được cập nhật theo tài khoản và trả về giá trị mới để giao diện hiển thị</td></tr>
+  <tr><td colspan="2"><strong>Chuỗi sự kiện chính:</strong><br>
+    1. Người dùng mở mục <strong>Tài khoản</strong> trên web hoặc màn hình hồ sơ của ứng dụng di động.<br>
+    2. Hệ thống hiển thị họ tên, thư điện tử, số điện thoại, đơn vị công tác và các thông tin tài khoản được phép xem.<br>
+    3. Người dùng chọn <strong>Sửa</strong>, thay đổi các trường hồ sơ được phép rồi chọn <strong>Lưu</strong>.<br>
+    4. Hệ thống xác nhận cập nhật và hiển thị thông tin hồ sơ mới.<br>
+    5. Người dùng mở phần <strong>Tùy chọn</strong>, chọn vị trí mặc định, đơn vị đo, ngôn ngữ hoặc chế độ giao diện.<br>
+    6. Người dùng chọn <strong>Lưu</strong>; hệ thống áp dụng các tùy chọn mới cho những màn hình liên quan.<br>
+    7. Người dùng mở phần <strong>Lịch sử hoạt động</strong> để xem các thao tác gần đây của chính mình.
+  </td></tr>
+  <tr><td colspan="2"><strong>Ngoại lệ:</strong><br>
+    1.1 Phiên đăng nhập không hợp lệ và không thể cấp lại theo mục 2.2: giao diện yêu cầu đăng nhập lại trước khi chỉnh sửa.<br>
+    3.1 Họ tên rỗng, số điện thoại sai định dạng hoặc đơn vị công tác quá dài: giao diện đánh dấu trường cần sửa và giữ dữ liệu cũ.<br>
+    6.1 Tùy chọn không hợp lệ hoặc không có thay đổi nào: giao diện thông báo và giữ cài đặt trước đó.
+  </td></tr>
+  <tr><td colspan="2"><strong>Luồng thay thế:</strong><br>
+    Người dùng mở phần <strong>Mật khẩu</strong> để đổi hoặc đặt mật khẩu lần đầu. Hệ thống yêu cầu mật khẩu hiện tại khi tài khoản đã có mật khẩu, kiểm tra mật khẩu mới và xác nhận, thông báo thành công sau khi lưu và trả về cặp mã mới để ứng dụng cập nhật phiên.
+  </td></tr>
+</table>

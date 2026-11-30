@@ -1,0 +1,57 @@
+# DANH MỤC HÌNH VẼ
+
+Các tiêu đề dưới đây được trích từ các chương hiện có. Khi dàn trang, tạo danh mục tự động từ caption và cập nhật số trang cuối cùng.
+
+- Hình 1: Kiến trúc tổng thể của hệ thống
+- Hình 2: Biểu đồ use case tổng quát của hệ thống
+- Hình 3: Biểu đồ lớp miền tài khoản và thông báo
+- Hình 4: Biểu đồ lớp miền khí tượng và dữ liệu thu thập
+- Hình 5: Biểu đồ lớp miền mô phỏng và mô hình AI
+- Hình 6: Biểu đồ lớp miền hội thoại trợ lý thời tiết
+- Hình 7: Biểu đồ hoạt động module đăng ký tài khoản
+- Hình 8: Biểu đồ hoạt động module đăng nhập
+- Hình 9: Biểu đồ hoạt động module xem bản đồ thời tiết
+- Hình 10: Biểu đồ hoạt động module xem dự báo theo vị trí
+- Hình 11: Biểu đồ hoạt động module cảnh báo và địa điểm yêu thích
+- Hình 12: Biểu đồ hoạt động module tạo và chạy kịch bản mô phỏng
+- Hình 13: Biểu đồ hoạt động module xem kết quả và đánh giá sai số
+- Hình 14: Biểu đồ hoạt động module tra cứu và xuất dữ liệu
+- Hình 15: Biểu đồ hoạt động module quản lý nguồn dữ liệu và phiên bản mô hình AI
+- Hình 16: Biểu đồ hoạt động module quản lý người dùng và nhật ký thao tác
+- Hình 17: Biểu đồ hoạt động module quản lý hồ sơ và tùy chọn cá nhân
+- Hình 18: Biểu đồ hoạt động module quản lý thông báo
+- Hình 19: Biểu đồ hoạt động module trợ lý thời tiết
+- Hình 20: Biểu đồ tuần tự module đăng ký tài khoản
+- Hình 21: Biểu đồ tuần tự module đăng nhập và cấp lại phiên
+- Hình 22: Biểu đồ tuần tự module xem bản đồ thời tiết
+- Hình 23: Biểu đồ tuần tự module dự báo và tra cứu thời tiết lịch sử
+- Hình 24: Biểu đồ tuần tự module cảnh báo và địa điểm yêu thích
+- Hình 25: Biểu đồ tuần tự module tạo và chạy kịch bản mô phỏng
+- Hình 26: Biểu đồ tuần tự module xem kết quả và đánh giá sai số
+- Hình 27: Biểu đồ tuần tự module tra cứu và xuất dữ liệu
+- Hình 28: Biểu đồ tuần tự module quản lý nguồn dữ liệu và mô hình AI
+- Hình 29: Biểu đồ tuần tự module quản lý người dùng và nhật ký
+- Hình 30: Biểu đồ tuần tự module hồ sơ và tùy chọn cá nhân
+- Hình 31: Biểu đồ tuần tự module quản lý thông báo
+- Hình 32: Biểu đồ tuần tự hỏi đáp với trợ lý thời tiết
+- Hình 33: Biểu đồ tuần tự đề xuất và xác nhận mô phỏng qua trợ lý
+- Hình 34: Cấu hình thư viện phía giao diện
+- Hình 35: Cấu hình thư viện phía máy chủ
+- Hình 36: Giao diện đăng ký tài khoản
+- Hình 37: Giao diện đăng nhập bằng mật khẩu
+- Hình 38: Giao diện đăng nhập bằng mã xác thực
+- Hình 39: Giao diện bản đồ thời tiết toàn quốc
+- Hình 40: Giao diện chọn lớp dữ liệu và chú giải bản đồ
+- Hình 41: Giao diện dự báo theo giờ
+- Hình 42: Giao diện đối chiếu dự báo với hôm qua
+- Hình 43: Giao diện bảng cảnh báo và địa điểm yêu thích
+- Hình 44: Giao diện tạo kịch bản mô phỏng
+- Hình 45: Giao diện theo dõi tiến độ chạy mô phỏng
+- Hình 46: Giao diện kết quả mô phỏng theo giờ
+- Hình 47: Giao diện đánh giá sai số so với quan trắc
+- Hình 48: Giao diện tra cứu số liệu quan trắc
+- Hình 49: Giao diện tạo yêu cầu xuất dữ liệu Excel
+- Hình 50: Giao diện quản lý nguồn dữ liệu
+- Hình 51: Giao diện quản lý phiên bản mô hình AI
+- Hình 52: Giao diện quản lý người dùng
+- Hình 53: Giao diện nhật ký thao tác

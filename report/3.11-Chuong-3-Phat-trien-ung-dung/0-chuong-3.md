@@ -1,0 +1,3 @@
+# CHƯƠNG 3: PHÁT TRIỂN ỨNG DỤNG
+
+Chương này trình bày quá trình phát triển hệ thống dựa trên kết quả phân tích và thiết kế ở Chương 2. Mục 3.1 mô tả môi trường phát triển, mô hình kiến trúc và các công cụ được sử dụng. Các mục 3.2 đến 3.11 lần lượt trình bày mười nhóm chức năng đã đặc tả, mỗi nhóm gồm mục đích, công nghệ và kiến trúc áp dụng, quy trình hoạt động, giao diện, mã nguồn chính và kết quả đánh giá. Mã nguồn được trích từ mã nguồn thực tế của hệ thống, đặt cạnh nhau theo đúng luồng xử lý từ giao diện tới máy chủ. Các hình giao diện là ảnh chụp từ ứng dụng đang chạy, được lưu trong thư mục `hinh-anh` của báo cáo.

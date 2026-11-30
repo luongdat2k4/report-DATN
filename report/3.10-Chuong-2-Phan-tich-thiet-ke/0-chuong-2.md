@@ -1,0 +1,3 @@
+# CHƯƠNG 2: PHÂN TÍCH THIẾT KẾ HỆ THỐNG
+
+Chương này phân tích và thiết kế hệ thống trước khi triển khai, gồm bốn nhóm nội dung. Phần thứ nhất xác định tác nhân tương tác với hệ thống, trình bày biểu đồ use case tổng quát và biểu đồ lớp mô tả cấu trúc dữ liệu. Phần thứ hai đặc tả mười ba nhóm chức năng bằng đoạn mô tả, bảng kịch bản use case, chuỗi sự kiện chính và các ngoại lệ. Phần thứ ba trình bày biểu đồ hoạt động tương ứng với các chức năng đã đặc tả. Phần thứ tư mô tả các kịch bản tương tác và biểu đồ tuần tự, làm rõ thứ tự trao đổi giữa người dùng, giao diện, bộ điều khiển, dịch vụ xử lý, kho dữ liệu và các dịch vụ phối hợp. Nội dung chương tập trung vào yêu cầu nghiệp vụ; phần triển khai thực tế được trình bày ở Chương 3.
