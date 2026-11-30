@@ -1,10 +1,6 @@
 ### 2.13. Trao đổi với trợ lý thời tiết
 
-Chức năng trợ lý cho phép người dùng đã đăng nhập đặt câu hỏi bằng ngôn ngữ tự nhiên về thời tiết, dự báo, chất lượng không khí, cảnh báo, bão và lũ. Hệ thống kết hợp luật nhận diện với mô hình ngôn ngữ Qwen2.5-3B chạy qua Ollama để xác định ý định và địa điểm. Các con số và tham số mô phỏng được tách, kiểm tra bằng mã xử lý; địa danh được đối chiếu với dữ liệu hành chính và dịch vụ vị trí. Số liệu trả lời được lấy từ các dịch vụ nghiệp vụ, không lấy từ kiến thức sẵn có của mô hình ngôn ngữ. Khi thiếu thông tin, trợ lý yêu cầu người dùng bổ sung thay vì tự chọn giá trị.
-
-Mỗi tài khoản có thể tạo, xem lại và xóa các hội thoại của mình. Hệ thống lưu ngữ cảnh gồm chủ đề, địa điểm, thời gian và thông số mô phỏng để xử lý câu hỏi tiếp nối như “còn ngày mai?”. Tin nhắn được giữ bảy ngày kể từ lúc gửi; hội thoại được giữ bảy ngày kể từ lần cập nhật cuối. Việc truy cập hội thoại phải được kiểm tra theo chủ sở hữu.
-
-Với tài khoản có quyền nghiên cứu hoặc quản trị, trợ lý có thể đề xuất kịch bản mô phỏng theo tỉnh, kiểm tra giới hạn và hiển thị thẻ thông số để xác nhận hoặc hủy. Chỉ sau khi người dùng xác nhận, hệ thống mới tạo kịch bản và yêu cầu chạy bằng quyền của chính người dùng. Địa điểm cấp xã được quy về tỉnh chứa nó khi đề xuất mô phỏng. Trợ lý còn hỗ trợ giải thích kết quả phiên chạy từ dữ liệu đã có.
+Chức năng này cho phép người dùng đã đăng nhập trao đổi bằng ngôn ngữ tự nhiên để tra cứu thời tiết, dự báo, chất lượng không khí, cảnh báo, bão và lũ. Trợ lý trả lời dựa trên dữ liệu từ các dịch vụ nghiệp vụ, ghi nhớ ngữ cảnh để hỗ trợ câu hỏi tiếp nối và yêu cầu bổ sung khi thiếu thông tin. Người dùng có thể tạo, xem lại và xóa hội thoại của mình trong thời hạn lưu bảy ngày. Với tài khoản có quyền nghiên cứu hoặc quản trị, trợ lý còn hỗ trợ đề xuất kịch bản mô phỏng theo tỉnh và giải thích kết quả; việc tạo và chạy mô phỏng chỉ được thực hiện sau khi người dùng xác nhận thông số.
 
 **Bảng 16: Kịch bản use case trao đổi với trợ lý thời tiết**
 
