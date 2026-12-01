@@ -1,4 +1,4 @@
-### 3.13. Module trợ lý thời tiết
+### 3.13. Module trao đổi với trợ lý thời tiết
 
 Luồng hội thoại và xác nhận mô phỏng được mô tả tại Hình 19.
 
@@ -41,6 +41,6 @@ flowchart LR
     U3 -- Xác nhận --> S11 --> S12 --> UZ
 ```
 
-**Hình 19: Biểu đồ hoạt động module trợ lý thời tiết**
+**Hình 19: Biểu đồ hoạt động module trao đổi với trợ lý thời tiết**
 
 Người dùng gửi câu hỏi trong hội thoại thuộc tài khoản của mình. Hệ thống kết hợp luật và mô hình ngôn ngữ để hiểu yêu cầu, kế thừa ngữ cảnh khi phù hợp, rồi lấy số liệu từ dịch vụ nghiệp vụ. Nhánh trả lời thông tin bao gồm tra cứu thời tiết, hiện tượng nguy hiểm và giải thích kết quả phiên mô phỏng được phép truy cập. Nếu thiếu dữ liệu, trợ lý thông báo rõ thay vì tự sinh số liệu. Với yêu cầu mô phỏng mới, hệ thống kiểm tra vai trò, địa điểm và giới hạn trước khi hiển thị thẻ đề xuất. Việc tạo kịch bản và chạy chỉ diễn ra sau xác nhận; kết quả có thể là hoàn tất, còn đang chạy hoặc thất bại. Người dùng có thể tiếp tục hội thoại bằng câu hỏi mới sau mỗi lượt xử lý.

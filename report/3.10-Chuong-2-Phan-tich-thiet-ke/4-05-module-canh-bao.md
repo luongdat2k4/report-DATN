@@ -1,4 +1,4 @@
-### 4.5. Module cảnh báo và địa điểm yêu thích
+### 4.5. Module xem cảnh báo thời tiết và quản lý địa điểm yêu thích
 
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.5.
 
@@ -83,6 +83,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 24: Biểu đồ tuần tự module cảnh báo và địa điểm yêu thích**
+**Hình 24: Biểu đồ tuần tự module xem cảnh báo thời tiết và quản lý địa điểm yêu thích**
 
 **Kết quả:** Cảnh báo được trình bày theo dữ liệu sẵn có; địa điểm và khung giờ được lưu riêng theo tài khoản.

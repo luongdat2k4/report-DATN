@@ -1,4 +1,4 @@
-### 4.9. Module quản lý nguồn dữ liệu và mô hình AI
+### 4.9. Module quản lý nguồn dữ liệu và phiên bản mô hình AI
 
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.9.
 
@@ -101,6 +101,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 28: Biểu đồ tuần tự module quản lý nguồn dữ liệu và mô hình AI**
+**Hình 28: Biểu đồ tuần tự module quản lý nguồn dữ liệu và phiên bản mô hình AI**
 
 **Kết quả:** Lưu cấu hình và trạng thái quản lý; tính sẵn sàng suy luận được xác minh riêng, không suy ra chỉ từ nhãn DEPLOYED.

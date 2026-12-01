@@ -1,4 +1,4 @@
-### 4.4. Module dự báo và tra cứu thời tiết lịch sử
+### 4.4. Module xem dự báo thời tiết theo vị trí
 
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.4.
 
@@ -70,6 +70,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 23: Biểu đồ tuần tự module dự báo và tra cứu thời tiết lịch sử**
+**Hình 23: Biểu đồ tuần tự module xem dự báo thời tiết theo vị trí**
 
 **Kết quả:** Trả đúng loại dữ liệu và thời gian; dự báo thông thường dùng dữ liệu Open-Meteo, không gọi mô hình mô phỏng AI.

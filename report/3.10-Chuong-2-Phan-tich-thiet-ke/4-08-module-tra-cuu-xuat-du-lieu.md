@@ -1,4 +1,4 @@
-### 4.8. Module tra cứu và xuất dữ liệu
+### 4.8. Module tra cứu và xuất dữ liệu khí tượng
 
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 
@@ -126,6 +126,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 27: Biểu đồ tuần tự module tra cứu và xuất dữ liệu**
+**Hình 27: Biểu đồ tuần tự module tra cứu và xuất dữ liệu khí tượng**
 
 **Kết quả:** Xuất tệp chạy trong nền; MongoDB lưu thông tin công việc, còn nội dung Excel được lưu ở kho tệp cấu hình.

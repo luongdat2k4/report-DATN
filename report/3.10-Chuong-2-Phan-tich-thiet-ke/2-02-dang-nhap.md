@@ -5,7 +5,7 @@ Chức năng đăng nhập xác thực danh tính người dùng và cấp cặp
 **Bảng 5: Kịch bản use case đăng nhập**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
-  <tr><td><strong>Tên use case</strong></td><td>Đăng nhập</td></tr>
+  <tr><td><strong>Tên use case</strong></td><td>Đăng nhập và cấp lại phiên đăng nhập</td></tr>
   <tr><td><strong>Tác nhân chính</strong></td><td>Người dùng</td></tr>
   <tr><td><strong>Kênh giao diện</strong></td><td>Web và ứng dụng di động</td></tr>
   <tr><td><strong>Điều kiện</strong></td><td>Với đăng nhập bằng mật khẩu, tài khoản đã tồn tại và đang hoạt động. Với mã xác thực điện thoại hoặc nhà cung cấp bên ngoài, phương thức tương ứng phải khả dụng; hệ thống có thể tạo tài khoản khi xác thực thành công nếu phương thức đó hỗ trợ. Tài khoản đã có không được ở trạng thái bị khóa</td></tr>

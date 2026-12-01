@@ -1,4 +1,4 @@
-### 4.2. Module đăng nhập và cấp lại phiên
+### 4.2. Module đăng nhập và cấp lại phiên đăng nhập
 
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.2.
 
@@ -87,6 +87,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 21: Biểu đồ tuần tự module đăng nhập và cấp lại phiên**
+**Hình 21: Biểu đồ tuần tự module đăng nhập và cấp lại phiên đăng nhập**
 
 **Kết quả:** Chỉ thông tin xác thực hợp lệ mới nhận được cặp token; mỗi lần cấp lại dùng cơ chế thay thế refresh token.

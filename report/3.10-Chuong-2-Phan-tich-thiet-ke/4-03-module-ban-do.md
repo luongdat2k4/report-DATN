@@ -1,4 +1,4 @@
-### 4.3. Module xem bản đồ thời tiết
+### 4.3. Module xem bản đồ thời tiết thời gian thực
 
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.3.
 
@@ -80,6 +80,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 22: Biểu đồ tuần tự module xem bản đồ thời tiết**
+**Hình 22: Biểu đồ tuần tự module xem bản đồ thời tiết thời gian thực**
 
 **Kết quả:** Bản đồ thể hiện dữ liệu của đúng lựa chọn; các yêu cầu xem không mặc định kích hoạt tải trực tiếp từ nguồn thời tiết ngoài.

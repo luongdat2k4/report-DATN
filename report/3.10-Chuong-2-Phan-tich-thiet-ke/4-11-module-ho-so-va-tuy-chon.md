@@ -1,4 +1,4 @@
-### 4.11. Module hồ sơ và tùy chọn cá nhân
+### 4.11. Module quản lý hồ sơ và tùy chọn cá nhân
 
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.11.
 
@@ -92,6 +92,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 30: Biểu đồ tuần tự module hồ sơ và tùy chọn cá nhân**
+**Hình 30: Biểu đồ tuần tự module quản lý hồ sơ và tùy chọn cá nhân**
 
 **Kết quả:** Các thay đổi chỉ tác động tài khoản hiện tại; không coi hồ sơ, tùy chọn và nhật ký là một giao dịch cập nhật chung giữa hai dịch vụ.

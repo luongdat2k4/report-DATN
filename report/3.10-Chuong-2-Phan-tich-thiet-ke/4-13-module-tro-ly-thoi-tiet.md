@@ -1,4 +1,4 @@
-### 4.13. Module trợ lý thời tiết
+### 4.13. Module trao đổi với trợ lý thời tiết
 
 Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏi đáp dữ liệu thời tiết và đề xuất, xác nhận mô phỏng. Hai kịch bản dùng chung hội thoại của tài khoản nhưng có điều kiện phân quyền và tác động dữ liệu khác nhau.
 
@@ -90,7 +90,7 @@ sequenceDiagram
     end
 ```
 
-**Hình 32: Biểu đồ tuần tự hỏi đáp với trợ lý thời tiết**
+**Hình 32: Biểu đồ tuần tự module trao đổi với trợ lý thời tiết — kịch bản hỏi đáp**
 
 **Kịch bản B — đề xuất và xác nhận mô phỏng**
 
@@ -201,6 +201,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 33: Biểu đồ tuần tự đề xuất và xác nhận mô phỏng qua trợ lý**
+**Hình 33: Biểu đồ tuần tự module trao đổi với trợ lý thời tiết — kịch bản đề xuất và xác nhận mô phỏng**
 
 **Kết quả:** Hỏi đáp sử dụng dữ liệu nghiệp vụ; thực thi mô phỏng chỉ diễn ra sau xác nhận hợp lệ và vẫn tuân theo phân quyền của simulation-service. Hai luồng cùng lưu dấu vết trong hội thoại của người dùng.

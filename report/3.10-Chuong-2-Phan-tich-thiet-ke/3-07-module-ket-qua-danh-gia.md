@@ -1,6 +1,6 @@
-### 3.7. Module xem kết quả và đánh giá sai số
+### 3.7. Module xem kết quả và đánh giá sai số của mô phỏng
 
-Luồng xử lý của module xem kết quả và đánh giá sai số được mô tả tại Hình 13.
+Luồng xử lý của module xem kết quả và đánh giá sai số của mô phỏng được mô tả tại Hình 13.
 
 ```mermaid
 flowchart LR
@@ -32,7 +32,7 @@ flowchart LR
     S5 -- Có --> S7 --> UZ
 ```
 
-**Hình 13: Biểu đồ hoạt động module xem kết quả và đánh giá sai số**
+**Hình 13: Biểu đồ hoạt động module xem kết quả và đánh giá sai số của mô phỏng**
 
 Nhà nghiên cứu chọn phiên đã hoàn tất để xem bản đồ so sánh, bảng số liệu và biểu đồ theo tỉnh, theo giờ. Giao diện chỉ cho xem phiên được phép truy cập. Khi yêu cầu đánh giá, hệ thống hiển thị các chỉ số sai số nếu đã có số liệu quan trắc; nếu chưa, giao diện nêu lý do và vẫn giữ kết quả mô phỏng.
 

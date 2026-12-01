@@ -1,6 +1,6 @@
-### 3.6. Module tạo và chạy kịch bản mô phỏng
+### 3.6. Module tạo và chạy kịch bản mô phỏng thời tiết
 
-Luồng xử lý của module tạo và chạy kịch bản mô phỏng được mô tả tại Hình 12.
+Luồng xử lý của module tạo và chạy kịch bản mô phỏng thời tiết được mô tả tại Hình 12.
 
 ```mermaid
 flowchart LR
@@ -35,7 +35,7 @@ flowchart LR
     S6 -- Hoàn tất --> S8 --> UZ
 ```
 
-**Hình 12: Biểu đồ hoạt động module tạo và chạy kịch bản mô phỏng**
+**Hình 12: Biểu đồ hoạt động module tạo và chạy kịch bản mô phỏng thời tiết**
 
 Nhà nghiên cứu tạo kịch bản trên web bằng cách chọn vùng, thời gian và tham số, rồi xem dữ liệu nền trước khi lưu. Nếu biểu mẫu chưa hợp lệ, hệ thống chỉ rõ phần cần sửa. Kịch bản có thể được lưu để chạy sau; khi chạy, hệ thống hiển thị tiến độ và chuyển tới kết quả khi hoàn tất.
 

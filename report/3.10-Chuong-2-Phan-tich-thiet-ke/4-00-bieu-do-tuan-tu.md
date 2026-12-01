@@ -45,7 +45,7 @@ Trong mã Mermaid, `actor` tạo ký hiệu tác nhân; các đối tượng cò
 
 **Cách hiểu đối tượng “Kho dữ liệu”**
 
-Ví dụ ở module đăng ký, đường sống `D` đại diện cho `UserRepository`, `UserCredentialRepository`, `RefreshTokenRepository` và `AuditLogRepository` trong `authen-service`, cùng các collection `users`, `user_credentials`, `refresh_tokens`, `audit_logs` trong cơ sở dữ liệu `weather_auth_db`. Thông điệp “Tạo User và UserCredential” từ `S` tới `D` được hiểu là dịch vụ gọi các repository để ghi dữ liệu. `D` không phải một lớp Java tên `KhoDuLieu`, cũng không phải một collection duy nhất.
+Ví dụ ở module đăng ký tài khoản, đường sống `D` đại diện cho `UserRepository`, `UserCredentialRepository`, `RefreshTokenRepository` và `AuditLogRepository` trong `authen-service`, cùng các collection `users`, `user_credentials`, `refresh_tokens`, `audit_logs` trong cơ sở dữ liệu `weather_auth_db`. Thông điệp “Tạo User và UserCredential” từ `S` tới `D` được hiểu là dịch vụ gọi các repository để ghi dữ liệu. `D` không phải một lớp Java tên `KhoDuLieu`, cũng không phải một collection duy nhất.
 
 Trong phân loại boundary–control–entity, các model như `User`, `SimulationSession` hoặc `ChatMessage` là đối tượng dữ liệu miền nghiệp vụ (entity theo vai trò phân tích). Trong code MongoDB của dự án, chúng được tổ chức trong package `model/` và có thể ánh xạ bằng `@Document`. Repository là thành phần truy cập các model đã lưu; cơ sở dữ liệu là hạ tầng lưu trữ. Vì vậy không đồng nhất cả đường sống `D` với riêng một entity. Nếu cần sơ đồ ở mức chi tiết triển khai, có thể tách `D` thành các đường sống repository và MongoDB; các hình trong chương này dùng cách gộp để giữ khả năng đọc.
 

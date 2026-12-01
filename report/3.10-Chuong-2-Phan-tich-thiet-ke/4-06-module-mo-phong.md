@@ -1,4 +1,4 @@
-### 4.6. Module tạo và chạy kịch bản mô phỏng
+### 4.6. Module tạo và chạy kịch bản mô phỏng thời tiết
 
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.6.
 
@@ -121,6 +121,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 25: Biểu đồ tuần tự module tạo và chạy kịch bản mô phỏng**
+**Hình 25: Biểu đồ tuần tự module tạo và chạy kịch bản mô phỏng thời tiết**
 
 **Kết quả:** Tách biệt rõ kịch bản đã lưu, yêu cầu được tiếp nhận và phiên hoàn tất; không coi phản hồi khởi chạy là kết quả mô phỏng.

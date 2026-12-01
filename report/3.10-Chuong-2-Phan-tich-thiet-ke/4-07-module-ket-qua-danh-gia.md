@@ -1,4 +1,4 @@
-### 4.7. Module xem kết quả và đánh giá sai số
+### 4.7. Module xem kết quả và đánh giá sai số của mô phỏng
 
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.7.
 
@@ -87,6 +87,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 26: Biểu đồ tuần tự module xem kết quả và đánh giá sai số**
+**Hình 26: Biểu đồ tuần tự module xem kết quả và đánh giá sai số của mô phỏng**
 
 **Kết quả:** Dữ liệu mô phỏng, đường nền và đánh giá quan trắc được phân biệt; chỉ dữ liệu ghép cặp hợp lệ tham gia đánh giá.

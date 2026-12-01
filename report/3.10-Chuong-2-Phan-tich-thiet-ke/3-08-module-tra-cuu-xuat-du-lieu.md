@@ -1,6 +1,6 @@
-### 3.8. Module tra cứu và xuất dữ liệu
+### 3.8. Module tra cứu và xuất dữ liệu khí tượng
 
-Luồng xử lý của module tra cứu và xuất dữ liệu được mô tả tại Hình 14.
+Luồng xử lý của module tra cứu và xuất dữ liệu khí tượng được mô tả tại Hình 14.
 
 ```mermaid
 flowchart LR
@@ -31,6 +31,6 @@ flowchart LR
     S6 -- Có --> U5 --> UZ
 ```
 
-**Hình 14: Biểu đồ hoạt động module tra cứu và xuất dữ liệu**
+**Hình 14: Biểu đồ hoạt động module tra cứu và xuất dữ liệu khí tượng**
 
 Người dùng có quyền nghiên cứu hoặc quản trị tra cứu dữ liệu trên web bằng bộ lọc và xem bảng kết quả. Khi xuất Excel, hệ thống hiển thị tiến độ tạo tệp trong danh sách yêu cầu xuất. Nút tải chỉ khả dụng khi tệp hoàn tất; giao diện ghi rõ trường hợp không có dữ liệu, bộ lọc không hợp lệ hoặc tệp hết hạn.

@@ -1,6 +1,6 @@
-### 3.4. Module xem dự báo theo vị trí
+### 3.4. Module xem dự báo thời tiết theo vị trí
 
-Luồng xử lý của module xem dự báo theo vị trí được mô tả tại Hình 10.
+Luồng xử lý của module xem dự báo thời tiết theo vị trí được mô tả tại Hình 10.
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ flowchart LR
     S2 -- Có --> U4 --> S4 --> S5 --> UZ
 ```
 
-**Hình 10: Biểu đồ hoạt động module xem dự báo theo vị trí**
+**Hình 10: Biểu đồ hoạt động module xem dự báo thời tiết theo vị trí**
 
 Người dùng xác định địa điểm trên web hoặc ứng dụng di động và chuyển giữa dự báo theo giờ, theo ngày. Chế độ đối chiếu chi tiết thuộc web. Hệ thống trình bày biểu đồ, chỉ số và thời điểm phát hành; nếu vị trí chưa có dự báo hoặc một phần chỉ số còn thiếu, giao diện thông báo rõ thay vì hiển thị số liệu sai.
 

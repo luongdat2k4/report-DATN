@@ -1,6 +1,6 @@
-### 3.3. Module xem bản đồ thời tiết
+### 3.3. Module xem bản đồ thời tiết thời gian thực
 
-Luồng xử lý của module xem bản đồ thời tiết được mô tả tại Hình 9.
+Luồng xử lý của module xem bản đồ thời tiết thời gian thực được mô tả tại Hình 9.
 
 ```mermaid
 flowchart LR
@@ -28,6 +28,6 @@ flowchart LR
     S5 -- Không --> UZ
 ```
 
-**Hình 9: Biểu đồ hoạt động module xem bản đồ thời tiết**
+**Hình 9: Biểu đồ hoạt động module xem bản đồ thời tiết thời gian thực**
 
 Người dùng xem bản đồ trên web hoặc ứng dụng di động rồi chọn lớp dữ liệu, khu vực và thời điểm. Hệ thống chỉ hiển thị dữ liệu có sẵn, đồng thời cập nhật chú giải theo lớp đang xem. Nếu thiếu dữ liệu, giao diện mời chọn lại; nếu dữ liệu cũ, giao diện vẫn hiển thị bản đồ nhưng kèm cảnh báo.

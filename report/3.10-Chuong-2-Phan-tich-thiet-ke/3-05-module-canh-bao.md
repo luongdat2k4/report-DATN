@@ -1,6 +1,6 @@
-### 3.5. Module cảnh báo và địa điểm yêu thích
+### 3.5. Module xem cảnh báo thời tiết và quản lý địa điểm yêu thích
 
-Luồng xử lý của module cảnh báo và địa điểm yêu thích được mô tả tại Hình 11.
+Luồng xử lý của module xem cảnh báo thời tiết và quản lý địa điểm yêu thích được mô tả tại Hình 11.
 
 ```mermaid
 flowchart LR
@@ -26,6 +26,6 @@ flowchart LR
     S3 -- Có --> S5 --> UZ
 ```
 
-**Hình 11: Biểu đồ hoạt động module cảnh báo và địa điểm yêu thích**
+**Hình 11: Biểu đồ hoạt động module xem cảnh báo thời tiết và quản lý địa điểm yêu thích**
 
 Trên web, người dùng xem cảnh báo theo tỉnh rồi có thể lưu địa điểm và khung giờ đi làm. Hệ thống hiển thị mức độ, thời gian hiệu lực và kết luận theo khu vực. Việc lưu yêu cầu đăng nhập và dữ liệu hợp lệ; nếu chưa đạt, giao diện hướng dẫn xử lý và giữ danh sách đã lưu.

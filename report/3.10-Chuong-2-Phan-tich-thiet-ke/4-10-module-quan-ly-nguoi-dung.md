@@ -1,4 +1,4 @@
-### 4.10. Module quản lý người dùng và nhật ký
+### 4.10. Module quản lý người dùng và nhật ký thao tác
 
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.10.
 
@@ -94,6 +94,6 @@ sequenceDiagram
     end
 ```
 
-**Hình 29: Biểu đồ tuần tự module quản lý người dùng và nhật ký**
+**Hình 29: Biểu đồ tuần tự module quản lý người dùng và nhật ký thao tác**
 
 **Kết quả:** Cập nhật tài khoản có kiểm soát và truy vết được; nhật ký cá nhân của người dùng thường là luồng riêng ở mục 2.11.
