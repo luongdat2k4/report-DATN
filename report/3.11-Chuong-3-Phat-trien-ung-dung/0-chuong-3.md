@@ -1,6 +1,6 @@
 # CHƯƠNG 3: PHÁT TRIỂN ỨNG DỤNG
 
-Chương 3 trình bày quá trình phát triển WeatherTwin AI từ thiết kế ở Chương 2 thành ứng dụng web và ứng dụng di động. Nội dung làm rõ những chức năng đã xây dựng, cách người dùng thực hiện thao tác và cách hệ thống xử lý để trả kết quả. Mỗi nhóm chức năng được trình bày cùng giao diện, giải pháp kỹ thuật trọng tâm và giới hạn triển khai; phần cuối tổng hợp kết quả kiểm thử và mức độ hoàn thành của hệ thống.
+Trên cơ sở các yêu cầu và thiết kế đã trình bày ở Chương 2, chương này trình bày quá trình hiện thực hóa hệ thống WeatherTwin AI trên nền tảng web và di động. Nội dung chương gồm bốn phần chính. Phần thứ nhất giới thiệu môi trường phát triển, các công nghệ và công cụ được sử dụng để xây dựng hệ thống. Phần thứ hai trình bày cách tổ chức triển khai, sự phối hợp giữa giao diện, các dịch vụ xử lý và thành phần lưu trữ dữ liệu. Phần thứ ba mô tả việc xây dựng mười ba nhóm chức năng, làm rõ giao diện, thao tác của người dùng và giải pháp xử lý tương ứng, đồng thời chỉ ra phạm vi hỗ trợ trên từng nền tảng. Phần thứ tư tổng hợp kết quả kiểm thử và đánh giá mức độ đáp ứng các yêu cầu đã đề ra, qua đó xác định những nội dung đã hoàn thành và các hạn chế cần tiếp tục khắc phục.
 
 <!-- GHI CHÚ BIÊN TẬP, KHÔNG ĐƯA VÀO BẢN IN:
 Đọc các tệp theo thứ tự sau. Đây là chỉ dẫn ghép nội dung, không thay cho mục lục tự động của bản Word.
