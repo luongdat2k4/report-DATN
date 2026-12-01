@@ -390,41 +390,80 @@ Sau bảng là 3 mục bắt buộc:
 
 ### 3.11. CHƯƠNG 3: PHÁT TRIỂN ỨNG DỤNG
 
+**Định hướng trình bày:** tập trung vào những chức năng đã xây dựng trên web và app, cách áp dụng công nghệ, cách tổ chức triển khai các module và kết quả thực tế. Ảnh giao diện là minh chứng cho sản phẩm; giải thích kỹ thuật và đoạn mã chọn lọc làm rõ những xử lý cốt lõi.
+
 **Cấu trúc:**
 
 ```
 CHƯƠNG 3: PHÁT TRIỂN ỨNG DỤNG
   3.1. Môi trường phát triển và công cụ sử dụng
-  3.2. Phát triển chức năng <X>
-  3.3. Phát triển chức năng <Y>
+  3.2. Tổ chức triển khai hệ thống trên web và app
+  3.3. Phát triển module <X>
+  3.4. Phát triển module <Y>
   ...
+  3.n. Kiểm thử và đánh giá kết quả
 ```
 
 **Yêu cầu mục 3.1 — Môi trường phát triển:**
 
-- Nêu: mô hình kiến trúc (client–server, MVVM...), ngôn ngữ, framework, thư viện chính, IDE, công cụ quản lý mã nguồn, môi trường chạy thử.
-- Kèm hình cấu hình thư viện: phía app và phía backend.
-- Ghi rõ phiên bản: Kotlin x.y, Spring Boot x.y, Android SDK API level, Firebase SDK.
-- Không liệt kê công cụ không dùng.
+- Trình bày công nghệ thực tế sử dụng cho web, app, backend, cơ sở dữ liệu và các dịch vụ tích hợp.
+- Nên dùng bảng gồm: `Thành phần | Công nghệ/công cụ | Phiên bản | Vai trò trong hệ thống`.
+- Nêu IDE, công cụ quản lý mã nguồn, môi trường chạy thử trên trình duyệt và thiết bị hoặc trình giả lập của app.
+- Ghi phiên bản theo cấu hình thực tế; giải thích ngắn công nghệ được dùng vào việc gì, không lặp lại phần giới thiệu lý thuyết ở Chương 1.
+- Chỉ bổ sung ảnh cấu hình khi cần chứng minh một thiết lập quan trọng; không bắt buộc chụp danh sách thư viện hoặc màn hình IDE.
+- Không liệt kê công nghệ, công cụ chưa sử dụng.
 
-**Yêu cầu mỗi mục chức năng (3.2 → 3.n) — bắt buộc đủ 6 phần theo thứ tự:**
+**Yêu cầu mục 3.2 — Tổ chức triển khai hệ thống trên web và app:**
+
+- Mô tả cách hiện thực kiến trúc đã thiết kế: tổ chức các module phía web, phía app, các dịch vụ backend và nơi lưu trữ dữ liệu.
+- Làm rõ thành phần dùng chung và thành phần riêng của từng nền tảng; cách web và app kết nối với backend, sử dụng dữ liệu và các dịch vụ tích hợp.
+- Có thể dùng sơ đồ triển khai hoặc sơ đồ liên kết thành phần để giải thích hệ thống thực tế; không lặp lại nguyên sơ đồ phân tích ở Chương 2 nếu không bổ sung thông tin triển khai.
+- Lập bảng phạm vi chức năng với các cột: `Module/nhóm chức năng | Triển khai trên web | Triển khai trên app | Thành phần dùng chung`. Ghi rõ phần hoàn thành, phần chưa triển khai và khác biệt về phạm vi.
+
+**Yêu cầu mỗi mục module (từ 3.3 đến trước mục kiểm thử và đánh giá):**
+
+Tổ chức theo nhóm nghiệp vụ, trình bày web và app trong cùng một module để dễ đối chiếu và tránh lặp lại. Một module có thể bao gồm nhiều chức năng liên quan của Chương 2 nhưng phải nêu rõ các chức năng được bao phủ. Module chỉ có trên một nền tảng cần ghi rõ phạm vi, không ép hai nền tảng có chức năng giống nhau.
 
 | # | Phần | Yêu cầu |
 |---|---|---|
-| 1 | Mục đích | 1 đoạn 2–4 câu: chức năng giải quyết việc gì, ai dùng |
-| 2 | Công nghệ & kiến trúc áp dụng | Liệt kê thành phần tham gia (Activity/Fragment, ViewModel, Repository, Controller, Service, Repository, Firestore) |
-| 3 | Quy trình hoạt động | Mô tả luồng client → API → service → CSDL → phản hồi; nêu endpoint, phương thức HTTP |
-| 4 | Giao diện | 1–2 Hình + đoạn mô tả thao tác trên màn hình |
-| 5 | Mã nguồn chính | 2–5 Đoạn code, mỗi đoạn có câu dẫn + câu giải thích sau |
-| 6 | Kết quả & đánh giá | Chức năng chạy được gì, kiểm thử trường hợp nào, hạn chế còn lại |
+| 1 | Chức năng đã phát triển | Nêu mục đích, đối tượng sử dụng, các thao tác đã hỗ trợ và phạm vi trên từng nền tảng |
+| 2 | Công nghệ và cách triển khai | Giải thích công nghệ được áp dụng vào việc gì, trách nhiệm của các thành phần và luồng xử lý từ giao diện đến backend, cơ sở dữ liệu hoặc dịch vụ tích hợp |
+| 3 | Giao diện và thao tác trên web/app | Ảnh chụp thật kèm mô tả luồng sử dụng, trạng thái tiêu biểu và khác biệt về giao diện, tương tác giữa hai nền tảng |
+| 4 | Xử lý kỹ thuật trọng tâm (khi có) | Phân tích hàm hoặc thuật toán cốt lõi: nằm ở đâu, giải quyết vấn đề gì, hoạt động ra sao và vì sao chọn cách xử lý đó; trích code ngắn khi cần |
+| 5 | Kết quả và hạn chế | Nêu chức năng đã hoạt động được gì trên từng nền tảng, trường hợp đã kiểm thử, kết quả thực tế và giới hạn còn lại |
 
-**Yêu cầu chi tiết:**
+**Yêu cầu về giao diện và hình minh họa:**
 
-- Mỗi chức năng phải chỉ rõ **file/class thực tế** xử lý (ví dụ `TripController`, `PlanRepository`) để người đọc đối chiếu được với mã nguồn.
-- Code phía client và phía server nên đặt cạnh nhau theo đúng luồng xử lý, không nhóm theo ngôn ngữ.
 - Mọi hình giao diện phải là **ảnh chụp thật từ ứng dụng đang chạy**, không dùng mockup.
-- Không dán code trùng lặp với code đã trình bày ở mục trước.
-- Không mô tả lại lý thuyết công nghệ (đã có ở Chương 1).
+- Module có giao diện trên cả web và app cần có ảnh đại diện của từng nền tảng, ghi rõ nền tảng trong chú thích hình.
+- Chọn ảnh thể hiện chức năng hoặc trạng thái có ý nghĩa: thao tác chính, kết quả thành công, lỗi tiêu biểu hoặc khác biệt giữa hai nền tảng. Không cần chụp mọi màn hình.
+- Mỗi hình phải có câu dẫn tham chiếu trước khi xuất hiện, tiêu đề bên dưới và phần mô tả giúp người đọc hiểu thao tác, dữ liệu hoặc kết quả hiển thị.
+- Có thể ghép ảnh web/app hoặc các bước cùng một luồng thành hình con (a), (b) nếu vẫn đọc rõ; tuân thủ quy định hình ở mục 2.1.
+
+**Yêu cầu về xử lý kỹ thuật và mã nguồn chọn lọc:**
+
+- Không bắt buộc mọi module có code, không quy định số đoạn code tối thiểu cho mỗi chức năng.
+- Ưu tiên phân tích thuật toán chính, xử lý đồng thời, đồng bộ dữ liệu, quản lý phiên, phân quyền hoặc cơ chế xử lý lỗi có ý nghĩa đối với bài toán thực tế.
+- Với hàm cốt lõi được phân tích, nêu đúng tên hàm, thành phần/file/class chứa hàm và nền tảng hoặc dịch vụ sử dụng. Nếu backend dùng chung cho web và app thì giải thích một lần và chỉ rõ phạm vi dùng chung.
+- Trình bày theo mạch: **vấn đề cần giải quyết → giải pháp và cách hoạt động → lý do lựa chọn → minh chứng và kết quả → giới hạn của giải pháp**.
+- Chỉ trích code khi nội dung của đoạn mã giúp làm rõ giải pháp; ưu tiên khoảng 10–25 dòng, tuân thủ quy định ở mục 2.4. Mỗi đoạn có câu dẫn, tiêu đề và phần giải thích sau, tránh diễn giải từng dòng.
+- Code gọi API, Controller chuyển tiếp yêu cầu, CRUD và xử lý biểu mẫu thông thường có thể mô tả bằng lời. Endpoint và phương thức HTTP chỉ cần nêu khi giúp hiểu luồng tích hợp; không liệt kê toàn bộ API.
+- Không dán nguyên file hoặc lặp lại code đã giải thích. Mã nguồn dài, danh sách API và chi tiết cần tra cứu có thể đưa vào phụ lục hoặc dẫn đến kho mã nguồn.
+- Ví dụ với đăng ký tài khoản: dùng ảnh web/app để minh họa biểu mẫu và phản hồi; phân tích xử lý trùng định danh hoặc bù trừ khi ghi dữ liệu thất bại nếu hệ thống thực tế có triển khai các cơ chế này.
+
+**Yêu cầu mục cuối — Kiểm thử và đánh giá kết quả:**
+
+- Nêu môi trường, phạm vi và cách kiểm thử thực tế trên web, app và các luồng dùng chung qua backend.
+- Tổng hợp bằng bảng: `Module/chức năng | Nền tảng | Kịch bản kiểm thử | Kết quả mong đợi | Kết quả thực tế | Đánh giá`.
+- Bao gồm luồng thành công, dữ liệu không hợp lệ và các trường hợp lỗi quan trọng phù hợp với từng module; kiểm tra tính nhất quán giữa web và app đối với dữ liệu dùng chung.
+- Chỉ ghi đã kiểm thử hoặc đạt yêu cầu khi có bằng chứng thực tế; không tự suy ra kết quả từ việc đọc code. Các phép đo hiệu năng phải nêu điều kiện đo.
+- Đối chiếu kết quả với mục tiêu và chức năng ở Chương 2, chỉ rõ phần hoàn thành, phần chưa hoàn thành và hạn chế. Kịch bản kiểm thử chi tiết có thể đưa vào phụ lục để tránh lặp lại nội dung từng module.
+
+**Yêu cầu chung Chương 3:**
+
+- Có đoạn dẫn chương và kết chương; nội dung bám sát sản phẩm đã triển khai.
+- Không lặp lại lý thuyết công nghệ ở Chương 1 hoặc đặc tả use case ở Chương 2. Tập trung giải thích cách áp dụng thiết kế vào hệ thống thực tế.
+- Mọi chức năng ở Chương 2 phải đối chiếu được với module tương ứng hoặc được ghi rõ chưa triển khai.
 - Độ dài gợi ý: 25–35 trang.
 
 ### 3.12. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
