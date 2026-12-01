@@ -1,141 +1,66 @@
-### 3.7. Phát triển chức năng tạo và chạy kịch bản mô phỏng thời tiết
+## 3.8. Phát triển module tạo và chạy kịch bản mô phỏng
 
-#### 1. Mục đích
+### 3.8.1. Chức năng đã phát triển
 
-Chức năng mô phỏng cho phép nhà nghiên cứu thay đổi sáu tham số khí tượng trong một phạm vi và khoảng thời gian xác định, sau đó chạy mô hình học sâu để quan sát hệ quả. Chức năng phục vụ nhà nghiên cứu và quản trị viên, giúp kiểm chứng giả thuyết về ảnh hưởng của thay đổi nhiệt độ, độ ẩm, mưa, gió, khí áp và mây mà không cần chạy lại mô hình số trị đầy đủ.
+Module bao phủ mục 2.6, phục vụ tài khoản nghiên cứu và quản trị khảo sát ảnh hưởng của các thay đổi giả định lên chuỗi thời tiết. Web có trình tạo/sửa kịch bản theo tỉnh, vùng khí hậu hoặc vùng tự vẽ; chọn thời gian, tham số điều chỉnh và mô hình; lưu kịch bản, chạy và theo dõi phiên. Kịch bản lưu cấu hình có thể dùng lại, còn mỗi lần chạy tạo một phiên có trạng thái và kết quả riêng.
 
-#### 2. Công nghệ và kiến trúc áp dụng
+App chưa có trình biên tập kịch bản và danh sách phiên chuyên dụng. Người có quyền có thể nhận đề xuất và xác nhận mô phỏng qua chatbot, nhưng luồng này không cung cấp toàn bộ thao tác vẽ vùng, quản lý phiên và phân tích như web. Phần xử lý mô phỏng tại backend được dùng chung cho cả yêu cầu từ web lẫn chatbot.
 
-Trang `SimulationPage` có hai thẻ "Kịch bản mới" và "Phiên đã lưu"; thẻ thứ nhất dùng `ScenarioEditor`, bên trong gồm `AreaField`, `ScenarioMap`, `ParamSlider`, `ParamChips`, `BaselinePreview`, `AvailabilityBanner` và `RunProgress`. Bản đồ vẽ vùng dùng `DrawLayer` trên nền Leaflet, các tham số lấy từ `useSimulationMeta`. Phía máy chủ, `SimulationController` cung cấp danh mục tham số, giới hạn, vùng khí hậu và số liệu nền; `ScenarioController` lưu và chạy kịch bản; `ScenarioServiceImpl` kiểm tra và phân giải vùng; `SimulationRunServiceImpl` kiểm tra điều kiện sẵn sàng rồi tạo phiên; `SimulationExecutionServiceImpl` chạy nền, dựng đường nền và gọi `AiEngineClient`. Kết quả ghi vào `simulation_sessions` và `simulation_results`.
+### 3.8.2. Chuẩn hóa kịch bản và chọn dữ liệu nền
 
-#### 3. Quy trình hoạt động
+Khi người dùng tạo kịch bản, hệ thống kiểm tra phạm vi, thời gian và giá trị điều chỉnh. Một tỉnh được chọn trực tiếp theo danh mục; vùng khí hậu được quy về các tỉnh thành phần; vùng tự vẽ được kiểm tra hình học và tìm các tỉnh giao cắt. Tham số chung và tham số riêng của từng vùng đều được kiểm tra trước khi lưu.
 
-Giao diện lần lượt gọi `GET /api/v1/simulation/params`, `/limits`, `/zones` để dựng biểu mẫu, sau đó gọi `GET /api/v1/simulation/baseline` khi người dùng muốn xem trước số liệu nền. Khi lưu, giao diện gửi `POST /api/v1/simulation/scenarios` với tên, mô tả, vùng tác động, khoảng thời gian và bộ tham số; dịch vụ kiểm tra từng tham số theo khoảng và bước nhảy, kiểm tra thời lượng, phân giải vùng theo ba kiểu, với vùng tự vẽ thì chuẩn hóa đa giác và tìm các tỉnh giao cắt bằng truy vấn hình học. Khi chạy, giao diện gọi `POST /api/v1/simulation/scenarios/{id}/runs`; dịch vụ chọn phiên bản mô hình đang triển khai, kiểm tra máy chủ suy luận đã nạp mô hình chưa, tạo phiên ở trạng thái chờ rồi đưa vào hàng đợi. Tiến trình nền chuyển phiên sang đang chạy, dựng chuỗi giá trị nền cho từng tỉnh, gửi yêu cầu `POST /v1/simulate` tới máy chủ suy luận kèm tham số chung và tham số riêng của từng vùng, ghi kết quả và cập nhật tiến độ. Giao diện hỏi lại trạng thái phiên theo chu kỳ cho tới khi phiên hoàn tất hoặc thất bại.
+Việc vẽ một đa giác nhỏ không có nghĩa mô hình đã được chạy chính xác riêng cho diện tích đó. Trong triển khai hiện tại, đa giác được quy về các tỉnh giao cắt và các tham số vùng được gửi theo mã tỉnh. Giao diện bản đồ hỗ trợ chọn phạm vi, còn mức phân giải suy luận phụ thuộc dữ liệu và mô hình.
 
-#### 4. Giao diện
+Chuỗi nền được dựng theo từng vùng và giờ để làm dữ liệu tham chiếu. Hệ thống ưu tiên dự báo giờ đã lưu, bổ sung từ kho dự báo lưu trữ rồi dùng dữ liệu lịch sử cho các mốc còn thiếu. Mỗi điểm giữ thông tin nguồn; mốc không tìm thấy dữ liệu được để trống. Chuỗi nền không thay thế yêu cầu có mô hình AI đã triển khai.
 
-![Giao diện tạo kịch bản mô phỏng](hinh-anh/hinh-26-tao-kich-ban-mo-phong.png)
+### 3.8.3. Luồng chạy nền và quản lý trạng thái
 
-**Hình 44: Giao diện tạo kịch bản mô phỏng**
+Trước khi nhận phiên chạy, hệ thống kiểm tra quyền truy cập kịch bản, mô hình được chọn và khả năng phục vụ của máy chủ suy luận. Nếu thiếu mô hình, chưa nạp được mô hình hoặc không kết nối được máy chủ, người dùng nhận lý do chưa thể chạy. Trạng thái máy chủ có thể được kiểm tra lại trước khi từ chối để hạn chế ảnh hưởng của thông tin đệm đã cũ.
 
-![Giao diện theo dõi tiến độ chạy mô phỏng](hinh-anh/hinh-27-tien-do-chay-mo-phong.png)
+Mỗi phiên lưu lại kịch bản, phiên bản mô hình, thời gian, phạm vi và tham số tại thời điểm chạy. Phiên lần lượt chuyển từ chờ xử lý sang đang chạy rồi hoàn thành hoặc thất bại. Tác vụ thực hiện ở nền để người dùng theo dõi tiến trình mà không phải giữ một yêu cầu kết nối kéo dài. Nếu hàng đợi đầy, hệ thống thông báo chưa tiếp nhận và không giữ một phiên chờ không được xử lý.
 
-**Hình 45: Giao diện theo dõi tiến độ chạy mô phỏng**
+Hình 45 thể hiện nơi người dùng thiết lập phạm vi và tham số.
 
-Thẻ kịch bản mới chia thành hai cột: cột trái là biểu mẫu, cột phải là bản đồ xem trước. Biểu mẫu gồm tên và mô tả kịch bản, khối chọn vùng với ba lựa chọn tỉnh, vùng khí hậu và vẽ tay; khi chọn vẽ tay, bản đồ chuyển sang chế độ thêm đỉnh, hiển thị số đỉnh đã đặt và nút đóng vùng. Bên dưới là thời điểm bắt đầu, số giờ mô phỏng và danh sách sáu thanh trượt tham số, mỗi thanh có nhãn, đơn vị, giá trị mặc định và nút đặt lại. Khối xem trước số liệu nền hiển thị nhiệt độ và lượng mưa của các tỉnh bị ảnh hưởng theo giờ. Nút lưu và nút chạy nằm ở cuối biểu mẫu; nút chạy bị khóa kèm biểu ngữ khi chưa có mô hình được triển khai hoặc máy chủ suy luận không phản hồi. Sau khi chạy, thanh tiến độ hiển thị trạng thái, phần trăm hoàn thành và nút mở kết quả khi xong.
+> [CẦN CHỤP HÌNH 45: Web, trình tạo kịch bản; hiển thị loại vùng, bản đồ/phạm vi, thời gian và các tham số thực tế được chọn. Dùng số liệu điều chỉnh hợp lệ theo cấu hình ứng dụng.]
 
-#### 5. Mã nguồn chính
+*Hình 45: Giao diện tạo kịch bản mô phỏng thời tiết trên web*
 
-Lớp `simulationApi` gom các lời gọi mô phỏng; phần chạy kịch bản trả về ngay một phiên ở trạng thái chờ thay vì chờ kết quả, phù hợp với xử lý nền.
+Hình 46 thể hiện phản hồi về khả năng chạy hoặc tiến trình phiên.
 
-```javascript
-createScenario: (payload) => axiosClient.post(`${SIM}/scenarios`, payload).then(unwrap),
+> [CẦN CHỤP HÌNH 46: Web, trạng thái phiên đang chạy/hoàn thành nếu có mô hình thật đã nạp; nếu chưa đủ điều kiện, chụp thông báo không có mô hình hoặc engine chưa sẵn sàng và giữ đúng chú thích trạng thái. Không dùng màn hình hoàn thành giả.]
 
-updateScenario: (id, payload) => axiosClient.put(scenarioPath(id), payload).then(unwrap),
+*Hình 46: Giao diện trạng thái xử lý kịch bản mô phỏng trên web*
 
-deleteScenario: (id) => axiosClient.delete(scenarioPath(id)).then(unwrap),
+### 3.8.4. Cơ chế suy luận what-if bằng emulator
 
-runScenario: (id, payload = {}) => axiosClient.post(`${scenarioPath(id)}/runs`, payload).then(unwrap),
-```
+Phần suy luận được tách khỏi dịch vụ nghiệp vụ Java và thực hiện bằng Python để sử dụng trọng số cùng thư viện học máy. Gói mô hình cung cấp cấu trúc mạng, thống kê chuẩn hóa, dữ liệu địa hình/tĩnh và trường khí hậu cần thiết. Cách đóng gói cho phép đăng ký các phiên bản khác nhau mà vẫn giữ cùng quy trình gửi kịch bản và nhận kết quả.
 
-Lớp `ScenarioServiceImpl` dùng chung một hàm `apply` cho cả tạo mới và cập nhật, nhờ đó hai đường dẫn không thể có quy tắc kiểm tra khác nhau.
+Hàm cốt lõi simulate trong bộ suy luận dựng điều kiện ban đầu từ trường khí hậu và chênh lệch của chuỗi nền tại các điểm tỉnh bằng nội suy tối ưu. Các điều chỉnh được trải ra lưới để tạo bản kịch bản, sau đó chạy song song với bản đối chứng. Mô hình tiến theo bước thời gian của gói triển khai, mặc định sáu giờ; đầu ra được lấy về tọa độ tỉnh và nội suy về các mốc giờ cần hiển thị.
 
-```java
-private void apply(SimulationScenario scenario, ScenarioRequest request, Instant now) {
-    Map<String, Double> params = rules.params(request.adjustedParams());
-    SimulationRules.Period period = rules.period(request.period().start(), request.period().hours());
-    ResolvedArea area = resolveArea(request.area());
-    rules.checkRegionCount(area.regionCodes());
+Ý nghĩa phép mô phỏng là lấy tác động tương đối của kịch bản lên dữ liệu nền. Với nhiệt độ, độ ẩm, áp suất và mây, đầu ra kết hợp baseline với hiệu giữa bản nhiễu và bản đối chứng. Với mưa và tốc độ gió, dùng quan hệ tỉ lệ có bảo vệ mẫu số và giới hạn. Mã còn chặn các giá trị ngoài miền vật lý, chẳng hạn phần trăm vượt 100 hoặc lượng mưa âm.
 
-    scenario.setName(request.name().trim());
-    scenario.setDescription(request.description() == null || request.description().isBlank() ? null
-            : request.description().trim());
-    scenario.setAreaType(area.type());
-    scenario.setTargetRegionCode(area.regionCode());
-    scenario.setTargetZoneCode(area.zoneCode());
-    scenario.setCustomAreas(area.customAreas());
-    scenario.setRegionCodes(area.regionCodes());
-    scenario.setPeriod(SimulationScenario.ScenarioPeriod.builder()
-            .start(period.start()).end(period.end()).hours(period.hours()).build());
-    scenario.setAdjustedParams(params);
-    scenario.setUpdatedAt(now);
-}
-```
+Khi không có điều chỉnh, kết quả được giữ trùng chuỗi nền để bảo toàn đối chứng. Hệ thống cũng đã xây dựng quy trình tải và tiền xử lý ERA5, huấn luyện, đánh giá, xuất gói và đăng ký mô hình. Các hướng kiến trúc được hỗ trợ gồm U-Net, biến thể attention, Swin U-Net và ConvLSTM; việc chọn mô hình phục vụ cần dựa vào kết quả thực nghiệm.
 
-Với vùng tự vẽ, dịch vụ chuẩn hóa đa giác, truy vấn các tỉnh có ranh giới giao với đa giác và từ chối kịch bản nếu vùng không phủ lên tỉnh nào.
+### 3.8.5. Bảo vệ kết quả khi phiên thay đổi trong lúc chạy
 
-```java
-for (ScenarioRequest.CustomArea a : requested) {
-    Map<String, Object> polygon;
-    List<String> codes;
-    try {
-        polygon = GeoJsonUtils.normalizePolygon(a.polygon());
-        codes = boundaryRepository.findIntersectingCodes(SimulationStatuses.LEVEL_PROVINCE, polygon);
-    } catch (IllegalArgumentException e) {
-        throw AppException.badRequest(MessageKeys.AREA_POLYGON_INVALID);
-    }
-    if (codes.isEmpty()) {
-        throw AppException.badRequest(MessageKeys.AREA_EMPTY);
-    }
-    Map<String, Double> params = rules.params(a.adjustedParams());
-    areas.add(SimulationScenario.CustomArea.builder()
-            .name(trim(a.name()))
-            .polygon(polygon)
-            .affectedRegionCodes(codes)
-            .adjustedParams(params)
-            .build());
-    all.addAll(codes);
-}
-```
+Trong thời gian chạy nền, phiên có thể đã bị xóa hoặc chuyển trạng thái. Hàm runSession trong dịch vụ thực thi chỉ bắt đầu khi phiên còn chờ, kiểm tra khả năng cập nhật tiến trình và xác nhận lại trước khi kết thúc. Nếu không thể đánh dấu hoàn thành sau khi ghi kết quả, hệ thống dọn các kết quả vừa tạo như Đoạn code 2.
 
-Lớp `SimulationRunServiceImpl` kiểm tra ba điều kiện theo thứ tự: có phiên bản mô hình phù hợp, máy chủ suy luận còn sống, và mô hình đã được nạp. Mỗi điều kiện trả về một lý do riêng để giao diện hiển thị đúng hướng dẫn.
+**Đoạn code 2: Dọn kết quả khi phiên không còn có thể hoàn thành**
 
-```java
-session = sessionRepository.insert(session);
-try {
-    executionService.execute(session.getId());
-} catch (TaskRejectedException e) {
-    log.warn("Hàng đợi mô phỏng đầy, bỏ phiên {}", session.getId());
-    sessionRepository.deleteById(session.getId());
-    throw AppException.serviceUnavailable(MessageKeys.QUEUE_FULL);
-}
-return sessionMapper.toResponse(session, scenario.getName(), null);
-```
-
-Khi hàng đợi đầy, phiên vừa tạo bị xóa thay vì để lại một bản ghi chờ vô hạn; đây là điểm khác biệt so với cách xử lý thông thường là giữ lại để chạy sau, và được chọn vì hàng đợi chỉ có sức chứa hai mươi và tối đa bốn luồng chạy nên khả năng tồn đọng kéo dài là thấp.
-
-Tiến trình nền trong `SimulationExecutionServiceImpl` dựng đường nền trước khi gọi máy chủ suy luận, sau đó ghi kết quả theo từng cặp tỉnh và giờ, và kiểm tra lại trạng thái phiên trước khi đánh dấu hoàn tất.
-
-```java
-Instant start = session.getPeriodStart();
-int hours = session.getForecastHours();
-List<String> codes = session.getRegionCodes();
-
-Map<String, List<BaselinePoint>> baseline = baselineService.loadBaseline(codes, start, hours);
-if (!sessionRepository.updateProgress(sessionId, SimulationStatuses.PROGRESS_BASELINE)) {
-    return;
-}
-
-EngineSimulateResponse response = engine.simulate(buildRequest(session, baseline));
-if (!sessionRepository.updateProgress(sessionId, SimulationStatuses.PROGRESS_ENGINE_DONE)) {
-    return;
-}
-
-List<SimulationResult> results = buildResults(session, baseline, response);
-if (results.isEmpty()) {
-    fail(sessionId, MessageKeys.RUN_EMPTY_RESULT, null);
-    return;
-}
+~~~java
 resultRepository.insert(results);
 if (!sessionRepository.markCompleted(sessionId, Instant.now())) {
     // Phiên bị xóa / đánh dấu lỗi trong lúc chạy: bỏ kết quả mồ côi.
     resultRepository.deleteBySessionIds(List.of(sessionId));
     return;
 }
-```
+~~~
 
-Mỗi lần cập nhật tiến độ đều trả về cờ thành công; nếu phiên đã bị xóa hoặc bị đánh dấu lỗi trong lúc chạy, tiến trình dừng ngay và xóa kết quả vừa ghi để tránh dữ liệu mồ côi.
+Cơ chế này hạn chế việc để lại kết quả không còn gắn với một phiên hợp lệ. Hệ thống còn loại mã vùng ngoài phạm vi, mốc giờ ngoài kỳ và cặp vùng/giờ trùng trước khi lưu. Hiện công việc được thực thi trong tiến trình máy chủ, nên khả năng tự tiếp tục sau khi tiến trình dừng đột ngột còn là giới hạn cần hoàn thiện.
 
-#### 6. Kết quả và đánh giá
+### 3.8.6. Kết quả triển khai và giới hạn
 
-Chức năng mô phỏng đã chạy được với ba kiểu vùng, sáu tham số điều chỉnh, thời lượng tới bảy mươi hai giờ, chạy nền và theo dõi tiến độ. Các trường hợp đã kiểm thử gồm: tham số ngoài khoảng, mã tham số không tồn tại, vùng vẽ ít hơn ba đỉnh, vùng không giao tỉnh nào, thời lượng vượt giới hạn, chưa có mô hình triển khai, máy chủ suy luận ngoại tuyến, hàng đợi đầy và phiên bị xóa khi đang chạy. Hạn chế là mô hình chỉ nhận đầu vào theo tỉnh nên kết quả của vùng vẽ tay vẫn được tổng hợp ở mức tỉnh; ngoài ra thời gian chờ một phiên phụ thuộc số tỉnh và số giờ, chưa có cơ chế chia nhỏ một phiên dài thành nhiều đoạn chạy song song.
+Chức năng đã hỗ trợ tạo và lưu kịch bản trên web, kiểm tra điều kiện chạy, quản lý tiến trình và lưu kết quả theo từng phiên. Người dùng có thể phân biệt phiên đang chờ, đang xử lý, hoàn thành hoặc lỗi, đồng thời biết lý do khi mô hình chưa sẵn sàng. Luồng đề xuất qua chatbot dùng lại phần xử lý mô phỏng này.
+
+Phạm vi hiện tại còn thiếu màn hình mô phỏng riêng trên app và cơ chế phục hồi tác vụ bền vững. Chất lượng mô hình, tốc độ suy luận và kết quả chạy với gói triển khai thực tế cần được xác nhận bằng thực nghiệm ở mục 3.16. Mô phỏng phản ánh phản ứng của mô hình đối với thay đổi giả định, chưa đại diện cho quan hệ nhân quả khí tượng hoặc việc đồng bộ đầy đủ trạng thái khí quyển.

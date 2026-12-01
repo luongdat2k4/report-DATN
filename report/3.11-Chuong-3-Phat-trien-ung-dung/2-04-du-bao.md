@@ -1,110 +1,47 @@
-### 3.5. Phát triển chức năng xem dự báo theo vị trí
+## 3.6. Phát triển module dự báo thời tiết theo vị trí
 
-#### 1. Mục đích
+### 3.6.1. Chức năng đã phát triển
 
-Chức năng dự báo cho phép người dùng xem diễn biến thời tiết tại một địa điểm cụ thể theo giờ, theo ngày và đối chiếu với số liệu của ngày hôm qua. Chức năng phục vụ mọi tác nhân, giúp trả lời câu hỏi thời tiết ở một nơi cụ thể thay vì phải đọc bản đồ toàn quốc, và là nơi áp dụng tùy chọn đơn vị đo của từng người dùng.
+Module bao phủ mục 2.4, cho phép xem dự báo theo giờ, theo ngày, chi tiết chỉ số và đối chiếu hôm qua với hôm nay. Web hỗ trợ tìm và chọn địa điểm; app sử dụng GPS trong luồng chính để xác định khu vực hiện tại. Cả hai nhận dữ liệu từ dịch vụ dự báo dùng chung.
 
-#### 2. Công nghệ và kiến trúc áp dụng
+Dự báo trong module này sử dụng nguồn Open-Meteo. Các biểu đồ, chỉ số cảm nhận và nội dung diễn giải không làm thay đổi bản chất nguồn dự báo; mô hình AI của hệ thống được sử dụng ở module mô phỏng tại mục 3.8.
 
-Trang `ForecastPage` chia thành ba thẻ `hourly`, `daily`, `compare`. Thanh chọn vị trí là `LocationBar`, phần đầu trang là `CurrentHero` hiển thị nhiệt độ hiện tại và biểu tượng thời tiết động, các thẻ nội dung gồm `HourlyTab`, `DailyTab`, `CompareTab` cùng các thành phần phụ như `MetricGroups`, `SunMoonCard`, `MarineCard`, `AirQualityCard`. Dữ liệu lấy qua `forecastApi` với các điểm cuối `/api/v1/forecast/hourly`, `/api/v1/forecast/daily`, `/api/v1/forecast/compare-yesterday` và nhóm `/api/v1/locations/**`. Phía máy chủ, `ForecastController` gọi ba lớp nghiệp vụ `HourlyForecastService`, `DailyForecastService`, `CompareYesterdayService`; dữ liệu đọc từ `hourly_forecasts`, `daily_forecasts`, `observed_weather_history` và bản lưu `forecast_archive`.
+### 3.6.2. Cách áp dụng công nghệ và luồng dữ liệu
 
-#### 3. Quy trình hoạt động
+Trên web, khi người dùng chọn địa điểm, hệ thống tải dữ liệu giờ, ngày và đối chiếu để trình bày thành một trang dự báo. Nếu đổi địa điểm trong lúc đang tải, yêu cầu cũ được hủy hoặc bỏ qua để kết quả không xuất hiện nhầm ở địa điểm mới. Các thẻ giờ, ngày và chỉ số cho phép mở thêm thông tin mà vẫn giữ ngữ cảnh dự báo.
 
-Giao diện xác định vị trí theo một trong ba cách: gọi `GET /api/v1/locations/search` khi người dùng nhập tên, gọi `GET /api/v1/locations/resolve` khi người dùng chia sẻ tọa độ, hoặc chọn trực tiếp trên bản đồ thu nhỏ. Sau khi có mã đơn vị hành chính, giao diện gọi `GET /api/v1/forecast/hourly` với tham số `locationId`, `date` và `hours`; dịch vụ kiểm tra số giờ yêu cầu, tra ranh giới hành chính, bảo đảm dữ liệu dự báo còn mới bằng cách gọi nguồn ngoài khi cần, cắt chuỗi giá trị theo ngày và theo số giờ, rồi trả về kèm cờ cảnh báo khi không có dữ liệu. Chế độ theo ngày gọi `GET /api/v1/forecast/daily` với số ngày là bảy hoặc mười; chế độ đối chiếu gọi `GET /api/v1/forecast/compare-yesterday` để ghép giá trị dự báo đã phát hành với giá trị quan trắc của ngày hôm qua theo cùng mốc giờ.
+Trên app, ứng dụng lấy vị trí GPS, xác định địa điểm tương ứng rồi tải song song dự báo giờ và ngày. Phần đối chiếu được tải sau để không làm chậm việc hiển thị thông tin chính. Nếu dữ liệu đối chiếu gặp lỗi, app vẫn giữ phần dự báo đã tải và chỉ ẩn thẻ đối chiếu.
 
-#### 4. Giao diện
+Máy chủ thực hiện việc lấy mới, lưu và tổng hợp dữ liệu để phục vụ cả hai nền tảng. Dự báo giờ thể hiện diễn biến tại từng mốc, dự báo ngày cung cấp thông tin tổng quan, còn đối chiếu thể hiện thay đổi giữa hôm qua và hôm nay. Cách xử lý dùng chung giúp các giao diện sử dụng cùng nguồn và quy tắc tính toán.
 
-![Giao diện dự báo theo giờ](hinh-anh/hinh-23-du-bao-theo-gio.png)
+### 3.6.3. Giao diện và thao tác
 
-**Hình 41: Giao diện dự báo theo giờ**
+Trang web trình bày tổng quan, chuỗi giờ, danh sách ngày và các thẻ chỉ số. Người dùng chọn thẻ giờ hoặc ngày để mở chi tiết, đọc giá trị và đơn vị tương ứng. Thời điểm cập nhật, địa điểm và trạng thái thiếu dữ liệu là ngữ cảnh cần đi cùng con số.
 
-![Giao diện đối chiếu dự báo với hôm qua](hinh-anh/hinh-24-doi-chieu-hom-qua.png)
+Hình 41 minh họa cấu trúc trang dự báo web.
 
-**Hình 42: Giao diện đối chiếu dự báo với hôm qua**
+> [CẦN CHỤP HÌNH 41: Web, trang dự báo của một địa điểm; giữ tên địa điểm, phần tổng quan, chuỗi giờ và một phần danh sách ngày. Nếu quá dài, cắt thành hai hình con cùng trang.]
 
-Trang dự báo mở đầu bằng thanh chọn vị trí gồm tên địa điểm đang xem, nút mở danh sách địa điểm gần đây và nút định vị. Bên dưới là khối thông tin hiện tại với nhiệt độ lớn, mô tả trạng thái, cảm nhận thực tế, tầm nhìn, độ ẩm, gió và chỉ số tia cực tím. Ba thẻ chuyển đổi nằm dưới khối này: thẻ theo giờ hiển thị dải các giờ dạng cuộn ngang và biểu đồ nhiệt độ kèm lượng mưa; thẻ theo ngày hiển thị danh sách bảy hoặc mười ngày, mỗi dòng có nhiệt độ cao nhất, thấp nhất và xác suất mưa; thẻ đối chiếu hiển thị hai đường giá trị của hôm qua và hôm nay trên cùng một biểu đồ, kèm bảng chênh lệch. Các thẻ phụ bên dưới hiển thị mặt trời, mặt trăng, chất lượng không khí, hải văn và gợi ý nông nghiệp khi vị trí có dữ liệu tương ứng.
+*Hình 41: Giao diện dự báo theo giờ và theo ngày trên web*
 
-#### 5. Mã nguồn chính
+App bố trí dữ liệu thành các khối cuộn dọc, có màn hình chi tiết giờ và ngày. Hình 42 dành cho cách thể hiện trên thiết bị di động.
 
-Lớp `forecastApi` khai báo ba lời gọi dự báo với thời gian chờ dài hơn mặc định, vì lần đầu mở một vị trí có thể phải chờ máy chủ gọi nguồn ngoài.
+> [CẦN CHỤP HÌNH 42: App; ghép (a) màn hình dự báo chính sau khi cấp quyền vị trí và (b) chi tiết một giờ hoặc một ngày. Chọn cùng địa điểm, thời điểm với ảnh web nếu có thể.]
 
-```javascript
-getHourly(locationId, { date, hours } = {}, { signal } = {}) {
-  return axiosClient
-    .get('/forecast/hourly', { params: { locationId, date, hours }, signal, timeout: 25000 })
-    .then(unwrap);
-},
+*Hình 42: Giao diện dự báo và thông tin chi tiết trên app*
 
-getDaily(locationId, days = 7, { signal } = {}) {
-  return axiosClient
-    .get('/forecast/daily', { params: { locationId, days }, signal, timeout: 25000 })
-    .then(unwrap);
-},
+### 3.6.4. Làm mới dữ liệu, dự phòng dữ liệu cũ và đối chiếu thời gian
 
-getCompare(locationId, { signal } = {}) {
-  return axiosClient
-    .get('/forecast/compare-yesterday', { params: { locationId }, signal, timeout: 25000 })
-    .then(unwrap);
-},
-```
+Để hạn chế gọi nguồn ngoài lặp lại khi nhiều người cùng xem một địa điểm, hệ thống áp dụng khoảng làm mới riêng cho dữ liệu tỉnh và dữ liệu xã. Dữ liệu tỉnh được dùng trong nhiều chức năng chung, còn dữ liệu xã có thể được bổ sung khi người dùng tra cứu. Cách này giúp cân đối độ mới dữ liệu với hạn mức của dịch vụ cung cấp.
 
-Bộ điều khiển `ForecastController` giữ ba điểm cuối tách biệt thay vì gộp vào một điểm cuối có tham số chế độ, nhờ đó mỗi chế độ có kiểu phản hồi riêng và việc kiểm tra tham số không phải rẽ nhánh theo giá trị chuỗi.
+Khi nguồn ngoài tạm lỗi, hệ thống có thể tiếp tục trả dữ liệu đã lưu và đánh dấu dữ liệu cũ. Nếu địa điểm thiếu tọa độ tâm, hệ thống bỏ qua việc lấy mới thay vì sử dụng tọa độ giả; nếu hoàn toàn không có dữ liệu thì trả trạng thái rỗng. Người dùng vì vậy có thể phân biệt dữ liệu còn dùng để tham khảo với trường hợp chưa có thông tin.
 
-```java
-@GetMapping("/hourly")
-public ApiResponse<HourlyForecastResponse> hourly(@RequestParam String locationId,
-                                                  @RequestParam(required = false) String date,
-                                                  @RequestParam(required = false) Integer hours) {
-    return ApiResponse.ok(hourlyForecastService.hourly(locationId, date, hours));
-}
+Phần đối chiếu sử dụng dữ liệu lịch sử hôm qua và dự báo hôm nay theo ngày địa phương. Hệ thống tính chênh lệch từng chỉ số và phân loại tăng, giảm hoặc ít thay đổi theo ngưỡng tương ứng. Khi thiếu dữ liệu ở xã, phần đối chiếu có thể sử dụng dữ liệu tỉnh cha; riêng áp suất chỉ được so sánh khi hai bên cùng biểu diễn áp suất mực biển.
 
-@GetMapping("/daily")
-public ApiResponse<DailyForecastResponse> daily(@RequestParam String locationId,
-                                                @RequestParam(required = false) Integer days) {
-    return ApiResponse.ok(dailyForecastService.daily(locationId, days));
-}
+Đối chiếu này không phải phép chấm điểm sai số dự báo của cùng một ngày, vì hai vế thuộc hai ngày khác nhau. Bộ đệm so sánh dùng khóa địa điểm/ngày; giá trị chỉ được ghi khi dựng mới, tránh kéo dài thời gian sống của một ảnh chụp cũ qua mỗi lần đọc.
 
-@GetMapping("/compare-yesterday")
-public ApiResponse<CompareYesterdayResponse> compare(@RequestParam String locationId) {
-    return ApiResponse.ok(compareYesterdayService.compare(locationId));
-}
-```
+### 3.6.5. Kết quả triển khai và giới hạn
 
-Lớp `HourlyForecastServiceImpl` kiểm tra giới hạn số giờ, xác định ngày đang xét theo múi giờ Việt Nam, rồi cắt chuỗi giá trị theo hai trường hợp: hôm nay thì lấy từ giờ hiện tại trở đi, ngày khác thì lấy trọn cửa sổ của ngày đó.
+Chức năng dự báo đã cung cấp tổng quan thời tiết, chuỗi giờ, danh sách ngày và các màn hình chi tiết trên web và app. Web hỗ trợ chủ động chọn địa điểm; app ưu tiên dự báo tại vị trí hiện tại. Phần đối chiếu giúp người dùng nhận biết thay đổi giữa hai ngày, còn cơ chế sử dụng dữ liệu đã lưu hỗ trợ duy trì thông tin khi nguồn cập nhật gián đoạn.
 
-```java
-int maxHours = props.getForecast().getMaxHours();
-int requested = hours == null ? props.getForecast().getDefaultHours() : hours;
-if (requested < 1 || requested > maxHours) {
-    throw AppException.badRequest("forecast.hours.invalid", maxHours);
-}
-AdministrativeBoundary boundary = boundaryRepository.findDetailById(locationId)
-        .orElseThrow(() -> AppException.notFound("forecast.location.notFound", locationId));
-ZoneId zone = TimeUtils.zone(props.getForecast().getTimezone());
-boolean upstreamFailed = ensureFresh(locationId, boundary.getCentroid());
-HourlyForecastSnapshot snapshot = snapshots.hourly(locationId);
-
-Instant now = Instant.now();
-Instant currentHour = now.truncatedTo(ChronoUnit.HOURS);
-LocalDate today = TimeUtils.date(now, zone);
-
-LocalDate requestedDate = parseDate(date);
-List<HourlyForecastSnapshot.Entry> selected;
-if (requestedDate == null || requestedDate.equals(today)) {
-    selected = snapshot.items().stream()
-            .filter(e -> e.time() != null && !e.time().isBefore(currentHour))
-            .limit(requested)
-            .toList();
-} else {
-    selected = windowOfDay(snapshot, requestedDate, zone);
-    if (selected.isEmpty()) {
-        validateWithinRange(snapshot, requestedDate, zone);
-    }
-}
-```
-
-Việc gọi `ensureFresh` trước khi đọc ảnh chụp cho phép máy chủ chủ động làm mới dữ liệu của vị trí khi bản lưu đã cũ, nhưng vẫn trả về dữ liệu cũ kèm cờ cảnh báo nếu nguồn ngoài lỗi, thay vì từ chối toàn bộ yêu cầu.
-
-#### 6. Kết quả và đánh giá
-
-Chức năng dự báo đã chạy được với ba chế độ, tìm kiếm địa danh, định vị theo tọa độ, danh sách vị trí gần đây và áp dụng đơn vị đo theo tùy chọn. Các trường hợp đã kiểm thử gồm: xem giờ của hôm nay, xem giờ của ngày mai, yêu cầu vượt quá số giờ cho phép, vị trí không tồn tại, nguồn ngoài không phản hồi, ngày chưa có dữ liệu và đối chiếu khi thiếu số liệu quan trắc. Hạn chế là dữ liệu dự báo phụ thuộc dịch vụ khí tượng bên ngoài; khi dịch vụ này gián đoạn kéo dài, người dùng chỉ thấy bản lưu gần nhất kèm cảnh báo, và chế độ đối chiếu không thể hiển thị đủ hai mươi bốn giờ nếu trạm quan trắc thiếu bản ghi.
+Luồng dự báo chính trên app hiện phụ thuộc quyền GPS và kết quả định vị, chưa có bộ chọn địa điểm đầy đủ tương đương web. Số ngày có thể hiển thị còn phụ thuộc dữ liệu nguồn trả về. Việc thể hiện nhãn dữ liệu cũ cũng cần được kiểm tra xuyên suốt từ phản hồi máy chủ đến giao diện để người dùng nhận biết đúng độ mới.

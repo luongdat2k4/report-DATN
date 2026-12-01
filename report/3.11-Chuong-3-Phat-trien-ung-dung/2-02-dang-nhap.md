@@ -1,134 +1,47 @@
-### 3.3. Phát triển chức năng đăng nhập và cấp lại phiên
+## 3.4. Phát triển module đăng nhập và quản lý phiên
 
-#### 1. Mục đích
+### 3.4.1. Chức năng đã phát triển
 
-Chức năng đăng nhập xác thực danh tính và cấp cặp mã thông báo cho người dùng, đồng thời duy trì phiên làm việc khi mã truy cập hết hạn mà không buộc người dùng nhập lại mật khẩu. Chức năng phục vụ cả bốn nhóm tác nhân, trong đó khách chỉ dùng để chuyển sang trạng thái đã đăng nhập, còn ba vai trò còn lại dùng để mở các chức năng theo quyền.
+Module bao phủ mục 2.2, gồm đăng nhập bằng email hoặc số điện thoại và mật khẩu, ghi nhớ phiên, đăng xuất và làm mới token. Web còn có luồng đăng nhập liên kết qua trang nhà cung cấp và trang callback; app có luồng Google native gửi ID token về backend. Cấu hình nhà cung cấp quyết định phương thức nào thực sự khả dụng khi vận hành.
 
-#### 2. Công nghệ và kiến trúc áp dụng
+Access token dùng để gọi API, còn refresh token dùng để cấp phiên mới khi access token không còn hợp lệ. Quyền truy cập không được quyết định chỉ bởi trang đang hiển thị: backend tiếp tục kiểm tra vai trò, chủ sở hữu và trạng thái tài khoản tùy nghiệp vụ.
 
-Trang đăng nhập dùng `LoginPage` với hai thẻ `TabView`: thẻ mật khẩu dùng `PasswordLoginForm`, thẻ mã xác thực dùng `PhoneOtpForm`; phía trên hai thẻ là `SocialLoginButtons` và `AuthDivider`. Trạng thái đăng nhập được giữ trong `AuthContext`, mã thông báo lưu qua `tokenStorage`, mọi lời gọi API đi qua `axiosClient`. Phía máy chủ, `AuthController` tiếp nhận yêu cầu, `AuthServiceImpl` kiểm tra thông tin, `TokenServiceImpl` cấp và làm mới mã thông báo, `RefreshTokenRepository` lưu bản băm của mã làm mới, `AuditLogServiceImpl` ghi nhật ký cho cả lần thành công và thất bại.
+### 3.4.2. Luồng xác thực dùng chung và khác biệt nền tảng
 
-#### 3. Quy trình hoạt động
+Khi người dùng gửi thông tin đăng nhập, hệ thống chuẩn hóa email hoặc số điện thoại, tìm tài khoản và đối chiếu mật khẩu đã băm. Thông báo tài khoản bị khóa chỉ được trả sau khi mật khẩu đúng, hạn chế việc dò trạng thái tài khoản. Đăng nhập hợp lệ sẽ cập nhật thời điểm truy cập gần nhất, cấp phiên và ghi nhận hoạt động; trường hợp thất bại cũng được ghi nhận để tra cứu.
 
-Giao diện gọi `GET /api/v1/auth/providers` để biết nhà cung cấp đăng nhập bên thứ ba nào đang bật, sau đó gửi `POST /api/v1/auth/login` với định danh và mật khẩu. Dịch vụ phân biệt định danh là thư điện tử hay số điện thoại, tra tài khoản, so khớp mật khẩu đã băm, kiểm tra trạng thái tài khoản, cập nhật thời điểm đăng nhập gần nhất, cấp mã truy cập và mã làm mới, rồi ghi nhật ký. Khi mã truy cập hết hạn, bộ chặn phản hồi của `axiosClient` tự gửi `POST /api/v1/auth/refresh`; dịch vụ băm mã làm mới, chuyển trạng thái thu hồi theo cơ chế quay vòng, cấp cặp mã mới và trả về. Nếu mã làm mới đã bị dùng lại ngoài thời gian ân hạn, hệ thống thu hồi toàn bộ phiên của người dùng và yêu cầu đăng nhập lại. Hai phương thức còn lại là mã xác thực qua `POST /api/v1/auth/otp/send` và `POST /api/v1/auth/otp/verify`, cùng đăng nhập bên thứ ba qua đường dẫn chuyển hướng `/api/v1/auth/oauth2/authorization/{provider}`.
+Với đăng nhập liên kết trên web, người dùng được chuyển sang nhà cung cấp để xác thực rồi quay về ứng dụng. Trên app, người dùng chọn tài khoản Google và ứng dụng gửi ID token đến backend để kiểm tra, liên kết tài khoản và cấp phiên WeatherTwin AI. Cách tích hợp khác nhau giữa hai nền tảng nhưng đều kết thúc bằng phiên của hệ thống.
 
-#### 4. Giao diện
+Trên app, bật ghi nhớ đăng nhập sẽ lưu phiên trên thiết bị; nếu tắt, phiên chỉ được giữ trong bộ nhớ khi ứng dụng đang hoạt động. Khi đổi tài khoản hoặc nhận token mới, ứng dụng cập nhật lại thông tin vai trò và bộ tùy chọn tương ứng. Phần lưu phiên hiện sử dụng bộ lưu trữ tùy chọn cục bộ, chưa có kho bí mật được mã hóa riêng.
 
-![Giao diện đăng nhập bằng mật khẩu](hinh-anh/hinh-19-dang-nhap-mat-khau.png)
+### 3.4.3. Giao diện đăng nhập và xử lý lỗi
 
-**Hình 37: Giao diện đăng nhập bằng mật khẩu**
+Trên web, người dùng nhập email hoặc số điện thoại, mật khẩu, chọn ghi nhớ hoặc chuyển sang đăng nhập liên kết. App có thao tác tương tự cho mật khẩu và nút Google. Lỗi dữ liệu, tài khoản hoặc kết nối được hiển thị tại biểu mẫu; nếu người dùng hủy chọn tài khoản Google, ứng dụng dừng luồng đăng nhập và giữ màn hình hiện tại.
 
-![Giao diện đăng nhập bằng mã xác thực](hinh-anh/hinh-20-dang-nhap-ma-xac-thuc.png)
+Hình 37 dành cho giao diện web và phản hồi đăng nhập không thành công.
 
-**Hình 38: Giao diện đăng nhập bằng mã xác thực**
+> [CẦN CHỤP HÌNH 37: Web, biểu mẫu đăng nhập và một lỗi sai thông tin xác thực; có thể ghép hai trạng thái cùng luồng. Dùng tài khoản thử nghiệm.]
 
-Màn hình đăng nhập gồm tiêu đề, dòng liên kết sang trang đăng ký, hai nút đăng nhập bằng Google và Microsoft, đường phân cách có chữ "hoặc đăng nhập bằng", và hai thẻ chuyển đổi giữa mật khẩu và mã xác thực. Thẻ mật khẩu có trường định danh nhận cả thư điện tử và số điện thoại, trường mật khẩu có nút hiện hoặc ẩn nội dung, liên kết quên mật khẩu và nút đăng nhập. Thẻ mã xác thực gồm trường số điện thoại, nút gửi mã, ô nhập sáu chữ số và nút xác nhận; sau khi gửi mã, nút gửi chuyển sang trạng thái đếm ngược để tránh gửi lặp. Khi đăng nhập thành công, giao diện hiển thị thông báo chào mừng kèm tên người dùng và chuyển tới trang trước đó nếu có, hoặc về trang bản đồ nếu không.
+*Hình 37: Giao diện đăng nhập và phản hồi lỗi xác thực trên web*
 
-#### 5. Mã nguồn chính
+Hình 38 thể hiện lựa chọn đăng nhập trên app.
 
-Hàm gửi biểu mẫu trong `PasswordLoginForm` cho thấy giao diện chỉ chuyển sang trạng thái đang tải sau khi dữ liệu hợp lệ và hiển thị lỗi từ máy chủ qua thông báo dùng chung.
+> [CẦN CHỤP HÌNH 38: App, màn hình đăng nhập có nút Google và lựa chọn ghi nhớ. Nếu có minh chứng Google thành công, chụp màn hình app sau callback; che thông tin định danh.]
 
-```javascript
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  const v = validateLogin(form);
-  setErrors(v);
-  if (Object.keys(v).length) return;
+*Hình 38: Giao diện đăng nhập bằng mật khẩu và Google trên app*
 
-  setLoading(true);
-  try {
-    const user = await login(form.identifier.trim(), form.password);
-    toast.success(t('passwordLogin.welcomeBack', { name: user.fullName }));
-    onSuccess?.(user);
-  } catch (err) {
-    toast.error(getErrorMessage(err));
-  } finally {
-    setLoading(false);
-  }
-};
-```
+### 3.4.4. Xoay vòng refresh token và phối hợp yêu cầu đồng thời
 
-Đoạn mã tiếp theo nằm trong `axiosClient`, xử lý trường hợp mã truy cập hết hạn. Bộ chặn chỉ thử làm mới một lần cho mỗi yêu cầu, gộp nhiều yêu cầu đồng thời vào một lời gọi làm mới duy nhất và phân biệt lỗi hết hạn với lỗi không đủ quyền.
+Hệ thống sinh refresh token ngẫu nhiên và chỉ lưu giá trị băm SHA-256 cùng thời hạn trong cơ sở dữ liệu. Khi làm mới, token được tiêu thụ bằng cập nhật nguyên tử trên một bản ghi trước khi cấp cặp token mới. Nhờ đó, trạng thái sử dụng token được quyết định tại máy chủ, kể cả khi nhiều yêu cầu đến gần nhau.
 
-```javascript
-let refreshPromise = null;
+Hàm refresh trong dịch vụ quản lý phiên xử lý tình huống nhiều tab hoặc yêu cầu cùng gửi một refresh token. Token vừa được xoay có thể được chấp nhận trong khoảng dung sai ngắn sau khi kiểm tra tài khoản còn hoạt động. Nếu phát hiện token đã thu hồi bị dùng lại ngoài điều kiện cho phép, hệ thống thu hồi các phiên làm mới của người dùng và yêu cầu xác thực lại.
 
-function refreshTokens() {
-  if (!refreshPromise) {
-    refreshPromise = axios
-      .post(`${ENV.API_BASE_URL}/auth/refresh`, { refreshToken: tokenStorage.getRefreshToken() })
-      .then((res) => {
-        const data = res.data.data;
-        tokenStorage.save(data);
-        return data;
-      })
-      .finally(() => {
-        refreshPromise = null;
-      });
-  }
-  return refreshPromise;
-}
-```
+Web phối hợp các yêu cầu trong cùng trang để dùng chung một lần làm mới phiên. App kiểm tra xem token mới đã được cấp bởi yêu cầu trước đó hay chưa; nếu có thì dùng lại, nếu chưa mới yêu cầu cấp lại. Cách này giảm yêu cầu trùng và giúp những thao tác đang chờ có thể tiếp tục sau khi phiên được khôi phục.
 
-Việc dùng một lời hứa dùng chung là điểm then chốt: khi trang bản đồ tải đồng thời cấu hình, ranh giới và dữ liệu lớp, một mã truy cập hết hạn sẽ không tạo ra ba lời gọi làm mới song song, tránh trường hợp mã làm mới bị quay vòng hai lần và bị coi là dùng lại.
+Theo quy ước dự án, token hết hạn trả 403, còn các lỗi khác dùng 401 kèm code. Web không tự làm mới khi code thể hiện thiếu quyền hoặc tài khoản bị khóa. App có thêm một lần thử làm mới khi gặp lỗi thiếu quyền để cập nhật vai trò; cờ roleRefreshed giới hạn nhánh xử lý đó. Vì vậy hai nền tảng dùng chung hợp đồng lỗi nhưng chưa có hành vi thử lại hoàn toàn giống nhau.
 
-Phía máy chủ, `AuthServiceImpl` kiểm tra mật khẩu trước rồi mới kiểm tra trạng thái tài khoản, nhờ đó không tiết lộ tài khoản đang bị khóa cho người không biết mật khẩu.
+### 3.4.5. Kết quả triển khai và giới hạn
 
-```java
-private AuthResponse authenticate(User user, String password) {
-    if (user == null) {
-        throw AppException.unauthorized(INVALID_CREDENTIALS);
-    }
-    UserCredential credential = credentialRepository.findById(user.getId())
-            .orElseThrow(() -> AppException.unauthorized(INVALID_CREDENTIALS));
+Chức năng đã hỗ trợ đăng nhập bằng mật khẩu, Google trên app và phục hồi phiên để giảm việc người dùng phải nhập lại thông tin. Cả hai nền tảng có phản hồi khi sai thông tin, thiếu quyền hoặc phiên không còn sử dụng được. Mức kiểm chứng của từng luồng được trình bày tại mục 3.16.
 
-    if (!passwordEncoder.matches(password, credential.getPasswordHash())) {
-        throw AppException.unauthorized(INVALID_CREDENTIALS);
-    }
-    // Chỉ báo "bị khóa" khi đã đúng mật khẩu: không để lộ trạng thái tài khoản cho người không biết mật khẩu.
-    if (user.getStatus() != UserStatus.ACTIVE) {
-        throw AppException.unauthorized("auth.account.locked");
-    }
-    Instant now = Instant.now();
-    userRepository.updateLastLoginAt(user.getId(), now);
-    user.setLastLoginAt(now);
-    return tokenService.issueTokens(user);
-}
-```
-
-Cuối cùng, `TokenServiceImpl.refresh` dùng thao tác chuyển trạng thái nguyên tử để chỉ một yêu cầu thắng được việc quay vòng mã làm mới; các yêu cầu song song trong khoảng ân hạn được cấp mã mới thay vì bị coi là tấn công.
-
-```java
-public AuthResponse refresh(String rawRefreshToken) {
-    String hash = HashUtils.sha256(rawRefreshToken);
-    Instant now = Instant.now();
-
-    // Chỉ một request thắng được việc chuyển revoked false -> true, request đồng thời còn lại bị coi là reuse.
-    RefreshToken token = refreshTokenRepository.rotate(hash, now).orElse(null);
-
-    if (token == null) {
-        RefreshToken existing = refreshTokenRepository.findByTokenHash(hash)
-                .orElseThrow(() -> AppException.unauthorized("auth.refreshToken.invalid"));
-        if (isLocked(existing.getUserId())) {
-            throw AppException.unauthorized(ACCOUNT_LOCKED);
-        }
-        if (existing.isRevoked() && existing.getRotatedAt() != null
-                && existing.getRotatedAt().plus(appProperties.getAuth().getRefreshRotationGrace()).isAfter(now)
-                && existing.getExpiresAt().isAfter(now)) {
-            return issueTokensForActiveUser(existing.getUserId());
-        }
-        if (existing.isRevoked()) {
-            log.warn("Phát hiện refresh token đã thu hồi được dùng lại, userId={}", existing.getUserId());
-            revokeAll(existing.getUserId());
-            throw AppException.unauthorized("auth.session.invalid");
-        }
-        throw AppException.unauthorized("auth.session.expired");
-    }
-
-    return issueTokensForActiveUser(token.getUserId());
-}
-```
-
-#### 6. Kết quả và đánh giá
-
-Chức năng đăng nhập đã chạy được với ba phương thức, tự động làm mới phiên khi mã truy cập hết hạn và điều hướng theo vai trò sau khi đăng nhập. Các trường hợp đã kiểm thử gồm: đăng nhập đúng bằng thư điện tử, đăng nhập đúng bằng số điện thoại, sai mật khẩu, tài khoản bị khóa, mã xác thực hết hiệu lực, làm mới phiên thành công, làm mới bằng mã đã thu hồi và nhiều yêu cầu đồng thời cùng hết hạn. Hạn chế là chức năng quên mật khẩu hiện chỉ hiển thị thông báo sẽ bổ sung, chưa có luồng đặt lại mật khẩu qua thư; ngoài ra hệ thống chưa giới hạn số lần nhập sai theo tài khoản hoặc theo địa chỉ mạng, nên chỉ có thể phát hiện dấu hiệu dò mật khẩu qua nhật ký đăng nhập thất bại.
+Thu hồi refresh token chặn việc cấp access token mới, nhưng không đồng nghĩa mọi access token đã cấp lập tức bị vô hiệu tại mọi dịch vụ. Hiệu lực thực tế còn phụ thuộc thời hạn JWT và việc dịch vụ có đối chiếu trạng thái tài khoản hay không. Ngoài ra, Google chỉ hoạt động khi client ID, audience, thông tin ký ứng dụng và cấu hình chuyển hướng phù hợp; có nút đăng nhập không đủ để kết luận tích hợp nhà cung cấp đã chạy đạt trên mọi thiết bị.

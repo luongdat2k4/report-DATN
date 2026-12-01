@@ -1,142 +1,49 @@
-### 3.11. Phát triển chức năng quản lý người dùng và nhật ký thao tác
+## 3.12. Phát triển module quản trị người dùng và nhật ký thao tác
 
-#### 1. Mục đích
+### 3.12.1. Chức năng và đối tượng sử dụng
 
-Chức năng này cho phép quản trị viên quản lý tài khoản của toàn hệ thống và tra cứu nhật ký thao tác. Quản trị viên có thể tìm kiếm, lọc, tạo tài khoản, gán lại vai trò, khóa hoặc mở khóa tài khoản kèm lý do, và xem ảnh chụp trạng thái trước và sau của mỗi thao tác. Chức năng phục vụ quản trị viên; người dùng thường chỉ xem được nhật ký do chính mình thực hiện.
+Module hiện thực mục 2.10, cung cấp cho quản trị viên chức năng tìm kiếm, lọc, xem chi tiết, tạo tài khoản, gán vai trò, khóa/mở khóa và tra cứu nhật ký. Phần giao diện quản trị nằm trên web; app hiện chưa có màn hình quản lý tài khoản người khác hoặc nhật ký toàn hệ thống.
 
-#### 2. Công nghệ và kiến trúc áp dụng
+Nhật ký cá nhân trên app và web được trình bày tại mục 3.13. Điểm khác biệt là quyền tra cứu: người dùng thông thường chỉ đọc hoạt động của chính mình, trong khi ADMIN có bộ lọc người thực hiện và kết quả trên phạm vi hệ thống.
 
-Phía giao diện, trang `AdminPage` có bốn thẻ: người dùng, vai trò, nhật ký và thông báo hệ thống. Thẻ người dùng dùng `UsersTab`, `UserCreateDialog`, `UserRolesDialog`, `UserStatusDialog`, `UserDetailDialog`; thẻ nhật ký dùng `AuditTab`, `AuditDetail`; thẻ vai trò dùng `RolesTab`. Dữ liệu lấy qua `adminApi`, riêng nhật ký cá nhân lấy qua `authApi.myAuditLogs`. Phía máy chủ, `AdminController` tiếp nhận yêu cầu; `AdminUserServiceImpl` thực hiện tìm kiếm, tạo, đổi vai trò và đổi trạng thái; `AuditLogServiceImpl` ghi và tra cứu `audit_logs`; `TokenServiceImpl.revokeAll` thu hồi mọi phiên khi khóa tài khoản.
+### 3.12.2. Công nghệ và luồng triển khai
 
-#### 3. Quy trình hoạt động
+Trang quản trị trên web tập trung các nhóm người dùng, vai trò, nhật ký và thông báo hệ thống. Người quản trị có thể tìm tài khoản, mở thông tin chi tiết rồi chọn tạo mới, đổi quyền hoặc khóa/mở khóa. Những thao tác cần nhập thông tin được thực hiện trong hộp thoại để giữ ngữ cảnh danh sách đang xem.
 
-Giao diện gọi `GET /api/v1/auth/admin/users` với từ khóa, vai trò, trạng thái, tham số sắp xếp và phân trang; dịch vụ đối chiếu lại vai trò và trạng thái của người gọi trong cơ sở dữ liệu trước khi tìm kiếm, sau đó trả về danh sách kèm các tài khoản mạng xã hội đã liên kết. Khi đổi vai trò, giao diện gọi `PUT /api/v1/auth/admin/users/{id}/roles`; dịch vụ kiểm tra quy tắc tự gỡ quyền, cập nhật vai trò, kiểm tra lại số quản trị viên hoạt động và hoàn tác nếu vi phạm. Khi khóa hoặc mở khóa, giao diện gọi `PUT /api/v1/auth/admin/users/{id}/status`; dịch vụ kiểm tra quy tắc tự khóa, kiểm tra còn ít nhất một quản trị viên hoạt động cả trước và sau khi ghi, thu hồi toàn bộ mã làm mới nếu chuyển sang khóa, rồi ghi nhật ký. Thẻ nhật ký gọi `GET /api/v1/auth/admin/audit-logs` với bộ lọc hành động, kết quả, người thực hiện và khoảng thời gian; người dùng thường gọi `GET /api/v1/auth/me/audit-logs` và dịch vụ cố định điều kiện người thực hiện là chính người gọi.
+Mỗi yêu cầu quản trị được kiểm tra với quyền hiện hành trong cơ sở dữ liệu, thay vì chỉ dựa vào vai trò có sẵn trong token. Khi tài khoản đã bị gỡ quyền hoặc khóa, các thao tác quản trị bị từ chối dù phiên cũ chưa hết hạn. Cách xử lý này giúp việc thay đổi quyền có hiệu lực đối với nhóm chức năng quản trị.
 
-#### 4. Giao diện
+Bộ lọc danh sách có từ khóa, vai trò, trạng thái và phân trang; các thao tác ghi trả đối tượng mới để giao diện cập nhật. Đổi vai trò và khóa tài khoản là thao tác riêng, giúp nhật ký mô tả đúng hành động thay vì gộp tất cả thành một lần sửa hồ sơ.
 
-![Giao diện quản lý người dùng](hinh-anh/hinh-34-quan-ly-nguoi-dung.png)
+### 3.12.3. Giao diện quản trị trên web
 
-**Hình 52: Giao diện quản lý người dùng**
+Người quản trị xem thống kê tài khoản, thu hẹp danh sách rồi chọn thao tác của từng dòng. Hộp thoại khóa/mở khóa cho phép cung cấp lý do; luồng đổi vai trò thể hiện bộ quyền sẽ áp dụng. Hình 55 minh họa ngữ cảnh và thao tác này.
 
-![Giao diện nhật ký thao tác](hinh-anh/hinh-35-nhat-ky-thao-tac.png)
+> [CẦN CHỤP HÌNH 55: Web, danh sách người dùng và hộp thoại đổi vai trò hoặc khóa tài khoản thử nghiệm. Che email/số điện thoại cá nhân; không thực hiện khóa tài khoản thật chỉ để có ảnh.]
 
-**Hình 53: Giao diện nhật ký thao tác**
+*Hình 55: Giao diện quản lý tài khoản và phân quyền người dùng trên web*
 
-Thẻ người dùng có hàng thẻ thống kê phía trên gồm tổng số tài khoản, số tài khoản theo vai trò, số tài khoản theo trạng thái và số tài khoản mới trong khoảng thời gian cấu hình. Bên dưới là ô tìm kiếm, hai bộ lọc vai trò và trạng thái, nút tạo người dùng và bảng phân trang. Mỗi dòng hiển thị ảnh đại diện, họ tên, thư điện tử, số điện thoại, huy hiệu vai trò, trạng thái và thời điểm đăng nhập gần nhất; menu thao tác gồm xem chi tiết, đổi vai trò, khóa hoặc mở khóa và xem nhật ký của người đó. Hộp thoại khóa tài khoản có ô nhập lý do kèm giới hạn độ dài và cảnh báo rằng mọi phiên đăng nhập sẽ bị thu hồi. Thẻ nhật ký có bộ lọc khoảng ngày, người thực hiện, hành động và kết quả; mỗi dòng mở rộng để hiện bảng so sánh giá trị trước và sau, cùng địa chỉ mạng và trình duyệt.
+Thẻ nhật ký có bộ lọc thời gian, hành động, kết quả và người thực hiện. Mỗi bản ghi có thể mở để đọc thông tin trước/sau. Hình 56 thể hiện cách đối chiếu một thay đổi.
 
-#### 5. Mã nguồn chính
+> [CẦN CHỤP HÌNH 56: Web, nhật ký của tài khoản thử nghiệm; mở chi tiết một thay đổi vai trò/hồ sơ để thấy dữ liệu trước và sau. Che địa chỉ IP hoặc thông tin định danh riêng.]
 
-Lớp `adminApi` gom các thao tác quản trị, trong đó hàm đổi trạng thái nhận thêm lý do và hàm lấy nhật ký dùng chung tham số lọc với trang nhật ký cá nhân.
+*Hình 56: Giao diện tra cứu nhật ký thao tác và thông tin trước sau trên web*
 
-```javascript
-listUsers: (params, { signal } = {}) => axiosClient.get(`${ADMIN}/users`, { params, signal }).then(unwrap),
+### 3.12.4. Bảo vệ tài khoản quản trị và xử lý thay đổi đồng thời
 
-createUser: (payload) => axiosClient.post(`${ADMIN}/users`, payload).then(unwrap),
+Để duy trì khả năng quản lý hệ thống, chức năng đổi quyền chặn quản trị viên tự bỏ quyền quản trị của mình; chức năng khóa cũng chặn tự khóa tài khoản. Hệ thống đồng thời kiểm tra để không loại bỏ quản trị viên đang hoạt động cuối cùng.
 
-updateRoles: (id, roles) => axiosClient.put(`${userPath(id)}/roles`, { roles }).then(unwrap),
+Việc chỉ đếm trước khi cập nhật chưa giải quyết tình huống hai người quản trị thay đổi đồng thời. Vì vậy sau khi ghi, dịch vụ kiểm tra lại số ADMIN hoạt động; nếu kết quả bằng 0 thì bù lại thao tác vừa thực hiện và trả lỗi xung đột. Khi khóa thành công, tokenService.revokeAll thu hồi các refresh token của tài khoản đích.
 
-updateStatus: (id, status, reason) => axiosClient.put(`${userPath(id)}/status`, { status, reason }).then(unwrap),
+Cơ chế bù trừ hỗ trợ giữ lại khả năng quản trị khi các thao tác thay đổi quyền diễn ra gần nhau. Tuy nhiên, tính nhất quán còn phụ thuộc việc cập nhật và bù trừ thành công. Những tình huống lỗi giữa các bước hoặc nhiều yêu cầu đồng thời cần được kiểm tra thêm.
 
-auditLogs: (params, { signal } = {}) => axiosClient.get(`${ADMIN}/audit-logs`, { params, signal }).then(unwrap),
-```
+### 3.12.5. Ghi nhật ký và giới hạn truy vết
 
-Bộ điều khiển `AdminController` khai báo các điểm cuối quản trị dưới cùng một đường dẫn gốc, cho thấy toàn bộ nhóm chức năng này dùng chung một cơ chế kiểm tra quyền ở cấp lớp.
+Khi phát sinh thao tác, hệ thống ghi hành động, kết quả, người thực hiện, đối tượng và những thông tin thay đổi trước/sau. Dữ liệu ngữ cảnh như thời gian và nguồn truy cập giúp tra cứu khi cần. Nếu bước ghi nhật ký gặp lỗi, nghiệp vụ chính vẫn được tiếp tục; vì vậy khả năng lưu đầy đủ nhật ký còn phụ thuộc trạng thái lưu trữ.
 
-```java
-@GetMapping("/users")
-public ApiResponse<PageResponse<AdminUserResponse>> users(@RequestParam(required = false) String q,
-                                                          @RequestParam(required = false) Role role,
-                                                          @RequestParam(required = false) UserStatus status,
-                                                          @RequestParam(defaultValue = "0") int page,
-                                                          @RequestParam(required = false) Integer size,
-                                                          @RequestParam(required = false) String sort) {
-    return ApiResponse.ok(adminUserService.listUsers(q, role, status, page, size, sort));
-}
+Quyền xem nhật ký được phân biệt theo đối tượng sử dụng. Người dùng thông thường chỉ đọc hoạt động của chính mình, còn quản trị viên có thể lọc theo người thực hiện, hành động, kết quả và thời gian. Thông tin trước/sau chỉ phản ánh những trường đã được ghi nhận, chưa đủ để phục hồi toàn bộ trạng thái hệ thống.
 
-@PutMapping("/users/{id}/roles")
-public ApiResponse<AdminUserResponse> updateRoles(@AuthenticationPrincipal JwtUserPrincipal principal,
-                                                  @PathVariable String id,
-                                                  @Valid @RequestBody UpdateUserRolesRequest request) {
-    return ok("admin.user.rolesUpdated", adminUserService.updateRoles(principal.userId(), id, request));
-}
+### 3.12.6. Kết quả triển khai và giới hạn
 
-@PutMapping("/users/{id}/status")
-public ApiResponse<AdminUserResponse> updateStatus(@AuthenticationPrincipal JwtUserPrincipal principal,
-                                                   @PathVariable String id,
-                                                   @Valid @RequestBody UpdateUserStatusRequest request) {
-    String code = request.status() == UserStatus.LOCKED ? "admin.user.locked" : "admin.user.unlocked";
-    return ok(code, adminUserService.updateStatus(principal.userId(), id, request));
-}
-```
+Chức năng đã hỗ trợ quản lý tài khoản trên web với tìm kiếm, phân quyền, khóa/mở khóa và truy vết thay đổi. Các quy tắc ngăn tự khóa, tự bỏ quyền và làm mất quản trị viên cuối cùng được xử lý ở máy chủ. Khi khóa tài khoản, hệ thống thu hồi khả năng làm mới phiên của tài khoản đó.
 
-Lớp `AdminUserServiceImpl.updateStatus` kiểm tra lý do, kiểm tra tự khóa, kiểm tra còn quản trị viên hoạt động, cập nhật trạng thái, kiểm tra lại sau khi ghi và thu hồi phiên nếu khóa.
-
-```java
-String reason = StringUtils.hasText(req.reason()) ? req.reason().trim() : null;
-if (reason != null && reason.length() > cfg.getMaxLockReasonLength()) {
-    throw AppException.badRequest("admin.reason.size", cfg.getMaxLockReasonLength());
-}
-User target = findUser(userId);
-UserStatus newStatus = req.status();
-if (target.getStatus() == newStatus) {
-    return toResponse(target);
-}
-boolean locking = newStatus == UserStatus.LOCKED;
-
-if (locking && target.getId().equals(adminId)) {
-    throw rejected(audit, AppException.badRequest("admin.self.lock"));
-}
-boolean locksActiveAdmin = locking && target.getStatus() == UserStatus.ACTIVE && target.hasRole(Role.ADMIN);
-if (locksActiveAdmin && userRepository.countActiveWithRole(Role.ADMIN) <= 1) {
-    throw rejected(audit, AppException.conflict(LAST_ADMIN));
-}
-
-Instant now = Instant.now();
-User updated = userRepository.updateStatus(userId, newStatus, reason, adminId, now)
-        .orElseThrow(() -> AppException.notFound(USER_NOT_FOUND));
-if (locksActiveAdmin && userRepository.countActiveWithRole(Role.ADMIN) == 0) {
-    // Thao tác đồng thời đã khóa ADMIN cuối cùng: mở lại tài khoản vừa khóa.
-    userRepository.updateStatus(userId, UserStatus.ACTIVE, null, adminId, Instant.now());
-    throw rejected(audit, AppException.conflict(LAST_ADMIN));
-}
-if (locking) {
-    // Chặn làm mới token ngay: mọi phiên của tài khoản bị khóa phải đăng nhập lại (và sẽ bị từ chối).
-    tokenService.revokeAll(userId);
-}
-
-auditLogService.record(audit.success().build());
-return toResponse(updated);
-```
-
-Việc kiểm tra lại sau khi ghi là cần thiết vì cơ sở dữ liệu chạy một máy chủ không có giao dịch; nếu hai quản trị viên đồng thời khóa hai tài khoản quản trị cuối cùng, một trong hai thao tác sẽ bị hoàn tác.
-
-Hàm tra cứu nhật ký cá nhân cố định điều kiện người thực hiện, không nhận tham số lọc theo người khác, nhờ đó không thể dùng đường dẫn này để đọc nhật ký của người khác.
-
-```java
-public PageResponse<AuditLogResponse> searchOwn(String userId, AuditAction action, String from, String to, int page,
-                                                Integer size) {
-    if (!StringUtils.hasText(userId)) {
-        throw AppException.unauthorized("error.unauthorized");
-    }
-    // Cố định người thực hiện = chính người gọi; không nhận q / result để không lộ nhật ký của người khác.
-    return search(action, null, userId.trim(), null, from, to, page, size);
-}
-```
-
-Giao diện nhật ký của quản trị viên dùng cùng bộ tham số với nhật ký cá nhân nhưng có thêm điều kiện người thực hiện và từ khóa tìm kiếm.
-
-```javascript
-const logs = useAdminQuery(adminApi.auditLogs, {
-  ...dateRangeParams(range),
-  q: search || undefined,
-  userId: user?.id || undefined,
-  action: action === FILTER_ALL ? undefined : action,
-  result: result === FILTER_ALL ? undefined : result,
-  page: Math.floor(page.first / page.rows),
-  size: page.rows,
-});
-```
-
-#### 6. Kết quả và đánh giá
-
-Chức năng quản lý người dùng và nhật ký đã chạy được với tìm kiếm không phân biệt dấu, lọc theo vai trò và trạng thái, tạo tài khoản, đổi vai trò, khóa và mở khóa kèm lý do, cùng tra cứu nhật ký theo bốn tiêu chí. Các trường hợp đã kiểm thử gồm: tự gỡ quyền quản trị, khóa quản trị viên cuối cùng, tự khóa tài khoản, lý do vượt độ dài, khoảng thời gian sai, từ khóa quá dài, mã thông báo hết hạn và tài khoản đã bị gỡ quyền nhưng mã thông báo còn hạn. Hạn chế là nhật ký chỉ lưu ảnh chụp trước và sau của một số trường được chọn chứ không lưu toàn bộ tài liệu, nên với thay đổi lớn thì khó dựng lại đầy đủ trạng thái cũ; ngoài ra chưa có chức năng xuất nhật ký ra tệp để lưu trữ dài hạn.
+App chưa có phần quản trị tài khoản người khác tương đương web. Nhật ký hiện hỗ trợ tra cứu trên giao diện, chưa có chức năng xuất riêng; nội dung ghi nhận còn phụ thuộc các trường được chọn và khả năng lưu tại thời điểm thao tác.

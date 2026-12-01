@@ -1,122 +1,45 @@
-### 3.10. Phát triển chức năng quản lý nguồn dữ liệu và phiên bản mô hình AI
+## 3.11. Phát triển module quản lý nguồn dữ liệu và phiên bản mô hình
 
-#### 1. Mục đích
+### 3.11.1. Chức năng đã phát triển
 
-Chức năng này cho phép quản trị viên quản lý danh mục nguồn dữ liệu khí tượng và vòng đời các phiên bản mô hình học sâu. Quản trị viên có thể thêm, sửa, tạm ngừng, kích hoạt lại hoặc yêu cầu đồng bộ ngay một nguồn; đồng thời đăng ký phiên bản mô hình mới, chuyển trạng thái và triển khai phiên bản đó cho máy chủ suy luận.
+Module hiện thực mục 2.9, tập trung hai loại tài nguyên: cấu hình nguồn dữ liệu và phiên bản mô hình AI. Web và app đều có thẻ tra cứu, biểu mẫu tạo/sửa và thao tác theo quyền trong nhóm Dữ liệu & AI. Nhà nghiên cứu được đọc; các thao tác quản trị tài nguyên được giới hạn cho ADMIN ở backend và được giao diện ẩn/hiện tương ứng.
 
-#### 2. Công nghệ và kiến trúc áp dụng
+Nguồn dữ liệu có mã, tên, loại, phương thức kết nối, cấu hình, phạm vi và trạng thái. Phiên bản mô hình có tên, phiên bản, mục đích mô phỏng, vị trí gói triển khai, thông tin huấn luyện và chỉ số đánh giá. Người quản trị đăng ký và điều khiển việc đưa gói mô hình đã có vào phục vụ; giao diện chưa cung cấp chức năng huấn luyện trực tiếp.
 
-Phía giao diện, hai thẻ `SourcesTab` và `ModelsTab` nằm trong trang dữ liệu, dùng chung `SourceFormDialog`, `ModelFormDialog`, `ModelDetailDialog`, `EngineStatusCard` và `StatusPill`. Nhà nghiên cứu chỉ xem; các nút thêm, sửa, đổi trạng thái và đồng bộ chỉ hiện với quản trị viên. Phía máy chủ, `DataSourceController` và `ModelVersionController` tiếp nhận yêu cầu; `DataSourceServiceImpl` cập nhật bộ sưu tập `weather_data_sources` và chuyển yêu cầu đồng bộ tới dịch vụ sở hữu tác vụ qua `JobTriggerClient`; `ModelVersionServiceImpl` cập nhật `ai_model_versions`, ngừng phiên bản cũ cùng mục đích và gọi `AiEngineClient` yêu cầu nạp lại mô hình.
+### 3.11.2. Quản lý nguồn và kích hoạt đồng bộ đúng dịch vụ
 
-#### 3. Quy trình hoạt động
+Khi tạo nguồn, hệ thống kiểm tra mã trùng và chỉ chấp nhận mã chưa được sử dụng. Cập nhật thông tin quản trị được tách khỏi các thông tin vận hành như thời điểm đồng bộ để tránh ghi đè thay đổi của tác vụ đang chạy. Người quản trị có thể bật hoặc tạm dừng nguồn bằng thao tác đổi trạng thái riêng.
 
-Với nguồn dữ liệu, giao diện gọi `GET /api/v1/data/sources`, sau đó `POST /api/v1/data/sources` khi thêm, `PUT /api/v1/data/sources/{code}` khi sửa, `PUT /sources/{code}/status` khi đổi trạng thái và `POST /sources/{code}/sync` khi yêu cầu đồng bộ ngay. Dịch vụ kiểm tra mã nguồn theo mẫu chữ in hoa và chữ số, kiểm tra trùng mã, cập nhật thông tin hoặc trạng thái; với yêu cầu đồng bộ, dịch vụ xác định dịch vụ đang sở hữu tác vụ của nguồn đó và chuyển tiếp yêu cầu kèm mã thông báo của quản trị viên, nhờ đó quyền được kiểm tra lại ở nơi thực thi. Với phiên bản mô hình, giao diện gọi `GET /api/v1/data/models`, `POST /models`, `PUT /models/{id}` và `PUT /models/{id}/status`; khi trạng thái đích là triển khai, dịch vụ yêu cầu có đường dẫn gói mô hình, ghi thời điểm triển khai, chuyển phiên bản đang triển khai trước đó cùng mục đích sang trạng thái ngừng sử dụng, rồi yêu cầu máy chủ suy luận nạp lại. Giao diện gọi thêm `GET /api/v1/data/models/engine` để đối chiếu danh sách mô hình đã nạp thực tế.
+Với nguồn đã có tác vụ thu thập, người quản trị có thể yêu cầu đồng bộ ngay. Hệ thống chuyển yêu cầu đến dịch vụ phụ trách nguồn và trả thông tin tác vụ đã được tiếp nhận hay chưa. Kết quả tiếp nhận chưa phải kết quả cuối cùng của quá trình tải và xử lý dữ liệu.
 
-#### 4. Giao diện
+Nguồn chưa có tác vụ thu thập tương ứng sẽ được thông báo không hỗ trợ đồng bộ. Việc khai báo tên và địa chỉ kết nối mới chưa tự hình thành một bộ thu thập; tích hợp thêm nhà cung cấp vẫn cần xử lý lấy dữ liệu, chuẩn hóa và lịch cập nhật.
 
-![Giao diện quản lý nguồn dữ liệu](hinh-anh/hinh-32-quan-ly-nguon-du-lieu.png)
+Trước khi xóa nguồn, hệ thống kiểm tra nguồn đã gắn tác vụ hoặc đã có lượt thu thập hay chưa. Nguồn đang được sử dụng sẽ bị từ chối xóa, giúp giữ mối liên hệ giữa dữ liệu đã tiếp nhận và nơi cung cấp.
 
-**Hình 50: Giao diện quản lý nguồn dữ liệu**
+### 3.11.3. Vòng đời mô hình và trạng thái nạp thực tế
 
-![Giao diện quản lý phiên bản mô hình AI](hinh-anh/hinh-33-quan-ly-mo-hinh-ai.png)
+Phiên bản mô hình được quản lý qua các trạng thái bản nháp, kiểm tra, đã triển khai và ngừng sử dụng. Khi triển khai, hệ thống yêu cầu gói mô hình, ghi thời điểm áp dụng, ngừng bản đang triển khai trước đó cùng mục đích và yêu cầu máy chủ suy luận nạp lại. Các thông tin quan trọng của mô hình đang phục vụ được bảo vệ khỏi thay đổi trực tiếp.
 
-**Hình 51: Giao diện quản lý phiên bản mô hình AI**
+Giao diện phân biệt trạng thái quản lý của phiên bản với trạng thái mô hình đã được nạp thực tế. Khi yêu cầu nạp lại chưa thành công, danh sách vẫn có thể hiển thị thông tin quản lý cùng tình trạng máy chủ suy luận. Sự phân biệt này giúp người quản trị biết mô hình đã được chọn triển khai nhưng chưa sẵn sàng phục vụ.
 
-Thẻ nguồn dữ liệu hiển thị bảng gồm mã, tên, loại dữ liệu, phương thức kết nối, phạm vi phủ, trạng thái, thời điểm đồng bộ gần nhất và số lượt thu thập. Mỗi dòng có công tắc bật hoặc tạm dừng và menu thao tác gồm sửa, đồng bộ ngay và xóa; nút đồng bộ chỉ hiện với nguồn có tác vụ, nút xóa chỉ hiện với nguồn chưa dùng. Hộp thoại thêm và sửa nguồn chia các trường thành hai nhóm thông tin chung và cấu hình kết nối, có ô nhập khóa cấu hình dạng bảng. Thẻ mô hình hiển thị bảng gồm tên, số phiên bản, mục đích, khung tính toán, trạng thái, thời điểm triển khai và cột cho biết mô hình đã nạp trên máy chủ suy luận hay chưa. Phía trên bảng là thẻ trạng thái máy chủ suy luận, hiển thị phiên bản, thời điểm kiểm tra và danh sách mô hình đã nạp; khi máy chủ không phản hồi, thẻ chuyển sang màu cảnh báo và bảng vẫn hiển thị dữ liệu trong cơ sở dữ liệu.
+Trước khi nhận một phiên mô phỏng, hệ thống kiểm tra lại cả phiên bản được triển khai và khả năng phục vụ của máy chủ suy luận. Nhờ đó, người dùng nhận thông báo chưa sẵn sàng khi mô hình chưa nạp được, thay vì tạo phiên chạy chỉ dựa vào nhãn triển khai.
 
-#### 5. Mã nguồn chính
+### 3.11.4. Giao diện quản lý trên web và app
 
-Lớp `dataApi` tách các thao tác quản trị khỏi các thao tác đọc, trong đó yêu cầu đồng bộ không trả về kết quả thu thập mà chỉ trả về việc tác vụ đã được kích hoạt hay chưa.
+Web trình bày bảng nguồn cùng thao tác đồng bộ/đổi trạng thái và bảng mô hình cùng trạng thái engine. Hình 53 dành cho hai thẻ tài nguyên liên quan.
 
-```javascript
-sources: (_params, { signal } = {}) => axiosClient.get(`${DATA}/sources`, { signal }).then(unwrap),
+> [CẦN CHỤP HÌNH 53: Web, Dữ liệu & AI; ghép (a) danh sách nguồn với thao tác theo quyền ADMIN và (b) danh sách model có trạng thái triển khai/nạp. Che endpoint riêng hoặc cấu hình chứa khóa.]
 
-createSource: (payload) => axiosClient.post(`${DATA}/sources`, payload).then(unwrap),
+*Hình 53: Giao diện quản lý nguồn dữ liệu và phiên bản mô hình trên web*
 
-updateSourceStatus: (code, status) => axiosClient.put(`${sourcePath(code)}/status`, { status }).then(unwrap),
+Trên app, danh sách tài nguyên và các biểu mẫu được bố trí thành từng thẻ để người dùng xem hoặc thực hiện thao tác theo quyền. Hình 54 minh họa cách trình bày nguồn và mô hình trên màn hình di động.
 
-syncSource: (code) => axiosClient.post(`${sourcePath(code)}/sync`).then(unwrap),
+> [CẦN CHỤP HÌNH 54: App; ghép thẻ Nguồn và Model AI, hoặc danh sách và biểu mẫu của cùng một tài nguyên. Dùng tài khoản có quyền; không để lộ đường dẫn cá nhân hoặc thông tin kết nối nhạy cảm.]
 
-deleteSource: (code) => axiosClient.delete(sourcePath(code)).then(unwrap),
+*Hình 54: Giao diện quản lý nguồn dữ liệu và phiên bản mô hình trên app*
 
-updateModelStatus: (id, status) => axiosClient.put(`${modelPath(id)}/status`, { status }).then(unwrap),
+### 3.11.5. Kết quả triển khai và giới hạn
 
-engine: (_params, { signal } = {}) => axiosClient.get(`${DATA}/models/engine`, { signal }).then(unwrap),
-```
+Module đã cung cấp khả năng tra cứu nguồn và phiên bản mô hình trên cả web và app; quản trị viên có thêm thao tác tạo, sửa, đổi trạng thái và xóa theo điều kiện. Chức năng đồng bộ giúp chủ động yêu cầu cập nhật nguồn đã tích hợp, còn trạng thái nạp mô hình hỗ trợ xác định khả năng chạy mô phỏng.
 
-Lớp `DataSourceServiceImpl` xác định dịch vụ sở hữu tác vụ của nguồn trước khi chuyển tiếp yêu cầu; nếu nguồn không có tác vụ thì trả về lỗi nghiệp vụ thay vì gọi sang dịch vụ khác.
-
-```java
-@Override
-public SourceSyncResponse sync(String code, String authorization) {
-    load(code);
-    String service = owner(code).orElseThrow(() -> AppException.conflict(MessageKeys.SOURCE_SYNC_UNSUPPORTED));
-    try {
-        JobRunResult result = jobTriggerClient.run(service, code, authorization);
-        return new SourceSyncResponse(result.sourceCode(), result.started(), service);
-    } catch (JobTriggerException e) {
-        log.warn("Đồng bộ {} qua {} lỗi: {}", code, service, e.getMessage());
-        throw switch (e.getKind()) {
-            case UNSUPPORTED -> AppException.conflict(MessageKeys.SOURCE_SYNC_UNSUPPORTED);
-            case FORBIDDEN -> AppException.unauthorized(MessageKeys.FORBIDDEN);
-            case FAILED -> AppException.serviceUnavailable(MessageKeys.SOURCE_SYNC_FAILED);
-        };
-    }
-}
-```
-
-Quy tắc xóa cũng được kiểm tra ở dịch vụ chứ không chỉ ở giao diện: nguồn đã có tác vụ hoặc đã phát sinh lượt thu thập thì không được xóa, nhờ đó không làm mất dấu vết của dữ liệu đã dùng.
-
-```java
-@Override
-public void delete(String code) {
-    load(code);
-    if (owner(code).isPresent() || ingestionRepository.existsBySourceCode(code)) {
-        throw AppException.conflict(MessageKeys.SOURCE_IN_USE);
-    }
-    sourceRepository.deleteById(code);
-}
-```
-
-Với phiên bản mô hình, `updateStatus` là hàm tập trung mọi quy tắc của vòng đời: bắt buộc có đường dẫn gói khi triển khai, ghi thời điểm triển khai, ngừng phiên bản cũ cùng mục đích và yêu cầu máy chủ suy luận nạp lại.
-
-```java
-public ModelVersionResponse updateStatus(String id, String status) {
-    AiModelVersion model = load(id);
-    Instant now = Instant.now();
-    if (DataConstants.MODEL_DEPLOYED.equals(status)) {
-        if (model.getArtifactPath() == null || model.getArtifactPath().isBlank()) {
-            throw AppException.badRequest(MessageKeys.MODEL_ARTIFACT_REQUIRED);
-        }
-        model.setDeployedAt(now);
-    }
-    model.setStatus(status);
-    model.setUpdatedAt(now);
-    modelRepository.save(model);
-    if (DataConstants.MODEL_DEPLOYED.equals(status)) {
-        long retired = modelRepository.retireDeployed(model.getPurpose(), model.getId(), now);
-        if (retired > 0) {
-            log.info("Triển khai model {} ({}): {} bản DEPLOYED trước chuyển RETIRED", model.getId(), model.getPurpose(),
-                    retired);
-        }
-    }
-    reloadEngine();
-    return toResponse(load(id));
-}
-```
-
-Lớp `ModelVersionServiceImpl.list` ghép trạng thái trong cơ sở dữ liệu với trạng thái nạp thực tế của máy chủ suy luận, nhờ đó giao diện phân biệt được "đã đánh dấu triển khai" với "đã nạp thành công".
-
-```java
-@Override
-public List<ModelVersionResponse> list(String purpose, String status) {
-    EngineHealth health = engineStatus.current();
-    return modelRepository.search(upper(purpose), upper(status)).stream()
-            .map(m -> mapper.toResponse(m, health.isLoaded(m.getId())))
-            .toList();
-}
-```
-
-#### 6. Kết quả và đánh giá
-
-Chức năng quản lý nguồn dữ liệu và mô hình đã chạy được với đầy đủ thao tác thêm, sửa, đổi trạng thái, đồng bộ và xóa có kiểm tra, cùng bốn trạng thái của phiên bản mô hình và cột trạng thái nạp thực tế. Các trường hợp đã kiểm thử gồm: mã nguồn trùng, mã sai định dạng, đồng bộ nguồn không hỗ trợ, dịch vụ sở hữu không phản hồi, xóa nguồn đang dùng, triển khai mô hình thiếu gói, trùng tên và số phiên bản, xóa mô hình đang được phiên mô phỏng dùng và máy chủ suy luận nạp thất bại. Hạn chế là việc nạp lại mô hình không bắt buộc thành công ngay, nên trạng thái trong cơ sở dữ liệu có thể đi trước trạng thái vận hành của máy chủ suy luận; ngoài ra việc đồng bộ nguồn phụ thuộc dịch vụ sở hữu tác vụ nên không thể kích hoạt từ một dịch vụ duy nhất khi hệ thống tách thành nhiều máy.
+Khả năng sử dụng mô hình phụ thuộc tính hợp lệ của gói triển khai và việc nạp thành công trên máy chủ suy luận. Chuyển trạng thái quản lý chưa thay thế việc đánh giá chất lượng mô hình bằng thực nghiệm. Chức năng hiện tập trung vào quản lý vòng đời; kết quả so sánh độ chính xác giữa các mô hình chưa được xác nhận tại mục 3.16.

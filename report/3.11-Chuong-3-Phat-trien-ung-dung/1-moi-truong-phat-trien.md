@@ -1,60 +1,46 @@
-### 3.1. Môi trường phát triển và công cụ sử dụng
+## 3.1. Môi trường phát triển và công cụ sử dụng
 
-Hệ thống được tổ chức theo mô hình kiến trúc hướng dịch vụ, kết hợp kiến trúc phân lớp ở cả hai phía. Phía máy khách chạy ứng dụng web một trang, chia theo thành phần giao diện, lớp xử lý trạng thái và lớp gọi dịch vụ; phía máy chủ gồm các tiến trình độc lập, trong đó các dịch vụ nghiệp vụ đăng ký với nhau qua máy chủ định danh và mỗi dịch vụ nghiệp vụ chia thành bốn lớp là điều khiển, nghiệp vụ, truy cập dữ liệu và mô hình. Giao diện chỉ trao đổi với máy chủ qua cổng vào chung; mọi yêu cầu cần xác thực đều đi qua bộ lọc kiểm tra mã thông báo tại cổng, sau đó mới được chuyển tiếp tới dịch vụ chịu trách nhiệm. Cách tổ chức này cho phép phát triển độc lập từng nhóm chức năng, đồng thời giữ một địa chỉ duy nhất cho toàn bộ hệ thống.
+### 3.1.1. Công nghệ triển khai
 
-Ngôn ngữ sử dụng gồm Java 17 cho toàn bộ dịch vụ phía máy chủ, JavaScript theo chuẩn ECMAScript module cho giao diện, và Python 3.11 cho máy chủ suy luận trí tuệ nhân tạo. Phiên bản Java được cố định ở 17 vì đây là mức thấp nhất được Spring Boot 3.2 hỗ trợ; mã nguồn cũng đã được chạy thử trên JDK 22 mà không phải sửa đổi. Mã nguồn được quản lý bằng Git và lưu trên GitHub, mỗi nhánh tương ứng với một nhóm chức năng; giao diện phát triển trong Visual Studio Code, dịch vụ máy chủ phát triển trong IntelliJ IDEA, còn phần huấn luyện mô hình chạy trên môi trường Jupyter Notebook có hỗ trợ bộ xử lý đồ họa. Các cấu hình chạy sẵn cho từng dịch vụ được lưu trong thư mục `.run` của kho mã nguồn.
+WeatherTwin AI được phát triển với giao diện web bằng React, ứng dụng di động bằng Flutter và các dịch vụ nghiệp vụ bằng Java Spring Boot. Hai nền tảng kết nối đến cùng hệ thống máy chủ qua giao diện lập trình ứng dụng (Application Programming Interface — API), trong khi xử lý suy luận mô phỏng được thực hiện bằng Python. Bảng 17 tổng hợp công nghệ, phiên bản khai báo và vai trò của từng thành phần trong quá trình phát triển.
 
-**Bảng 17: Thư viện phía giao diện**
+**Bảng 17: Công nghệ và công cụ được sử dụng trong hệ thống**
 
-| Thư viện | Phiên bản | Mục đích sử dụng |
-|---|---|---|
-| react, react-dom | 18.3.1 | Xây dựng giao diện theo thành phần, quản lý trạng thái cục bộ |
-| react-router-dom | 6.28.0 | Định tuyến phía trình duyệt, bảo vệ đường dẫn theo vai trò |
-| axios | 1.7.9 | Gọi API, bộ chặn gắn mã thông báo và làm mới phiên |
-| primereact | 10.8.5 | Bộ thành phần giao diện: bảng, biểu mẫu, hộp thoại, thẻ |
-| primeflex, primeicons | 3.3.1, 7.0.0 | Tiện ích bố cục và bộ biểu tượng |
-| leaflet, react-leaflet | 1.9.4, 4.2.1 | Bản đồ nền, lớp ranh giới, lớp điểm và cửa sổ thông tin |
-| maplibre-gl, lớp liên kết Leaflet | 5.24.0, 0.1.4 | Hiển thị bản đồ nền dạng véc tơ theo phong cách riêng |
-| i18next, react-i18next | 26.4.2, 17.0.15 | Đa ngôn ngữ tiếng Việt và tiếng Anh |
-| vite, plugin React | 5.4.11, 4.3.4 | Máy chủ phát triển và đóng gói sản phẩm |
+| Thành phần | Công nghệ/công cụ | Phiên bản hoặc ràng buộc khai báo | Vai trò trong hệ thống |
+|---|---|---|---|
+| Backend nghiệp vụ | Java, Spring Boot | Java 17; Spring Boot 3.2.4 | Phát triển xác thực, bản đồ, dự báo, mô phỏng, dữ liệu và trợ lý |
+| Hạ tầng dịch vụ | Spring Cloud | 2023.0.1 | Gateway, Eureka và cấu hình tập trung |
+| Xác thực backend | Spring Security, JJWT | Spring Security theo Spring Boot; JJWT 0.11.5 | Kiểm tra JSON Web Token (JWT), xác thực và phân quyền |
+| Cơ sở dữ liệu | MongoDB, Spring Data MongoDB | MongoDB 8 theo tài liệu vận hành; Spring Data theo Spring Boot | Lưu tài khoản, dữ liệu khí tượng, kịch bản, phiên và hội thoại |
+| Bộ nhớ đệm | Hazelcast | Theo quản lý phụ thuộc của Spring Boot | Dùng chung dữ liệu đệm giữa các dịch vụ Java |
+| Giao diện web | React, React DOM, React Router | ^18.3.1; ^18.3.1; ^6.28.0 | Thành phần giao diện, định tuyến và kiểm soát truy cập trang |
+| Thành phần web | PrimeReact, PrimeFlex, PrimeIcons | ^10.8.5; ^3.3.1; ^7.0.0 | Bảng dữ liệu, biểu mẫu, hộp thoại, bố cục và biểu tượng |
+| Kết nối và ngôn ngữ web | Axios, i18next, react-i18next | ^1.7.9; ^26.4.2; ^17.0.15 | Gọi API, phục hồi phiên và hiển thị tiếng Việt/tiếng Anh |
+| Bản đồ web | Leaflet, React Leaflet, MapLibre GL | ^1.9.4; ^4.2.1; ^5.24.0 | Bản đồ tương tác, lớp địa lý và bản đồ nền vector |
+| Đóng gói web | Vite | ^5.4.11 | Máy chủ phát triển, chia gói và tạo bản dựng web |
+| Ứng dụng di động | Flutter, Dart | Flutter >=3.29.3 và <3.30.0; Dart >=3.0.0 và <4.0.0 | Giao diện app và điều hướng giữa các màn hình |
+| Trạng thái và kết nối app | Provider, Dio | ^6.1.5; ^5.9.2 | Cung cấp trạng thái, gọi API và chặn lỗi phiên |
+| Bản đồ và định vị app | maplibre_gl, geolocator | ^0.27.1; >=12.0.0 và <16.0.0 | Bản đồ native, quyền định vị và lấy tọa độ |
+| Lưu trữ và chia sẻ app | shared_preferences, path_provider, share_plus | ^2.3.0; ^2.1.5; ^12.0.2 | Lưu phiên/tùy chọn; lưu tệp tạm và chia sẻ Excel |
+| Đăng nhập Google trên app | google_sign_in; firebase_core; firebase_auth | ^7.2.0; ^5.0.0; ^7.0.0 | Lấy Google ID token và tích hợp cấu hình Firebase của ứng dụng |
+| Dịch vụ suy luận | FastAPI, Uvicorn, Pydantic, NumPy | >=0.115 và <1.0; >=0.30 và <1.0; >=2.7 và <3.0; >=1.26 và <3.0 | Kiểm tra yêu cầu và thực hiện mô phỏng |
+| Mô hình học máy | PyTorch | Cài riêng khi triển khai mô hình PyTorch | Nạp trọng số và chạy emulator khí tượng |
+| Xuất dữ liệu và hình học | Apache POI; JTS | 5.2.5; 1.19.0 | Ghi Excel và xử lý hình học địa lý |
 
-**Bảng 18: Thư viện phía máy chủ**
+Backend sử dụng mức ngôn ngữ Java 17; các thư viện web, app và Python được quản lý theo các phiên bản hoặc khoảng tương thích ở Bảng 17. Việc quản lý phụ thuộc giúp các thành phần được cài đặt và xây dựng theo cấu hình thống nhất trong quá trình phát triển.
 
-| Thư viện | Phiên bản | Mục đích sử dụng |
-|---|---|---|
-| Spring Boot | 3.2.4 | Khung ứng dụng, cấu hình, tiêm phụ thuộc, máy chủ nhúng |
-| Spring Cloud | 2023.0.1 | Máy chủ định danh, cổng vào chung, cấu hình tập trung |
-| Spring Security, JJWT | 6.x, 0.11.5 | Xác thực, phân quyền, ký và kiểm tra mã thông báo |
-| Spring Data MongoDB | 4.x | Ánh xạ tài liệu, truy vấn, chỉ mục |
-| Hazelcast | 5.3.x | Lưới bộ nhớ đệm phân tán dùng chung giữa các dịch vụ |
-| Apache POI OOXML | 5.2.5 | Sinh tệp Excel theo chế độ ghi dòng |
-| JTS Topology Suite | 1.19 | Xử lý hình học, kiểm tra và giao cắt đa giác |
-| Resilience4j | 2.x | Giới hạn tần suất và ngắt mạch khi gọi dịch vụ ngoài |
-| Lombok | 1.18.34 | Sinh mã truy cập, hàm dựng, ghi nhật ký |
+### 3.1.2. Công cụ phát triển và nền tảng chạy
 
-**Bảng 19: Thành phần môi trường chạy thử**
+Nhóm thực hiện sử dụng Git để quản lý thay đổi và phối hợp phát triển giữa backend, web và app. IntelliJ IDEA hỗ trợ phát triển các dịch vụ Java; Visual Studio Code hỗ trợ xây dựng giao diện. Maven, npm và công cụ Flutter lần lượt đảm nhiệm quản lý thư viện, xây dựng và khởi chạy từng thành phần. Ứng dụng di động được tổ chức với các môi trường phát triển, kiểm tra và vận hành.
 
-| Thành phần | Cổng | Vai trò |
-|---|---|---|
-| api-gateway | 8080 | Cổng vào duy nhất, kiểm tra mã thông báo, chia tuyến yêu cầu |
-| service-registry | 8761 | Máy chủ định danh, cho phép các dịch vụ tìm nhau theo tên |
-| config-service | 8888 | Cung cấp cấu hình tập trung cho từng dịch vụ |
-| service1 | 8081 | Bản đồ, ranh giới, lớp thời tiết, cảnh báo, địa điểm yêu thích |
-| service2 | 8082 | Dự báo theo giờ, theo ngày, đối chiếu hôm qua, lưu trữ dự báo |
-| hazelcast-service | 8083, 5701 | Thành viên lưới đệm và giao diện quản trị bộ đệm |
-| authen-service | 8084 | Đăng ký, đăng nhập, hồ sơ, quản trị người dùng, nhật ký |
-| simulation-service | 8085 | Mô phỏng, dữ liệu khí tượng, xuất Excel, mô hình AI |
-| ai-engine | 8090 | Máy chủ suy luận, nạp mô hình đã triển khai và trả kết quả |
-| MongoDB | 27017 | Lưu trữ hai cơ sở dữ liệu tài khoản và khí tượng |
+Trong môi trường phát triển, web được truy cập bằng trình duyệt qua máy chủ Vite tại cổng 5174; các yêu cầu nghiệp vụ được chuyển đến cổng vào chung tại cổng 8080. Luồng đăng nhập liên kết sử dụng địa chỉ chuyển hướng tương ứng để đưa người dùng trở lại ứng dụng sau khi xác thực.
 
-Cấu hình thư viện phía giao diện được khai báo trong tệp `package.json`, thể hiện tại Hình 34; cấu hình phía máy chủ được khai báo trong tệp `pom.xml` gốc và các tệp `pom.xml` của từng mô-đun, thể hiện tại Hình 35. Các phiên bản trong hai bảng trên được đọc trực tiếp từ hai tệp này, không có thư viện nào được khai báo mà không dùng trong mã nguồn.
+Ứng dụng di động hướng đến Android, sử dụng bộ công cụ biên dịch API 36 và hỗ trợ tối thiểu API 24. Với trình giả lập, app kết nối đến backend trên máy phát triển; với thiết bị thật, app cần truy cập được địa chỉ máy chủ qua mạng. Phạm vi trình bày tập trung vào ứng dụng Android; kết quả chạy trên iOS và các nền tảng khác chưa được đánh giá.
 
-![Cấu hình thư viện phía giao diện](hinh-anh/hinh-16-cau-hinh-thu-vien-giao-dien.png)
+### 3.1.3. Dịch vụ tích hợp và điều kiện vận hành
 
-**Hình 34: Cấu hình thư viện phía giao diện**
+Dữ liệu dự báo thông thường được lấy từ Open-Meteo. Hệ thống còn tích hợp dữ liệu chất lượng không khí, biển, lưu lượng sông và bão để mở rộng nội dung theo dõi. Tra cứu địa điểm kết hợp danh mục địa giới nội bộ với dịch vụ tìm kiếm địa lý; phần huấn luyện mô hình mô phỏng sử dụng dữ liệu ERA5.
 
-![Cấu hình thư viện phía máy chủ](hinh-anh/hinh-17-cau-hinh-thu-vien-may-chu.png)
+Đăng nhập Google trên web sử dụng chuyển hướng OAuth2, còn app gửi Google ID token về authen-service để đổi lấy cặp token của hệ thống. Chatbot có thể sử dụng Ollama để hiểu câu hỏi và một dịch vụ mô hình ngôn ngữ tương thích OpenAI để diễn đạt câu trả lời. Tên nhà cung cấp, tên mô hình và khóa truy cập được đọc từ cấu hình; chức năng trả lời bằng câu mẫu vẫn tồn tại khi mô hình ngôn ngữ không khả dụng.
 
-**Hình 35: Cấu hình thư viện phía máy chủ**
-
-Môi trường chạy thử gồm một máy tính cá nhân cài JDK 17, Node.js 20, Python 3.11 và MongoDB 8. Khi khởi động, máy chủ định danh và máy chủ cấu hình được chạy trước, sau đó là lưới đệm, các dịch vụ nghiệp vụ, cổng vào chung và cuối cùng là máy chủ suy luận. Thứ tự này bảo đảm mọi dịch vụ đều lấy được cấu hình và đăng ký được địa chỉ trước khi nhận yêu cầu. Giao diện chạy ở chế độ phát triển tại cổng 5173 và chuyển tiếp các yêu cầu bắt đầu bằng `/api` sang cổng vào chung, nhờ đó tránh được sai khác nguồn gốc trong quá trình phát triển.
+Các dịch vụ tích hợp được cấu hình theo môi trường sử dụng. Chức năng mô phỏng yêu cầu mô hình đã triển khai và được nạp thành công trước khi tiếp nhận phiên chạy. Đối với thông báo đẩy, backend đã hỗ trợ kênh Firebase Cloud Messaging (FCM), còn phạm vi tiếp nhận trên app được trình bày tại mục 3.14.

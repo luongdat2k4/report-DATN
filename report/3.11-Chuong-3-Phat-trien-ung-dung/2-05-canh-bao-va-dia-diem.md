@@ -1,116 +1,43 @@
-### 3.6. Phát triển chức năng xem cảnh báo thời tiết và quản lý địa điểm yêu thích
+## 3.7. Phát triển module cảnh báo thời tiết và địa điểm cá nhân
 
-#### 1. Mục đích
+### 3.7.1. Chức năng và phạm vi đã triển khai
 
-Chức năng cảnh báo tổng hợp các hiện tượng thời tiết nguy hiểm trong bốn mươi tám giờ tới cho từng tỉnh và đánh giá khả năng gặp mưa trong khung giờ đi làm của người dùng. Kèm theo đó, người dùng đã đăng nhập có thể lưu danh sách địa điểm quan tâm để theo dõi nhanh. Chức năng phục vụ mọi tác nhân ở phần xem cảnh báo; phần lưu địa điểm và khung giờ chỉ dành cho người dùng đã đăng nhập.
+Module hiện thực mục 2.5, gồm xem cảnh báo theo vùng, phân biệt mức độ, lọc thời gian và quản lý địa điểm phục vụ theo dõi cá nhân. Web có danh sách cảnh báo, lớp hiển thị trên bản đồ, địa điểm yêu thích và cấu hình khung giờ đi lại. App có danh sách/bảng cảnh báo trên bản đồ, bộ lọc, biểu tượng theo vùng và màn hình chỉnh khung giờ đi lại trong tài khoản.
 
-#### 2. Công nghệ và kiến trúc áp dụng
+App đã hỗ trợ xem cảnh báo và thiết lập khung giờ đi lại theo tài khoản, nhưng chưa có màn hình thêm/xóa địa điểm yêu thích đầy đủ như web. Vì vậy người dùng web có thể quản lý danh sách địa điểm theo dõi trực tiếp, còn app mới đáp ứng một phần nhu cầu cá nhân hóa này.
 
-Phía giao diện, bảng bên phải của trang bản đồ là `MapSidePanel` với hai thẻ `AdvisoryList` và `FavoritesList`; danh sách cảnh báo dùng `AdvisoryRow`, `AdvisoryBadges`, `AdvisoryIcon`, bộ lọc dùng `AdvisoryFilter`, chi tiết tỉnh dùng `AdvisoryForecast`. Trạng thái địa điểm yêu thích do `useFavorites` quản lý, khung giờ đi làm do `CommuteWindowsPanel` trong trang tài khoản quản lý. Phía máy chủ, `AdvisoryController` và `FavoriteController` tiếp nhận yêu cầu; `AdvisoryServiceImpl` đánh giá cảnh báo từ chuỗi dự báo và lưu kết quả trong bộ đệm Hazelcast; `FavoriteServiceImpl` đọc và ghi ba trường `watchedRegionCodes`, `commuteWindows`, `updatedAt` trong bộ sưu tập `user_preferences`.
+### 3.7.2. Tổ chức xử lý cảnh báo
 
-#### 3. Quy trình hoạt động
+Hệ thống kết hợp chuỗi dự báo và dữ liệu chuyên đề để đánh giá cảnh báo theo vùng. Các ngưỡng được cấu hình theo loại hiện tượng, thời điểm và thời lượng ảnh hưởng. Hàm cốt lõi evaluate trong bộ luật cảnh báo nhận chuỗi dữ liệu cùng thời điểm đánh giá, sau đó trả những cảnh báo còn hiệu lực hoặc sắp xảy ra để hai giao diện sử dụng.
 
-Giao diện gọi `GET /api/v1/map/advisories` để lấy danh sách cảnh báo đang hiệu lực của ba mươi bốn tỉnh, sắp theo mức giảm dần rồi theo thời điểm bắt đầu. Khi người dùng chọn một tỉnh, giao diện gọi `GET /api/v1/map/advisories/{regionCode}` kèm tham số `commute` nếu người dùng muốn xem theo khung giờ tùy chọn; nếu không truyền, dịch vụ dùng khung giờ đã lưu của người dùng hoặc khung mặc định. Với địa điểm yêu thích, giao diện gọi `GET /api/v1/geo/favorites` và `PUT /api/v1/geo/favorites`; với khung giờ đi làm, giao diện gọi `PUT /api/v1/geo/favorites/commute`. Dịch vụ kiểm tra số lượng địa điểm theo cấu hình, kiểm tra từng mã tỉnh có trong danh mục, kiểm tra số khung giờ và thứ tự giờ bắt đầu nhỏ hơn giờ kết thúc, sau đó cập nhật duy nhất các trường liên quan để không ghi đè các tùy chọn khác của người dùng. Mọi yêu cầu tới `/api/v1/geo/**` đều phải kèm mã thông báo; dịch vụ tự kiểm tra vì đường dẫn này nằm trong danh sách công khai của cổng.
+Luật được tổ chức theo đặc điểm chỉ số: nắng nóng/rét dựa vào thống kê ngày; mưa lớn xét tổng trên cửa sổ trượt; gió, sương mù hoặc băng giá xét đoạn thời gian phù hợp; biển, bão và lũ có luồng dữ liệu chuyên biệt. Dịch vụ trả loại cảnh báo, mức độ, địa điểm, khoảng hiệu lực và dữ liệu giải thích để web/app dùng chung.
 
-#### 4. Giao diện
+Địa điểm yêu thích và khung giờ đi lại được lưu theo tài khoản. Các thông tin này giúp người dùng truy cập nhanh vùng thường theo dõi và làm căn cứ lựa chọn cảnh báo, thông báo phù hợp. Khi thay đổi địa điểm hoặc giờ đi lại, ngữ cảnh theo dõi cá nhân cũng được cập nhật.
 
-![Giao diện bảng cảnh báo và địa điểm yêu thích](hinh-anh/hinh-25-canh-bao-va-dia-diem.png)
+### 3.7.3. Giao diện web và app
 
-**Hình 43: Giao diện bảng cảnh báo và địa điểm yêu thích**
+Web cho phép mở danh sách, chọn vùng có cảnh báo và đọc nội dung chi tiết; khu vực yêu thích giúp truy cập nhanh các địa điểm đã lưu. Hình 43 minh họa hai thao tác trong cùng ngữ cảnh theo dõi.
 
-Bảng bên phải có hai thẻ nằm cạnh nhau ở đầu bảng. Thẻ cảnh báo hiển thị bộ lọc theo loại hiện tượng và mức độ, bên dưới là danh sách mỗi tỉnh một dòng kèm huy hiệu màu theo mức thông tin, cảnh báo hoặc nguy hiểm, số lượng cảnh báo còn lại và thời gian bắt đầu. Khi chọn một tỉnh, bảng chuyển sang chế độ chi tiết gồm danh sách cảnh báo kèm giá trị đỉnh và phần dự báo mưa cho từng khung giờ đi làm của hôm nay và ngày mai. Thẻ địa điểm hiển thị các tỉnh đã lưu dưới dạng dòng có tên tỉnh, nhiệt độ, xác suất mưa và biểu tượng cảnh báo thu nhỏ; nếu chưa đăng nhập, thẻ hiển thị lời mời đăng nhập thay vì danh sách rỗng. Nút chỉnh sửa danh sách mở bảng chọn tỉnh có ô tìm kiếm; nút lưu chỉ bật khi danh sách thay đổi so với dữ liệu đã tải.
+> [CẦN CHỤP HÌNH 43: Web, bảng cảnh báo theo vùng và danh sách địa điểm yêu thích. Nếu hai nội dung không thể nằm rõ trên một ảnh, dùng hình con (a), (b); không ghép các trang không liên quan.]
 
-#### 5. Mã nguồn chính
+*Hình 43: Giao diện cảnh báo thời tiết và địa điểm yêu thích trên web*
 
-Lớp `mapApi` khai báo hai lời gọi cảnh báo; hàm thứ hai chuyển danh sách khung giờ thành chuỗi theo đúng định dạng máy chủ mong đợi.
+App dùng bộ lọc hôm nay/48 giờ và mức nguy hiểm, danh sách nhóm theo vùng cùng bảng chi tiết. Hình 44 thể hiện cách người dùng thu hẹp cảnh báo cần xem.
 
-```javascript
-getAdvisories({ signal } = {}) {
-  return axiosClient.get('/map/advisories', { signal }).then(unwrap);
-},
+> [CẦN CHỤP HÌNH 44: App; ghép (a) bộ lọc và danh sách cảnh báo theo vùng với (b) một vùng đã mở chi tiết. Chỉ chụp trạng thái rỗng nếu thực tế không có cảnh báo; không tạo dữ liệu cảnh báo giả để chụp.]
 
-getRegionAdvisory(code, commute, { signal } = {}) {
-  const param = Array.isArray(commute) ? commute.map((w) => `${w.start}-${w.end}`).join(',') : commute;
-  return axiosClient
-    .get(`/map/advisories/${encodeURIComponent(code)}`, { params: param ? { commute: param } : undefined, signal })
-    .then(unwrap);
-},
-```
+*Hình 44: Giao diện lọc và xem cảnh báo thời tiết trên app*
 
-Bộ điều khiển `AdvisoryController` cho phép mã thông báo là tùy chọn: khách vẫn xem được cảnh báo, còn người dùng đã đăng nhập thì có thêm khung giờ đã lưu.
+### 3.7.4. Xử lý khoảng thời gian và đồng nhất danh sách với bản đồ
 
-```java
-@GetMapping("/{regionCode}")
-public ApiResponse<RegionAdvisoryResponse> region(@PathVariable String regionCode,
-                                                  @RequestParam(required = false) String commute,
-                                                  @AuthenticationPrincipal JwtUserPrincipal user) {
-    return ApiResponse.ok(advisoryService.region(regionCode, commute, CurrentUserUtils.userId(user)));
-}
-```
+Việc xác định khoảng cảnh báo phải phù hợp với ý nghĩa của từng chỉ số. Chỉ số tức thời đại diện giờ bắt đầu tại mốc T, còn lượng mưa tại T là tổng của giờ trước đó, nên hai nhóm được xử lý bằng cửa sổ thời gian khác nhau. Các cảnh báo dựa vào thống kê ngày cũng cần đủ dữ liệu của ngày để tránh đánh giá chỉ từ phần thời gian còn lại.
 
-Lớp `AdvisoryServiceImpl.region` tra tỉnh, chọn khung giờ theo thứ tự ưu tiên tham số truyền vào, khung đã lưu của người dùng, rồi khung mặc định; sau đó đánh giá chuỗi dự báo, gộp thêm cảnh báo thiên tai từ nguồn bên ngoài và tính kết luận cho từng khung giờ.
+Trên app, cảnh báo được nhóm theo vùng, lọc theo thời gian và sắp xếp theo mức độ. Danh sách và biểu tượng bản đồ cùng sử dụng kết quả đã lọc, giúp người dùng nhìn thấy thông tin nhất quán ở hai cách xem. Biểu tượng được đặt theo tọa độ địa lý của vùng nên giữ đúng vị trí khi kéo hoặc phóng bản đồ.
 
-```java
-String code = regionCode == null ? "" : regionCode.trim();
-UnitCatalog.ProvinceInfo p = catalog.province(code)
-        .orElseThrow(() -> AppException.notFound("boundary.province.notFound", code));
-List<CommuteWindow> windows = commuteWindows(commute, userId);
-Instant now = Instant.now();
-Optional<ForecastSeries> cached = cachedSeries(p.code()).or(() -> fetch(p.code()));
-List<ForecastPoint> series = cached.map(s -> window(s, now)).orElse(List.of());
-List<Advisory> all = new ArrayList<>(rules.evaluate(series, now));
-all.addAll(hazards(now).getOrDefault(p.code(), List.of()));
-List<AdvisoryItemResponse> items = rules.finish(all, now).stream().map(a -> item(p, a)).toList();
-List<RegionAdvisoryResponse.Commute> outlook = rules.commute(series, windows, now).stream()
-        .map(c -> advisoryMapper.toCommute(c, commuteMessage(c))).toList();
-return advisoryMapper.toRegion(p.code(), p.name(), cached.map(ForecastSeries::issuedAt).orElse(null), items, outlook);
-```
+Mỗi vùng được chọn biểu tượng đại diện theo mức ưu tiên; những vùng không đủ điều kiện hiển thị biểu tượng hoặc thiếu tọa độ không được tự gán tọa độ giả. Dùng chung tập nhóm giữa danh sách và bản đồ giúp giảm trường hợp người dùng tắt một loại cảnh báo trong danh sách nhưng vẫn thấy biểu tượng tương ứng trên bản đồ.
 
-Việc đánh giá cảnh báo dựa trên chuỗi dự báo đã có trong bộ đệm thay vì gọi lại nguồn ngoài giúp thời gian phản hồi của điểm cuối này ổn định, kể cả khi nhiều người cùng mở bảng cảnh báo.
+### 3.7.5. Kết quả triển khai và giới hạn
 
-Phía địa điểm, `FavoriteServiceImpl.saveRegions` loại bỏ mã trùng và mã rỗng trước khi kiểm tra giới hạn, nhờ đó danh sách gửi lên có phần tử lặp vẫn được xử lý đúng.
+Module đã cung cấp cảnh báo theo vùng với mức độ và thời gian ảnh hưởng, hỗ trợ người dùng thu hẹp những hiện tượng cần quan tâm. Web kết hợp cảnh báo với địa điểm yêu thích, còn app hỗ trợ xem nhanh qua danh sách và biểu tượng trên bản đồ. Kết quả kiểm thử các luật và truy vấn cảnh báo được tổng hợp tại mục 3.16.
 
-```java
-String uid = CurrentUserUtils.requireUser(userId);
-Set<String> codes = new LinkedHashSet<>();
-for (String c : request.regionCodes() == null ? List.<String>of() : request.regionCodes()) {
-    if (c != null && !c.isBlank()) {
-        codes.add(c.trim());
-    }
-}
-int max = props.getGeo().getMaxFavorites();
-if (codes.size() > max) {
-    throw AppException.badRequest("geo.favorites.tooMany", max);
-}
-for (String c : codes) {
-    if (catalog.province(c).isEmpty()) {
-        throw AppException.badRequest("geo.favorites.region.invalid", c);
-    }
-}
-return response(preferenceRepository.setWatchedRegionCodes(uid, List.copyOf(codes), Instant.now()));
-```
-
-Lớp `FavoriteController` cho thấy hai thao tác ghi dùng chung một đường dẫn gốc nhưng khác phương thức và khác nội dung, nhờ đó giao diện chỉ cần một tài nguyên cho toàn bộ phần địa điểm yêu thích.
-
-```java
-@GetMapping(ApiPaths.GEO_FAVORITES)
-public ApiResponse<FavoritesResponse> get(@AuthenticationPrincipal JwtUserPrincipal user) {
-    return ApiResponse.ok(favoriteService.get(CurrentUserUtils.userId(user)));
-}
-
-@PutMapping(ApiPaths.GEO_FAVORITES)
-public ApiResponse<FavoritesResponse> save(@Valid @RequestBody FavoritesRequest request,
-                                           @AuthenticationPrincipal JwtUserPrincipal user) {
-    return ApiResponse.ok(favoriteService.saveRegions(CurrentUserUtils.userId(user), request));
-}
-
-@PutMapping(ApiPaths.GEO_FAVORITES_COMMUTE)
-public ApiResponse<FavoritesResponse> saveCommute(@Valid @RequestBody CommuteWindowsRequest request,
-                                                 @AuthenticationPrincipal JwtUserPrincipal user) {
-    return ApiResponse.ok(favoriteService.saveCommuteWindows(CurrentUserUtils.userId(user), request));
-}
-```
-
-#### 6. Kết quả và đánh giá
-
-Chức năng cảnh báo và địa điểm yêu thích đã chạy được với các loại cảnh báo nắng nóng, rét, mưa lớn, gió mạnh, độ ẩm cao, sương mù, dông và bão, cùng ba mức cảnh báo, bộ lọc theo loại và theo mức, và khung giờ đi làm tùy chọn. Các trường hợp đã kiểm thử gồm: không có cảnh báo nào, tỉnh không tồn tại, người dùng chưa đăng nhập, lưu quá số địa điểm cho phép, mã tỉnh không hợp lệ, khung giờ sai thứ tự và khung giờ rỗng. Hạn chế là ngưỡng cảnh báo được cấu hình theo từng loại hiện tượng nên chưa phản ánh được đặc điểm vi khí hậu của từng địa phương; ngoài ra phần dự báo mưa cho khung giờ đi làm chỉ dùng dữ liệu của tỉnh lỵ, chưa chi tiết tới cấp xã.
+Độ bao phủ cảnh báo phụ thuộc chuỗi dự báo, số giờ hợp lệ và dữ liệu chuyên đề. Những trạm còn thiếu ngưỡng lũ hoặc nguồn cập nhật gián đoạn có thể chưa cung cấp đủ thông tin để đánh giá. Phần quản lý địa điểm yêu thích trên app cũng còn thiếu so với web.

@@ -1,147 +1,47 @@
-### 3.4. Phát triển chức năng xem bản đồ thời tiết thời gian thực
+## 3.5. Phát triển module bản đồ thời tiết
 
-#### 1. Mục đích
+### 3.5.1. Chức năng đã phát triển
 
-Chức năng bản đồ là màn hình trung tâm, cho phép quan sát mười hai lớp dữ liệu thời tiết trên phạm vi toàn quốc, theo cấp tỉnh hoặc cấp xã, tại thời điểm hiện tại hoặc một giờ dự báo trên thanh thời gian. Chức năng phục vụ mọi tác nhân, kể cả khách chưa đăng nhập, và là điểm vào cho các chức năng dự báo, cảnh báo và địa điểm yêu thích.
+Module hiện thực mục 2.3, cung cấp không gian quan sát thời tiết gắn với địa giới và địa điểm. Web có bản đồ nền, ranh giới tỉnh/xã, các lớp chỉ số, chú giải, thanh thời gian, tìm kiếm và chọn điểm. Người dùng còn có thể theo dõi các lớp chuyên đề về không khí, biển, bão và lũ.
 
-#### 2. Công nghệ và kiến trúc áp dụng
+Trên app, bản đồ nền vector hỗ trợ kéo, phóng/thu và chọn địa điểm bằng thao tác chạm. Người dùng có sáu lớp chính để theo dõi gồm nhiệt độ, mưa, gió, mây, dông và tia cực tím; các chỉ số bổ sung được trình bày trong phần thông tin chi tiết. Cách bố trí này giúp việc đổi lớp nhanh và dễ đọc trên màn hình nhỏ.
 
-Trang `MapPage` dựng bản đồ Leaflet với ba lớp chồng theo thứ tự: lớp bản đồ nền véc tơ do `BasemapLayer` quản lý, lớp bản đồ nhiệt do `HeatmapLayer` vẽ trên khung nhìn, lớp ranh giới tỉnh và xã do `ChoroplethLayer` tô màu theo giá trị. Thanh thời gian là `MapTimeline`, bảng chọn lớp là `MapLayerPanel` và `MapLayerSheet`, chú giải là `MapLegend`, các lớp phủ chuyên biệt gồm `MarineLayer`, `StormLayer`, `FloodLayer`. Dữ liệu được lấy qua `mapApi` với các điểm cuối `/api/v1/map/weather`, `/api/v1/map/weather/grid`, `/api/v1/map/weather/times`, `/api/v1/map/config`, `/api/v1/map/boundaries/**`. Phía máy chủ, `WeatherMapController` và `BoundaryController` tiếp nhận yêu cầu, `WeatherQueryService` đọc ảnh chụp thời tiết trong bộ nhớ đệm Hazelcast hoặc bản ghi dự báo lưới trong MongoDB.
+### 3.5.2. Công nghệ và tổ chức dữ liệu
 
-#### 3. Quy trình hoạt động
+Máy chủ cung cấp dữ liệu địa lý, giá trị thời tiết, đơn vị và thang màu cho các lớp bản đồ. Web và app sử dụng các thông tin này để thể hiện màu cùng chú giải phù hợp với chỉ số đang chọn. Ranh giới được truyền bằng GeoJSON để liên kết dữ liệu với tỉnh, xã và các đối tượng địa lý.
 
-Khi mở trang, giao diện gọi đồng thời `GET /api/v1/map/config` để lấy cấu hình khung nhìn, danh mục lớp và thang màu; `GET /api/v1/map/boundaries/provinces` để lấy ranh giới ba mươi bốn tỉnh; và `GET /api/v1/map/weather/times` để lấy danh sách mốc giờ của thanh thời gian. Khi người dùng chọn lớp và thời điểm, giao diện gọi `GET /api/v1/map/weather` cho dữ liệu cấp tỉnh hoặc cấp xã, và gọi `GET /api/v1/map/weather/grid` khi bật bản đồ nhiệt. Dịch vụ kiểm tra mã lớp có đang hoạt động hay không, kiểm tra cấp hiển thị, làm tròn thời điểm về đầu giờ và đối chiếu với khoảng cho phép; sau đó chọn nguồn dữ liệu phù hợp: ảnh chụp hiện tại trong bộ đệm cho lớp thời gian thực, bản ghi dự báo lưới cho giờ tương lai, và ảnh chụp mười lăm phút cho các lớp không có trong dự báo giờ. Phản hồi gồm giá trị đã chuyển đổi theo đơn vị hiển thị, thời điểm quan sát, nguồn dữ liệu và cờ báo dữ liệu cũ.
+Dữ liệu thời tiết được tổ chức trên lưới điểm nằm trong ranh giới tỉnh, có bổ sung các điểm biển cho khu vực đặc thù. Mỗi xã được liên kết với điểm lưới gần tâm xã để phục vụ tra cứu. Cách tổ chức này giảm nhu cầu lấy dữ liệu riêng cho toàn bộ xã, đồng thời tạo nền cho lớp bản đồ nhiệt; độ chi tiết hiển thị vẫn phụ thuộc khoảng cách giữa các điểm lưới.
 
-#### 4. Giao diện
+Web sử dụng Leaflet/React Leaflet để điều khiển bản đồ và các lớp phủ, kết hợp MapLibre cho bản đồ nền vector. App sử dụng MapLibre native và cùng tài nguyên bản đồ nền do máy chủ cung cấp. Hai giao diện duy trì trạng thái lớp, thời điểm và địa điểm đang chọn để nội dung chi tiết phù hợp với vùng người dùng đang quan sát.
 
-![Giao diện bản đồ thời tiết toàn quốc](hinh-anh/hinh-21-ban-do-thoi-tiet.png)
+### 3.5.3. Giao diện và thao tác trên web/app
 
-**Hình 39: Giao diện bản đồ thời tiết toàn quốc**
+Trên web, người dùng chọn lớp, đọc chú giải, di chuyển bản đồ và chọn tỉnh hoặc địa điểm để xem dữ liệu. Khi phóng tới mức chi tiết, hệ thống nạp ranh giới và dữ liệu xã phù hợp. Thanh thời gian cho phép xem sự thay đổi theo giờ; các lớp bão, lũ hoặc biển có cửa sổ thông tin theo đối tượng.
 
-![Giao diện chọn lớp dữ liệu và chú giải bản đồ](hinh-anh/hinh-22-chon-lop-du-lieu.png)
+Hình 39 minh họa bản đồ web với đủ ngữ cảnh lớp và thời gian.
 
-**Hình 40: Giao diện chọn lớp dữ liệu và chú giải bản đồ**
+> [CẦN CHỤP HÌNH 39: Web, lớp nhiệt độ hoặc mưa; hiển thị chú giải, thanh thời gian, thời điểm dữ liệu và cửa sổ một địa điểm. Chọn mức thu phóng còn đọc rõ địa giới.]
 
-Màn hình bản đồ chiếm toàn bộ khung nhìn, với thanh công cụ nổi ở góc trên bên trái gồm ô tìm kiếm địa danh và nút định vị, dải nút chọn lớp nhanh ở phía dưới, và thanh thời gian nổi ở đáy màn hình. Thanh thời gian có nút phát hoặc dừng tự động chạy qua các giờ, nhãn giờ đang xem dạng "Hiện tại" hoặc "Dự báo lúc ... sau ... giờ", và thanh trượt có mốc chuyển ngày. Bảng chọn lớp chia thành nhóm lớp chính và nhóm lớp mở rộng gồm chất lượng không khí, hải văn, bão và lũ; mỗi lớp có biểu tượng và đơn vị. Chú giải nằm ở góc dưới bên trái, hiển thị thang màu và giá trị nhỏ nhất, lớn nhất của lớp đang xem. Bảng bên phải có hai thẻ "Cảnh báo" và "Địa điểm của tôi"; trên màn hình hẹp, bảng này chuyển thành bảng trượt từ đáy lên.
+*Hình 39: Giao diện bản đồ thời tiết và thông tin địa điểm trên web*
 
-#### 5. Mã nguồn chính
+Trên app, tìm kiếm đặt gần vùng bản đồ, lớp được chọn qua bảng nổi và thông tin địa điểm mở trong bảng trượt. Hình 40 thể hiện thao tác phù hợp với màn hình nhỏ.
 
-Lớp gọi dịch vụ `mapApi` gom các điểm cuối bản đồ về một chỗ, trong đó dữ liệu lớp và dữ liệu lưới dùng chung tham số thời điểm nhưng trả về hai cấu trúc khác nhau.
+> [CẦN CHỤP HÌNH 40: App; ghép (a) bản đồ với menu sáu lớp và (b) bảng chi tiết của một tỉnh/xã. Giữ chú giải hoặc tên lớp trong ảnh để đọc được ý nghĩa màu.]
 
-```javascript
-getLayerWeather({ layer, level = 'province', province, time, signal }) {
-  const params = { layer, level };
-  if (level === 'commune') params.province = province;
-  if (time) params.time = time;
-  return axiosClient.get('/map/weather', { params, signal }).then(unwrap);
-},
+*Hình 40: Giao diện chọn lớp và xem chi tiết bản đồ thời tiết trên app*
 
-getGridWeather({ layer, time, signal }) {
-  return axiosClient.get('/map/weather/grid', { params: time ? { layer, time } : { layer }, signal }).then(unwrap);
-},
+### 3.5.4. Nội suy bản đồ nhiệt và quản lý tải dữ liệu
 
-getWeatherTimes({ signal } = {}) {
-  return axiosClient.get('/map/weather/times', { signal }).then(unwrap);
-},
-```
+Để chuyển giá trị tại các điểm lưới thành lớp màu liên tục, web áp dụng nội suy khoảng cách có trọng số. Hàm cốt lõi makeInterpolator sử dụng dạng Shepard cải tiến, với trọng số ((R − d)/(R × d))² cho điểm trong bán kính R; khoảng cách kinh độ được hiệu chỉnh theo vĩ độ. Nếu vị trí cần vẽ trùng điểm mẫu thì lấy trực tiếp giá trị đó; nếu không có mẫu trong bán kính thì lấy điểm gần nhất.
 
-Ba hàm trên cho thấy giao diện không tự suy ra danh sách giờ khả dụng mà lấy từ máy chủ, nhờ đó thanh thời gian luôn khớp với dữ liệu thực có. Tham số `signal` cho phép hủy yêu cầu cũ khi người dùng kéo thanh thời gian liên tục.
+Lớp màu được cắt theo ranh giới địa lý và dựng theo từng phần để giảm ảnh hưởng đến thao tác bản đồ. Trong lúc dữ liệu mới đang được xử lý, ứng dụng giữ lớp hiển thị cũ; khi dữ liệu không đổi thì tránh dựng lại ảnh. Nhờ cách xử lý này, bản đồ hạn chế nhấp nháy khi cập nhật. Nội suy phục vụ trực quan hóa và không làm tăng độ chính xác vật lý của dữ liệu nguồn.
 
-Thành phần `HeatmapLayer` tính ảnh nội suy từ các điểm lưới và chỉ vẽ lại khi dấu vân tay của dữ liệu thay đổi, tránh việc tải lại định kỳ cùng dữ liệu mà vẫn sinh ảnh mới.
+Trên app, dữ liệu được giữ theo lớp và mốc thời gian; những yêu cầu trùng đang chờ được gom lại để hạn chế tải lặp. Khi xem chi tiết, ứng dụng ưu tiên nạp địa giới xã của các tỉnh trong khung nhìn. Giá trị giữa hai mốc thời gian được chuyển tiếp để màu thay đổi đều hơn khi phát chuỗi, nhưng vẫn dựa trên các mốc dự báo đã có.
 
-```javascript
-const signature = useMemo(() => heatmapSignature(grid, layer), [grid, layer]);
+Khi người dùng tìm kiếm hoặc chọn địa điểm liên tục, ứng dụng chỉ nhận kết quả còn phù hợp với lựa chọn mới nhất. Phản hồi của yêu cầu cũ không được dùng để ghi đè thông tin đang xem. Cơ chế này giúp tên địa điểm, bảng chi tiết và trạng thái bản đồ được giữ nhất quán khi mạng trả kết quả không theo thứ tự gửi.
 
-useEffect(() => {
-  if (!signature || !geojson) {
-    setUrl(null);
-    return undefined;
-  }
-  let active = true;
-  const job = renderHeatmap({ points: grid.points, layer, geojson, bounds: VIETNAM_BOUNDS });
-  job.promise
-    .then((blob) => active && blob && setUrl(URL.createObjectURL(blob)))
-    .catch(() => active && setUrl(null));
-  return () => {
-    active = false;
-    job.cancel();
-  };
-}, [signature, geojson, theme]);
-```
+### 3.5.5. Kết quả triển khai và giới hạn
 
-Cờ `active` và lời gọi `job.cancel()` trong hàm dọn dẹp xử lý trường hợp người dùng đổi lớp hoặc đổi giờ trước khi ảnh cũ vẽ xong, tránh việc ảnh của lớp trước ghi đè ảnh của lớp mới.
+Chức năng bản đồ đã hỗ trợ quan sát thời tiết theo vùng, đổi lớp, xem diễn biến theo thời gian và mở thông tin địa điểm trên cả web và app. Web có phạm vi lớp chuyên đề rộng hơn, còn app tập trung sáu lớp chính và thao tác chạm. Người dùng có thể tiếp cận cùng dữ liệu địa lý và thời tiết qua cách trình bày phù hợp với từng nền tảng.
 
-Trang `MapPage` xếp các lớp theo thứ tự bằng `Pane` có chỉ số độ sâu xác định, nhờ đó bản đồ nhiệt luôn nằm dưới ranh giới tỉnh và ranh giới tỉnh luôn nằm dưới nhãn tên.
-
-```javascript
-<Pane name={MAP_PANES.HEATMAP.name} style={{ zIndex: MAP_PANES.HEATMAP.zIndex }}>
-  {heatmapOn && (
-    <HeatmapLayer
-      grid={gridWeather.grid}
-      layer={heatmapLayer}
-      geojson={geojson}
-      theme={resolved}
-      visible={heatmapVisible}
-      opacity={heatmapOpacity}
-      onReadyChange={setHeatmapReady}
-    />
-  )}
-</Pane>
-
-<Pane name={MAP_PANES.PROVINCES.name} style={{ zIndex: MAP_PANES.PROVINCES.zIndex }}>
-  <ChoroplethLayer
-    data={geojson}
-    layer={layer}
-    getValue={getProvinceValue}
-    styleBase={provinceStyle}
-    getTitle={(f) => f.properties.name}
-    selectedCode={selectedProvince}
-    onSelect={selectProvince}
-  />
-</Pane>
-```
-
-Điểm cuối `GET /api/v1/map/weather` được khai báo trong `WeatherMapController`; chú thích của phương thức liệt kê đúng mười hai mã lớp và hai cấp hiển thị, giúp việc kiểm tra tham số ở lớp nghiệp vụ có căn cứ.
-
-```java
-@GetMapping
-public ApiResponse<LayerValuesResponse> layer(@RequestParam String layer,
-                                              @RequestParam(required = false) String level,
-                                              @RequestParam(required = false) String province,
-                                              @RequestParam(required = false) String time) {
-    return ApiResponse.ok(queryService.layer(layer, level, province, time));
-}
-```
-
-Lớp `WeatherQueryServiceImpl` chọn nguồn dữ liệu theo cấp hiển thị và theo thời điểm. Với cấp tỉnh và thời điểm hiện tại, lớp thời gian thực lấy từ ảnh chụp hiện tại; các lớp khác lấy từ dự báo giờ và quay về ảnh chụp mười lăm phút khi thiếu.
-
-```java
-Instant hour = parseTime(time);
-Instant shown = hour == null ? currentHour() : hour;
-List<LayerValuesResponse.LayerValue> values = new ArrayList<>();
-Instant newest = null;
-boolean stale;
-if (lv.equals(PROVINCE)) {
-    Map<String, WeatherSnapshotEntry> regions = snapshots.regions().values();
-    boolean realtime = hour == null && WeatherLayers.REALTIME.contains(key);
-    WeatherSnapshot forecast = realtime ? null : snapshots.forecast(shown);
-    boolean fromForecast = forecast != null && !forecast.values().isEmpty();
-    for (UnitCatalog.ProvinceInfo p : catalog.provinces()) {
-        WeatherSnapshotEntry e = fromForecast ? forecast.values().get(p.code()) : null;
-        if (e == null && hour == null) {
-            // Hiện tại: thiếu dự báo của điểm tỉnh thì dùng số liệu 15 phút (lớp có trường đó, vd. độ ẩm, gió giật).
-            e = regions.get(p.code());
-        }
-        if (e != null && e.metrics() != null) {
-            values.add(snapshotMapper.toLayerValue(p.code(), key, layer.metricField(), e.metrics(), p.lat(), p.lon()));
-            newest = max(newest, e.observedAt());
-        }
-    }
-    stale = fromForecast ? isForecastStale(forecast.issuedAt()) : isStale(newest);
-}
-return snapshotMapper.toLayerValues(key, layer, newest, shown, stale, values);
-```
-
-#### 6. Kết quả và đánh giá
-
-Chức năng bản đồ đã chạy được với mười hai lớp dữ liệu ở hai cấp hiển thị, thanh thời gian hai mươi bốn bước, bản đồ nhiệt nội suy và bốn nhóm lớp phủ. Các trường hợp đã kiểm thử gồm: chuyển lớp khi đang tải, chọn giờ tương lai, chọn cấp xã khi chưa chọn tỉnh, mất kết nối tới nguồn dữ liệu nền, dữ liệu cũ hơn ngưỡng và màn hình có kích thước hẹp. Hạn chế là bản đồ nhiệt được tính trên trình duyệt nên lần vẽ đầu có thể mất gần một giây trên máy cấu hình thấp; ngoài ra dữ liệu lớp phủ biển và lũ phụ thuộc hoàn toàn vào dịch vụ bên ngoài nên khi nguồn lỗi thì chỉ hiển thị dữ liệu đã lưu gần nhất.
+Độ chi tiết của bản đồ còn phụ thuộc mật độ lưới, độ mới dữ liệu và khả năng tải tài nguyên nền. Khi mạng chậm hoặc thiết bị có cấu hình thấp, thời gian tải và độ mượt thao tác cần được đánh giá thêm. Hiệu ứng chuyển tiếp màu chỉ hỗ trợ hiển thị giữa các mốc dữ liệu đã có.

@@ -1,92 +1,44 @@
-### 3.2. Phát triển chức năng đăng ký tài khoản
+## 3.3. Phát triển module đăng ký tài khoản
 
-#### 1. Mục đích
+### 3.3.1. Chức năng đã phát triển
 
-Chức năng đăng ký cho phép khách tạo tài khoản mới bằng thư điện tử, kèm số điện thoại tùy chọn, để sử dụng các tính năng cần danh tính như lưu địa điểm yêu thích, nhận thông báo và tham gia mô phỏng. Chức năng do dịch vụ tài khoản đảm nhận, không yêu cầu xác thực trước và luôn gán vai trò người dùng cho tài khoản mới.
+Module hiện thực chức năng đăng ký tại mục 2.1, cho phép khách tạo tài khoản để sử dụng hồ sơ, thông báo và các nghiệp vụ cần xác thực. Cả web và app đều có biểu mẫu họ tên, email, mật khẩu, xác nhận mật khẩu và lựa chọn đồng ý điều khoản. Backend còn nhận số điện thoại và đơn vị công tác ở dạng tùy chọn; biểu mẫu chính của app không yêu cầu hai trường này.
 
-#### 2. Công nghệ và kiến trúc áp dụng
+Tài khoản được tạo với vai trò mặc định của người dùng thông thường. Giao diện không cho người đăng ký tự chọn quyền nghiên cứu hoặc quản trị. Khi đăng ký thành công, backend trả luôn cặp access token, refresh token và thông tin người dùng, nên ứng dụng có thể chuyển sang trạng thái đã đăng nhập mà không yêu cầu nhập lại mật khẩu.
 
-Phía giao diện dùng thành phần `RegisterForm` trong `pages/auth/components`, được `RegisterPage` bọc trong khung `auth-card` dùng chung với trang đăng nhập. Biểu mẫu được kiểm tra bằng hàm `validateRegister` trong `utils/validators` trước khi gọi dịch vụ; lời gọi đi qua `authApi.register` và `axiosClient`. Phía máy chủ, yêu cầu đi qua `api-gateway` tới `AuthController`, xuống `AuthServiceImpl`, rồi tới `UserRepository` và `UserCredentialRepository` trên cơ sở dữ liệu `weather_auth_db`. Mật khẩu được băm bằng `PasswordEncoder` của Spring Security, cặp mã thông báo do `TokenServiceImpl` cấp, nhật ký do `AuditLogServiceImpl` ghi.
+### 3.3.2. Công nghệ và luồng triển khai
 
-#### 3. Quy trình hoạt động
+Trên cả web và app, thông tin đăng ký được gửi đến dịch vụ xác thực dùng chung. Máy chủ kiểm tra dữ liệu, tạo hồ sơ tài khoản, lưu thông tin mật khẩu và trả phiên đăng nhập. Cách xử lý tập trung giúp hai nền tảng áp dụng cùng quy tắc đối với email trùng, độ mạnh mật khẩu và vai trò ban đầu.
 
-Giao diện gửi `POST /api/v1/auth/register` với nội dung gồm họ tên, thư điện tử, số điện thoại, tổ chức, mật khẩu và xác nhận mật khẩu. Cổng vào chung nhận diện đường dẫn công khai theo cấu hình `public-paths`, không kiểm tra mã thông báo và chuyển tiếp yêu cầu tới `AUTHEN-SERVICE` thông qua máy chủ định danh. Dịch vụ kiểm tra hai lần mật khẩu trùng nhau, chuẩn hóa thư điện tử về chữ thường và số điện thoại về dạng có mã quốc gia, kiểm tra trùng lặp trên hai trường định danh, băm mật khẩu, ghi tài khoản vào bộ sưu tập `users`, ghi thông tin đăng nhập vào `user_credentials`, cấp cặp mã thông báo, ghi nhật ký `REGISTER` và trả về mã `201` kèm thông tin tài khoản. Nếu bước ghi thông tin đăng nhập thất bại, dịch vụ xóa tài khoản vừa tạo để không để lại bản ghi thiếu mật khẩu.
+Giao diện kiểm tra trường bắt buộc, định dạng email, mật khẩu có chữ và số, xác nhận mật khẩu và đồng ý điều khoản. Máy chủ kiểm tra lại dữ liệu, giới hạn họ tên và email tối đa 150 ký tự, mật khẩu từ 8 đến 64 ký tự. Mật khẩu được băm trước khi lưu, tách khỏi thông tin hồ sơ để phục vụ xác thực.
 
-#### 4. Giao diện
+Email được loại bỏ khoảng trắng thừa và chuyển về chữ thường; số điện thoại nếu có được đưa về định dạng thống nhất. Khi định danh đã tồn tại, hệ thống trả thông báo để người dùng sửa hoặc chuyển sang đăng nhập. Việc kiểm tra này được kết hợp với ràng buộc duy nhất khi lưu để xử lý cả yêu cầu đăng ký đồng thời.
 
-![Giao diện đăng ký tài khoản](hinh-anh/hinh-18-dang-ky-tai-khoan.png)
+### 3.3.3. Giao diện và thao tác trên hai nền tảng
 
-**Hình 36: Giao diện đăng ký tài khoản**
+Người dùng điền biểu mẫu, xem lỗi tại từng ô rồi gửi yêu cầu. Trong lúc xử lý, giao diện thể hiện trạng thái tải; khi thông tin không hợp lệ, nội dung đã nhập được giữ để sửa. Trên app, lỗi kết nối và hết thời gian chờ được phân biệt với lỗi dữ liệu để người dùng biết cần kiểm tra mạng hay điều chỉnh biểu mẫu.
 
-Màn hình đăng ký gồm một thẻ trung tâm với tiêu đề, dòng liên kết chuyển sang trang đăng nhập và biểu mẫu một cột. Các trường lần lượt là họ tên, thư điện tử, số điện thoại, tổ chức công tác, mật khẩu và xác nhận mật khẩu. Dưới trường mật khẩu là danh sách ba quy tắc gợi ý về độ dài, chữ cái và chữ số; cuối biểu mẫu là ô đánh dấu đồng ý điều khoản và nút gửi. Khi người dùng bấm gửi, các trường sai được đánh dấu viền đỏ kèm thông điệp ngay dưới trường tương ứng; khi máy chủ trả về lỗi trùng định danh, thông điệp được gắn vào đúng trường thư điện tử hoặc số điện thoại thay vì hiển thị chung một dòng.
+Hình 35 minh họa biểu mẫu web và lỗi trùng email.
 
-#### 5. Mã nguồn chính
+> [CẦN CHỤP HÌNH 35: Web, trang đăng ký; ghép (a) biểu mẫu hợp lệ với dữ liệu minh họa và (b) thông báo email đã được sử dụng. Không để lộ mật khẩu hoặc email cá nhân.]
 
-Đoạn mã dưới đây là hàm xử lý gửi biểu mẫu trong thành phần `RegisterForm`, nơi giao diện kiểm tra dữ liệu, loại bỏ trường đánh dấu điều khoản khỏi nội dung gửi đi và chuẩn hóa các trường văn bản trước khi gọi lớp xác thực.
+*Hình 35: Giao diện đăng ký tài khoản và phản hồi trùng email trên web*
 
-```javascript
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  const v = validateRegister(form);
-  setErrors(v);
-  if (Object.keys(v).length) return;
+Hình 36 minh họa cách app đặt lỗi cạnh trường nhập.
 
-  setLoading(true);
-  try {
-    const { acceptTerms, ...payload } = form;
-    const user = await register({
-      ...payload,
-      fullName: payload.fullName.trim(),
-      email: payload.email.trim(),
-      phone: payload.phone.trim() || null,
-      organization: payload.organization.trim() || null,
-    });
-    toast.success(t('register.success', { name: user.fullName }));
-    onSuccess?.(user);
-  } catch (err) {
-    setErrors(getFieldErrors(err));
-    toast.error(getErrorMessage(err, t('register.failed')));
-  } finally {
-    setLoading(false);
-  }
-};
-```
+> [CẦN CHỤP HÌNH 36: App, màn hình đăng ký; ghép (a) biểu mẫu và (b) lỗi xác nhận mật khẩu không khớp hoặc chưa đồng ý điều khoản. Chụp từ ứng dụng chạy thật.]
 
-Hàm trên cho thấy giao diện không gửi yêu cầu khi còn lỗi cục bộ, và các trường để trống có thể chọn như số điện thoại hay tổ chức được chuyển thành `null` để máy chủ phân biệt với chuỗi rỗng. Hàm `getFieldErrors` đọc danh sách lỗi theo trường từ phản hồi `400` và gắn lại vào biểu mẫu.
+*Hình 36: Giao diện đăng ký tài khoản và kiểm tra biểu mẫu trên app*
 
-Tiếp theo là điểm tiếp nhận yêu cầu trong `AuthController`; phương thức này chỉ chuyển tiếp dữ liệu đã được kiểm tra bằng ràng buộc khai báo xuống lớp nghiệp vụ và trả về mã `201`.
+### 3.3.4. Xử lý trùng định danh và bù trừ dữ liệu
 
-```java
-@PostMapping("/register")
-@ResponseStatus(HttpStatus.CREATED)
-public ApiResponse<AuthResponse> register(@Valid @RequestBody RegisterRequest request) {
-    return ok("auth.register.success", authService.register(request));
-}
-```
+Hai yêu cầu đăng ký cùng lúc có thể đều đi qua bước kiểm tra email chưa tồn tại. Hệ thống sử dụng ràng buộc duy nhất tại cơ sở dữ liệu để chỉ cho phép một tài khoản được tạo; yêu cầu còn lại nhận phản hồi định danh đã được sử dụng. Nhờ đó, kết quả lưu không phụ thuộc riêng vào thời điểm kiểm tra trên giao diện.
 
-Lớp `AuthServiceImpl` thực hiện toàn bộ nghiệp vụ đăng ký. Đoạn mã dưới đây là phần kiểm tra trùng lặp, ghi tài khoản, ghi thông tin đăng nhập và bù trừ khi bước thứ hai thất bại.
+Một tình huống khác là hồ sơ đã tạo nhưng bước lưu mật khẩu thất bại. Hệ thống thực hiện bù trừ bằng cách xóa hồ sơ vừa tạo để tránh để lại tài khoản không có thông tin xác thực. Cơ chế này nằm trong hàm register của dịch vụ xác thực và được thể hiện ở Đoạn code 1.
 
-```java
-String email = req.email().trim().toLowerCase();
-String phone = PhoneUtils.normalize(req.phone());
+**Đoạn code 1: Bù trừ hồ sơ khi không ghi được thông tin mật khẩu**
 
-if (userRepository.existsByEmail(email)) {
-    throw AppException.conflict(MongoErrorUtils.EMAIL_IN_USE);
-}
-if (phone != null && userRepository.existsByPhone(phone)) {
-    throw AppException.conflict(MongoErrorUtils.PHONE_IN_USE);
-}
-
-String passwordHash = passwordEncoder.encode(req.password());
-Instant now = Instant.now();
-User user = userMapper.toNewUser(req, email, phone, now);
-try {
-    // Hai request đăng ký đồng thời cùng email: unique index chặn request thứ hai.
-    user = userRepository.insert(user);
-} catch (DuplicateKeyException e) {
-    throw MongoErrorUtils.userConflict(e);
-}
-
+~~~java
 try {
     credentialRepository.insert(UserCredential.builder()
             .userId(user.getId())
@@ -98,12 +50,12 @@ try {
     userRepository.deleteById(user.getId());
     throw e;
 }
+~~~
 
-AuthResponse auth = tokenService.issueTokens(user);
-```
+Cách xử lý này áp dụng chung cho đăng ký từ web và app, giúp dọn hồ sơ vừa tạo nếu bước lưu mật khẩu thất bại. Đây là bù trừ cho một đoạn quy trình cụ thể, không phải giao dịch nguyên tử cho toàn bộ đăng ký, cấp token và ghi nhật ký. Nếu thao tác bù trừ cũng gặp lỗi hạ tầng, việc khôi phục vẫn cần cơ chế vận hành bổ sung.
 
-Hai điểm đáng chú ý trong đoạn mã trên là việc dựa vào chỉ mục duy nhất để chặn trường hợp hai yêu cầu đồng thời cùng định danh, và việc bù trừ thủ công thay cho giao dịch vì MongoDB chạy ở chế độ một máy chủ không hỗ trợ giao dịch nhiều bộ sưu tập trong cấu hình của hệ thống.
+### 3.3.5. Kết quả triển khai và giới hạn
 
-#### 6. Kết quả và đánh giá
+Chức năng đăng ký đã được phát triển trên cả web và app, từ nhập thông tin, kiểm tra, phản hồi lỗi đến lưu phiên sau khi tạo tài khoản. Khi thành công, người dùng có thể tiếp tục sử dụng các chức năng cần đăng nhập; khi có lỗi, biểu mẫu chỉ ra nội dung cần sửa. Các trường hợp cần xác nhận qua kiểm thử được tổng hợp tại mục 3.16.
 
-Chức năng đăng ký đã chạy được với thư điện tử là định danh bắt buộc, số điện thoại là tùy chọn, tự động đăng nhập sau khi tạo tài khoản và ghi nhật ký đầy đủ. Các trường hợp đã kiểm thử gồm: đăng ký hợp lệ chỉ với thư điện tử, đăng ký hợp lệ kèm số điện thoại, hai lần nhập mật khẩu khác nhau, thư điện tử sai định dạng, thư điện tử đã tồn tại, số điện thoại đã tồn tại và hai yêu cầu đồng thời cùng thư điện tử. Hạn chế còn lại là hệ thống chưa gửi thư xác thực sau khi đăng ký, nên trạng thái xác thực thư điện tử chỉ được đặt khi người dùng đăng nhập bằng Google hoặc Microsoft; ngoài ra chưa có giới hạn tần suất gửi yêu cầu đăng ký từ cùng một địa chỉ mạng.
+Lựa chọn đồng ý điều khoản hiện được kiểm tra trên giao diện, chưa lưu thành lịch sử xác nhận riêng. Luồng đăng ký bằng email và mật khẩu cũng chưa xác minh quyền sở hữu email trước khi cấp phiên. Đây là những phần còn cần bổ sung để hoàn thiện quy trình đăng ký.

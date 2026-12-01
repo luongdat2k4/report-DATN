@@ -1,137 +1,47 @@
-### 3.8. Phát triển chức năng xem kết quả và đánh giá sai số của mô phỏng
+## 3.9. Phát triển module xem kết quả và đánh giá mô phỏng
 
-#### 1. Mục đích
+### 3.9.1. Chức năng đã phát triển
 
-Chức năng này cho phép nhà nghiên cứu xem kết quả của một phiên mô phỏng đã hoàn tất theo giờ và theo tỉnh, so sánh với đường nền, và đánh giá sai số so với số liệu quan trắc thực tế. Chức năng phục vụ nhà nghiên cứu và quản trị viên, là bước cuối của quy trình mô phỏng và là căn cứ để quyết định có tin dùng một kịch bản hay không.
+Module hiện thực mục 2.7, cho phép mở một phiên hoàn thành, xem chuỗi mô phỏng cùng chuỗi nền, quan sát phân bố theo vùng/giờ, bổ sung ghi chú và đánh giá khi có dữ liệu lịch sử tương ứng. Các công cụ phân tích trực quan được phát triển trên web; app chưa có màn hình bản đồ kết quả và bảng đánh giá tương đương.
 
-#### 2. Công nghệ và kiến trúc áp dụng
+Chatbot có thể đọc và diễn giải một phần kết quả phiên qua API, nhưng nội dung trả lời hội thoại không thay thế toàn bộ công cụ phân tích. Người dùng cần biết phiên bản mô hình, phạm vi, tham số giả định và thời gian của phiên trước khi diễn giải các con số.
 
-Phía giao diện, thẻ "Phiên đã lưu" dùng `SavedTab`, `SessionsTable`, `ScenariosTable`; trang chi tiết phiên là `SessionDetail`, bên trong gồm `SimTimeline`, `ResultMap`, `RegionTable`, `RegionChart`, `NotePanel` và `EvaluationPanel`. Bản đồ kết quả dùng `ResultMap` với hai lớp tô màu theo giá trị nền và giá trị mô phỏng. Phía máy chủ, `SessionController` cung cấp danh sách giờ, kết quả theo giờ, kết quả theo tỉnh và hai điểm cuối đánh giá; `SessionService` đọc kết quả, `EvaluationServiceImpl` đối chiếu với `observed_weather_history` và ghi vào `simulation_evaluations`, phần tóm tắt được lưu ngược vào phiên.
+### 3.9.2. Luồng đọc kết quả và theo dõi phiên
 
-#### 3. Quy trình hoạt động
+Khi mở một phiên chưa kết thúc, web cập nhật trạng thái định kỳ để hiển thị tiến trình. Khi phiên hoàn thành, người dùng có thể xem bản đồ, biểu đồ, thực hiện đánh giá và xuất Excel. Nếu phiên thất bại, giao diện hiển thị nguyên nhân để người dùng biết kết quả chưa được tạo.
 
-Giao diện gọi `GET /api/v1/simulation/sessions` để lấy danh sách phiên, sau đó `GET /sessions/{id}` và `GET /sessions/{id}/timeline` để lấy thông tin và các giờ có kết quả. Khi chọn một giờ, giao diện gọi `GET /sessions/{id}/results?time=...` và nhận về danh sách tỉnh kèm giá trị nền, giá trị mô phỏng và nguồn của đường nền; khi chọn một tỉnh, giao diện gọi `GET /sessions/{id}/results/{regionCode}` để lấy chuỗi theo giờ. Khi người dùng yêu cầu đánh giá, giao diện gọi `POST /sessions/{id}/evaluation`; dịch vụ kiểm tra phiên đã hoàn tất, lấy các giờ không vượt quá hiện tại, tra quan trắc theo giờ của tỉnh tương ứng (với đơn vị cấp xã thì dùng tỉnh cha), tính sai số cho từng cặp giá trị, xóa kết quả đánh giá cũ, ghi kết quả mới và cập nhật tóm tắt vào phiên. Lần xem sau, giao diện gọi `GET /sessions/{id}/evaluation` để đọc bản đã lưu thay vì tính lại.
+Kết quả được lưu theo phiên, vùng và giờ, gồm giá trị mô phỏng, giá trị nền và nguồn nền đã sử dụng. Vì vậy khi mở lại phiên, người dùng vẫn xem được bộ dữ liệu tham chiếu của lần chạy đó, kể cả khi nguồn dự báo đã cập nhật. Quyền đọc kết quả được kiểm tra theo chủ sở hữu phiên hoặc vai trò quản trị.
 
-#### 4. Giao diện
+Hình 47 dành cho kết quả của một phiên có dữ liệu thật.
 
-![Giao diện kết quả mô phỏng theo giờ](hinh-anh/hinh-28-ket-qua-mo-phong.png)
+> [CẦN CHỤP HÌNH 47: Web, phiên COMPLETED; hiển thị tên phiên, phiên bản mô hình, bản đồ kết quả và chuỗi baseline/mô phỏng tại một vùng. Chỉ chụp khi đã có phiên suy luận thực tế; nếu chưa có, giữ ghi chú chờ bổ sung.]
 
-**Hình 46: Giao diện kết quả mô phỏng theo giờ**
+*Hình 47: Giao diện bản đồ và chuỗi kết quả mô phỏng trên web*
 
-![Giao diện đánh giá sai số so với quan trắc](hinh-anh/hinh-29-danh-gia-sai-so.png)
+### 3.9.3. Ghép cặp với dữ liệu lịch sử và tính sai số
 
-**Hình 47: Giao diện đánh giá sai số so với quan trắc**
+Hàm cốt lõi evaluate trong dịch vụ đánh giá chỉ xử lý phiên hoàn thành và kiểm tra quyền trước khi lấy dữ liệu. Giá trị mô phỏng được ghép với dữ liệu lịch sử theo vùng và giờ. Khi dữ liệu đối chiếu chỉ có ở cấp tỉnh, kết quả cấp xã được liên kết về tỉnh cha; do đó độ chi tiết của phép đánh giá phụ thuộc dữ liệu đối chiếu thực có.
 
-Trang chi tiết phiên có thanh tiêu đề gồm tên kịch bản, tên mô hình và phiên bản, trạng thái và nút quay lại. Bên dưới là thanh thời gian của phiên với các giờ có kết quả. Khu vực chính gồm bản đồ so sánh hai lớp nền và mô phỏng, bảng theo tỉnh với ba cột giá trị nền, giá trị mô phỏng và chênh lệch, và biểu đồ chuỗi thời gian của tỉnh đang chọn. Bảng đánh giá nằm ở cuối trang, gồm dòng độ phủ cho biết số giờ và số tỉnh đã đối chiếu trên tổng số, bảng độ đo theo từng chỉ số và bảng theo tỉnh của chỉ số đang chọn; nút yêu cầu đánh giá chỉ bật khi phiên đã có giờ trong quá khứ. Khung ghi chú cho phép lưu nhận xét của người chạy ngay dưới phần kết quả.
+Hàm bỏ qua các giờ còn ở tương lai và các cặp thiếu giá trị. Với mỗi chỉ số có đủ cặp, sai số được tính là giá trị mô phỏng trừ giá trị đối chiếu; dịch vụ lưu các hàng đánh giá rồi tổng hợp theo chỉ số và theo vùng. Số giờ đã đánh giá, số giờ của phiên và số cặp n được trả cùng kết quả để người đọc biết phạm vi thực sự được chấm.
 
-#### 5. Mã nguồn chính
+Hệ thống tính sai số tuyệt đối trung bình (Mean Absolute Error — MAE), căn bậc hai sai số bình phương trung bình (Root Mean Square Error — RMSE) và bias. MAE thể hiện độ lệch tuyệt đối trung bình; RMSE nhạy hơn với sai số lớn; bias cho biết khuynh hướng cao/thấp của giá trị mô phỏng. Kết quả được tính riêng theo chỉ số và giữ đơn vị tương ứng để người dùng diễn giải.
 
-Lớp `simulationApi` chia kết quả thành ba lời gọi theo độ chi tiết: danh sách giờ, kết quả một giờ và chuỗi của một tỉnh. Cách chia này tránh việc tải toàn bộ kết quả của mọi tỉnh và mọi giờ trong một lần.
+Nếu chưa có dữ liệu đối chiếu hợp lệ, hệ thống thông báo chưa thể đánh giá thay vì hiển thị sai số bằng 0. Khi có thêm dữ liệu và người dùng đánh giá lại, bảng thống kê được tính lại theo các cặp hợp lệ tại thời điểm đó.
 
-```javascript
-timeline: (id, { signal } = {}) => axiosClient.get(`${sessionPath(id)}/timeline`, { signal }).then(unwrap),
+Hình 48 minh họa cách thể hiện các chỉ số đánh giá và phạm vi mẫu.
 
-results: ({ id, time }, { signal } = {}) =>
-  axiosClient.get(`${sessionPath(id)}/results`, { params: { time }, signal }).then(unwrap),
+> [CẦN CHỤP HÌNH 48: Web, bảng đánh giá có MAE/RMSE/bias và số mẫu/giờ đã đánh giá nếu đủ dữ liệu; nếu chưa có quan trắc, chụp đúng trạng thái chưa thể đánh giá. Không tự điền số minh họa vào bảng sản phẩm.]
 
-regionResults: ({ id, regionCode }, { signal } = {}) =>
-  axiosClient.get(`${sessionPath(id)}/results/${enc(regionCode)}`, { signal }).then(unwrap),
+*Hình 48: Giao diện đánh giá kết quả mô phỏng theo dữ liệu lịch sử trên web*
 
-evaluate: (id) => axiosClient.post(`${sessionPath(id)}/evaluation`).then(unwrap),
+### 3.9.4. Ý nghĩa của phép đánh giá đối với kịch bản giả định
 
-getEvaluation: (id, { signal } = {}) => axiosClient.get(`${sessionPath(id)}/evaluation`, { signal }).then(unwrap),
-```
+Điểm cần phân biệt là quan trắc chỉ mô tả diễn biến đã xảy ra, còn kịch bản what-if có thể giả định nhiệt độ hoặc lượng mưa ban đầu khác thực tế. Khi có điều chỉnh, sai khác với quan trắc bao gồm cả tác động giả định và sai số mô hình. Vì vậy không sử dụng riêng bảng sai số của một kịch bản đã can thiệp để khẳng định độ chính xác dự báo của emulator.
 
-Bộ điều khiển `SessionController` khai báo hai điểm cuối đánh giá cùng đường dẫn nhưng khác phương thức, tương ứng với thao tác tính mới và thao tác đọc bản đã lưu.
+Để đánh giá chất lượng mô hình cần sử dụng tập kiểm tra độc lập, quy tắc chia dữ liệu theo thời gian và phương án so sánh rõ ràng. Bảng đánh giá của một phiên giúp người dùng theo dõi độ lệch và phạm vi dữ liệu đã đối chiếu, nhưng chưa thay thế thực nghiệm lựa chọn mô hình.
 
-```java
-@PostMapping("/{id}/evaluation")
-public ApiResponse<EvaluationResponse> evaluate(@AuthenticationPrincipal JwtUserPrincipal user,
-                                                @PathVariable String id) {
-    return ApiResponse.ok(evaluationService.evaluate(user, id));
-}
+### 3.9.5. Kết quả triển khai và giới hạn
 
-@GetMapping("/{id}/evaluation")
-public ApiResponse<EvaluationResponse> evaluation(@AuthenticationPrincipal JwtUserPrincipal user,
-                                                  @PathVariable String id) {
-    return ApiResponse.ok(evaluationService.get(user, id));
-}
-```
+Module đã cung cấp cách xem lại phiên trên web với bản đồ, chuỗi giá trị, ghi chú và yêu cầu xuất tệp. Phần đánh giá hỗ trợ đối chiếu theo vùng/giờ, bỏ các mẫu thiếu và trả thống kê riêng theo chỉ số. Giá trị sai số cụ thể chỉ được công bố khi có phiên thực tế và dữ liệu đối chiếu phù hợp.
 
-Lớp `EvaluationServiceImpl.evaluate` chỉ lấy các giờ đã xảy ra, tra quan trắc theo cặp mã vùng và giờ, bỏ qua cặp thiếu một trong hai phía và chỉ ghi những cặp có đủ dữ liệu.
-
-```java
-for (SimulationResult r : results) {
-    if (r.getForecastHour() == null || r.getForecastHour().isAfter(now)) {
-        continue;
-    }
-    MetricValues observed = actual.get(key(observedCode.get(r.getRegionCode()), r.getForecastHour()));
-    MetricValues predicted = r.getPredictedMetrics();
-    if (observed == null || predicted == null) {
-        continue;
-    }
-    for (String metric : MetricKeys.ALL) {
-        Double p = predicted.get(metric);
-        Double a = observed.get(metric);
-        if (p != null && a != null) {
-            rows.add(SimulationEvaluation.builder()
-                    .sessionId(session.getId())
-                    .regionCode(r.getRegionCode())
-                    .evalTime(r.getForecastHour())
-                    .metricType(metric)
-                    .predictedValue(p)
-                    .actualValue(a)
-                    .error(p - a)
-                    .createdAt(now)
-                    .build());
-        }
-    }
-}
-if (rows.isEmpty()) {
-    throw AppException.conflict(MessageKeys.EVALUATION_NO_OBSERVATIONS);
-}
-```
-
-Đoạn mã trên lưu sai số thay vì chỉ lưu hai giá trị, nhờ đó bước tổng hợp không phải tính lại hiệu số và có thể kiểm tra chéo khi cần.
-
-Hàm `stats` tính ba độ đo cho từng chỉ số và bỏ qua chỉ số không có cặp giá trị nào, tránh việc trả về độ đo rỗng gây hiểu nhầm là sai số bằng không.
-
-```java
-private static List<EvaluationSummary.MetricStat> stats(List<SimulationEvaluation> rows) {
-    List<EvaluationSummary.MetricStat> out = new ArrayList<>();
-    for (String metric : MetricKeys.ALL) {
-        Predicate<SimulationEvaluation> sameMetric = e -> metric.equals(e.getMetricType());
-        List<Double> errors = rows.stream().filter(sameMetric).map(SimulationEvaluation::getError).toList();
-        if (!errors.isEmpty()) {
-            out.add(EvaluationSummary.MetricStat.builder()
-                    .metricType(metric)
-                    .mae(StatsUtils.mae(errors))
-                    .rmse(StatsUtils.rmse(errors))
-                    .bias(StatsUtils.bias(errors))
-                    .n(errors.size())
-                    .build());
-        }
-    }
-    return out;
-}
-```
-
-Phía giao diện, `RegionTable` tính chênh lệch ngay khi dựng dòng và gắn màu theo dấu, nhờ đó người dùng nhận ra ngay vùng nào bị điều chỉnh tăng và vùng nào bị giảm.
-
-```javascript
-const p = r.predicted?.[metric];
-const b = r.baseline?.[metric];
-const d = p != null && b != null ? p - b : null;
-return {
-  regionCode: r.regionCode,
-  name: r.regionName || r.regionCode,
-  baseline: formatMetric(meta, b, prefs),
-  predicted: formatMetric(meta, p, prefs),
-  delta: d == null ? null : formatMetricDelta(meta, d, prefs),
-  tone: d > 0 ? 'tone-text-danger' : d < 0 ? 'tone-text-info' : 'faint',
-};
-```
-
-#### 6. Kết quả và đánh giá
-
-Chức năng xem kết quả và đánh giá đã chạy được với bản đồ so sánh, bảng theo tỉnh, biểu đồ chuỗi thời gian, ghi chú phiên và bộ ba độ đo sai số theo từng chỉ số và từng tỉnh. Các trường hợp đã kiểm thử gồm: phiên chưa hoàn tất, người dùng không phải chủ phiên, giờ không có trong danh sách, tỉnh thiếu đường nền, không có quan trắc nào, thiếu một phần giờ quan trắc và đọc lại đánh giá đã lưu. Hạn chế là đánh giá chỉ thực hiện được với các giờ đã qua nên một kịch bản dự báo cho tương lai chưa thể đánh giá ngay; ngoài ra độ đo được tính trên toàn bộ các giờ có dữ liệu mà chưa tách theo tầm dự báo, nên chưa cho biết sai số tăng bao nhiêu khi số giờ dự báo tăng.
+Dữ liệu đối chiếu hiện phụ thuộc nguồn lịch sử được tích hợp; dữ liệu tái phân tích không tương đương với số đo trạm khí tượng độc lập. App chưa có màn hình phân tích kết quả riêng. Quá trình đánh giá lại còn cập nhật qua nhiều bước, cần tiếp tục kiểm tra tính nhất quán khi có lỗi hoặc yêu cầu đồng thời.
