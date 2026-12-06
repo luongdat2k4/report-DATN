@@ -1,5 +1,9 @@
 ### 4.3. Module xem bản đồ thời tiết thời gian thực
 
+Hai nền tảng dùng chung module nhưng có kịch bản tương tác riêng. Phần web giữ các tương tác của giao diện web; phần app dưới đây đối chiếu mã DATN_Mobile và kịch bản tại mục 2.3 cùng biểu đồ hoạt động tại mục 3.3. Các hình dùng hậu tố a cho web và b cho app.
+
+**Luồng trên web**
+
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.3.
 
 **Phạm vi đối chiếu với use case:** Hình mô tả việc mở bản đồ, chọn lớp, khu vực và thời điểm tại mục 2.3; thể hiện nhánh không có dữ liệu và cảnh báo dữ liệu cũ. Tìm kiếm, định vị và các lớp phủ chuyên biệt là các tương tác bổ sung của cùng use case.
@@ -9,7 +13,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.3.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện bản đồ thời tiết: bản đồ, bộ chọn lớp dữ liệu, khu vực, mốc thời gian và chú giải; hiển thị dữ liệu cùng cảnh báo thời điểm cập nhật. |
+| UI | **Boundary** | Tầng trình bày web | Giao diện bản đồ thời tiết: bản đồ, bộ chọn lớp dữ liệu, khu vực, mốc thời gian và chú giải; hiển thị dữ liệu cùng cảnh báo thời điểm cập nhật. |
 | C | **Control** | Tầng API của `service1` | Nhóm `MapController`, `BoundaryController`, `WeatherMapController`: cung cấp cấu hình, ranh giới và giá trị thời tiết. |
 | S | **Control** | Tầng nghiệp vụ của `service1` | Nhóm `MapConfigService`, `BoundaryService`, `WeatherQueryService`, `GridService`: dựng cấu hình và truy vấn dữ liệu hiển thị. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `service1` và MongoDB `weather_db` | Tiêu biểu: `WeatherLayerConfigRepository` → `weather_layer_configs`; `AdministrativeBoundaryRepository` → `administrative_boundaries`; `GridPointRepository` → `grid_points`; `RegionWeatherCurrentRepository` → `region_weather_current`; `WeatherGridForecastRepository` → `weather_grid_forecast`. Một số dữ liệu tham chiếu/cấu hình còn được đọc từ tài nguyên và cấu hình ứng dụng; cache được lược giản trong hình. |
@@ -18,7 +22,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.3.
 
 **Mục tiêu và điều kiện:** Hiển thị lớp dữ liệu thời tiết tại khu vực và mốc thời gian người dùng chọn. Chức năng công khai; cấu hình lớp và dữ liệu tương ứng đã được tác vụ nền thu thập. Thiết bị hỗ trợ bản đồ.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Người dùng mở chức năng Bản đồ trên giao diện bản đồ thời tiết.
 2. Giao diện bản đồ thời tiết yêu cầu API bản đồ cung cấp cấu hình lớp, ranh giới và các mốc thời gian khả dụng.
@@ -46,7 +50,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.3.
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện bản đồ thời tiết
+    participant UI as «boundary» Giao diện bản đồ thời tiết trên web
     participant C as «control» API bản đồ (service1)
     participant S as «control» Dịch vụ cấu hình / lưới / thời tiết
     participant D as Repository / weather_db (Lifeline gộp)
@@ -80,6 +84,133 @@ sequenceDiagram
     end
 ```
 
-**Hình 22: Biểu đồ tuần tự module xem bản đồ thời tiết thời gian thực**
+**Hình 22a: Biểu đồ tuần tự module xem bản đồ thời tiết thời gian thực trên web**
 
 **Kết quả:** Bản đồ thể hiện dữ liệu của đúng lựa chọn; các yêu cầu xem không mặc định kích hoạt tải trực tiếp từ nguồn thời tiết ngoài.
+
+**Luồng trên ứng dụng di động**
+
+**Các đối tượng tham gia trên app:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
+| UI | **Boundary** | Tầng trình bày Flutter | `WeatherMapScreen`, `WeatherMapViewWidget`, `MapDetailSheetWidget`: Bản đồ và bảng chi tiết trên app. |
+| M | **Control** | Xử lý và giao tiếp API phía app | `WeatherMapRepositories`, `WeatherMapService`. Đây là xử lý phía thiết bị, không phải repository truy cập MongoDB trực tiếp. |
+| C | **Control** | Tầng API của `service1` | Nhóm `MapController`, `BoundaryController`, `WeatherMapController`: cung cấp cấu hình, ranh giới và giá trị thời tiết. |
+| S | **Control** | Tầng nghiệp vụ của `service1` | Nhóm `MapConfigService`, `BoundaryService`, `WeatherQueryService`, `GridService`: dựng cấu hình và truy vấn dữ liệu hiển thị. |
+| D | **Lifeline thường** — nhóm Repository/Database | Repository của `service1` và MongoDB `weather_db` | Tiêu biểu: `WeatherLayerConfigRepository` → `weather_layer_configs`; `AdministrativeBoundaryRepository` → `administrative_boundaries`; `GridPointRepository` → `grid_points`; `RegionWeatherCurrentRepository` → `region_weather_current`; `WeatherGridForecastRepository` → `weather_grid_forecast`. Một số dữ liệu tham chiếu/cấu hình còn được đọc từ tài nguyên và cấu hình ứng dụng; cache được lược giản trong hình. |
+| G | **Lifeline thường** | Định vị thiết bị | `LocationHelper`: cung cấp tọa độ khi người dùng cho phép. |
+
+**Mục tiêu và điều kiện trên app:** Người dùng đã vào app mở Bản đồ để xem lớp thời tiết, chọn khu vực và giờ. Dữ liệu bản đồ được đọc từ hệ thống; không mặc định gọi nguồn thời tiết ngoài ở mỗi thao tác.
+
+**Kịch bản trên app:**
+
+1. Người dùng chọn Bản đồ trên giao diện bản đồ trên app.
+2. Giao diện bản đồ trên app yêu cầu bộ xử lý bản đồ trên app tải bản đồ.
+3. Trong luồng cấu hình và ranh giới chạy song song, bộ xử lý bản đồ trên app yêu cầu API bản đồ và địa lý lấy cấu hình và ranh giới tỉnh.
+4. API bản đồ và địa lý yêu cầu dịch vụ bản đồ và địa lý đọc cấu hình và ranh giới.
+5. Dịch vụ bản đồ và địa lý yêu cầu kho dữ liệu truy vấn dữ liệu tham chiếu.
+6. Dịch vụ bản đồ và địa lý trả cấu hình và ranh giới cho API bản đồ và địa lý.
+7. API bản đồ và địa lý trả dữ liệu dựng bản đồ cho bộ xử lý bản đồ trên app.
+8. Trong luồng thời tiết và thanh thời gian chạy song song, bộ xử lý bản đồ trên app yêu cầu API bản đồ và địa lý lấy thời tiết tổng hợp và các mốc giờ.
+9. API bản đồ và địa lý yêu cầu dịch vụ bản đồ và địa lý lấy dữ liệu hiển thị.
+10. Dịch vụ bản đồ và địa lý yêu cầu kho dữ liệu đọc dữ liệu thời tiết.
+11. Dịch vụ bản đồ và địa lý trả dữ liệu và mốc giờ cho API bản đồ và địa lý.
+12. API bản đồ và địa lý trả kết quả cho bộ xử lý bản đồ trên app.
+13. Nếu không có ranh giới để hiển thị, bộ xử lý bản đồ trên app trả lỗi / không có dữ liệu cho giao diện bản đồ trên app.
+14. Giao diện bản đồ trên app hiển thị thử lại hoặc quay về cho người dùng.
+15. Nếu dựng được bản đồ, bộ xử lý bản đồ trên app trả phản hồi để giao diện bản đồ trên app hiển thị bản đồ và lớp mặc định.
+16. Nếu người dùng đổi lớp hoặc thời điểm, người dùng chọn lớp, giờ hoặc phát / dừng trên giao diện bản đồ trên app.
+17. Giao diện bản đồ trên app yêu cầu bộ xử lý bản đồ trên app cập nhật lựa chọn.
+18. Nếu dữ liệu cần xem chưa được tải, bộ xử lý bản đồ trên app yêu cầu API bản đồ và địa lý lấy giá trị theo lớp, cấp hành chính và giờ.
+19. API bản đồ và địa lý yêu cầu dịch vụ bản đồ và địa lý truy vấn dữ liệu.
+20. Dịch vụ bản đồ và địa lý yêu cầu kho dữ liệu đọc giá trị phù hợp.
+21. Dịch vụ bản đồ và địa lý trả dữ liệu hoặc trạng thái thiếu cho API bản đồ và địa lý.
+22. API bản đồ và địa lý trả kết quả cho bộ xử lý bản đồ trên app.
+23. Nếu người dùng đổi lớp hoặc thời điểm, bộ xử lý bản đồ trên app trả màu bản đồ, chú giải và thời điểm cho giao diện bản đồ trên app.
+24. Nếu người dùng tìm địa danh hoặc chạm khu vực, người dùng chọn gợi ý hoặc chạm tỉnh / xã trên giao diện bản đồ trên app.
+25. Giao diện bản đồ trên app yêu cầu bộ xử lý bản đồ trên app xác định khu vực và thông tin thời tiết.
+26. Nếu cần tìm kiếm / bổ sung dữ liệu, bộ xử lý bản đồ trên app yêu cầu API bản đồ và địa lý tìm địa danh hoặc lấy thông tin khu vực.
+27. API bản đồ và địa lý trả khu vực và dữ liệu khả dụng cho bộ xử lý bản đồ trên app.
+28. Nếu người dùng tìm địa danh hoặc chạm khu vực, bộ xử lý bản đồ trên app trả phản hồi để giao diện bản đồ trên app mở bảng thông tin phía dưới.
+29. Nếu người dùng chọn định vị, người dùng chọn vị trí thiết bị trên giao diện bản đồ trên app.
+30. Giao diện bản đồ trên app yêu cầu bộ xử lý bản đồ trên app định vị.
+31. Bộ xử lý bản đồ trên app yêu cầu thành phần định vị thiết bị xin quyền và lấy tọa độ.
+32. Thành phần định vị thiết bị trả tọa độ hoặc lỗi cho bộ xử lý bản đồ trên app.
+33. Nếu lấy được vị trí, bộ xử lý bản đồ trên app yêu cầu API bản đồ và địa lý xác định khu vực tại tọa độ.
+34. API bản đồ và địa lý trả khu vực và thông tin liên quan cho bộ xử lý bản đồ trên app.
+35. Bộ xử lý bản đồ trên app trả phản hồi để giao diện bản đồ trên app chuyển bản đồ và mở bảng thông tin.
+36. Nếu không lấy được vị trí, bộ xử lý bản đồ trên app trả phản hồi để giao diện bản đồ trên app thông báo lỗi, giữ cách chọn thủ công.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng trên app
+    participant UI as «boundary» Bản đồ / bảng chi tiết
+    participant M as «control» WeatherMapRepositories / WeatherMapService
+    participant G as Định vị thiết bị
+    participant C as «control» API bản đồ và địa lý service1
+    participant S as «control» Dịch vụ bản đồ / địa lý
+    participant D as Repository / weather_db và bộ nhớ đệm
+    U->>UI: Chọn Bản đồ
+    UI->>M: Tải bản đồ
+    par Cấu hình và ranh giới
+        M->>C: Lấy cấu hình và ranh giới tỉnh
+        C->>S: Đọc cấu hình và ranh giới
+        S->>D: Truy vấn dữ liệu tham chiếu
+        S-->>C: Cấu hình và ranh giới
+        C-->>M: Dữ liệu dựng bản đồ
+    and Thời tiết và thanh thời gian
+        M->>C: Lấy thời tiết tổng hợp và các mốc giờ
+        C->>S: Lấy dữ liệu hiển thị
+        S->>D: Đọc dữ liệu thời tiết
+        S-->>C: Dữ liệu và mốc giờ
+        C-->>M: Kết quả
+    end
+    alt Không có ranh giới để hiển thị
+        M-->>UI: Lỗi / không có dữ liệu
+        UI-->>U: Thử lại hoặc quay về
+    else Dựng được bản đồ
+        M-->>UI: Hiển thị bản đồ và lớp mặc định
+        opt Người dùng đổi lớp hoặc thời điểm
+            U->>UI: Chọn lớp, giờ hoặc phát / dừng
+            UI->>M: Cập nhật lựa chọn
+            opt Dữ liệu cần xem chưa được tải
+                M->>C: Lấy giá trị theo lớp, cấp hành chính và giờ
+                C->>S: Truy vấn dữ liệu
+                S->>D: Đọc giá trị phù hợp
+                S-->>C: Dữ liệu hoặc trạng thái thiếu
+                C-->>M: Kết quả
+            end
+            M-->>UI: Màu bản đồ, chú giải và thời điểm
+        end
+        opt Người dùng tìm địa danh hoặc chạm khu vực
+            U->>UI: Chọn gợi ý hoặc chạm tỉnh / xã
+            UI->>M: Xác định khu vực và thông tin thời tiết
+            opt Cần tìm kiếm / bổ sung dữ liệu
+                M->>C: Tìm địa danh hoặc lấy thông tin khu vực
+                C-->>M: Khu vực và dữ liệu khả dụng
+            end
+            M-->>UI: Mở bảng thông tin phía dưới
+        end
+        opt Người dùng chọn định vị
+            U->>UI: Chọn vị trí thiết bị
+            UI->>M: Định vị
+            M->>G: Xin quyền và lấy tọa độ
+            G-->>M: Tọa độ hoặc lỗi
+            alt Lấy được vị trí
+                M->>C: Xác định khu vực tại tọa độ
+                C-->>M: Khu vực và thông tin liên quan
+                M-->>UI: Chuyển bản đồ và mở bảng thông tin
+            else Không lấy được vị trí
+                M-->>UI: Thông báo lỗi, giữ cách chọn thủ công
+            end
+        end
+        Note over M,C: Cảnh báo được tải riêng theo mục 4.5
+    end
+```
+
+**Hình 22b: Biểu đồ tuần tự xem bản đồ thời tiết thời gian thực trên ứng dụng di động**
+
+**Kết quả trên app:** Bản đồ app cập nhật theo lựa chọn và mở thông tin trong bảng phía dưới; dữ liệu đã tải có thể được tái sử dụng, nên không phải mỗi thao tác đều tạo một yêu cầu HTTP mới.

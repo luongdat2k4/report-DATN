@@ -1,5 +1,9 @@
 ### 4.6. Module tạo và chạy kịch bản mô phỏng thời tiết
 
+Hai nền tảng dùng chung module nhưng có kịch bản tương tác riêng. Phần web giữ các tương tác của giao diện web; phần app dưới đây đối chiếu mã DATN_Mobile và kịch bản tại mục 2.6 cùng biểu đồ hoạt động tại mục 3.6. Các hình dùng hậu tố a cho web và b cho app.
+
+**Luồng trên web**
+
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.6.
 
 **Phạm vi đối chiếu với use case:** Hình mô tả luồng lưu kịch bản rồi yêu cầu chạy tại mục 2.6, gồm kiểm tra quyền, mô hình, hàng đợi và thực thi nền. Mô hình sẵn sàng là điều kiện của bước chạy, không phải điều kiện để lưu kịch bản. Nhánh đề xuất qua trợ lý của mục 2.6 được chi tiết hóa ở mục 4.13.
@@ -9,7 +13,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.6.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện mô phỏng: biểu mẫu chọn vùng, thời gian và điều chỉnh tham số; thao tác lưu, chạy kịch bản và phần theo dõi trạng thái phiên trước khi mở kết quả. |
+| UI | **Boundary** | Tầng trình bày web | Giao diện mô phỏng: biểu mẫu chọn vùng, thời gian và điều chỉnh tham số; thao tác lưu, chạy kịch bản và phần theo dõi trạng thái phiên trước khi mở kết quả. |
 | C | **Control** | Tầng API của `simulation-service` | `ScenarioController`, `SessionController`, `SimulationController`: nhận yêu cầu lưu kịch bản, chạy, theo dõi phiên và lấy danh mục. |
 | S | **Control** | Tầng nghiệp vụ của `simulation-service` | `ScenarioService`, `SimulationRunService`; phối hợp `SessionService`, `SimulationCatalogService`, `BaselineService`, `EngineStatusService` tùy thao tác. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `SimulationScenarioRepository` → `simulation_scenarios`; `SimulationSessionRepository` → `simulation_sessions`; `SimulationResultRepository` → `simulation_results`; `AiModelVersionRepository` → `ai_model_versions`. Dữ liệu tham chiếu/đường nền được đọc từ `administrative_boundaries`, `meteorological_zones`, `hourly_forecasts` qua repository tương ứng. |
@@ -20,7 +24,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.6.
 
 **Mục tiêu và điều kiện:** Lưu kịch bản và khởi chạy phiên mô phỏng bằng mô hình SIMULATION đã sẵn sàng. Người dùng có quyền RESEARCHER hoặc ADMIN; thao tác chạy cần quyền truy cập kịch bản, phiên bản mô hình phù hợp và ai-engine đã nạp mô hình.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Người dùng chọn vùng, thời gian và điều chỉnh tham số trên giao diện mô phỏng.
 2. Giao diện mô phỏng gửi yêu cầu lưu kịch bản kèm JWT đến API kịch bản và phiên mô phỏng.
@@ -63,7 +67,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.6.
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện mô phỏng
+    participant UI as «boundary» Giao diện mô phỏng trên web
     participant C as «control» API kịch bản và phiên mô phỏng
     participant S as «control» ScenarioService / SimulationRunService
     participant D as Repository / weather_db (Lifeline gộp)
@@ -121,6 +125,154 @@ sequenceDiagram
     end
 ```
 
-**Hình 25: Biểu đồ tuần tự module tạo và chạy kịch bản mô phỏng thời tiết**
+**Hình 25a: Biểu đồ tuần tự module tạo và chạy kịch bản mô phỏng thời tiết trên web**
 
 **Kết quả:** Tách biệt rõ kịch bản đã lưu, yêu cầu được tiếp nhận và phiên hoàn tất; không coi phản hồi khởi chạy là kết quả mô phỏng.
+
+**Luồng trên ứng dụng di động**
+
+**Các đối tượng tham gia trên app:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
+| UI | **Boundary** | Tầng trình bày Flutter | `MapDetailSheetWidget`, `MapSimulationActionsWidget`, `MapSimulationEditorSheet`: Mô phỏng từ bảng thông tin Bản đồ. |
+| M | **Control** | Xử lý và giao tiếp API phía app | `WeatherMapRepositories` với `MapSimulationMixin`, `WeatherMapService`. Đây là xử lý phía thiết bị, không phải repository truy cập MongoDB trực tiếp. |
+| C | **Control** | Tầng API của `simulation-service` | `ScenarioController`, `SessionController`, `SimulationController`: nhận yêu cầu lưu kịch bản, chạy, theo dõi phiên và lấy danh mục. |
+| S | **Control** | Tầng nghiệp vụ của `simulation-service` | `ScenarioService`, `SimulationRunService`; phối hợp `SessionService`, `SimulationCatalogService`, `BaselineService`, `EngineStatusService` tùy thao tác. |
+| D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `SimulationScenarioRepository` → `simulation_scenarios`; `SimulationSessionRepository` → `simulation_sessions`; `SimulationResultRepository` → `simulation_results`; `AiModelVersionRepository` → `ai_model_versions`. Dữ liệu tham chiếu/đường nền được đọc từ `administrative_boundaries`, `meteorological_zones`, `hourly_forecasts` qua repository tương ứng. |
+| W | **Control** | Tác vụ nghiệp vụ bất đồng bộ trong `simulation-service` | `SimulationExecutionServiceImpl`, thực thi qua executor mô phỏng; cập nhật phiên và lưu kết quả. Đây là tác vụ bên trong dịch vụ Java, không phải một máy chủ độc lập. |
+| AI | **Lifeline thường**, ghi `«service»` | Dịch vụ `ai-engine` trong kiến trúc hệ thống | Máy chủ Python FastAPI thực hiện suy luận mô phỏng, được gọi qua client HTTP của `simulation-service`; không phải repository hay cơ sở dữ liệu. |
+
+**Mục tiêu và điều kiện trên app:** Tài khoản RESEARCHER hoặc ADMIN chọn khu vực có số liệu và xác định được tỉnh. App tự tạo kịch bản theo tỉnh trong 24 giờ; mô hình và dịch vụ suy luận phải sẵn sàng khi chạy.
+
+**Kịch bản trên app:**
+
+1. Người dùng chọn khu vực và Mô phỏng trên giao diện mô phỏng trên bản đồ.
+2. Giao diện mô phỏng trên bản đồ yêu cầu bộ xử lý mô phỏng trên app mở bản nháp khi có quyền và dữ liệu.
+3. Bộ xử lý mô phỏng trên app dừng phát dự báo, xác định tỉnh, lấy gốc chỉnh sửa.
+4. Bộ xử lý mô phỏng trên app yêu cầu API mô phỏng lấy giới hạn tham số và khả năng chạy.
+5. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra danh mục và mức sẵn sàng.
+6. Dịch vụ quản lý kịch bản và phiên mô phỏng trả giới hạn và khả năng chạy cho API mô phỏng.
+7. API mô phỏng trả kết quả cho bộ xử lý mô phỏng trên app.
+8. Bộ xử lý mô phỏng trên app trả tham số chỉnh sửa và lý do chưa sẵn sàng nếu có cho giao diện mô phỏng trên bản đồ.
+9. Người dùng điều chỉnh rồi chọn Bắt đầu trên giao diện mô phỏng trên bản đồ.
+10. Giao diện mô phỏng trên bản đồ yêu cầu bộ xử lý mô phỏng trên app khởi chạy với bộ điều chỉnh.
+11. Bộ xử lý mô phỏng trên app yêu cầu API mô phỏng kiểm tra lại khả năng chạy.
+12. API mô phỏng trả khả dụng hoặc lý do từ chối cho bộ xử lý mô phỏng trên app.
+13. Nếu chưa có điều chỉnh hoặc chưa sẵn sàng, bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ giữ bản nháp, không khởi chạy.
+14. Nếu chưa có mã kịch bản cho bộ tham số này, bộ xử lý mô phỏng trên app yêu cầu API mô phỏng tạo kịch bản PROVINCE, giờ hiện tại, 24 giờ.
+15. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra và lưu kịch bản.
+16. Dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu ghi kịch bản hợp lệ.
+17. Dịch vụ quản lý kịch bản và phiên mô phỏng trả mã kịch bản hoặc lỗi cho API mô phỏng.
+18. API mô phỏng trả kết quả lưu cho bộ xử lý mô phỏng trên app.
+19. Nếu không tạo được kịch bản, bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ hiển thị lỗi tạo kịch bản, giữ bản nháp.
+20. Nếu có mã kịch bản, bộ xử lý mô phỏng trên app yêu cầu API mô phỏng chạy kịch bản.
+21. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra quyền, mô hình và tiếp nhận phiên.
+22. Dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu tạo phiên QUEUED nếu đủ điều kiện.
+23. Nếu không tiếp nhận hoặc hàng đợi từ chối, dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu xóa phiên vừa tạo nếu hàng đợi từ chối.
+24. Dịch vụ quản lý kịch bản và phiên mô phỏng trả lý do không tiếp nhận cho API mô phỏng.
+25. API mô phỏng trả lỗi khởi chạy cho bộ xử lý mô phỏng trên app.
+26. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ báo lỗi, cho thử lại hoặc chỉnh tham số.
+27. Nếu tiếp nhận thành công, dịch vụ quản lý kịch bản và phiên mô phỏng giao cho tác vụ thực thi mô phỏng nhiệm vụ thực thi nền.
+28. Dịch vụ quản lý kịch bản và phiên mô phỏng trả mã phiên và trạng thái ban đầu cho API mô phỏng.
+29. API mô phỏng trả phiên đã tiếp nhận cho bộ xử lý mô phỏng trên app.
+30. Bộ xử lý mô phỏng trên app trả trạng thái chờ và tiến độ cho giao diện mô phỏng trên bản đồ.
+31. Trong luồng backend thực thi chạy song song, tác vụ thực thi mô phỏng yêu cầu kho dữ liệu đọc phiên, dựng đầu vào và cập nhật RUNNING.
+32. Tác vụ thực thi mô phỏng yêu cầu máy chủ suy luận AI suy luận mô phỏng.
+33. Máy chủ suy luận AI trả kết quả hoặc lỗi cho tác vụ thực thi mô phỏng.
+34. Tác vụ thực thi mô phỏng yêu cầu kho dữ liệu lưu kết quả COMPLETED hoặc lý do FAILED.
+35. Khi app còn theo dõi và phiên chưa kết thúc, bộ xử lý mô phỏng trên app yêu cầu API mô phỏng lấy trạng thái phiên.
+36. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra truy cập và đọc phiên.
+37. Dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu đọc phiên.
+38. Dịch vụ quản lý kịch bản và phiên mô phỏng trả trạng thái và tiến độ cho API mô phỏng.
+39. API mô phỏng trả kết quả trạng thái cho bộ xử lý mô phỏng trên app.
+40. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ cập nhật tiến độ hoặc lỗi phiên.
+41. Nếu phiên hoàn tất và app còn theo dõi, bộ xử lý mô phỏng trên app tải chuỗi kết quả theo mục 4.7.
+42. Nếu người dùng chọn Dừng mô phỏng khi còn ở chế độ mô phỏng, người dùng dừng mô phỏng trên giao diện mô phỏng trên bản đồ.
+43. Giao diện mô phỏng trên bản đồ yêu cầu bộ xử lý mô phỏng trên app bỏ bản nháp và dừng bộ theo dõi / phát.
+44. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ trở về bản đồ thời tiết.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng có quyền mô phỏng trên app
+    participant UI as «boundary» Bản đồ / bảng mô phỏng
+    participant M as «control» MapSimulationMixin / WeatherMapService
+    participant C as «control» API mô phỏng
+    participant S as «control» Dịch vụ kịch bản / chạy / phiên
+    participant D as Repository / weather_db
+    participant W as «control» Tác vụ SimulationExecutionService
+    participant AI as «service» ai-engine
+    U->>UI: Chọn khu vực và Mô phỏng
+    UI->>M: Mở bản nháp khi có quyền và dữ liệu
+    M->>M: Dừng phát dự báo, xác định tỉnh, lấy gốc chỉnh sửa
+    M->>C: Lấy giới hạn tham số và khả năng chạy
+    C->>S: Kiểm tra danh mục và mức sẵn sàng
+    S-->>C: Giới hạn và khả năng chạy
+    C-->>M: Kết quả
+    M-->>UI: Tham số chỉnh sửa và lý do chưa sẵn sàng nếu có
+    U->>UI: Điều chỉnh rồi chọn Bắt đầu
+    UI->>M: Khởi chạy với bộ điều chỉnh
+    M->>C: Kiểm tra lại khả năng chạy
+    C-->>M: Khả dụng hoặc lý do từ chối
+    alt Chưa có điều chỉnh hoặc chưa sẵn sàng
+        M-->>UI: Giữ bản nháp, không khởi chạy
+    else Đủ điều kiện phía app
+        opt Chưa có mã kịch bản cho bộ tham số này
+            M->>C: Tạo kịch bản PROVINCE, giờ hiện tại, 24 giờ
+            C->>S: Kiểm tra và lưu kịch bản
+            S->>D: Ghi kịch bản hợp lệ
+            S-->>C: Mã kịch bản hoặc lỗi
+            C-->>M: Kết quả lưu
+        end
+        opt Không tạo được kịch bản
+            M-->>UI: Hiển thị lỗi tạo kịch bản, giữ bản nháp
+        end
+        opt Có mã kịch bản
+            M->>C: Yêu cầu chạy kịch bản
+            C->>S: Kiểm tra quyền, mô hình và tiếp nhận phiên
+            S->>D: Tạo phiên QUEUED nếu đủ điều kiện
+            alt Không tiếp nhận hoặc hàng đợi từ chối
+                S->>D: Xóa phiên vừa tạo nếu hàng đợi từ chối
+                S-->>C: Lý do không tiếp nhận
+                C-->>M: Lỗi khởi chạy
+                M-->>UI: Báo lỗi, cho thử lại hoặc chỉnh tham số
+            else Tiếp nhận thành công
+                S-)W: Giao thực thi nền
+                S-->>C: Mã phiên và trạng thái ban đầu
+                C-->>M: Phiên đã tiếp nhận
+                M-->>UI: Trạng thái chờ và tiến độ
+                par Backend thực thi
+                    W->>D: Đọc phiên, dựng đầu vào và cập nhật RUNNING
+                    W->>AI: Suy luận mô phỏng
+                    AI-->>W: Kết quả hoặc lỗi
+                    W->>D: Lưu kết quả COMPLETED hoặc lý do FAILED
+                and App theo dõi phiên
+                    loop App còn theo dõi và phiên chưa kết thúc
+                        M->>C: Lấy trạng thái phiên
+                        C->>S: Kiểm tra truy cập và đọc phiên
+                        S->>D: Đọc phiên
+                        S-->>C: Trạng thái và tiến độ
+                        C-->>M: Kết quả trạng thái
+                        M-->>UI: Cập nhật tiến độ hoặc lỗi phiên
+                    end
+                    Note over M,C: Lỗi mạng tạm thời thì hỏi lại ở nhịp sau
+                end
+                opt Phiên hoàn tất và app còn theo dõi
+                    M->>M: Tải chuỗi kết quả theo mục 4.7
+                end
+            end
+        end
+    end
+    opt Người dùng chọn Dừng mô phỏng khi còn ở chế độ mô phỏng
+        U->>UI: Dừng mô phỏng
+        UI->>M: Bỏ bản nháp và dừng bộ theo dõi / phát
+        M-->>UI: Trở về bản đồ thời tiết
+        Note over M,C: Không gửi yêu cầu hủy tác vụ backend
+    end
+```
+
+**Hình 25b: Biểu đồ tuần tự tạo và chạy kịch bản mô phỏng thời tiết trên ứng dụng di động**
+
+**Kết quả trên app:** Phản hồi tiếp nhận chỉ có mã phiên và trạng thái ban đầu. Kết quả suy luận đến sau; app không coi đóng chế độ theo dõi là hủy phiên tại backend.

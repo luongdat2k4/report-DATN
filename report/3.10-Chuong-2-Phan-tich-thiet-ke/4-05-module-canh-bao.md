@@ -1,5 +1,9 @@
 ### 4.5. Module xem cảnh báo thời tiết và quản lý địa điểm yêu thích
 
+Hai nền tảng dùng chung module nhưng có kịch bản tương tác riêng. Phần web giữ các tương tác của giao diện web; phần app dưới đây đối chiếu mã DATN_Mobile và kịch bản tại mục 2.5 cùng biểu đồ hoạt động tại mục 3.5. Các hình dùng hậu tố a cho web và b cho app.
+
+**Luồng trên web**
+
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.5.
 
 **Phạm vi đối chiếu với use case:** Hình mô tả luồng xem cảnh báo và lưu địa điểm/khung giờ của mục 2.5. Việc xem cảnh báo công khai; riêng lưu thông tin cá nhân cần phiên hợp lệ. Danh sách cảnh báo rỗng và lỗi tải dữ liệu là hai tình huống khác nhau theo đặc tả.
@@ -9,7 +13,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.5.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện cảnh báo và địa điểm yêu thích: bộ chọn tỉnh, danh sách và chi tiết cảnh báo, phần lưu địa điểm cùng khung giờ theo tài khoản. |
+| UI | **Boundary** | Tầng trình bày web | Giao diện cảnh báo và địa điểm yêu thích: bộ chọn tỉnh, danh sách và chi tiết cảnh báo, phần lưu địa điểm cùng khung giờ theo tài khoản. |
 | C | **Control** | Tầng API của `service1` | `AdvisoryController` và `FavoriteController`: tiếp nhận truy vấn cảnh báo, lưu địa điểm và khung giờ. |
 | S | **Control** | Tầng nghiệp vụ của `service1` | `AdvisoryService` và `FavoriteService`; phối hợp `WeatherSnapshotService`, `MarineService`, `StormService`, `FloodService` khi cần. |
 | D | **Lifeline thường** — nhóm Repository/Database | Nhóm lưu trữ của `service1`: repository/MongoDB và bộ nhớ đệm Hazelcast | `UserPreferenceRepository` → `weather_db.user_preferences` để lưu địa điểm/khung giờ. Dữ liệu liên quan gồm `marine_forecasts`, `tropical_cyclones`, `river_stations`, `river_discharge` qua các repository tương ứng. Snapshot cảnh báo và chuỗi dự báo được truy cập qua `GeoCache` trên Hazelcast; không có collection MongoDB riêng mang tên “cảnh báo” trong kịch bản này. `ForecastServiceClient` gọi `service2` khi cần lấy chuỗi dự báo. |
@@ -18,7 +22,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.5.
 
 **Mục tiêu và điều kiện:** Xem cảnh báo theo tỉnh, lưu địa điểm quan tâm và khung giờ đi làm để sử dụng lại. Xem cảnh báo công khai; lưu địa điểm và khung giờ phải có JWT hợp lệ. Tỉnh và dữ liệu khung giờ đáp ứng quy tắc kiểm tra.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Người dùng mở cảnh báo và chọn tỉnh trên giao diện cảnh báo và địa điểm yêu thích.
 2. Giao diện cảnh báo và địa điểm yêu thích yêu cầu API cảnh báo và địa điểm lấy cảnh báo theo khu vực.
@@ -47,7 +51,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.5.
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện cảnh báo và địa điểm yêu thích
+    participant UI as «boundary» Giao diện cảnh báo và địa điểm yêu thích trên web
     participant C as «control» API cảnh báo và địa điểm (service1)
     participant S as «control» AdvisoryService / FavoriteService
     participant D as Repository / MongoDB và Hazelcast (Lifeline gộp)
@@ -83,6 +87,125 @@ sequenceDiagram
     end
 ```
 
-**Hình 24: Biểu đồ tuần tự module xem cảnh báo thời tiết và quản lý địa điểm yêu thích**
+**Hình 24a: Biểu đồ tuần tự module xem cảnh báo thời tiết và quản lý địa điểm yêu thích trên web**
 
 **Kết quả:** Cảnh báo được trình bày theo dữ liệu sẵn có; địa điểm và khung giờ được lưu riêng theo tài khoản.
+
+**Luồng trên ứng dụng di động**
+
+**Các đối tượng tham gia trên app:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
+| UI | **Boundary** | Tầng trình bày Flutter | `MapAdvisorySheetWidget`, `MapCommuteOutlookWidget`, `AccountSettingsScreen(commute: true)`: Cảnh báo bản đồ và giờ đi làm trên app. |
+| M | **Control** | Xử lý và giao tiếp API phía app | `WeatherMapRepositories`, `WeatherMapService`, `AccountSettingsService` và trạng thái màn hình cài đặt. Đây là xử lý phía thiết bị, không phải repository truy cập MongoDB trực tiếp. |
+| C | **Control** | Tầng API của `service1` | `AdvisoryController` và `FavoriteController`: tiếp nhận truy vấn cảnh báo, lưu địa điểm và khung giờ. |
+| S | **Control** | Tầng nghiệp vụ của `service1` | `AdvisoryService` và `FavoriteService`; phối hợp `WeatherSnapshotService`, `MarineService`, `StormService`, `FloodService` khi cần. |
+| D | **Lifeline thường** — nhóm Repository/Database | Nhóm lưu trữ của `service1`: repository/MongoDB và bộ nhớ đệm Hazelcast | `UserPreferenceRepository` → `weather_db.user_preferences` để lưu địa điểm/khung giờ. Dữ liệu liên quan gồm `marine_forecasts`, `tropical_cyclones`, `river_stations`, `river_discharge` qua các repository tương ứng. Snapshot cảnh báo và chuỗi dự báo được truy cập qua `GeoCache` trên Hazelcast; không có collection MongoDB riêng mang tên “cảnh báo” trong kịch bản này. `ForecastServiceClient` gọi `service2` khi cần lấy chuỗi dự báo. |
+
+**Mục tiêu và điều kiện trên app:** Người dùng đã vào app xem cảnh báo, kết luận mưa giờ đi làm và lưu khung giờ theo tài khoản. Không bao gồm thao tác thêm/xóa địa điểm yêu thích của web.
+
+**Kịch bản trên app:**
+
+1. Người dùng mở Cảnh báo từ Bản đồ trên giao diện cảnh báo và giờ đi làm.
+2. Giao diện cảnh báo và giờ đi làm yêu cầu bộ xử lý cảnh báo và cài đặt trên app tải danh sách cảnh báo.
+3. Bộ xử lý cảnh báo và cài đặt trên app gửi yêu cầu GET /map/advisories đến API cảnh báo và địa điểm.
+4. API cảnh báo và địa điểm yêu cầu dịch vụ cảnh báo và địa điểm lấy cảnh báo.
+5. Dịch vụ cảnh báo và địa điểm yêu cầu kho dữ liệu đọc snapshot cảnh báo và dữ liệu liên quan.
+6. Dịch vụ cảnh báo và địa điểm trả danh sách và thời điểm hoặc lỗi cho API cảnh báo và địa điểm.
+7. API cảnh báo và địa điểm trả kết quả cho bộ xử lý cảnh báo và cài đặt trên app.
+8. Nếu tải lỗi, bộ xử lý cảnh báo và cài đặt trên app trả phản hồi để giao diện cảnh báo và giờ đi làm báo lỗi và cho Thử lại.
+9. Nếu tải thành công, bộ xử lý cảnh báo và cài đặt trên app trả các nhóm tỉnh hoặc trạng thái trống cho giao diện cảnh báo và giờ đi làm.
+10. Nếu người dùng lọc / mở rộng nhóm, người dùng chọn hôm nay, nguy hiểm hoặc mở nhóm tỉnh trên giao diện cảnh báo và giờ đi làm.
+11. Giao diện cảnh báo và giờ đi làm yêu cầu bộ xử lý cảnh báo và cài đặt trên app cập nhật bộ lọc.
+12. Bộ xử lý cảnh báo và cài đặt trên app trả danh sách và ký hiệu theo dữ liệu đã tải cho giao diện cảnh báo và giờ đi làm.
+13. Nếu xem mưa giờ đi làm tại khu vực, người dùng chọn Mưa giờ đi làm trong bảng thông tin trên giao diện cảnh báo và giờ đi làm.
+14. Giao diện cảnh báo và giờ đi làm yêu cầu bộ xử lý cảnh báo và cài đặt trên app tra cứu tỉnh chứa khu vực.
+15. Bộ xử lý cảnh báo và cài đặt trên app gửi yêu cầu GET /map/advisories theo tỉnh đến API cảnh báo và địa điểm.
+16. API cảnh báo và địa điểm yêu cầu dịch vụ cảnh báo và địa điểm lấy kết luận theo khung giờ phù hợp.
+17. Dịch vụ cảnh báo và địa điểm trả kết luận hoặc lỗi cho API cảnh báo và địa điểm.
+18. API cảnh báo và địa điểm trả kết quả cho bộ xử lý cảnh báo và cài đặt trên app.
+19. Bộ xử lý cảnh báo và cài đặt trên app trả kết luận, trạng thái trống hoặc nút Thử lại cho giao diện cảnh báo và giờ đi làm.
+20. Nếu chỉnh khung giờ trong Tài khoản, người dùng mở Giờ đi làm / tan làm trên giao diện cảnh báo và giờ đi làm.
+21. Giao diện cảnh báo và giờ đi làm yêu cầu bộ xử lý cảnh báo và cài đặt trên app tải khung giờ.
+22. Bộ xử lý cảnh báo và cài đặt trên app gửi yêu cầu GET /geo/favorites đến API cảnh báo và địa điểm.
+23. API cảnh báo và địa điểm yêu cầu dịch vụ cảnh báo và địa điểm đọc thông tin cá nhân.
+24. Dịch vụ cảnh báo và địa điểm yêu cầu kho dữ liệu đọc user_preferences của tài khoản.
+25. Kho dữ liệu trả tùy chọn cho dịch vụ cảnh báo và địa điểm.
+26. Dịch vụ cảnh báo và địa điểm trả khung giờ đã lưu cho API cảnh báo và địa điểm.
+27. API cảnh báo và địa điểm trả dữ liệu cho bộ xử lý cảnh báo và cài đặt trên app.
+28. Bộ xử lý cảnh báo và cài đặt trên app trả khung giờ đã lưu hoặc giá trị mặc định khi rỗng cho giao diện cảnh báo và giờ đi làm.
+29. Người dùng chỉnh giờ và chọn Lưu trên giao diện cảnh báo và giờ đi làm.
+30. Giao diện cảnh báo và giờ đi làm yêu cầu bộ xử lý cảnh báo và cài đặt trên app kiểm tra danh sách khung giờ.
+31. Nếu rỗng, quá 3 khung hoặc giờ không hợp lệ, bộ xử lý cảnh báo và cài đặt trên app trả phản hồi để giao diện cảnh báo và giờ đi làm báo lỗi, chưa gửi cập nhật.
+32. Nếu hợp lệ, bộ xử lý cảnh báo và cài đặt trên app gửi yêu cầu PUT /geo/favorites/commute đến API cảnh báo và địa điểm.
+33. API cảnh báo và địa điểm yêu cầu dịch vụ cảnh báo và địa điểm kiểm tra và lưu theo tài khoản.
+34. Dịch vụ cảnh báo và địa điểm yêu cầu kho dữ liệu cập nhật khung giờ nếu hợp lệ.
+35. Dịch vụ cảnh báo và địa điểm thông báo thành công hoặc lỗi cho API cảnh báo và địa điểm.
+36. API cảnh báo và địa điểm trả kết quả cho bộ xử lý cảnh báo và cài đặt trên app.
+37. Bộ xử lý cảnh báo và cài đặt trên app trả phản hồi để giao diện cảnh báo và giờ đi làm thành công thì quay lại, lỗi thì giữ màn hình.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng trên app
+    participant UI as «boundary» Cảnh báo / giờ đi làm
+    participant M as «control» Repository / Service và trạng thái cài đặt
+    participant C as «control» AdvisoryController / FavoriteController
+    participant S as «control» AdvisoryService / FavoriteService
+    participant D as Repository / MongoDB và Hazelcast
+    U->>UI: Mở Cảnh báo từ Bản đồ
+    UI->>M: Tải danh sách cảnh báo
+    M->>C: GET /map/advisories
+    C->>S: Lấy cảnh báo
+    S->>D: Đọc snapshot cảnh báo và dữ liệu liên quan
+    S-->>C: Danh sách và thời điểm hoặc lỗi
+    C-->>M: Kết quả
+    alt Tải lỗi
+        M-->>UI: Báo lỗi và cho Thử lại
+    else Tải thành công
+        M-->>UI: Các nhóm tỉnh hoặc trạng thái trống
+        opt Người dùng lọc / mở rộng nhóm
+            U->>UI: Chọn hôm nay, nguy hiểm hoặc mở nhóm tỉnh
+            UI->>M: Cập nhật bộ lọc
+            M-->>UI: Danh sách và ký hiệu theo dữ liệu đã tải
+        end
+    end
+    opt Xem mưa giờ đi làm tại khu vực
+        U->>UI: Chọn Mưa giờ đi làm trong bảng thông tin
+        UI->>M: Tra cứu tỉnh chứa khu vực
+        M->>C: GET /map/advisories theo tỉnh
+        C->>S: Lấy kết luận theo khung giờ phù hợp
+        S-->>C: Kết luận hoặc lỗi
+        C-->>M: Kết quả
+        M-->>UI: Kết luận, trạng thái trống hoặc nút Thử lại
+    end
+    opt Chỉnh khung giờ trong Tài khoản
+        U->>UI: Mở Giờ đi làm / tan làm
+        UI->>M: Tải khung giờ
+        M->>C: GET /geo/favorites
+        C->>S: Đọc thông tin cá nhân
+        S->>D: Đọc user_preferences của tài khoản
+        D-->>S: Tùy chọn
+        S-->>C: Khung giờ đã lưu
+        C-->>M: Dữ liệu
+        M-->>UI: Khung giờ đã lưu hoặc giá trị mặc định khi rỗng
+        U->>UI: Chỉnh giờ và chọn Lưu
+        UI->>M: Kiểm tra danh sách khung giờ
+        alt Rỗng, quá 3 khung hoặc giờ không hợp lệ
+            M-->>UI: Báo lỗi, chưa gửi cập nhật
+        else Hợp lệ
+            M->>C: PUT /geo/favorites/commute
+            C->>S: Kiểm tra và lưu theo tài khoản
+            S->>D: Cập nhật khung giờ nếu hợp lệ
+            S-->>C: Thành công hoặc lỗi
+            C-->>M: Kết quả
+            M-->>UI: Thành công thì quay lại, lỗi thì giữ màn hình
+        end
+    end
+```
+
+**Hình 24b: Biểu đồ tuần tự xem cảnh báo thời tiết và quản lý địa điểm yêu thích trên ứng dụng di động**
+
+**Kết quả trên app:** App tách việc lọc cảnh báo trên dữ liệu đã tải, xem kết luận mưa và lưu khung giờ; không cập nhật danh sách địa điểm khi lưu giờ.

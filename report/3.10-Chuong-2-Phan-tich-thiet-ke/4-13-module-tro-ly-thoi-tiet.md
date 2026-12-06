@@ -1,5 +1,9 @@
 ### 4.13. Module trao đổi với trợ lý thời tiết
 
+Hai nền tảng dùng chung module nhưng có kịch bản tương tác riêng. Phần web giữ các tương tác của giao diện web; phần app dưới đây đối chiếu mã DATN_Mobile và kịch bản tại mục 2.13 cùng biểu đồ hoạt động tại mục 3.13. Các hình dùng hậu tố a cho web và b cho app.
+
+**Luồng trên web**
+
 Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏi đáp dữ liệu thời tiết và đề xuất, xác nhận mô phỏng. Hai kịch bản dùng chung hội thoại của tài khoản nhưng có điều kiện phân quyền và tác động dữ liệu khác nhau.
 
 **Phạm vi đối chiếu với use case:** Hai hình chi tiết hóa luồng hỏi đáp chính và luồng thay thế đề xuất/chạy mô phỏng của mục 2.13. Chuỗi hỏi đáp bắt đầu sau khi đã chọn hoặc tạo hội thoại; tạo, liệt kê và xóa hội thoại không được vẽ riêng. Hình xác nhận mô phỏng xét người dùng đã có quyền nghiên cứu hoặc quản trị, sau đó kiểm tra lại quyền ở bước xác nhận. Đề xuất mới chưa tạo kịch bản; chỉ xác nhận hợp lệ mới được thực thi.
@@ -9,21 +13,21 @@ Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏ
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Khung hội thoại trợ lý thời tiết: phần chọn hội thoại, nhập câu hỏi, hiển thị phản hồi và thẻ đề xuất mô phỏng với nút Xác nhận hoặc Hủy; hiển thị kết quả hoặc hướng dẫn theo dõi phiên. |
+| UI | **Boundary** | Tầng trình bày web | Khung hội thoại trợ lý thời tiết: phần chọn hội thoại, nhập câu hỏi, hiển thị phản hồi và thẻ đề xuất mô phỏng với nút Xác nhận hoặc Hủy; hiển thị kết quả hoặc hướng dẫn theo dõi phiên. |
 | C | **Control** | Tầng API của `chatbot-service` | `ChatController`: hội thoại, tin nhắn và xác nhận/hủy đề xuất. |
-| S | **Control** | Tầng nghiệp vụ và thành phần hỗ trợ của `chatbot-service` | `ChatService` (thực thi `ChatServiceImpl`), phối hợp `QueryUnderstanding`, `IntentFallbackParser`, `ProvinceGazetteer`, `ReplyComposer`, `WeatherReplyBuilder`. Đây là nhóm xử lý được gộp thành một đường sống. |
+| S | **Control** | Nghiệp vụ chatbot-service | ChatServiceImpl điều phối ChatAgent; khi agent không khả dụng dùng RuleBasedResponder; SimulationActionRunner thực thi sau xác nhận. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `chatbot-service` và MongoDB `weather_db` | `ChatConversationRepository` → `chat_conversations`; `ChatMessageRepository` → `chat_messages`. `pendingAction` chứa `PendingSimulationAction` là đối tượng nhúng trong tin nhắn, không phải collection riêng. Việc đối chiếu địa danh còn dùng `AdministrativeProvinceRepository` trên `administrative_boundaries`, được lược giản ở đường sống nhận diện. |
-| LLM | **Lifeline thường**, ghi `«service»` | Tiến trình Ollama, được gọi qua `OllamaClient` | Phục vụ mô hình `qwen2.5:3b` để hỗ trợ hiểu câu hỏi; không chứa lịch sử MongoDB và không cung cấp số liệu thời tiết thay cho các API nghiệp vụ. |
+| LLM | **Lifeline thường, «service»** | Dịch vụ mô hình ngôn ngữ | Hỗ trợ chọn công cụ/diễn đạt cho agent; Ollama hỗ trợ luồng dự phòng. Không phải nguồn số liệu thời tiết. |
 | API | **Lifeline thường**, ghi `«service»` | Các dịch vụ `service1` và `service2` của hệ thống | `WeatherPlatformClient` gọi API thời tiết, AQI và cảnh báo; mỗi dịch vụ có các tầng xử lý và repository riêng. Tên API ở đây là dịch vụ phối hợp, khác với C là ChatController. |
 | SIM | **Lifeline thường**, ghi `«service»` | Dịch vụ `simulation-service` của hệ thống | `WeatherPlatformClient` gọi danh mục tham số/giới hạn, tạo kịch bản, chạy, lấy trạng thái và kết quả bằng token người dùng. Việc suy luận trong ai-engine nằm sau dịch vụ này, không do chatbot truy cập repository mô phỏng trực tiếp. |
 
 **Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
 
-**Kịch bản A — hỏi đáp theo ngữ cảnh**
+**Kịch bản A trên web — hỏi đáp theo ngữ cảnh**
 
-**Mục tiêu và điều kiện:** Người dùng đã đăng nhập hỏi về thời tiết, chất lượng không khí hoặc hiện tượng nguy hiểm trong hội thoại thuộc tài khoản của mình. Backend cần truy cập được dịch vụ dữ liệu tương ứng; Ollama hỗ trợ hiểu câu hỏi khi cần, không đóng vai trò nguồn số liệu thời tiết.
+**Mục tiêu và điều kiện:** Người dùng đã đăng nhập hỏi về thời tiết, chất lượng không khí hoặc hiện tượng nguy hiểm trong hội thoại thuộc tài khoản của mình. Backend cần truy cập được dịch vụ dữ liệu tương ứng; nhóm agent hoặc luồng luật phối hợp mô hình ngôn ngữ khi cần, không coi mô hình là nguồn số liệu thời tiết.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Người dùng chọn hội thoại và nhập câu hỏi trong khung hội thoại trợ lý thời tiết.
 2. Khung hội thoại trợ lý thời tiết gửi tin nhắn kèm JWT đến ChatController.
@@ -34,9 +38,9 @@ Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏ
 7. ChatController trả phản hồi lỗi về khung hội thoại trợ lý thời tiết.
 8. Khung hội thoại trợ lý thời tiết yêu cầu người dùng chọn lại hội thoại.
 9. Nếu hội thoại hợp lệ, ChatService yêu cầu kho hội thoại lưu tin nhắn USER.
-10. ChatService nhận diện câu hỏi bằng luật và ngữ cảnh.
-11. Nếu cần mô hình hỗ trợ hiểu câu hỏi, ChatService gửi yêu cầu nhận diện theo khuôn JSON đến Ollama.
-12. Ollama trả ý định, địa danh hoặc phản hồi không có kết quả cho ChatService.
+10. ChatService điều phối ChatAgent, dùng RuleBasedResponder khi agent không khả dụng; hai nhánh dùng ngữ cảnh hội thoại.
+11. Khi cần mô hình ngôn ngữ, nhóm xử lý gửi yêu cầu hiểu câu hỏi, chọn công cụ hoặc diễn đạt.
+12. Dịch vụ mô hình trả kết quả xử lý hoặc trạng thái không khả dụng cho nhóm điều phối.
 13. ChatService đối chiếu địa danh và thông tin cần thiết.
 14. Nếu thiếu thông tin hoặc câu hỏi ngoài phạm vi, ChatService tạo câu hỏi bổ sung hoặc hướng dẫn.
 15. Nếu có thể truy vấn dữ liệu, ChatService yêu cầu các dịch vụ service1 hoặc service2 cung cấp dữ liệu nghiệp vụ bằng token người dùng.
@@ -52,11 +56,11 @@ Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏ
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Khung hội thoại trợ lý thời tiết
+    participant UI as «boundary» Khung hội thoại trợ lý thời tiết trên web
     participant C as «control» ChatController
-    participant S as «control» ChatService / bộ phận hiểu câu hỏi
+    participant S as «control» ChatService / agent và luồng dự phòng
     participant D as Repository hội thoại / weather_db (Lifeline gộp)
-    participant LLM as «service» Ollama / Qwen2.5-3B
+    participant LLM as «service» Dịch vụ mô hình ngôn ngữ
     participant API as «service» service1 / service2
     U->>UI: Chọn hội thoại và nhập câu hỏi
     UI->>C: Gửi tin nhắn kèm JWT
@@ -69,10 +73,10 @@ sequenceDiagram
         UI-->>U: Yêu cầu chọn lại hội thoại
     else Hội thoại hợp lệ
         S->>D: Lưu tin nhắn USER
-        S->>S: Nhận diện bằng luật và ngữ cảnh
+        S->>S: Điều phối agent, dùng luồng luật khi agent không khả dụng
         opt Cần mô hình hỗ trợ hiểu câu hỏi
-            S->>LLM: Yêu cầu nhận diện theo khuôn JSON
-            LLM-->>S: Ý định, địa danh hoặc không có kết quả
+            S->>LLM: Yêu cầu hiểu câu hỏi / chọn công cụ / diễn đạt
+            LLM-->>S: Kết quả xử lý hoặc không khả dụng
         end
         S->>S: Đối chiếu địa danh và thông tin cần thiết
         alt Thiếu thông tin hoặc ngoài phạm vi
@@ -90,13 +94,13 @@ sequenceDiagram
     end
 ```
 
-**Hình 32: Biểu đồ tuần tự module trao đổi với trợ lý thời tiết — kịch bản hỏi đáp**
+**Hình 32a: Biểu đồ tuần tự module trao đổi với trợ lý thời tiết — kịch bản hỏi đáp trên web**
 
-**Kịch bản B — đề xuất và xác nhận mô phỏng**
+**Kịch bản B trên web — đề xuất và xác nhận mô phỏng**
 
 **Mục tiêu và điều kiện:** Tài khoản RESEARCHER hoặc ADMIN mô tả một mô phỏng theo tỉnh và quyết định thực thi sau khi xem thông số. Hội thoại và tin nhắn đề xuất phải thuộc tài khoản; thao tác xác nhận hoặc hủy chỉ chấp nhận thẻ đang PENDING. Khi thực thi, simulation-service tiếp tục kiểm tra mô hình và quyền của người dùng.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Người dùng có quyền mô phỏng nhập yêu cầu mô phỏng trong khung hội thoại trợ lý thời tiết.
 2. Khung hội thoại trợ lý thời tiết gửi tin nhắn kèm JWT đến ChatController.
@@ -140,7 +144,7 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     actor U as Người dùng có quyền mô phỏng
-    participant UI as «boundary» Khung hội thoại trợ lý thời tiết
+    participant UI as «boundary» Khung hội thoại trợ lý thời tiết trên web
     participant C as «control» ChatController
     participant S as «control» ChatService
     participant D as Repository hội thoại / weather_db (Lifeline gộp)
@@ -201,6 +205,215 @@ sequenceDiagram
     end
 ```
 
-**Hình 33: Biểu đồ tuần tự module trao đổi với trợ lý thời tiết — kịch bản đề xuất và xác nhận mô phỏng**
+**Hình 33a: Biểu đồ tuần tự module trao đổi với trợ lý thời tiết — kịch bản đề xuất và xác nhận mô phỏng trên web**
 
 **Kết quả:** Hỏi đáp sử dụng dữ liệu nghiệp vụ; thực thi mô phỏng chỉ diễn ra sau xác nhận hợp lệ và vẫn tuân theo phân quyền của simulation-service. Hai luồng cùng lưu dấu vết trong hội thoại của người dùng.
+
+**Luồng trên ứng dụng di động**
+
+**Các đối tượng tham gia trên app:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
+| UI | **Boundary** | Tầng trình bày Flutter | `ChatbotScreen`, `BodyChatbotWidget`, các bảng lịch sử và thẻ hành động: Màn hình trợ lý riêng trên app. |
+| M | **Control** | Xử lý và giao tiếp API phía app | `ChatRepositories`, `ChatService` phía Flutter. Đây là xử lý phía thiết bị, không phải repository truy cập MongoDB trực tiếp. |
+| C | **Control** | API chatbot-service | ChatController: hội thoại, tin nhắn và xác nhận/hủy đề xuất. |
+| S | **Control** | Nghiệp vụ chatbot-service | ChatServiceImpl điều phối ChatAgent hoặc RuleBasedResponder; SimulationActionRunner xử lý xác nhận mô phỏng. |
+| D | **Lifeline thường** | Repository và MongoDB weather_db | ChatConversationRepository và ChatMessageRepository; pendingAction là đối tượng nhúng trong tin nhắn. |
+| API | **Lifeline thường, «service»** | Dịch vụ phối hợp | Các dịch vụ dữ liệu của hệ thống, được gọi bằng quyền của người dùng. |
+| SIM | **Lifeline thường, «service»** | simulation-service | Tạo và chạy kịch bản, lấy trạng thái và kết quả; app gọi qua chatbot-service trong luồng chat. |
+
+**Mục tiêu và điều kiện trên app:** Người dùng đã đăng nhập và truy cập hội thoại của chính mình. App mở từ Tài khoản, tạo hội thoại trên server ở lần gửi đầu và hiển thị tin nhắn tạm trong khi chờ.
+
+**Kịch bản A trên app — hỏi đáp và quản lý hội thoại**
+
+1. Người dùng mở trợ lý từ Tài khoản trên giao diện trợ lý trên app.
+2. Giao diện trợ lý trên app yêu cầu bộ xử lý hội thoại trên app tải hội thoại.
+3. Bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` lấy danh sách hội thoại.
+4. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại liệt kê hội thoại của tài khoản.
+5. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu đọc hội thoại theo người dùng.
+6. Dịch vụ xử lý hội thoại trả danh sách cho bộ điều khiển `ChatController`.
+7. Bộ điều khiển `ChatController` trả hội thoại hoặc lỗi cho bộ xử lý hội thoại trên app.
+8. Nếu có hội thoại và tải danh sách thành công, bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` lấy tin nhắn hội thoại đầu tiên.
+9. Bộ điều khiển `ChatController` trả tin nhắn hoặc lỗi cho bộ xử lý hội thoại trên app.
+10. Bộ xử lý hội thoại trên app trả tin nhắn, lời chào hoặc lỗi tải cho giao diện trợ lý trên app.
+11. Người dùng chọn hội thoại hoặc tạo mới trên giao diện trên giao diện trợ lý trên app.
+12. Giao diện trợ lý trên app yêu cầu bộ xử lý hội thoại trên app đổi lựa chọn, chưa tạo bản ghi khi chỉ chọn tạo mới.
+13. Người dùng nhập câu hỏi / chọn gợi ý và gửi trên giao diện trợ lý trên app.
+14. Giao diện trợ lý trên app chuyển nội dung không rỗng đến bộ xử lý hội thoại trên app.
+15. Bộ xử lý hội thoại trên app trả tin nhắn tạm và trạng thái đang trả lời cho giao diện trợ lý trên app.
+16. Nếu chưa có mã hội thoại, bộ xử lý hội thoại trên app gửi yêu cầu POST /chat/conversations đến bộ điều khiển `ChatController`.
+17. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại tạo hội thoại theo tài khoản.
+18. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu lưu hội thoại mới.
+19. Dịch vụ xử lý hội thoại trả hội thoại cho bộ điều khiển `ChatController`.
+20. Bộ điều khiển `ChatController` trả mã hội thoại hoặc lỗi cho bộ xử lý hội thoại trên app.
+21. Nếu có mã hội thoại để gửi, bộ xử lý hội thoại trên app chuyển câu hỏi và ngôn ngữ đến bộ điều khiển `ChatController`.
+22. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại xử lý tin nhắn.
+23. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu kiểm tra quyền sở hữu, lưu câu hỏi nếu hợp lệ.
+24. Nếu hội thoại không được phép truy cập, dịch vụ xử lý hội thoại trả lỗi quyền sở hữu hoặc không tìm thấy cho bộ điều khiển `ChatController`.
+25. Bộ điều khiển `ChatController` trả kết quả lỗi cho bộ xử lý hội thoại trên app.
+26. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại điều phối agent, dùng luồng luật khi agent không khả dụng.
+27. Nếu câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin, dịch vụ xử lý hội thoại yêu cầu các dịch vụ dữ liệu nghiệp vụ lấy số liệu bằng quyền người dùng.
+28. Các dịch vụ dữ liệu nghiệp vụ trả dữ liệu hoặc trạng thái thiếu cho dịch vụ xử lý hội thoại.
+29. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại yêu cầu kho dữ liệu lưu phản hồi và cập nhật hội thoại nếu xử lý thành công.
+30. Dịch vụ xử lý hội thoại trả cặp tin nhắn / hội thoại hoặc lỗi cho bộ điều khiển `ChatController`.
+31. Bộ điều khiển `ChatController` trả kết quả gửi cho bộ xử lý hội thoại trên app.
+32. Nếu gửi thành công, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app thay tin tạm bằng cặp tin nhắn đã lưu, cập nhật lịch sử.
+33. Giao diện trợ lý trên app hiển thị phản hồi hoặc thẻ đề xuất.
+34. Nếu tạo hội thoại hoặc gửi thất bại, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app bỏ tin tạm, hiển thị lỗi.
+35. Giao diện trợ lý trên app phục hồi nội dung nếu ô nhập chưa có câu khác.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng trên app
+    participant UI as «boundary» Trợ lý trên app
+    participant M as «control» ChatRepositories / ChatService Flutter
+    participant C as «control» ChatController
+    participant S as «control» ChatServiceImpl và thành phần trả lời
+    participant D as Repository hội thoại / weather_db
+    participant API as «service» Dịch vụ dữ liệu nghiệp vụ
+    U->>UI: Mở trợ lý từ Tài khoản
+    UI->>M: Tải hội thoại
+    M->>C: Lấy danh sách hội thoại
+    C->>S: Liệt kê hội thoại của tài khoản
+    S->>D: Đọc hội thoại theo người dùng
+    S-->>C: Danh sách
+    C-->>M: Hội thoại hoặc lỗi
+    opt Có hội thoại và tải danh sách thành công
+        M->>C: Lấy tin nhắn hội thoại đầu tiên
+        C-->>M: Tin nhắn hoặc lỗi
+    end
+    M-->>UI: Tin nhắn, lời chào hoặc lỗi tải
+    U->>UI: Chọn hội thoại hoặc tạo mới trên giao diện
+    UI->>M: Đổi lựa chọn, chưa tạo bản ghi khi chỉ chọn tạo mới
+    U->>UI: Nhập câu hỏi / chọn gợi ý và gửi
+    UI->>M: Gửi nội dung không rỗng
+    M-->>UI: Tin nhắn tạm và trạng thái đang trả lời
+    opt Chưa có mã hội thoại
+        M->>C: POST /chat/conversations
+        C->>S: Tạo hội thoại theo tài khoản
+        S->>D: Lưu hội thoại mới
+        S-->>C: Hội thoại
+        C-->>M: Mã hội thoại hoặc lỗi
+    end
+    opt Có mã hội thoại để gửi
+        M->>C: Gửi câu hỏi và ngôn ngữ
+        C->>S: Xử lý tin nhắn
+        S->>D: Kiểm tra quyền sở hữu, lưu câu hỏi nếu hợp lệ
+        alt Hội thoại không được phép truy cập
+            S-->>C: Lỗi quyền sở hữu hoặc không tìm thấy
+            C-->>M: Kết quả lỗi
+        else Hội thoại hợp lệ
+        S->>S: Điều phối agent, dùng luồng luật khi agent không khả dụng
+        opt Câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin
+            S->>API: Lấy số liệu bằng quyền người dùng
+            API-->>S: Dữ liệu hoặc trạng thái thiếu
+        end
+        S->>D: Lưu phản hồi và cập nhật hội thoại nếu xử lý thành công
+        S-->>C: Cặp tin nhắn / hội thoại hoặc lỗi
+        C-->>M: Kết quả gửi
+        end
+    end
+    alt Gửi thành công
+        M-->>UI: Thay tin tạm bằng cặp tin nhắn đã lưu, cập nhật lịch sử
+        UI-->>U: Hiển thị phản hồi hoặc thẻ đề xuất
+    else Tạo hội thoại hoặc gửi thất bại
+        M-->>UI: Bỏ tin tạm, hiển thị lỗi
+        UI->>UI: Phục hồi nội dung nếu ô nhập chưa có câu khác
+    end
+```
+
+**Hình 32b: Biểu đồ tuần tự trao đổi với trợ lý thời tiết trên ứng dụng di động — kịch bản hỏi đáp**
+
+**Kịch bản B trên app — xác nhận hoặc hủy đề xuất mô phỏng**
+
+1. Người dùng chọn Xác nhận hoặc Hủy trên giao diện trợ lý trên app.
+2. Giao diện trợ lý trên app chuyển thao tác theo hội thoại và mã tin nhắn đến bộ xử lý hội thoại trên app.
+3. Bộ xử lý hội thoại trên app trả khóa thao tác của thẻ khi đang gửi cho giao diện trợ lý trên app.
+4. Nếu chọn Hủy, bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` hủy đề xuất.
+5. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại kiểm tra chủ sở hữu và trạng thái PENDING.
+6. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu cập nhật CANCELLED nếu hợp lệ.
+7. Dịch vụ xử lý hội thoại trả tin nhắn đã cập nhật hoặc lỗi cho bộ điều khiển `ChatController`.
+8. Bộ điều khiển `ChatController` trả kết quả cho bộ xử lý hội thoại trên app.
+9. Nếu chọn Xác nhận, bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` xác nhận đề xuất.
+10. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại kiểm tra chủ sở hữu, trạng thái và quyền.
+11. Nếu không hợp lệ, dịch vụ xử lý hội thoại trả lỗi quyền / hội thoại / trạng thái cho bộ điều khiển `ChatController`.
+12. Bộ điều khiển `ChatController` trả không thực thi đề xuất cho bộ xử lý hội thoại trên app.
+13. Nếu hợp lệ, dịch vụ xử lý hội thoại yêu cầu dịch vụ mô phỏng tạo kịch bản bằng token người dùng.
+14. Dịch vụ mô phỏng trả mã kịch bản hoặc lỗi cho dịch vụ xử lý hội thoại.
+15. Nếu tạo kịch bản thành công, dịch vụ xử lý hội thoại yêu cầu dịch vụ mô phỏng chạy.
+16. Dịch vụ mô phỏng trả mã phiên hoặc lỗi cho dịch vụ xử lý hội thoại.
+17. Khi phiên chưa kết thúc và còn thời gian chờ backend, dịch vụ xử lý hội thoại yêu cầu dịch vụ mô phỏng lấy trạng thái phiên.
+18. Dịch vụ mô phỏng trả trạng thái cho dịch vụ xử lý hội thoại.
+19. Nếu phiên hoàn tất, dịch vụ xử lý hội thoại yêu cầu dịch vụ mô phỏng lấy kết quả theo tỉnh.
+20. Dịch vụ mô phỏng trả kết quả và dữ liệu nền cho dịch vụ xử lý hội thoại.
+21. Nếu hợp lệ, dịch vụ xử lý hội thoại yêu cầu kho dữ liệu lưu tin nhắn cập nhật với kết quả / mã phiên / lý do lỗi.
+22. Dịch vụ xử lý hội thoại trả tin nhắn chứa thẻ đã cập nhật cho bộ điều khiển `ChatController`.
+23. Bộ điều khiển `ChatController` trả kết quả xác nhận cho bộ xử lý hội thoại trên app.
+24. Nếu API trả tin nhắn đã cập nhật, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app thay tin nhắn cũ và mở khóa trạng thái gửi.
+25. Giao diện trợ lý trên app hiển thị trạng thái và nội dung, bỏ nút nếu không còn PENDING.
+26. Nếu API lỗi hoặc kết nối thất bại, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app mở khóa và hiển thị lỗi thao tác.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng có quyền mô phỏng trên app
+    participant UI as «boundary» Thẻ đề xuất trong màn hình chat
+    participant M as «control» ChatRepositories / ChatService Flutter
+    participant C as «control» ChatController
+    participant S as «control» ChatService / SimulationActionRunner
+    participant D as Repository hội thoại / weather_db
+    participant SIM as «service» simulation-service
+    Note over U,D: Bắt đầu khi tin nhắn đã có thẻ PENDING từ luồng hỏi đáp
+    U->>UI: Chọn Xác nhận hoặc Hủy
+    UI->>M: Gửi thao tác theo hội thoại và mã tin nhắn
+    M-->>UI: Khóa thao tác của thẻ khi đang gửi
+    alt Chọn Hủy
+        M->>C: Yêu cầu hủy đề xuất
+        C->>S: Kiểm tra chủ sở hữu và trạng thái PENDING
+        S->>D: Cập nhật CANCELLED nếu hợp lệ
+        S-->>C: Tin nhắn đã cập nhật hoặc lỗi
+        C-->>M: Kết quả
+    else Chọn Xác nhận
+        M->>C: Yêu cầu xác nhận đề xuất
+        C->>S: Kiểm tra chủ sở hữu, trạng thái và quyền
+        alt Không hợp lệ
+            S-->>C: Lỗi quyền / hội thoại / trạng thái
+            C-->>M: Không thực thi đề xuất
+        else Hợp lệ
+            S->>SIM: Tạo kịch bản bằng token người dùng
+            SIM-->>S: Mã kịch bản hoặc lỗi
+            opt Tạo kịch bản thành công
+                S->>SIM: Yêu cầu chạy
+                SIM-->>S: Mã phiên hoặc lỗi
+                opt Đã tiếp nhận phiên
+                    loop Phiên chưa kết thúc và còn thời gian chờ backend
+                        S->>SIM: Lấy trạng thái phiên
+                        SIM-->>S: Trạng thái
+                    end
+                    opt Phiên hoàn tất
+                        S->>SIM: Lấy kết quả theo tỉnh
+                        SIM-->>S: Kết quả và dữ liệu nền
+                    end
+                end
+            end
+            S->>D: Lưu tin nhắn cập nhật với kết quả / mã phiên / lý do lỗi
+            S-->>C: Tin nhắn chứa thẻ đã cập nhật
+            C-->>M: Kết quả xác nhận
+        end
+    end
+    alt API trả tin nhắn đã cập nhật
+        M-->>UI: Thay tin nhắn cũ và mở khóa trạng thái gửi
+        UI-->>U: Hiển thị trạng thái và nội dung, bỏ nút nếu không còn PENDING
+    else API lỗi hoặc kết nối thất bại
+        M-->>UI: Mở khóa và hiển thị lỗi thao tác
+    end
+    Note over UI,M: Không có vòng tự cập nhật tiếp thẻ sau phản hồi xác nhận
+    Note over M,SIM: App không gọi API mô phỏng trực tiếp trong luồng chat
+```
+
+**Hình 33b: Biểu đồ tuần tự xác nhận hoặc hủy đề xuất mô phỏng trên ứng dụng di động**
+
+**Kết quả trên app:** Màn hình chat riêng của app có vòng đời hội thoại và trạng thái gửi khác khung chat web; backend xử lý dữ liệu nghiệp vụ là phần dùng chung.

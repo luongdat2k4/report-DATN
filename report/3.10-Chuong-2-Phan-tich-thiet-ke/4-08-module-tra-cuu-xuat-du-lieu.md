@@ -1,5 +1,9 @@
 ### 4.8. Module tra cứu và xuất dữ liệu khí tượng
 
+Hai nền tảng dùng chung module nhưng có kịch bản tương tác riêng. Phần web giữ các tương tác của giao diện web; phần app dưới đây đối chiếu mã DATN_Mobile và kịch bản tại mục 2.8 cùng biểu đồ hoạt động tại mục 3.8. Các hình dùng hậu tố a cho web và b cho app.
+
+**Luồng trên web**
+
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 
 **Phạm vi đối chiếu với use case:** Hình mô tả tra cứu dữ liệu, tạo yêu cầu xuất Excel, theo dõi xử lý nền và tải tệp của mục 2.8. Bộ lọc lượt thu thập và xuất kết quả mô phỏng là các lựa chọn khác theo use case; xuất kết quả mô phỏng còn kiểm tra quyền và trạng thái phiên. Không đồng nhất nhánh tra cứu này với lịch sử công khai ở mục 2.4.
@@ -9,7 +13,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện tra cứu và xuất dữ liệu: bộ lọc, bảng kết quả phân trang, nút Xuất Excel, phần theo dõi công việc xuất và thao tác tải tệp. |
+| UI | **Boundary** | Tầng trình bày web | Giao diện tra cứu và xuất dữ liệu: bộ lọc, bảng kết quả phân trang, nút Xuất Excel, phần theo dõi công việc xuất và thao tác tải tệp. |
 | C | **Control** | Tầng API của `simulation-service` | `ObservationController`, `IngestionController`, `ExportController`: tiếp nhận tra cứu, tạo yêu cầu xuất, kiểm tra trạng thái và tải tệp. |
 | S | **Control** | Tầng nghiệp vụ của `simulation-service` | `ObservationService`, `IngestionService`, `ExportService`: kiểm tra bộ lọc, quyền và thông tin công việc. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `ExportJobRepository` → `export_jobs`; `ObservedWeatherHistoryRepository` → `observed_weather_history`; `RawWeatherIngestionRepository` → `raw_weather_ingestions`; `SimulationSessionRepository` → `simulation_sessions`; `SimulationResultRepository` → `simulation_results`; `WeatherDataSourceRepository` → `weather_data_sources`. |
@@ -20,7 +24,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 
 **Mục tiêu và điều kiện:** Tra cứu dữ liệu nghiệp vụ rồi tạo, theo dõi và tải tệp Excel theo bộ lọc. Có quyền nghiên cứu hoặc quản trị; bộ lọc trong giới hạn. Tệp tải xuống thuộc người yêu cầu hoặc ADMIN, đã hoàn tất và còn hiệu lực.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Người dùng chọn bộ lọc và chọn Áp dụng trên giao diện tra cứu và xuất dữ liệu.
 2. Giao diện tra cứu và xuất dữ liệu gửi yêu cầu tra cứu dữ liệu kèm JWT đến API dữ liệu và xuất tệp.
@@ -66,7 +70,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện tra cứu và xuất dữ liệu
+    participant UI as «boundary» Giao diện tra cứu và xuất dữ liệu trên web
     participant C as «control» API dữ liệu và xuất tệp
     participant S as «control» Dịch vụ tra cứu / ExportService
     participant D as Repository / weather_db (Lifeline gộp)
@@ -126,6 +130,147 @@ sequenceDiagram
     end
 ```
 
-**Hình 27: Biểu đồ tuần tự module tra cứu và xuất dữ liệu khí tượng**
+**Hình 27a: Biểu đồ tuần tự module tra cứu và xuất dữ liệu khí tượng trên web**
 
 **Kết quả:** Xuất tệp chạy trong nền; MongoDB lưu thông tin công việc, còn nội dung Excel được lưu ở kho tệp cấu hình.
+
+**Luồng trên ứng dụng di động**
+
+**Các đối tượng tham gia trên app:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
+| UI | **Boundary** | Tầng trình bày Flutter | `DataAiScreen`, `IngestionTab`, `ObservationsTab`, `ExportsTab`: Các thẻ Dữ liệu & AI trên app. |
+| M | **Control** | Xử lý và giao tiếp API phía app | Trạng thái các thẻ, `DataAiService` và bộ phân trang `Pager`. Đây là xử lý phía thiết bị, không phải repository truy cập MongoDB trực tiếp. |
+| C | **Control** | Tầng API của `simulation-service` | `ObservationController`, `IngestionController`, `ExportController`: tiếp nhận tra cứu, tạo yêu cầu xuất, kiểm tra trạng thái và tải tệp. |
+| S | **Control** | Tầng nghiệp vụ của `simulation-service` | `ObservationService`, `IngestionService`, `ExportService`: kiểm tra bộ lọc, quyền và thông tin công việc. |
+| D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `ExportJobRepository` → `export_jobs`; `ObservedWeatherHistoryRepository` → `observed_weather_history`; `RawWeatherIngestionRepository` → `raw_weather_ingestions`; `SimulationSessionRepository` → `simulation_sessions`; `SimulationResultRepository` → `simulation_results`; `WeatherDataSourceRepository` → `weather_data_sources`. |
+| W | **Control** | Tác vụ nghiệp vụ bất đồng bộ trong `simulation-service` | `ExportGenerationServiceImpl`: đọc dữ liệu, dùng bộ ghi Excel để sinh tệp và cập nhật ExportJob qua repository. |
+| F | **Lifeline thường** — kho tệp | Hệ thống tệp của môi trường chạy `simulation-service` | Thư mục cấu hình bởi `app.exports.dir` lưu tệp `.xlsx`; `export_jobs` trong MongoDB chỉ lưu metadata như đường dẫn, số dòng, trạng thái và thời hạn. |
+| L | **Lifeline thường** | Hệ thống tệp trên thiết bị | Thư mục tạm do `getTemporaryDirectory` cung cấp, khác kho Excel trên backend. |
+| H | **Boundary** | Bảng chia sẻ hệ điều hành | `SharePlus`: cho người dùng chọn lưu hoặc chuyển tệp sang ứng dụng khác. |
+
+**Mục tiêu và điều kiện trên app:** Tài khoản RESEARCHER hoặc ADMIN tra cứu dữ liệu và xuất Excel. Quyền tải được backend kiểm tra theo người yêu cầu hoặc quản trị viên.
+
+**Kịch bản trên app:**
+
+1. Người dùng mở Dữ liệu và đặt bộ lọc trên giao diện Dữ liệu & AI trên app.
+2. Giao diện Dữ liệu & AI trên app yêu cầu bộ xử lý dữ liệu trên app kiểm tra quyền, tra cứu khi được phép.
+3. Bộ xử lý dữ liệu trên app yêu cầu API dữ liệu và xuất tệp lấy lượt thu thập hoặc thực đo theo bộ lọc và trang.
+4. API dữ liệu và xuất tệp yêu cầu dịch vụ tra cứu và xuất tệp kiểm tra quyền và điều kiện tra cứu.
+5. Dịch vụ tra cứu và xuất tệp yêu cầu kho dữ liệu đọc dữ liệu phù hợp.
+6. Dịch vụ tra cứu và xuất tệp trả dữ liệu hoặc lỗi cho API dữ liệu và xuất tệp.
+7. API dữ liệu và xuất tệp trả kết quả cho bộ xử lý dữ liệu trên app.
+8. Bộ xử lý dữ liệu trên app trả danh sách / biểu đồ, trạng thái trống hoặc lỗi cho giao diện Dữ liệu & AI trên app.
+9. Người dùng chọn Xuất Excel khi có dữ liệu trên giao diện Dữ liệu & AI trên app.
+10. Giao diện Dữ liệu & AI trên app yêu cầu bộ xử lý dữ liệu trên app tạo yêu cầu xuất theo bộ lọc.
+11. Bộ xử lý dữ liệu trên app gửi yêu cầu POST /data/exports đến API dữ liệu và xuất tệp.
+12. API dữ liệu và xuất tệp yêu cầu dịch vụ tra cứu và xuất tệp kiểm tra và tạo công việc xuất.
+13. Dịch vụ tra cứu và xuất tệp yêu cầu kho dữ liệu ghi công việc.
+14. Nếu hàng đợi từ chối sau khi tạo công việc, dịch vụ tra cứu và xuất tệp yêu cầu kho dữ liệu xóa công việc vừa tạo.
+15. Nếu không tiếp nhận công việc, dịch vụ tra cứu và xuất tệp trả lỗi không tiếp nhận cho API dữ liệu và xuất tệp.
+16. API dữ liệu và xuất tệp trả lý do từ chối cho bộ xử lý dữ liệu trên app.
+17. Bộ xử lý dữ liệu trên app trả phản hồi để giao diện Dữ liệu & AI trên app thông báo lỗi.
+18. Nếu công việc được tiếp nhận, dịch vụ tra cứu và xuất tệp giao cho tác vụ tạo tệp Excel nhiệm vụ sinh Excel trong nền.
+19. Dịch vụ tra cứu và xuất tệp trả công việc đã tiếp nhận cho API dữ liệu và xuất tệp.
+20. API dữ liệu và xuất tệp trả kết quả cho bộ xử lý dữ liệu trên app.
+21. Bộ xử lý dữ liệu trên app trả phản hồi để giao diện Dữ liệu & AI trên app chuyển sang Xuất file.
+22. Trong luồng backend tạo tệp chạy song song, tác vụ tạo tệp Excel yêu cầu kho dữ liệu đọc dữ liệu và cập nhật RUNNING.
+23. Tác vụ tạo tệp Excel yêu cầu kho tệp Excel trên backend ghi tệp Excel nếu sinh thành công.
+24. Tác vụ tạo tệp Excel yêu cầu kho dữ liệu lưu trạng thái, đường dẫn và thời hạn hoặc lý do lỗi.
+25. Khi có công việc PENDING / RUNNING trong danh sách, bộ xử lý dữ liệu trên app yêu cầu API dữ liệu và xuất tệp lấy danh sách yêu cầu xuất.
+26. API dữ liệu và xuất tệp yêu cầu dịch vụ tra cứu và xuất tệp tra cứu theo quyền người dùng.
+27. Dịch vụ tra cứu và xuất tệp yêu cầu kho dữ liệu đọc công việc.
+28. Dịch vụ tra cứu và xuất tệp trả danh sách và trạng thái cho API dữ liệu và xuất tệp.
+29. API dữ liệu và xuất tệp trả kết quả cho bộ xử lý dữ liệu trên app.
+30. Bộ xử lý dữ liệu trên app trả phản hồi để giao diện Dữ liệu & AI trên app cập nhật trạng thái.
+31. Nếu người dùng tải tệp hoàn tất và còn hiệu lực, người dùng chọn tải tệp trên giao diện Dữ liệu & AI trên app.
+32. Giao diện Dữ liệu & AI trên app yêu cầu bộ xử lý dữ liệu trên app tải công việc đã chọn.
+33. Bộ xử lý dữ liệu trên app gửi yêu cầu GET /data/exports theo mã /download đến API dữ liệu và xuất tệp.
+34. API dữ liệu và xuất tệp yêu cầu dịch vụ tra cứu và xuất tệp kiểm tra quyền, trạng thái và thời hạn.
+35. Dịch vụ tra cứu và xuất tệp yêu cầu kho tệp Excel trên backend đọc nội dung tệp hợp lệ.
+36. Kho tệp Excel trên backend trả nội dung Excel hoặc lỗi cho dịch vụ tra cứu và xuất tệp.
+37. Dịch vụ tra cứu và xuất tệp trả tệp hoặc lỗi cho API dữ liệu và xuất tệp.
+38. API dữ liệu và xuất tệp trả kết quả tải cho bộ xử lý dữ liệu trên app.
+39. Nếu có nội dung tệp, bộ xử lý dữ liệu trên app yêu cầu bộ lưu trữ phiên trên thiết bị ghi vào thư mục tạm.
+40. Bộ xử lý dữ liệu trên app yêu cầu bảng chia sẻ của thiết bị mở chia sẻ với tệp vừa tải.
+41. Bảng chia sẻ của thiết bị chọn nơi lưu / ứng dụng nhận hoặc đóng.
+42. Nếu không tải được, bộ xử lý dữ liệu trên app trả phản hồi để giao diện Dữ liệu & AI trên app báo lỗi và tải lại danh sách công việc.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng có quyền dữ liệu trên app
+    participant UI as «boundary» Dữ liệu & AI / Xuất file
+    participant M as «control» Trạng thái thẻ / DataAiService
+    participant C as «control» API dữ liệu / ExportController
+    participant S as «control» Dịch vụ tra cứu / ExportService
+    participant D as Repository / weather_db
+    participant W as «control» ExportGenerationService
+    participant F as Kho Excel trên backend
+    participant L as Thư mục tạm trên thiết bị
+    participant H as «boundary» Bảng chia sẻ hệ điều hành
+    U->>UI: Mở Dữ liệu và đặt bộ lọc
+    UI->>M: Kiểm tra quyền, tra cứu khi được phép
+    Note over UI,M: Thiếu quyền thì thông báo và không mở dữ liệu
+    M->>C: Lấy lượt thu thập hoặc thực đo theo bộ lọc và trang
+    C->>S: Kiểm tra quyền và điều kiện tra cứu
+    S->>D: Đọc dữ liệu phù hợp
+    S-->>C: Dữ liệu hoặc lỗi
+    C-->>M: Kết quả
+    M-->>UI: Danh sách / biểu đồ, trạng thái trống hoặc lỗi
+    U->>UI: Chọn Xuất Excel khi có dữ liệu
+    UI->>M: Tạo yêu cầu xuất theo bộ lọc
+    M->>C: POST /data/exports
+    C->>S: Kiểm tra và tạo công việc xuất
+    S->>D: Ghi công việc
+    alt Không tiếp nhận công việc
+        opt Hàng đợi từ chối sau khi tạo công việc
+            S->>D: Xóa công việc vừa tạo
+        end
+        S-->>C: Lỗi không tiếp nhận
+        C-->>M: Lý do từ chối
+        M-->>UI: Thông báo lỗi
+    else Công việc được tiếp nhận
+        S-)W: Giao sinh Excel trong nền
+        S-->>C: Công việc đã tiếp nhận
+        C-->>M: Kết quả
+        M-->>UI: Chuyển sang Xuất file
+        par Backend tạo tệp
+            W->>D: Đọc dữ liệu và cập nhật RUNNING
+            W->>F: Ghi tệp Excel nếu sinh thành công
+            W->>D: Lưu trạng thái, đường dẫn và thời hạn hoặc lý do lỗi
+        and App theo dõi
+            loop Có công việc PENDING / RUNNING trong danh sách
+                M->>C: Lấy danh sách yêu cầu xuất
+                C->>S: Tra cứu theo quyền người dùng
+                S->>D: Đọc công việc
+                S-->>C: Danh sách và trạng thái
+                C-->>M: Kết quả
+                M-->>UI: Cập nhật trạng thái
+            end
+        end
+        opt Người dùng tải tệp hoàn tất và còn hiệu lực
+            U->>UI: Chọn tải tệp
+            UI->>M: Tải công việc đã chọn
+            M->>C: GET /data/exports theo mã /download
+            C->>S: Kiểm tra quyền, trạng thái và thời hạn
+            S->>F: Đọc nội dung tệp hợp lệ
+            F-->>S: Nội dung Excel hoặc lỗi
+            S-->>C: Tệp hoặc lỗi
+            C-->>M: Kết quả tải
+            alt Có nội dung tệp
+                M->>L: Ghi vào thư mục tạm
+                M->>H: Mở chia sẻ với tệp vừa tải
+                H-->>U: Chọn nơi lưu / ứng dụng nhận hoặc đóng
+            else Không tải được
+                M-->>UI: Báo lỗi và tải lại danh sách công việc
+            end
+        end
+    end
+```
+
+**Hình 27b: Biểu đồ tuần tự tra cứu và xuất dữ liệu khí tượng trên ứng dụng di động**
+
+**Kết quả trên app:** Kho tệp backend chứa Excel đã sinh; thư mục tạm của app chứa bản tải về. Bảng chia sẻ là bước riêng và không bảo đảm người dùng đã lưu ra nơi khác.

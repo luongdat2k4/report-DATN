@@ -1,5 +1,9 @@
 ### 4.9. Module quản lý nguồn dữ liệu và phiên bản mô hình AI
 
+Hai nền tảng dùng chung module nhưng có kịch bản tương tác riêng. Phần web giữ các tương tác của giao diện web; phần app dưới đây đối chiếu mã DATN_Mobile và kịch bản tại mục 2.9 cùng biểu đồ hoạt động tại mục 3.9. Các hình dùng hậu tố a cho web và b cho app.
+
+**Luồng trên web**
+
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.9.
 
 **Phạm vi đối chiếu với use case:** Hình chọn các tương tác cập nhật nguồn và chuyển trạng thái mô hình trong mục 2.9 để thể hiện thứ tự xử lý. Thêm phiên bản, đồng bộ ngay và xóa nguồn thuộc các luồng của mục 2.9, không được vẽ thành lời gọi riêng. Trạng thái quản lý đã lưu và khả năng suy luận thực tế được kiểm tra riêng.
@@ -9,7 +13,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.9.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện quản lý nguồn dữ liệu và mô hình AI dành cho quản trị viên: danh sách nguồn, danh sách phiên bản mô hình, biểu mẫu chỉnh sửa, thao tác chuyển trạng thái và phần đối chiếu trạng thái engine thực tế. |
+| UI | **Boundary** | Tầng trình bày web | Giao diện quản lý nguồn dữ liệu và mô hình AI dành cho quản trị viên: danh sách nguồn, danh sách phiên bản mô hình, biểu mẫu chỉnh sửa, thao tác chuyển trạng thái và phần đối chiếu trạng thái engine thực tế. |
 | C | **Control** | Tầng API của `simulation-service` | `DataSourceController`, `ModelVersionController`: quản lý nguồn và phiên bản mô hình. |
 | S | **Control** | Tầng nghiệp vụ của `simulation-service` | `DataSourceService`, `ModelVersionService`, phối hợp `EngineStatusService`: kiểm tra, cập nhật danh mục và đối chiếu trạng thái engine. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `WeatherDataSourceRepository` → `weather_data_sources`; `AiModelVersionRepository` → `ai_model_versions`; `RawWeatherIngestionRepository` → `raw_weather_ingestions` và `SimulationSessionRepository` → `simulation_sessions` phục vụ kiểm tra các ràng buộc liên quan. |
@@ -19,7 +23,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.9.
 
 **Mục tiêu và điều kiện:** Cập nhật nguồn dữ liệu hoặc chuyển trạng thái phiên bản mô hình và kiểm tra mô hình thực tế đã nạp. Tài khoản ADMIN hợp lệ. Thông tin nguồn và mô hình đáp ứng quy tắc kiểm tra; triển khai cần đường dẫn artifact.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Quản trị viên mở phần nguồn dữ liệu hoặc mô hình trên giao diện quản lý nguồn dữ liệu và mô hình AI.
 2. Giao diện quản lý nguồn dữ liệu và mô hình AI gửi yêu cầu lấy danh sách kèm JWT quản trị đến API nguồn dữ liệu và mô hình.
@@ -57,7 +61,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.9.
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện quản lý nguồn dữ liệu và mô hình AI
+    participant UI as «boundary» Giao diện quản lý nguồn dữ liệu và mô hình AI trên web
     participant C as «control» API nguồn dữ liệu và mô hình
     participant S as «control» DataSourceService / ModelVersionService
     participant D as Repository / weather_db (Lifeline gộp)
@@ -101,6 +105,121 @@ sequenceDiagram
     end
 ```
 
-**Hình 28: Biểu đồ tuần tự module quản lý nguồn dữ liệu và phiên bản mô hình AI**
+**Hình 28a: Biểu đồ tuần tự module quản lý nguồn dữ liệu và phiên bản mô hình AI trên web**
 
 **Kết quả:** Lưu cấu hình và trạng thái quản lý; tính sẵn sàng suy luận được xác minh riêng, không suy ra chỉ từ nhãn DEPLOYED.
+
+**Luồng trên ứng dụng di động**
+
+**Các đối tượng tham gia trên app:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
+| UI | **Boundary** | Tầng trình bày Flutter | `SourcesTab`, `ModelsTab`, các biểu mẫu và bảng chi tiết mobile: Nguồn và Model AI trong Dữ liệu & AI trên app. |
+| M | **Control** | Xử lý và giao tiếp API phía app | Trạng thái các thẻ và `DataAiService`. Đây là xử lý phía thiết bị, không phải repository truy cập MongoDB trực tiếp. |
+| C | **Control** | Tầng API của `simulation-service` | `DataSourceController`, `ModelVersionController`: quản lý nguồn và phiên bản mô hình. |
+| S | **Control** | Tầng nghiệp vụ của `simulation-service` | `DataSourceService`, `ModelVersionService`, phối hợp `EngineStatusService`: kiểm tra, cập nhật danh mục và đối chiếu trạng thái engine. |
+| D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `WeatherDataSourceRepository` → `weather_data_sources`; `AiModelVersionRepository` → `ai_model_versions`; `RawWeatherIngestionRepository` → `raw_weather_ingestions` và `SimulationSessionRepository` → `simulation_sessions` phục vụ kiểm tra các ràng buộc liên quan. |
+| AI | **Lifeline thường**, ghi `«service»` | Dịch vụ `ai-engine` của hệ thống | Nhận yêu cầu nạp lại mô hình và cung cấp trạng thái suy luận qua HTTP. Nhãn trạng thái trong MongoDB và mô hình đang nạp ở tiến trình này là hai thông tin cần đối chiếu. |
+
+**Mục tiêu và điều kiện trên app:** Tài khoản nghiên cứu hoặc quản trị được mở Dữ liệu & AI. Chỉ quản trị viên có các thao tác thay đổi nguồn và mô hình.
+
+**Kịch bản trên app:**
+
+1. Người dùng mở Nguồn hoặc Model AI trên giao diện quản lý nguồn và mô hình trên app.
+2. Giao diện quản lý nguồn và mô hình trên app yêu cầu bộ xử lý tài nguyên trên app tải tài nguyên khi có quyền dữ liệu.
+3. Bộ xử lý tài nguyên trên app yêu cầu API quản lý nguồn và mô hình lấy danh sách tài nguyên.
+4. API quản lý nguồn và mô hình yêu cầu dịch vụ quản lý nguồn, mô hình và trạng thái engine kiểm tra quyền và tra cứu.
+5. Dịch vụ quản lý nguồn, mô hình và trạng thái engine yêu cầu kho dữ liệu đọc nguồn hoặc mô hình.
+6. Dịch vụ quản lý nguồn, mô hình và trạng thái engine trả danh sách hoặc lỗi cho API quản lý nguồn và mô hình.
+7. API quản lý nguồn và mô hình trả kết quả cho bộ xử lý tài nguyên trên app.
+8. Bộ xử lý tài nguyên trên app trả danh sách / lỗi và các thao tác theo vai trò cho giao diện quản lý nguồn và mô hình trên app.
+9. Nếu đang ở Model AI, bộ xử lý tài nguyên trên app yêu cầu API quản lý nguồn và mô hình lấy trạng thái engine.
+10. API quản lý nguồn và mô hình yêu cầu dịch vụ quản lý nguồn, mô hình và trạng thái engine đối chiếu trạng thái mô hình thực tế.
+11. Dịch vụ quản lý nguồn, mô hình và trạng thái engine yêu cầu máy chủ suy luận AI lấy trạng thái.
+12. Máy chủ suy luận AI trả trạng thái hoặc lỗi cho dịch vụ quản lý nguồn, mô hình và trạng thái engine.
+13. Dịch vụ quản lý nguồn, mô hình và trạng thái engine trả kết quả cho API quản lý nguồn và mô hình.
+14. API quản lý nguồn và mô hình trả kết quả engine riêng cho bộ xử lý tài nguyên trên app.
+15. Bộ xử lý tài nguyên trên app trả trạng thái hoặc lỗi engine cho giao diện quản lý nguồn và mô hình trên app.
+16. Nếu người dùng chỉ có quyền nghiên cứu, người dùng mở chi tiết để xem trên giao diện quản lý nguồn và mô hình trên app.
+17. Giao diện quản lý nguồn và mô hình trên app hiển thị thông tin tài nguyên, không có nút thay đổi cho người dùng.
+18. Nếu quản trị viên thực hiện thay đổi, người dùng chọn thao tác quản lý nguồn hoặc model trên giao diện quản lý nguồn và mô hình trên app.
+19. Giao diện quản lý nguồn và mô hình trên app hiển thị biểu mẫu hoặc yêu cầu xác nhận khi cần cho người dùng.
+20. Nếu người dùng lưu / xác nhận, giao diện quản lý nguồn và mô hình trên app chuyển thông tin thao tác đến bộ xử lý tài nguyên trên app.
+21. Bộ xử lý tài nguyên trên app yêu cầu API quản lý nguồn và mô hình thêm / sửa / đổi trạng thái / xóa hoặc đồng bộ.
+22. API quản lý nguồn và mô hình yêu cầu dịch vụ quản lý nguồn, mô hình và trạng thái engine kiểm tra ADMIN và ràng buộc nghiệp vụ.
+23. Dịch vụ quản lý nguồn, mô hình và trạng thái engine yêu cầu kho dữ liệu cập nhật tài nguyên nếu hợp lệ.
+24. Nếu thao tác yêu cầu nạp lại mô hình, dịch vụ quản lý nguồn, mô hình và trạng thái engine yêu cầu máy chủ suy luận AI nạp lại.
+25. Máy chủ suy luận AI trả kết quả yêu cầu cho dịch vụ quản lý nguồn, mô hình và trạng thái engine.
+26. Nếu người dùng lưu / xác nhận, dịch vụ quản lý nguồn, mô hình và trạng thái engine trả kết quả xử lý cho API quản lý nguồn và mô hình.
+27. API quản lý nguồn và mô hình thông báo thành công hoặc lỗi cho bộ xử lý tài nguyên trên app.
+28. Nếu thành công, bộ xử lý tài nguyên trên app yêu cầu API quản lý nguồn và mô hình tải lại danh sách.
+29. API quản lý nguồn và mô hình trả danh sách mới cho bộ xử lý tài nguyên trên app.
+30. Nếu đang ở Model AI, bộ xử lý tài nguyên trên app yêu cầu API quản lý nguồn và mô hình lấy lại trạng thái engine.
+31. API quản lý nguồn và mô hình trả trạng thái hoặc lỗi riêng cho bộ xử lý tài nguyên trên app.
+32. Nếu thành công, bộ xử lý tài nguyên trên app trả phản hồi để giao diện quản lý nguồn và mô hình trên app cập nhật hiển thị.
+33. Nếu thất bại, bộ xử lý tài nguyên trên app trả phản hồi để giao diện quản lý nguồn và mô hình trên app thông báo lỗi, giữ dữ liệu đã có.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng trên app
+    participant UI as «boundary» Nguồn / Model AI trên app
+    participant M as «control» Trạng thái thẻ / DataAiService
+    participant C as «control» DataSourceController / ModelVersionController
+    participant S as «control» Dịch vụ nguồn / mô hình / trạng thái engine
+    participant D as Repository / weather_db
+    participant AI as «service» ai-engine
+    U->>UI: Mở Nguồn hoặc Model AI
+    UI->>M: Tải tài nguyên khi có quyền dữ liệu
+    M->>C: Lấy danh sách tài nguyên
+    C->>S: Kiểm tra quyền và tra cứu
+    S->>D: Đọc nguồn hoặc mô hình
+    S-->>C: Danh sách hoặc lỗi
+    C-->>M: Kết quả
+    M-->>UI: Danh sách / lỗi và các thao tác theo vai trò
+    opt Đang ở Model AI
+        M->>C: Lấy trạng thái engine
+        C->>S: Đối chiếu trạng thái mô hình thực tế
+        S->>AI: Lấy trạng thái
+        AI-->>S: Trạng thái hoặc lỗi
+        S-->>C: Kết quả
+        C-->>M: Kết quả engine riêng
+        M-->>UI: Trạng thái hoặc lỗi engine
+    end
+    alt Người dùng chỉ có quyền nghiên cứu
+        U->>UI: Mở chi tiết để xem
+        UI-->>U: Thông tin tài nguyên, không có nút thay đổi
+    else Quản trị viên thực hiện thay đổi
+        U->>UI: Chọn thao tác quản lý nguồn hoặc model
+        UI-->>U: Biểu mẫu hoặc yêu cầu xác nhận khi cần
+        opt Người dùng lưu / xác nhận
+            UI->>M: Gửi thông tin thao tác
+            M->>C: Yêu cầu thêm / sửa / đổi trạng thái / xóa hoặc đồng bộ
+            C->>S: Kiểm tra ADMIN và ràng buộc nghiệp vụ
+            S->>D: Cập nhật tài nguyên nếu hợp lệ
+            opt Thao tác yêu cầu nạp lại mô hình
+                S->>AI: Yêu cầu nạp lại
+                AI-->>S: Kết quả yêu cầu
+            end
+            S-->>C: Kết quả xử lý
+            C-->>M: Thành công hoặc lỗi
+            alt Thành công
+                M->>C: Tải lại danh sách
+                C-->>M: Danh sách mới
+                opt Đang ở Model AI
+                    M->>C: Lấy lại trạng thái engine
+                    C-->>M: Trạng thái hoặc lỗi riêng
+                end
+                M-->>UI: Cập nhật hiển thị
+            else Thất bại
+                M-->>UI: Thông báo lỗi, giữ dữ liệu đã có
+            end
+        end
+    end
+```
+
+**Hình 28b: Biểu đồ tuần tự quản lý nguồn dữ liệu và phiên bản mô hình AI trên ứng dụng di động**
+
+**Kết quả trên app:** App đã có các thao tác quản lý nguồn/model dành cho ADMIN; dữ liệu danh mục và tình trạng engine vẫn là hai kết quả được kiểm tra riêng.

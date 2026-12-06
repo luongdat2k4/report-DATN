@@ -1,26 +1,28 @@
 ### 4.12. Module quản lý thông báo
 
+Hai nền tảng dùng chung module nhưng có kịch bản tương tác riêng. Phần web giữ các tương tác của giao diện web; phần app dưới đây đối chiếu mã DATN_Mobile và kịch bản tại mục 2.12 cùng biểu đồ hoạt động tại mục 3.12. Các hình dùng hậu tố a cho web và b cho app.
+
+**Luồng trên web**
+
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.12.
 
-**Phạm vi đối chiếu với use case:** Hình mô tả xem, thay đổi trạng thái thông báo và luồng đăng ký thiết bị/gửi đẩy tại mục 2.12. Cài đặt nhận thông báo và thao tác quản trị gửi thông báo hệ thống vẫn tuân theo mục 2.12, không được vẽ thành chuỗi gọi API riêng. Không coi đăng ký thiết bị là điều kiện để xem danh sách thông báo.
+**Phạm vi đối chiếu với use case:** Hình mô tả luồng web xem danh sách và thay đổi trạng thái thông báo của mục 2.12. Cài đặt và gửi thông báo hệ thống là các tương tác khác của web; không gộp nhánh thiết bị mobile vào hình này.
 
 **Các đối tượng tham gia và loại UML khi vẽ:**
 
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện thông báo: danh sách, số chưa đọc và thao tác đọc, đánh dấu hoặc ẩn thông báo. Ở các nhánh đăng ký thiết bị, nhận thông báo đẩy và hủy đăng ký trước khi đăng xuất, UI đại diện cho ứng dụng di động. |
+| UI | **Boundary** | Tầng trình bày web | Giao diện danh sách thông báo, số chưa đọc và các thao tác đọc/ẩn trên web. |
 | C | **Control** | Tầng API của `service1` | `NotificationController`: danh sách, trạng thái, cài đặt thông báo và đăng ký thiết bị. |
-| S | **Control** | Tầng nghiệp vụ của `service1` | Nhóm `NotificationService`, `NotificationSettingsService`, `DeviceService`, `NotificationDispatchService`, `NotificationBroadcastService`, `PushNotificationService`; `FcmClient` đảm nhiệm HTTP tới FCM. |
-| D | **Lifeline thường** — nhóm Repository/Database | Repository của `service1` và MongoDB `weather_db` | `NotificationEventRepository` → `notification_events`; `UserNotificationRepository` → `user_notifications`; `NotificationSettingRepository` → `notification_settings`; `UserDeviceRepository` → `user_devices`; `UserPreferenceRepository` → `user_preferences`. |
-| J | **Control** — đối tượng nghiệp vụ gộp | Nghiệp vụ hoặc tác vụ phát sinh thông báo bên trong backend | Tên gộp cho bên tạo sự kiện/cảnh báo hoặc yêu cầu gửi thông báo hệ thống, chuyển tới dịch vụ phân phối. Không có lớp bắt buộc tên “J”. |
-| FCM | **Lifeline thường**, ghi `«service»` | Dịch vụ ngoài hệ thống: Firebase Cloud Messaging | Nhận nội dung gửi qua `FcmClient` và chuyển tới SDK/ứng dụng trên thiết bị. Kho thiết bị trong MongoDB không phải chính dịch vụ FCM. |
+| S | **Control** | Nghiệp vụ service1 | NotificationService, phối hợp các dịch vụ thông báo theo thao tác web. |
+| D | **Lifeline thường** | Repository và MongoDB weather_db | NotificationEventRepository, UserNotificationRepository và các repository liên quan đến thông báo. |
 
 **Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
 
-**Mục tiêu và điều kiện:** Đọc và cập nhật trạng thái thông báo, đồng thời hỗ trợ đăng ký thiết bị nhận thông báo đẩy. JWT hợp lệ; chỉ thao tác thông báo của mình. Nhận đẩy cần thiết bị đã đăng ký, quyền nhận thông báo và FCM được cấu hình.
+**Mục tiêu và điều kiện:** Người dùng đã đăng nhập đọc và cập nhật thông báo của chính mình trên web; các thao tác kiểm tra tài khoản từ JWT.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Người dùng mở chức năng Thông báo trên giao diện thông báo.
 2. Giao diện thông báo gửi yêu cầu lấy danh sách thông báo và số chưa đọc kèm JWT đến NotificationController.
@@ -39,32 +41,15 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.12.
 15. Kho dữ liệu trả trạng thái mới cho dịch vụ xử lý.
 16. Dịch vụ xử lý trả kết quả cập nhật cho NotificationController.
 17. NotificationController trả danh sách và số chưa đọc đã cập nhật về giao diện thông báo.
-18. Khi đăng ký thiết bị nhận thông báo đẩy, ứng dụng di động gửi token thiết bị, nền tảng và ngôn ngữ đến NotificationController.
-19. NotificationController yêu cầu dịch vụ xử lý gắn thiết bị với tài khoản trong JWT.
-20. Dịch vụ xử lý yêu cầu kho dữ liệu lưu hoặc cập nhật UserDevice.
-21. Dịch vụ xử lý trả kết quả đăng ký cho NotificationController.
-22. NotificationController thông báo thiết bị đã đăng ký về ứng dụng di động.
-23. Khi có thông báo mới từ nghiệp vụ, thành phần nghiệp vụ yêu cầu dịch vụ xử lý phân phối thông báo.
-24. Dịch vụ xử lý yêu cầu kho dữ liệu lưu sự kiện và thông báo của người nhận.
-25. Nếu FCM khả dụng và có thiết bị phù hợp, dịch vụ xử lý gửi yêu cầu đẩy đến Firebase Cloud Messaging qua tác vụ nền.
-26. Firebase Cloud Messaging chuyển thông báo đến ứng dụng trên thiết bị khi gửi thành công.
-27. Ứng dụng hiển thị thông báo cho người dùng theo quyền thông báo của thiết bị.
-28. Khi chuẩn bị đăng xuất, ứng dụng di động gửi yêu cầu hủy đăng ký token thiết bị đến NotificationController.
-29. NotificationController yêu cầu dịch vụ xử lý xóa đăng ký thuộc tài khoản.
-30. Dịch vụ xử lý yêu cầu kho dữ liệu bỏ liên kết thiết bị nhận thông báo đẩy.
-31. Dịch vụ xử lý trả kết quả hủy cho NotificationController.
-32. NotificationController trả phản hồi cho phép ứng dụng di động tiếp tục quá trình đăng xuất.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện thông báo / ứng dụng di động
+    participant UI as «boundary» Giao diện thông báo trên web
     participant C as «control» NotificationController
-    participant S as «control» Dịch vụ thông báo / thiết bị / gửi đẩy
+    participant S as «control» Dịch vụ thông báo
     participant D as Repository / weather_db (Lifeline gộp)
-    participant J as «control» Nghiệp vụ phát sinh thông báo
-    participant FCM as «service» Firebase Cloud Messaging
     U->>UI: Mở Thông báo
     UI->>C: Lấy danh sách và số chưa đọc kèm JWT
     C->>S: Tra cứu thông báo theo người dùng
@@ -85,31 +70,148 @@ sequenceDiagram
         S-->>C: Kết quả cập nhật
         C-->>UI: Cập nhật danh sách và số chưa đọc
     end
-    opt Ứng dụng đăng ký thiết bị nhận đẩy
-        UI->>C: Đăng ký token, nền tảng và ngôn ngữ
-        C->>S: Gắn thiết bị với tài khoản trong JWT
-        S->>D: Lưu hoặc cập nhật UserDevice
-        S-->>C: Kết quả đăng ký
-        C-->>UI: Thiết bị đã đăng ký
+```
+
+**Hình 31a: Biểu đồ tuần tự module quản lý thông báo trên web**
+
+**Kết quả:** Trạng thái đọc và ẩn được lưu theo người nhận; biểu đồ này mô tả tương tác trên web.
+
+**Luồng trên ứng dụng di động**
+
+**Các đối tượng tham gia trên app:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
+| UI | **Boundary** | Tầng trình bày Flutter | `AccountNotificationsScreen`, `AccountSettingsScreen`: Thông báo và cài đặt thông báo trên app. |
+| M | **Control** | Xử lý và giao tiếp API phía app | Trạng thái màn hình và `AccountSettingsService`. Đây là xử lý phía thiết bị, không phải repository truy cập MongoDB trực tiếp. |
+| C | **Control** | API service1 | NotificationController: danh sách, trạng thái và cài đặt. |
+| S | **Control** | Nghiệp vụ service1 | NotificationService và NotificationSettingsService: kiểm tra người nhận và lưu cài đặt. |
+| D | **Lifeline thường** | Repository và MongoDB weather_db | NotificationEventRepository, UserNotificationRepository và NotificationSettingRepository. |
+
+**Mục tiêu và điều kiện trên app:** Người dùng đã đăng nhập vào app xem thông báo của tài khoản và thay đổi cài đặt. Kịch bản không bao gồm đăng ký thiết bị hoặc nhận FCM vì mã app hiện chưa tích hợp các luồng đó.
+
+**Kịch bản trên app:**
+
+1. Người dùng mở chuông từ Tài khoản trên giao diện thông báo và cài đặt trên app.
+2. Giao diện thông báo và cài đặt trên app yêu cầu bộ xử lý thông báo trên app tải thông báo.
+3. Bộ xử lý thông báo trên app gửi yêu cầu GET /notifications với trạng thái, loại và trang đến bộ điều khiển `NotificationController`.
+4. Bộ điều khiển `NotificationController` yêu cầu dịch vụ thông báo và cài đặt thông báo lấy thông báo của người dùng từ JWT.
+5. Dịch vụ thông báo và cài đặt thông báo yêu cầu kho dữ liệu đọc thông báo người nhận và số chưa đọc.
+6. Dịch vụ thông báo và cài đặt thông báo trả kết quả cho bộ điều khiển `NotificationController`.
+7. Bộ điều khiển `NotificationController` trả trang thông báo hoặc lỗi cho bộ xử lý thông báo trên app.
+8. Bộ xử lý thông báo trên app trả danh sách, số chưa đọc, trạng thái trống hoặc lỗi cho giao diện thông báo và cài đặt trên app.
+9. Nếu lọc, làm mới hoặc tải thêm, người dùng đổi bộ lọc / kéo làm mới / tải thêm trên giao diện thông báo và cài đặt trên app.
+10. Giao diện thông báo và cài đặt trên app yêu cầu bộ xử lý thông báo trên app tải trang theo lựa chọn.
+11. Bộ xử lý thông báo trên app gửi yêu cầu GET /notifications đến bộ điều khiển `NotificationController`.
+12. Bộ điều khiển `NotificationController` trả kết quả mới cho bộ xử lý thông báo trên app.
+13. Bộ xử lý thông báo trên app trả phản hồi để giao diện thông báo và cài đặt trên app thay hoặc nối danh sách khi tải thành công.
+14. Nếu mở một thông báo, người dùng chạm thông báo trên giao diện thông báo và cài đặt trên app.
+15. Nếu thông báo chưa đọc, giao diện thông báo và cài đặt trên app yêu cầu bộ xử lý thông báo trên app đánh dấu đã đọc.
+16. Bộ xử lý thông báo trên app gửi yêu cầu POST đánh dấu thông báo đã đọc đến bộ điều khiển `NotificationController`.
+17. Bộ điều khiển `NotificationController` yêu cầu dịch vụ thông báo và cài đặt thông báo kiểm tra người nhận và cập nhật.
+18. Dịch vụ thông báo và cài đặt thông báo yêu cầu kho dữ liệu ghi trạng thái nếu hợp lệ.
+19. Dịch vụ thông báo và cài đặt thông báo trả kết quả cho bộ điều khiển `NotificationController`.
+20. Bộ điều khiển `NotificationController` thông báo thành công hoặc lỗi cho bộ xử lý thông báo trên app.
+21. Nếu cập nhật thành công, bộ xử lý thông báo trên app yêu cầu bộ điều khiển `NotificationController` tải lại danh sách và số chưa đọc.
+22. Bộ điều khiển `NotificationController` trả kết quả cho bộ xử lý thông báo trên app.
+23. Bộ xử lý thông báo trên app trả phản hồi để giao diện thông báo và cài đặt trên app cập nhật danh sách.
+24. Nếu mở một thông báo, giao diện thông báo và cài đặt trên app mở hộp thoại nội dung từ mục đã chọn.
+25. Nếu đọc tất cả hoặc xóa mục khỏi danh sách cá nhân, người dùng chọn thao tác trên giao diện thông báo và cài đặt trên app.
+26. Giao diện thông báo và cài đặt trên app yêu cầu bộ xử lý thông báo trên app cập nhật.
+27. Bộ xử lý thông báo trên app gửi yêu cầu POST /notifications/read-all hoặc DELETE theo mã đến bộ điều khiển `NotificationController`.
+28. Bộ điều khiển `NotificationController` yêu cầu dịch vụ thông báo và cài đặt thông báo kiểm tra và cập nhật theo tài khoản.
+29. Dịch vụ thông báo và cài đặt thông báo yêu cầu kho dữ liệu lưu trạng thái người nhận nếu hợp lệ.
+30. Dịch vụ thông báo và cài đặt thông báo trả kết quả cho bộ điều khiển `NotificationController`.
+31. Bộ điều khiển `NotificationController` thông báo thành công hoặc lỗi cho bộ xử lý thông báo trên app.
+32. Bộ xử lý thông báo trên app trả phản hồi để giao diện thông báo và cài đặt trên app thành công thì tải lại, lỗi thì báo thao tác thất bại.
+33. Nếu chỉnh cài đặt, người dùng mở Cài đặt thông báo trên giao diện thông báo và cài đặt trên app.
+34. Giao diện thông báo và cài đặt trên app yêu cầu bộ xử lý thông báo trên app tải cài đặt đang có.
+35. Bộ xử lý thông báo trên app gửi yêu cầu GET /notifications/settings đến bộ điều khiển `NotificationController`.
+36. Bộ điều khiển `NotificationController` trả cài đặt hoặc lỗi cho bộ xử lý thông báo trên app.
+37. Bộ xử lý thông báo trên app trả phản hồi để giao diện thông báo và cài đặt trên app hiển thị cài đặt.
+38. Người dùng thay lựa chọn và Lưu trên giao diện thông báo và cài đặt trên app.
+39. Giao diện thông báo và cài đặt trên app yêu cầu bộ xử lý thông báo trên app kiểm tra cài đặt phía app.
+40. Nếu giờ yên lặng không hợp lệ, bộ xử lý thông báo trên app trả phản hồi để giao diện thông báo và cài đặt trên app báo lỗi, không gửi cập nhật.
+41. Nếu đủ điều kiện gửi, bộ xử lý thông báo trên app gửi yêu cầu PUT /notifications/settings đến bộ điều khiển `NotificationController`.
+42. Bộ điều khiển `NotificationController` yêu cầu dịch vụ thông báo và cài đặt thông báo kiểm tra và lưu cài đặt.
+43. Dịch vụ thông báo và cài đặt thông báo yêu cầu kho dữ liệu cập nhật notification_settings nếu hợp lệ.
+44. Dịch vụ thông báo và cài đặt thông báo thông báo thành công hoặc lỗi cho bộ điều khiển `NotificationController`.
+45. Bộ điều khiển `NotificationController` trả kết quả cho bộ xử lý thông báo trên app.
+46. Bộ xử lý thông báo trên app trả phản hồi để giao diện thông báo và cài đặt trên app thành công thì quay lại, lỗi thì giữ cài đặt để sửa.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng trên app
+    participant UI as «boundary» Thông báo / cài đặt trên app
+    participant M as «control» Trạng thái màn hình / AccountSettingsService
+    participant C as «control» NotificationController
+    participant S as «control» NotificationService / NotificationSettingsService
+    participant D as Repository thông báo / weather_db
+    U->>UI: Mở chuông từ Tài khoản
+    UI->>M: Tải thông báo
+    M->>C: GET /notifications với trạng thái, loại và trang
+    C->>S: Lấy thông báo của người dùng từ JWT
+    S->>D: Đọc thông báo người nhận và số chưa đọc
+    S-->>C: Kết quả
+    C-->>M: Trang thông báo hoặc lỗi
+    M-->>UI: Danh sách, số chưa đọc, trạng thái trống hoặc lỗi
+    opt Lọc, làm mới hoặc tải thêm
+        U->>UI: Đổi bộ lọc / kéo làm mới / tải thêm
+        UI->>M: Tải trang theo lựa chọn
+        M->>C: GET /notifications
+        C-->>M: Kết quả mới
+        M-->>UI: Thay hoặc nối danh sách khi tải thành công
     end
-    opt Có thông báo mới từ nghiệp vụ
-        J->>S: Phân phối thông báo mới
-        S->>D: Lưu sự kiện và thông báo người nhận
-        opt FCM khả dụng và có thiết bị phù hợp
-            S-)FCM: Gửi đẩy qua tác vụ nền
-            FCM-->>UI: Chuyển thông báo tới thiết bị khi gửi thành công
-            UI-->>U: Hiển thị thông báo theo quyền thiết bị
+    opt Mở một thông báo
+        U->>UI: Chạm thông báo
+        opt Thông báo chưa đọc
+            UI->>M: Yêu cầu đánh dấu đã đọc
+            M->>C: POST đánh dấu thông báo đã đọc
+            C->>S: Kiểm tra người nhận và cập nhật
+            S->>D: Ghi trạng thái nếu hợp lệ
+            S-->>C: Kết quả
+            C-->>M: Thành công hoặc lỗi
+            opt Cập nhật thành công
+                M->>C: Tải lại danh sách và số chưa đọc
+                C-->>M: Kết quả
+                M-->>UI: Cập nhật danh sách
+            end
         end
+        UI-->>U: Mở hộp thoại nội dung từ mục đã chọn
     end
-    opt Ứng dụng chuẩn bị đăng xuất
-        UI->>C: Hủy đăng ký token thiết bị
-        C->>S: Xóa đăng ký thuộc tài khoản
-        S->>D: Bỏ liên kết thiết bị nhận đẩy
-        S-->>C: Kết quả hủy
-        C-->>UI: Cho tiếp tục luồng đăng xuất
+    opt Đọc tất cả hoặc xóa mục khỏi danh sách cá nhân
+        U->>UI: Chọn thao tác
+        UI->>M: Yêu cầu cập nhật
+        M->>C: POST /notifications/read-all hoặc DELETE theo mã
+        C->>S: Kiểm tra và cập nhật theo tài khoản
+        S->>D: Lưu trạng thái người nhận nếu hợp lệ
+        S-->>C: Kết quả
+        C-->>M: Thành công hoặc lỗi
+        M-->>UI: Thành công thì tải lại, lỗi thì báo thao tác thất bại
+    end
+    opt Chỉnh cài đặt
+        U->>UI: Mở Cài đặt thông báo
+        UI->>M: Tải cài đặt đang có
+        M->>C: GET /notifications/settings
+        C-->>M: Cài đặt hoặc lỗi
+        M-->>UI: Hiển thị cài đặt
+        U->>UI: Thay lựa chọn và Lưu
+        UI->>M: Kiểm tra cài đặt phía app
+        alt Giờ yên lặng không hợp lệ
+            M-->>UI: Báo lỗi, không gửi cập nhật
+        else Đủ điều kiện gửi
+            M->>C: PUT /notifications/settings
+            C->>S: Kiểm tra và lưu cài đặt
+            S->>D: Cập nhật notification_settings nếu hợp lệ
+            S-->>C: Thành công hoặc lỗi
+            C-->>M: Kết quả
+            M-->>UI: Thành công thì quay lại, lỗi thì giữ cài đặt để sửa
+        end
     end
 ```
 
-**Hình 31: Biểu đồ tuần tự module quản lý thông báo**
+**Hình 31b: Biểu đồ tuần tự quản lý thông báo trên ứng dụng di động**
 
-**Kết quả:** Trạng thái đọc/ẩn theo người nhận; đăng ký thiết bị và gửi đẩy được tách khỏi thao tác đọc danh sách.
+**Kết quả trên app:** App quản lý thông báo qua API danh sách và cài đặt. Việc Firebase đã được khởi tạo không đồng nghĩa app đã có đường nhận FCM.

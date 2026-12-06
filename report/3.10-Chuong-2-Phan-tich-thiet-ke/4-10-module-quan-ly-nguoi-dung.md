@@ -1,15 +1,19 @@
 ### 4.10. Module quản lý người dùng và nhật ký thao tác
 
+Hai nền tảng dùng chung module nhưng có kịch bản tương tác riêng. Phần web giữ các tương tác của giao diện web; phần app dưới đây đối chiếu mã DATN_Mobile và kịch bản tại mục 2.10 cùng biểu đồ hoạt động tại mục 3.10. Các hình dùng hậu tố a cho web và b cho app.
+
+**Luồng trên web**
+
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.10.
 
-**Phạm vi đối chiếu với use case:** Hình mô tả thay đổi vai trò, khóa/mở khóa và tra cứu nhật ký quản trị của mục 2.10. Tạo tài khoản mới là thao tác khác của cùng nhóm quản trị, không được vẽ chi tiết. Nhật ký của chính người dùng tại luồng thay thế mục 2.10 được mô tả riêng ở mục 2.11 và 4.11.
+**Phạm vi đối chiếu với use case:** Hình mô tả thay đổi vai trò, khóa/mở khóa và tra cứu nhật ký quản trị của mục 2.10. Tạo tài khoản mới là thao tác khác của cùng nhóm quản trị, không được vẽ chi tiết. Nhật ký cá nhân trên app được mô tả ở phần ứng dụng di động của mục này; mục 4.11 dẫn chiếu lại luồng đó.
 
 **Các đối tượng tham gia và loại UML khi vẽ:**
 
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện quản lý người dùng và nhật ký dành cho quản trị viên: danh sách và chi tiết tài khoản, thao tác đổi vai trò, khóa/mở khóa, bộ lọc nhật ký và phần hiển thị trạng thái trước, sau thay đổi. |
+| UI | **Boundary** | Tầng trình bày web | Giao diện quản lý người dùng và nhật ký dành cho quản trị viên: danh sách và chi tiết tài khoản, thao tác đổi vai trò, khóa/mở khóa, bộ lọc nhật ký và phần hiển thị trạng thái trước, sau thay đổi. |
 | C | **Control** | Tầng API của `authen-service` | `AdminController`: tiếp nhận thao tác quản trị tài khoản và tra cứu nhật ký. |
 | S | **Control** | Tầng nghiệp vụ của `authen-service` | `AdminUserService` và `AuditLogService`: bảo vệ quy tắc quản trị, cập nhật người dùng và ghi/đọc nhật ký. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `authen-service` và MongoDB `weather_auth_db` | `UserRepository` → `users`; `AuditLogRepository` → `audit_logs`. Những thay đổi trong hình thuộc dữ liệu xác thực/quản trị, không phải collection cùng tên ở dịch vụ khác. |
@@ -18,7 +22,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.10.
 
 **Mục tiêu và điều kiện:** Quản trị viên đổi vai trò hoặc trạng thái tài khoản và tra cứu dấu vết thao tác. Tài khoản thực hiện còn hoạt động và có vai trò ADMIN; đối tượng cập nhật tồn tại.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Quản trị viên tìm kiếm và chọn tài khoản trên giao diện quản lý người dùng và nhật ký.
 2. Giao diện quản lý người dùng và nhật ký gửi yêu cầu lấy danh sách hoặc chi tiết tài khoản kèm JWT đến API quản trị tài khoản.
@@ -54,7 +58,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.10.
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện quản lý người dùng và nhật ký
+    participant UI as «boundary» Giao diện quản lý người dùng và nhật ký trên web
     participant C as «control» API quản trị tài khoản
     participant S as «control» AdminUserService / AuditLogService
     participant D as Repository / weather_auth_db (Lifeline gộp)
@@ -94,6 +98,99 @@ sequenceDiagram
     end
 ```
 
-**Hình 29: Biểu đồ tuần tự module quản lý người dùng và nhật ký thao tác**
+**Hình 29a: Biểu đồ tuần tự module quản lý người dùng và nhật ký thao tác trên web**
 
-**Kết quả:** Cập nhật tài khoản có kiểm soát và truy vết được; nhật ký cá nhân của người dùng thường là luồng riêng ở mục 2.11.
+**Kết quả:** Cập nhật tài khoản có kiểm soát và truy vết được; nhật ký cá nhân trên app được trình bày riêng bên dưới.
+
+**Luồng trên ứng dụng di động**
+
+**Các đối tượng tham gia trên app:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
+| UI | **Boundary** | Tầng trình bày Flutter | `AccountActivityScreen`, `BodyAccountActivityWidget`, bảng chi tiết hoạt động: Lịch sử hoạt động cá nhân trên app. |
+| M | **Control** | Xử lý và giao tiếp API phía app | `AccountActivityRepositories`, `AccountService`. Đây là xử lý phía thiết bị, không phải repository truy cập MongoDB trực tiếp. |
+| C | **Control** | API authen-service | AuthController: GET /auth/me/audit-logs, lấy người dùng từ JWT. |
+| S | **Control** | Nghiệp vụ authen-service | AuditLogService.searchOwn: giới hạn nhật ký theo tài khoản đang đăng nhập. |
+| D | **Lifeline thường** | Repository và MongoDB weather_auth_db | AuditLogRepository và audit_logs; không dùng API quản trị AdminController. |
+
+**Mục tiêu và điều kiện trên app:** Người dùng đã đăng nhập xem nhật ký của chính mình. Kịch bản app dùng AuthController, không dùng API quản trị tài khoản của web.
+
+**Kịch bản trên app:**
+
+1. Người dùng mở Lịch sử hoạt động từ Tài khoản trên giao diện lịch sử hoạt động trên app.
+2. Giao diện lịch sử hoạt động trên app yêu cầu bộ xử lý lịch sử hoạt động trên app tải trang đầu theo bộ lọc.
+3. Bộ xử lý lịch sử hoạt động trên app gửi yêu cầu GET /auth/me/audit-logs kèm JWT đến bộ điều khiển `AuthController`.
+4. Bộ điều khiển `AuthController` yêu cầu dịch vụ `AuditLogService` searchOwn với người dùng từ JWT.
+5. Dịch vụ `AuditLogService` yêu cầu kho dữ liệu đọc nhật ký của đúng tài khoản và bộ lọc.
+6. Kho dữ liệu trả trang bản ghi cho dịch vụ `AuditLogService`.
+7. Dịch vụ `AuditLogService` trả kết quả phân trang cho bộ điều khiển `AuthController`.
+8. Bộ điều khiển `AuthController` trả nhật ký hoặc lỗi cho bộ xử lý lịch sử hoạt động trên app.
+9. Nếu tải lỗi, bộ xử lý lịch sử hoạt động trên app trả lỗi và nút Thử lại cho giao diện lịch sử hoạt động trên app.
+10. Nếu tải thành công, bộ xử lý lịch sử hoạt động trên app trả nhóm hoạt động theo ngày hoặc trạng thái trống cho giao diện lịch sử hoạt động trên app.
+11. Nếu người dùng đổi bộ lọc, người dùng chọn hành động / khoảng thời gian trên giao diện lịch sử hoạt động trên app.
+12. Giao diện lịch sử hoạt động trên app yêu cầu bộ xử lý lịch sử hoạt động trên app đặt bộ lọc và tải lại từ trang đầu.
+13. Bộ xử lý lịch sử hoạt động trên app yêu cầu bộ điều khiển `AuthController` nhật ký cá nhân với bộ lọc mới.
+14. Bộ điều khiển `AuthController` trả trang dữ liệu hoặc lỗi cho bộ xử lý lịch sử hoạt động trên app.
+15. Bộ xử lý lịch sử hoạt động trên app trả phản hồi để giao diện lịch sử hoạt động trên app cập nhật danh sách hoặc lỗi.
+16. Nếu cuộn tới cuối và còn dữ liệu, người dùng cuộn danh sách trên giao diện lịch sử hoạt động trên app.
+17. Giao diện lịch sử hoạt động trên app yêu cầu bộ xử lý lịch sử hoạt động trên app tải thêm khi chưa có yêu cầu đang xử lý.
+18. Bộ xử lý lịch sử hoạt động trên app yêu cầu bộ điều khiển `AuthController` trang tiếp theo.
+19. Bộ điều khiển `AuthController` trả trang dữ liệu hoặc lỗi cho bộ xử lý lịch sử hoạt động trên app.
+20. Nếu tải thêm thành công, bộ xử lý lịch sử hoạt động trên app trả nối các bản ghi vào danh sách cho giao diện lịch sử hoạt động trên app.
+21. Nếu tải thêm lỗi, bộ xử lý lịch sử hoạt động trên app trả phản hồi để giao diện lịch sử hoạt động trên app giữ danh sách hiện có.
+22. Nếu người dùng xem chi tiết, người dùng chạm một hoạt động trên giao diện lịch sử hoạt động trên app.
+23. Giao diện lịch sử hoạt động trên app mở bảng chi tiết từ dữ liệu đã tải.
+24. Giao diện lịch sử hoạt động trên app hiển thị kết quả và thông tin thay đổi cho người dùng.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng trên app
+    participant UI as «boundary» Lịch sử hoạt động cá nhân
+    participant M as «control» AccountActivityRepositories / AccountService
+    participant C as «control» AuthController
+    participant S as «control» AuditLogService
+    participant D as AuditLogRepository / weather_auth_db
+    U->>UI: Mở Lịch sử hoạt động từ Tài khoản
+    UI->>M: Tải trang đầu theo bộ lọc
+    M->>C: GET /auth/me/audit-logs kèm JWT
+    C->>S: searchOwn với người dùng từ JWT
+    S->>D: Đọc nhật ký của đúng tài khoản và bộ lọc
+    D-->>S: Trang bản ghi
+    S-->>C: Kết quả phân trang
+    C-->>M: Nhật ký hoặc lỗi
+    alt Tải lỗi
+        M-->>UI: Lỗi và nút Thử lại
+    else Tải thành công
+        M-->>UI: Nhóm hoạt động theo ngày hoặc trạng thái trống
+        opt Người dùng đổi bộ lọc
+            U->>UI: Chọn hành động / khoảng thời gian
+            UI->>M: Đặt bộ lọc và tải lại từ trang đầu
+            M->>C: Yêu cầu nhật ký cá nhân với bộ lọc mới
+            C-->>M: Trang dữ liệu hoặc lỗi
+            M-->>UI: Cập nhật danh sách hoặc lỗi
+        end
+        opt Cuộn tới cuối và còn dữ liệu
+            U->>UI: Cuộn danh sách
+            UI->>M: Tải thêm khi chưa có yêu cầu đang xử lý
+            M->>C: Yêu cầu trang tiếp theo
+            C-->>M: Trang dữ liệu hoặc lỗi
+            alt Tải thêm thành công
+                M-->>UI: Nối các bản ghi vào danh sách
+            else Tải thêm lỗi
+                M-->>UI: Giữ danh sách hiện có
+            end
+        end
+        opt Người dùng xem chi tiết
+            U->>UI: Chạm một hoạt động
+            UI->>UI: Mở bảng chi tiết từ dữ liệu đã tải
+            UI-->>U: Kết quả và thông tin thay đổi
+        end
+    end
+```
+
+**Hình 29b: Biểu đồ tuần tự xem lịch sử hoạt động cá nhân trên ứng dụng di động**
+
+**Kết quả trên app:** App chỉ xem nhật ký cá nhân. Các tương tác gán vai trò, khóa/mở khóa và nhật ký toàn hệ thống vẫn thuộc kịch bản web.

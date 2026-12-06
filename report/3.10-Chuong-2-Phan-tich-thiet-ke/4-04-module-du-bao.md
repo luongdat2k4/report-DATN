@@ -1,5 +1,9 @@
 ### 4.4. Module xem dự báo thời tiết theo vị trí
 
+Hai nền tảng dùng chung module nhưng có kịch bản tương tác riêng. Phần web giữ các tương tác của giao diện web; phần app dưới đây đối chiếu mã DATN_Mobile và kịch bản tại mục 2.4 cùng biểu đồ hoạt động tại mục 3.4. Các hình dùng hậu tố a cho web và b cho app.
+
+**Luồng trên web**
+
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.4.
 
 **Phạm vi đối chiếu với use case:** Hình chi tiết hóa luồng dự báo theo giờ/ngày và hai lựa chọn thay thế tại mục 2.4: xem thời tiết đã qua, đối chiếu hôm qua. Tra cứu lịch sử là chức năng công khai; quyền nghiên cứu của mục 2.8 không áp dụng cho nhánh này. Chọn địa điểm yêu thích và xem chất lượng không khí được mô tả trong use case, không vẽ riêng ở hình này.
@@ -9,7 +13,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.4.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện dự báo và tra cứu thời tiết: bộ chọn vị trí, chế độ dự báo theo giờ/ngày, lịch sử hoặc đối chiếu hôm qua; hiển thị bảng, biểu đồ và thông tin dữ liệu còn thiếu. |
+| UI | **Boundary** | Tầng trình bày web | Giao diện dự báo và tra cứu thời tiết: bộ chọn vị trí, chế độ dự báo theo giờ/ngày, lịch sử hoặc đối chiếu hôm qua; hiển thị bảng, biểu đồ và thông tin dữ liệu còn thiếu. |
 | C | **Control** | Tầng API của `service2` | `ForecastController`: tiếp nhận yêu cầu dự báo, lịch sử và đối chiếu. |
 | S | **Control** | Tầng nghiệp vụ của `service2` | Nhóm `HourlyForecastService`, `DailyForecastService`, `WeatherHistoryService`, `CompareYesterdayService`; phối hợp `ForecastSnapshotService` để đọc dự báo đã lưu. |
 | D | **Lifeline thường** — nhóm Repository/Database | Repository của `service2` và MongoDB `weather_db` | `AdministrativeBoundaryRepository` → `administrative_boundaries`; `HourlyForecastRepository` → `hourly_forecasts`; `DailyForecastRepository` → `daily_forecasts`; `ObservedWeatherHistoryRepository` → `observed_weather_history`. Cache và cơ chế làm mới dự báo được lược giản ở mức kịch bản. |
@@ -18,7 +22,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.4.
 
 **Mục tiêu và điều kiện:** Tra cứu dự báo theo giờ/ngày hoặc dữ liệu thời tiết đã qua của một vị trí. Chức năng công khai; vị trí tồn tại. Tra cứu lịch sử cần khoảng ngày hợp lệ và có dữ liệu quan trắc tương ứng.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Người dùng chọn vị trí và chế độ xem trên giao diện dự báo và tra cứu thời tiết.
 2. Giao diện dự báo và tra cứu thời tiết gửi vị trí, chế độ và tham số thời gian đến ForecastController.
@@ -41,7 +45,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.4.
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện dự báo và tra cứu thời tiết
+    participant UI as «boundary» Giao diện dự báo và tra cứu thời tiết trên web
     participant C as «control» ForecastController (service2)
     participant S as «control» Dịch vụ dự báo / lịch sử / đối chiếu
     participant D as Repository / weather_db (Lifeline gộp)
@@ -70,6 +74,127 @@ sequenceDiagram
     end
 ```
 
-**Hình 23: Biểu đồ tuần tự module xem dự báo thời tiết theo vị trí**
+**Hình 23a: Biểu đồ tuần tự module xem dự báo thời tiết theo vị trí trên web**
 
 **Kết quả:** Trả đúng loại dữ liệu và thời gian; dự báo thông thường dùng dữ liệu Open-Meteo, không gọi mô hình mô phỏng AI.
+
+**Luồng trên ứng dụng di động**
+
+**Các đối tượng tham gia trên app:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
+| UI | **Boundary** | Tầng trình bày Flutter | `WeatherScreen`, `BodyWeatherWidget`, `HourlyDetailScreen`, `DailyDetailScreen`: Dự báo và các màn hình chi tiết trên app. |
+| M | **Control** | Xử lý và giao tiếp API phía app | `WeatherRepositories`, `WeatherService`. Đây là xử lý phía thiết bị, không phải repository truy cập MongoDB trực tiếp. |
+| C | **Control** | API service2 | Các controller vị trí và dự báo: xác định địa điểm, dự báo giờ/ngày và đối chiếu. |
+| S | **Control** | Nghiệp vụ service2 | Dịch vụ địa điểm, HourlyForecastService, DailyForecastService và CompareYesterdayService. |
+| D | **Lifeline thường** | Repository và MongoDB weather_db | Dữ liệu đơn vị hành chính, dự báo giờ/ngày và số liệu đối chiếu. |
+| G | **Lifeline thường** | Định vị thiết bị | `LocationHelper`: lấy tọa độ, xử lý quyền và dịch vụ vị trí. |
+
+**Mục tiêu và điều kiện trên app:** Người dùng đã vào app và cấp quyền định vị. App xác định địa điểm từ tọa độ thiết bị để hiển thị dự báo giờ/ngày và thẻ so sánh khi có dữ liệu.
+
+**Kịch bản trên app:**
+
+1. Người dùng mở Dự báo trên giao diện dự báo trên app.
+2. Giao diện dự báo trên app yêu cầu bộ xử lý dự báo trên app tải dự báo.
+3. Bộ xử lý dự báo trên app yêu cầu thành phần định vị thiết bị lấy vị trí thiết bị.
+4. Thành phần định vị thiết bị trả tọa độ hoặc lỗi quyền / vị trí cho bộ xử lý dự báo trên app.
+5. Nếu không có tọa độ, bộ xử lý dự báo trên app trả lỗi vị trí và nút Thử lại cho giao diện dự báo trên app.
+6. Nếu có tọa độ, bộ xử lý dự báo trên app yêu cầu API vị trí và dự báo resolve địa điểm theo tọa độ.
+7. API vị trí và dự báo yêu cầu dịch vụ vị trí, dự báo và đối chiếu xác định địa điểm.
+8. Dịch vụ vị trí, dự báo và đối chiếu yêu cầu kho dữ liệu đọc đơn vị hành chính.
+9. Dịch vụ vị trí, dự báo và đối chiếu trả địa điểm hoặc lỗi cho API vị trí và dự báo.
+10. API vị trí và dự báo trả kết quả xác định cho bộ xử lý dự báo trên app.
+11. Nếu xác định địa điểm thất bại, bộ xử lý dự báo trên app trả phản hồi để giao diện dự báo trên app báo lỗi và cho thử lại.
+12. Trong luồng dự báo giờ chạy song song, bộ xử lý dự báo trên app yêu cầu API vị trí và dự báo lấy dự báo 24 giờ.
+13. API vị trí và dự báo yêu cầu dịch vụ vị trí, dự báo và đối chiếu tra cứu dự báo giờ.
+14. Dịch vụ vị trí, dự báo và đối chiếu yêu cầu kho dữ liệu đọc dự báo giờ.
+15. Dịch vụ vị trí, dự báo và đối chiếu trả kết quả cho API vị trí và dự báo.
+16. API vị trí và dự báo trả dự báo giờ hoặc lỗi cho bộ xử lý dự báo trên app.
+17. Trong luồng dự báo ngày chạy song song, bộ xử lý dự báo trên app yêu cầu API vị trí và dự báo lấy dự báo 7 ngày.
+18. API vị trí và dự báo yêu cầu dịch vụ vị trí, dự báo và đối chiếu tra cứu dự báo ngày.
+19. Dịch vụ vị trí, dự báo và đối chiếu yêu cầu kho dữ liệu đọc dự báo ngày.
+20. Dịch vụ vị trí, dự báo và đối chiếu trả kết quả cho API vị trí và dự báo.
+21. API vị trí và dự báo trả dự báo ngày hoặc lỗi cho bộ xử lý dự báo trên app.
+22. Nếu tải dự báo lỗi, bộ xử lý dự báo trên app trả lỗi và nút Thử lại cho giao diện dự báo trên app.
+23. Nếu không có dữ liệu dự báo, bộ xử lý dự báo trên app trả trạng thái chưa có dữ liệu cho giao diện dự báo trên app.
+24. Nếu có dự báo, bộ xử lý dự báo trên app trả thời tiết, danh sách giờ / ngày và biểu đồ cho giao diện dự báo trên app.
+25. Bộ xử lý dự báo trên app yêu cầu API vị trí và dự báo lấy so sánh hôm qua / hôm nay.
+26. API vị trí và dự báo yêu cầu dịch vụ vị trí, dự báo và đối chiếu đối chiếu dữ liệu.
+27. Dịch vụ vị trí, dự báo và đối chiếu yêu cầu kho dữ liệu đọc số liệu tương ứng.
+28. Dịch vụ vị trí, dự báo và đối chiếu trả kết quả đối chiếu cho API vị trí và dự báo.
+29. API vị trí và dự báo trả số liệu hoặc trạng thái thiếu / lỗi cho bộ xử lý dự báo trên app.
+30. Nếu có số liệu so sánh, bộ xử lý dự báo trên app trả phản hồi để giao diện dự báo trên app hiển thị thêm thẻ so sánh.
+31. Nếu không có hoặc tải lỗi, bộ xử lý dự báo trên app trả phản hồi để giao diện dự báo trên app giữ dự báo, không hiển thị thẻ.
+32. Nếu người dùng xem chi tiết, người dùng chạm phần dự báo giờ hoặc ngày trên giao diện dự báo trên app.
+33. Giao diện dự báo trên app mở màn hình chi tiết bằng dữ liệu đã tải.
+34. Giao diện dự báo trên app hiển thị chi tiết.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng trên app
+    participant UI as «boundary» Dự báo / chi tiết
+    participant M as «control» WeatherRepositories / WeatherService
+    participant G as Định vị thiết bị
+    participant C as «control» API vị trí / dự báo service2
+    participant S as «control» Dịch vụ vị trí / dự báo / đối chiếu
+    participant D as Repository / weather_db
+    U->>UI: Mở Dự báo
+    UI->>M: Tải dự báo
+    M->>G: Lấy vị trí thiết bị
+    G-->>M: Tọa độ hoặc lỗi quyền / vị trí
+    alt Không có tọa độ
+        M-->>UI: Lỗi vị trí và nút Thử lại
+    else Có tọa độ
+        M->>C: Resolve địa điểm theo tọa độ
+        C->>S: Xác định địa điểm
+        S->>D: Đọc đơn vị hành chính
+        S-->>C: Địa điểm hoặc lỗi
+        C-->>M: Kết quả xác định
+        alt Xác định địa điểm thất bại
+            M-->>UI: Báo lỗi và cho thử lại
+        else Có địa điểm
+            par Dự báo giờ
+                M->>C: Lấy dự báo 24 giờ
+                C->>S: Tra cứu dự báo giờ
+                S->>D: Đọc dự báo giờ
+                S-->>C: Kết quả
+                C-->>M: Dự báo giờ hoặc lỗi
+            and Dự báo ngày
+                M->>C: Lấy dự báo 7 ngày
+                C->>S: Tra cứu dự báo ngày
+                S->>D: Đọc dự báo ngày
+                S-->>C: Kết quả
+                C-->>M: Dự báo ngày hoặc lỗi
+            end
+            alt Tải dự báo lỗi
+                M-->>UI: Lỗi và nút Thử lại
+            else Không có dữ liệu dự báo
+                M-->>UI: Trạng thái chưa có dữ liệu
+            else Có dự báo
+                M-->>UI: Thời tiết, danh sách giờ / ngày và biểu đồ
+                M->>C: Lấy so sánh hôm qua / hôm nay
+                C->>S: Đối chiếu dữ liệu
+                S->>D: Đọc số liệu tương ứng
+                S-->>C: Kết quả đối chiếu
+                C-->>M: Số liệu hoặc trạng thái thiếu / lỗi
+                alt Có số liệu so sánh
+                    M-->>UI: Hiển thị thêm thẻ so sánh
+                else Không có hoặc tải lỗi
+                    M-->>UI: Giữ dự báo, không hiển thị thẻ
+                end
+                opt Người dùng xem chi tiết
+                    U->>UI: Chạm phần dự báo giờ hoặc ngày
+                    UI->>UI: Mở màn hình chi tiết bằng dữ liệu đã tải
+                    UI-->>U: Hiển thị chi tiết
+                end
+            end
+        end
+    end
+```
+
+**Hình 23b: Biểu đồ tuần tự xem dự báo thời tiết theo vị trí trên ứng dụng di động**
+
+**Kết quả trên app:** App dùng vị trí thiết bị và dữ liệu đã tải để mở chi tiết; không gộp luồng chọn vị trí thủ công hoặc tra cứu lịch sử của web.

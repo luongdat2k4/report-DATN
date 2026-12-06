@@ -1,5 +1,9 @@
 ### 4.11. Module quản lý hồ sơ và tùy chọn cá nhân
 
+Hai nền tảng dùng chung module nhưng có kịch bản tương tác riêng. Phần web giữ các tương tác của giao diện web; phần app dưới đây đối chiếu mã DATN_Mobile và kịch bản tại mục 2.11 cùng biểu đồ hoạt động tại mục 3.11. Các hình dùng hậu tố a cho web và b cho app.
+
+**Luồng trên web**
+
 Kịch bản này làm rõ tương tác của chức năng tại mục 2.11.
 
 **Phạm vi đối chiếu với use case:** Hình mô tả cập nhật hồ sơ/tùy chọn và xem lịch sử cá nhân của mục 2.11. Chỉ các trường hồ sơ được phép mới được thay đổi; thư điện tử và vai trò không được sửa ở đây. Đổi hoặc đặt mật khẩu là luồng thay thế của mục 2.11, không được triển khai thành chuỗi thông điệp riêng trong hình này.
@@ -9,7 +13,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.11.
 | Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
 |---|---|---|---|
 | U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày của ứng dụng khách | Giao diện tài khoản cá nhân: phần xem và chỉnh sửa hồ sơ, tùy chọn cá nhân và phần Lịch sử cá nhân để tra cứu hoạt động của chính tài khoản. |
+| UI | **Boundary** | Tầng trình bày web | Giao diện tài khoản cá nhân: phần xem và chỉnh sửa hồ sơ, tùy chọn cá nhân và phần Lịch sử cá nhân để tra cứu hoạt động của chính tài khoản. |
 | C | **Control** | Tầng API thuộc hai dịch vụ backend | `AuthController` của `authen-service` nhận hồ sơ, mật khẩu và lịch sử cá nhân; `PreferenceController` của `service1` nhận tùy chọn. Hình gộp đầu mối để mô tả cùng module nghiệp vụ. |
 | S | **Control** | Tầng nghiệp vụ của `authen-service` và `service1` | `AuthService`, `TokenService`, `AuditLogService` xử lý tài khoản; `PreferenceService` xử lý tùy chọn. Đây là các lớp và lời gọi riêng, không phải một service duy nhất dùng chung hai database. |
 | D | **Lifeline thường** — nhóm Repository/Database | Nhóm repository và dữ liệu của hai dịch vụ | Phía `authen-service`: `UserRepository`, `UserCredentialRepository`, `RefreshTokenRepository`, `AuditLogRepository` truy cập `weather_auth_db.users`, `user_credentials`, `refresh_tokens`, `audit_logs`. Phía `service1`: `UserPreferenceRepository` truy cập `weather_db.user_preferences`. Việc gộp đường sống không biểu thị giao dịch liên dịch vụ. |
@@ -18,7 +22,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.11.
 
 **Mục tiêu và điều kiện:** Người dùng cập nhật hồ sơ hoặc tùy chọn và xem lịch sử hoạt động của chính mình. Có phiên hợp lệ; định danh người thao tác được lấy từ JWT, không lấy tùy ý từ biểu mẫu.
 
-**Kịch bản:**
+**Kịch bản trên web:**
 
 1. Người dùng mở tài khoản và chọn phần cần xem trên giao diện tài khoản cá nhân.
 2. Giao diện tài khoản cá nhân gửi yêu cầu lấy hồ sơ hoặc tùy chọn kèm JWT đến API tài khoản và tùy chọn.
@@ -52,7 +56,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.11.
 sequenceDiagram
     autonumber
     actor U as Người dùng
-    participant UI as «boundary» Giao diện tài khoản cá nhân
+    participant UI as «boundary» Giao diện tài khoản cá nhân trên web
     participant C as «control» API tài khoản / tùy chọn
     participant S as «control» AuthService / PreferenceService
     participant D as Repository / hai database (Lifeline gộp)
@@ -92,6 +96,122 @@ sequenceDiagram
     end
 ```
 
-**Hình 30: Biểu đồ tuần tự module quản lý hồ sơ và tùy chọn cá nhân**
+**Hình 30a: Biểu đồ tuần tự module quản lý hồ sơ và tùy chọn cá nhân trên web**
 
 **Kết quả:** Các thay đổi chỉ tác động tài khoản hiện tại; không coi hồ sơ, tùy chọn và nhật ký là một giao dịch cập nhật chung giữa hai dịch vụ.
+
+**Luồng trên ứng dụng di động**
+
+**Các đối tượng tham gia trên app:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
+| UI | **Boundary** | Tầng trình bày Flutter | `AccountScreen`, các màn hình hồ sơ/mật khẩu và `AccountPreferencesScreen`: Tài khoản, hồ sơ, mật khẩu và tùy chọn trên app. |
+| M | **Control** | Xử lý và giao tiếp API phía app | Các repository tài khoản, `AccountService` và `PersonalPreferences`. Đây là xử lý phía thiết bị, không phải repository truy cập MongoDB trực tiếp. |
+| C | **Control** | API authen-service | AuthController: hồ sơ hiện tại và đổi/đặt mật khẩu. |
+| S | **Control** | Nghiệp vụ authen-service | AuthService và TokenService, phối hợp ghi nhật ký khi cập nhật. |
+| D | **Lifeline thường** | Repository và MongoDB weather_auth_db | Các repository tài khoản, thông tin đăng nhập, refresh token và audit_logs; không lưu tùy chọn mobile tại đây. |
+| L | **Lifeline thường** | Lưu trữ trên thiết bị | `TokenStorage` lưu phiên mới; `SharedPreferences` lưu đơn vị và ngôn ngữ theo tài khoản, không phải MongoDB. |
+
+**Mục tiêu và điều kiện trên app:** Người dùng đã đăng nhập. Cập nhật hồ sơ/mật khẩu đi qua dịch vụ tài khoản; tùy chọn đơn vị và ngôn ngữ được lưu trên thiết bị.
+
+**Kịch bản trên app:**
+
+1. Người dùng mở Tài khoản trên giao diện tài khoản trên app.
+2. Giao diện tài khoản trên app yêu cầu bộ xử lý tài khoản và tùy chọn trên app tải hồ sơ.
+3. Bộ xử lý tài khoản và tùy chọn trên app gửi yêu cầu GET /auth/me đến bộ điều khiển `AuthController`.
+4. Bộ điều khiển `AuthController` yêu cầu dịch vụ `AuthService` và `TokenService` lấy hồ sơ tài khoản hiện tại.
+5. Dịch vụ `AuthService` và `TokenService` yêu cầu kho dữ liệu đọc tài khoản.
+6. Dịch vụ `AuthService` và `TokenService` trả hồ sơ cho bộ điều khiển `AuthController`.
+7. Bộ điều khiển `AuthController` trả kết quả cho bộ xử lý tài khoản và tùy chọn trên app.
+8. Bộ xử lý tài khoản và tùy chọn trên app trả hồ sơ hoặc lỗi tải cho giao diện tài khoản trên app.
+9. Nếu người dùng sửa hồ sơ, người dùng chỉnh trường được phép rồi lưu trên giao diện tài khoản trên app.
+10. Giao diện tài khoản trên app yêu cầu bộ xử lý tài khoản và tùy chọn trên app kiểm tra dữ liệu.
+11. Nếu hợp lệ phía app, bộ xử lý tài khoản và tùy chọn trên app gửi yêu cầu PUT /auth/me đến bộ điều khiển `AuthController`.
+12. Bộ điều khiển `AuthController` yêu cầu dịch vụ `AuthService` và `TokenService` kiểm tra và cập nhật hồ sơ.
+13. Dịch vụ `AuthService` và `TokenService` yêu cầu kho dữ liệu lưu thay đổi và nhật ký nếu hợp lệ.
+14. Dịch vụ `AuthService` và `TokenService` trả hồ sơ mới hoặc lỗi cho bộ điều khiển `AuthController`.
+15. Bộ điều khiển `AuthController` trả kết quả cho bộ xử lý tài khoản và tùy chọn trên app.
+16. Bộ xử lý tài khoản và tùy chọn trên app trả phản hồi để giao diện tài khoản trên app thành công thì trả hồ sơ mới về Tài khoản, lỗi thì giữ màn hình.
+17. Nếu người dùng đổi hoặc đặt mật khẩu, người dùng nhập mật khẩu và xác nhận trên giao diện tài khoản trên app.
+18. Giao diện tài khoản trên app yêu cầu bộ xử lý tài khoản và tùy chọn trên app kiểm tra dữ liệu theo có / chưa có mật khẩu.
+19. Nếu hợp lệ phía app, bộ xử lý tài khoản và tùy chọn trên app gửi yêu cầu POST /auth/change-password đến bộ điều khiển `AuthController`.
+20. Bộ điều khiển `AuthController` yêu cầu dịch vụ `AuthService` và `TokenService` kiểm tra, đổi / đặt mật khẩu và cấp lại phiên.
+21. Dịch vụ `AuthService` và `TokenService` yêu cầu kho dữ liệu cập nhật thông tin đăng nhập, phiên và nhật ký nếu hợp lệ.
+22. Dịch vụ `AuthService` và `TokenService` trả cặp mã mới hoặc lỗi cho bộ điều khiển `AuthController`.
+23. Bộ điều khiển `AuthController` trả kết quả cho bộ xử lý tài khoản và tùy chọn trên app.
+24. Nếu thành công, bộ xử lý tài khoản và tùy chọn trên app yêu cầu bộ lưu trữ trên thiết bị lưu cặp mã mới.
+25. Bộ xử lý tài khoản và tùy chọn trên app trả phản hồi để giao diện tài khoản trên app quay lại Tài khoản.
+26. Nếu thất bại, bộ xử lý tài khoản và tùy chọn trên app trả phản hồi để giao diện tài khoản trên app báo lỗi, giữ màn hình mật khẩu.
+27. Nếu người dùng chỉnh tùy chọn, người dùng chọn đơn vị nhiệt độ, gió hoặc ngôn ngữ trên giao diện tài khoản trên app.
+28. Giao diện tài khoản trên app yêu cầu bộ xử lý tài khoản và tùy chọn trên app tự lưu thay đổi theo tài khoản.
+29. Bộ xử lý tài khoản và tùy chọn trên app yêu cầu bộ lưu trữ trên thiết bị ghi tùy chọn vào SharedPreferences.
+30. Bộ lưu trữ trên thiết bị trả kết quả lưu cho bộ xử lý tài khoản và tùy chọn trên app.
+31. Nếu lưu thành công, bộ xử lý tài khoản và tùy chọn trên app trả phản hồi để giao diện tài khoản trên app áp dụng đơn vị và ngôn ngữ mới.
+32. Nếu lưu lỗi, bộ xử lý tài khoản và tùy chọn trên app trả phản hồi để giao diện tài khoản trên app báo lỗi, giữ tùy chọn cũ.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Người dùng trên app
+    participant UI as «boundary» Tài khoản / các màn hình con
+    participant M as «control» Repository tài khoản / PersonalPreferences
+    participant C as «control» AuthController
+    participant S as «control» AuthService / TokenService
+    participant D as Repository / weather_auth_db
+    participant L as TokenStorage / SharedPreferences trên thiết bị
+    U->>UI: Mở Tài khoản
+    UI->>M: Tải hồ sơ
+    M->>C: GET /auth/me
+    C->>S: Lấy hồ sơ tài khoản hiện tại
+    S->>D: Đọc tài khoản
+    S-->>C: Hồ sơ
+    C-->>M: Kết quả
+    M-->>UI: Hồ sơ hoặc lỗi tải
+    alt Người dùng sửa hồ sơ
+        U->>UI: Chỉnh trường được phép rồi lưu
+        UI->>M: Kiểm tra dữ liệu
+        opt Hợp lệ phía app
+            M->>C: PUT /auth/me
+            C->>S: Kiểm tra và cập nhật hồ sơ
+            S->>D: Lưu thay đổi và nhật ký nếu hợp lệ
+            S-->>C: Hồ sơ mới hoặc lỗi
+            C-->>M: Kết quả
+            M-->>UI: Thành công thì trả hồ sơ mới về Tài khoản, lỗi thì giữ màn hình
+        end
+    else Người dùng đổi hoặc đặt mật khẩu
+        U->>UI: Nhập mật khẩu và xác nhận
+        UI->>M: Kiểm tra dữ liệu theo có / chưa có mật khẩu
+        opt Hợp lệ phía app
+            M->>C: POST /auth/change-password
+            C->>S: Kiểm tra, đổi / đặt mật khẩu và cấp lại phiên
+            S->>D: Cập nhật thông tin đăng nhập, phiên và nhật ký nếu hợp lệ
+            S-->>C: Cặp mã mới hoặc lỗi
+            C-->>M: Kết quả
+            alt Thành công
+                M->>L: Lưu cặp mã mới
+                M-->>UI: Quay lại Tài khoản
+            else Thất bại
+                M-->>UI: Báo lỗi, giữ màn hình mật khẩu
+            end
+        end
+    else Người dùng chỉnh tùy chọn
+        U->>UI: Chọn đơn vị nhiệt độ, gió hoặc ngôn ngữ
+        UI->>M: Tự lưu thay đổi theo tài khoản
+        M->>L: Ghi tùy chọn vào SharedPreferences
+        L-->>M: Kết quả lưu
+        alt Lưu thành công
+            M-->>UI: Áp dụng đơn vị và ngôn ngữ mới
+        else Lưu lỗi
+            M-->>UI: Báo lỗi, giữ tùy chọn cũ
+        end
+        Note over M,C: Không gọi API tùy chọn ở nhánh này
+    end
+    Note over UI,M: Dữ liệu không hợp lệ phía app được báo tại màn hình trước khi gọi API
+    Note over UI,M: Xem lịch sử cá nhân theo mục 4.10
+```
+
+**Hình 30b: Biểu đồ tuần tự quản lý hồ sơ và tùy chọn cá nhân trên ứng dụng di động**
+
+**Kết quả trên app:** App phân biệt cập nhật tài khoản qua backend với tùy chọn lưu cục bộ; không đưa lời gọi API tùy chọn của web vào nhánh app.
