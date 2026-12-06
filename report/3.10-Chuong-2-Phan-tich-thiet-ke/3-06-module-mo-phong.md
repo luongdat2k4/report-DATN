@@ -138,7 +138,7 @@ stop
 
 **Hình 12a: Biểu đồ hoạt động module tạo và chạy kịch bản mô phỏng thời tiết trên web**
 
-Điều kiện: tài khoản nghiên cứu hoặc quản trị. Có thể chỉ lưu để chạy sau. Chưa có mô hình sẵn sàng hoặc yêu cầu không được tiếp nhận thì giữ kịch bản đã lưu; phiên đã tiếp nhận nhưng lỗi được ghi nhận thất bại. Luồng đề xuất qua trợ lý xem mục 3.13.
+Biểu đồ mô tả quy trình tạo và chạy kịch bản mô phỏng thời tiết trên website dành cho người dùng có vai trò nghiên cứu hoặc quản trị. Người dùng mở mục Mô phỏng, tạo kịch bản và lựa chọn vùng tác động, thời gian cùng các tham số; hệ thống hiển thị dữ liệu nền để đối chiếu. Khi người dùng chọn Lưu kịch bản, hệ thống kiểm tra và lưu thông tin; nếu có lỗi, website thông báo để chỉnh sửa. Sau khi lưu thành công, người dùng có thể kết thúc để chạy sau hoặc chọn Chạy mô phỏng. Hệ thống kiểm tra khả năng chạy và tiếp nhận yêu cầu; nếu đủ điều kiện thì xử lý, hiển thị tiến độ và mở kết quả khi hoàn tất thành công. Nếu chưa thể chạy hoặc phiên xử lý thất bại, hệ thống thông báo lý do và giữ kịch bản đã lưu để người dùng xử lý tiếp.
 
 **Luồng trên ứng dụng di động**
 
@@ -251,4 +251,4 @@ stop
 
 **Hình 12b: Biểu đồ hoạt động tạo và chạy kịch bản mô phỏng thời tiết trên ứng dụng di động**
 
-Điều kiện: tài khoản nghiên cứu hoặc quản trị và khu vực có dữ liệu. App tự tạo kịch bản toàn tỉnh trong 24 giờ từ giờ hiện tại, không có bước lưu riêng. Hủy bản nháp bỏ các điều chỉnh; Dừng mô phỏng chỉ dừng theo dõi/hiển thị, không hủy tác vụ trên máy chủ.
+Biểu đồ mô tả quy trình tạo và chạy mô phỏng từ bản đồ trên ứng dụng di động. Người dùng có vai trò nghiên cứu hoặc quản trị chọn khu vực có dữ liệu và mở chức năng Mô phỏng; ứng dụng hiển thị dữ liệu nền cùng giới hạn tham số. Sau khi điều chỉnh tham số, người dùng chọn Bắt đầu, hệ thống kiểm tra thông tin và khả năng chạy. Nếu chưa đủ điều kiện, ứng dụng thông báo lý do để chỉnh lại; nếu đủ điều kiện, ứng dụng tự tạo kịch bản cho toàn tỉnh trong 24 giờ từ giờ hiện tại và gửi yêu cầu chạy. Ứng dụng theo dõi trạng thái phiên, hiển thị kết quả trên bản đồ khi thành công hoặc báo lỗi khi tạo, chạy hay thực thi thất bại. Người dùng có thể hủy bản nháp; thao tác Dừng mô phỏng chỉ dừng theo dõi và hiển thị, không hủy tác vụ đang chạy trên máy chủ.

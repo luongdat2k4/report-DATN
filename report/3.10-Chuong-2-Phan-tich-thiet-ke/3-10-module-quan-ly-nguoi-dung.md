@@ -113,7 +113,7 @@ stop
 
 **Hình 16a: Biểu đồ hoạt động module quản lý người dùng và nhật ký thao tác trên web**
 
-Điều kiện: tài khoản quản trị. Không cho tự khóa, tự gỡ quyền quản trị hoặc làm mất quản trị viên hoạt động cuối cùng. Nhật ký có thể xem độc lập với việc chỉnh tài khoản; người dùng thường chỉ xem lịch sử cá nhân tại Tài khoản.
+Biểu đồ mô tả quy trình quản lý người dùng và xem nhật ký trên website dành cho quản trị viên. Khi mở mục Quản trị, người dùng lựa chọn quản lý tài khoản hoặc tra cứu nhật ký. Với quản lý tài khoản, hệ thống hiển thị danh sách để người dùng tìm tài khoản cần chỉnh quyền hoặc trạng thái; trước khi cập nhật, hệ thống kiểm tra quyền và các ràng buộc quản trị. Nếu thay đổi hợp lệ, hệ thống cập nhật tài khoản, ghi nhật ký và thông báo kết quả; nếu không hợp lệ, hệ thống từ chối và nêu lý do, bao gồm trường hợp tự khóa, tự gỡ quyền hoặc làm mất quản trị viên hoạt động cuối cùng. Với tra cứu nhật ký, người dùng chọn bộ lọc để xem danh sách và chi tiết thay đổi mà không cần chỉnh sửa tài khoản trước đó.
 
 **Luồng trên ứng dụng di động**
 
@@ -211,4 +211,4 @@ stop
 
 **Hình 16b: Biểu đồ hoạt động xem lịch sử hoạt động cá nhân trên ứng dụng di động**
 
-App chỉ xem lịch sử hoạt động cá nhân, có thể đổi bộ lọc hoặc tải thêm; không có quản trị tài khoản khác hoặc nhật ký toàn hệ thống.
+Biểu đồ mô tả quy trình xem lịch sử hoạt động cá nhân trên ứng dụng di động. Người dùng mở mục Tài khoản, chọn Lịch sử hoạt động và thiết lập bộ lọc hành động cùng khoảng thời gian. Hệ thống lấy lịch sử của tài khoản đang đăng nhập; nếu tải thành công, ứng dụng hiển thị danh sách hoạt động phù hợp hoặc trạng thái trống khi không có bản ghi. Người dùng chọn một hoạt động để xem nội dung chi tiết, kết quả và thông tin thay đổi được cung cấp. Nếu tải thất bại, ứng dụng thông báo lỗi và cho phép thử lại. Người dùng có thể đổi bộ lọc hoặc tải thêm để tiếp tục xem; luồng này chỉ cung cấp lịch sử của chính tài khoản, không bao gồm quản trị tài khoản khác hay nhật ký toàn hệ thống.

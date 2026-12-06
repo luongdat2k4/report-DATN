@@ -109,7 +109,7 @@ stop
 
 **Hình 15a: Biểu đồ hoạt động module quản lý nguồn dữ liệu và phiên bản mô hình AI trên web**
 
-Điều kiện: tài khoản quản trị. ,Các thao tác quản lý được gộp theo cùng luồng kiểm tra và cập nhật. Với mô hình AI, cần đối chiếu trạng thái quản lý với trạng thái nạp thực tế; nhãn triển khai không đồng nghĩa đã sẵn sàng, lỗi nạp không tự hoàn tác trạng thái đã lưu.
+Biểu đồ mô tả quy trình quản lý nguồn dữ liệu và phiên bản mô hình AI trên website. Người dùng có vai trò quản trị mở phần Nguồn dữ liệu hoặc Mô hình AI, hệ thống hiển thị danh sách và trạng thái tài nguyên. Người dùng chọn thao tác cần thực hiện, nhập thông tin hoặc xác nhận thay đổi; hệ thống kiểm tra dữ liệu, quyền và các ràng buộc liên quan. Nếu thao tác không hợp lệ, hệ thống từ chối và nêu lý do; nếu hợp lệ, hệ thống thực hiện yêu cầu rồi cập nhật danh sách, trạng thái tài nguyên khi thành công hoặc thông báo lỗi khi thất bại. Riêng với mô hình AI, người dùng cần đối chiếu trạng thái quản lý với trạng thái nạp thực tế; nhãn triển khai chưa bảo đảm mô hình sẵn sàng và lỗi nạp không tự hoàn tác trạng thái đã lưu.
 
 **Luồng trên ứng dụng di động**
 
@@ -224,4 +224,4 @@ stop
 
 **Hình 15b: Biểu đồ hoạt động quản lý nguồn dữ liệu và phiên bản mô hình AI trên ứng dụng di động**
 
-Tài khoản nghiên cứu được xem; thêm, sửa, đồng bộ, đổi trạng thái và xóa cần quyền quản trị. ,Các thao tác quản lý được gộp theo cùng luồng kiểm tra và cập nhật. Với mô hình AI, cần đối chiếu trạng thái quản lý với trạng thái nạp thực tế; nhãn triển khai không đồng nghĩa đã sẵn sàng, lỗi nạp không tự hoàn tác trạng thái đã lưu.
+Biểu đồ mô tả quy trình xem và quản lý tài nguyên trên ứng dụng di động. Người dùng mở Dữ liệu & AI rồi chọn Nguồn hoặc Model AI, ứng dụng hiển thị danh sách và trạng thái tài nguyên. Tài khoản nghiên cứu được xem thông tin, còn tài khoản quản trị có thể chọn thao tác thêm, sửa, đồng bộ, đổi trạng thái hoặc xóa và xác nhận thay đổi. Hệ thống kiểm tra dữ liệu, quyền cùng các ràng buộc; nếu hợp lệ thì thực hiện và cập nhật danh sách khi thành công, nếu không hợp lệ hoặc xử lý thất bại thì thông báo lý do. Với mô hình AI, ứng dụng hiển thị trạng thái nạp thực tế để đối chiếu với trạng thái quản lý; lỗi nạp hoặc lỗi lấy trạng thái không được coi là mô hình đã sẵn sàng.

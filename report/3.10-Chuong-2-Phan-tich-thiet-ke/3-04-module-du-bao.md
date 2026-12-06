@@ -105,7 +105,7 @@ stop
 
 **Hình 10a: Biểu đồ hoạt động module xem dự báo thời tiết theo vị trí trên web**
 
-Có thể chọn vị trí bằng tìm kiếm, bản đồ, định vị hoặc địa điểm đã lưu. Tra cứu lịch sử cần khoảng ngày hợp lệ và dữ liệu quan trắc; đối chiếu hôm qua và chất lượng không khí là các lựa chọn xem thêm. Thiếu số liệu được ghi chú rõ.
+Biểu đồ mô tả quy trình xem dự báo thời tiết theo vị trí trên website. Người dùng mở trang Dự báo, hệ thống hiển thị thời tiết tại vị trí hiện tại hoặc vị trí mặc định. Người dùng chọn địa điểm và chế độ xem bằng tìm kiếm, bản đồ, định vị hoặc địa điểm đã lưu; hệ thống lấy dữ liệu tương ứng. Nếu có dữ liệu phù hợp, website hiển thị dự báo theo giờ, theo ngày hoặc số liệu lịch sử để người dùng chọn thời điểm xem chi tiết. Nếu chưa có dữ liệu, hệ thống thông báo rõ để người dùng điều chỉnh lựa chọn. Người dùng có thể tiếp tục tra cứu vị trí hoặc chế độ khác; khi xem lịch sử cần chọn khoảng ngày hợp lệ, còn phần đối chiếu hôm qua và chất lượng không khí chỉ hiển thị theo dữ liệu sẵn có.
 
 **Luồng trên ứng dụng di động**
 
@@ -210,4 +210,4 @@ stop
 
 **Hình 10b: Biểu đồ hoạt động xem dự báo thời tiết theo vị trí trên ứng dụng di động**
 
-Dự báo trên app sử dụng vị trí thiết bị. Sau khi có dự báo, app hiển thị thêm so sánh hôm qua/hôm nay nếu có số liệu; thiếu dữ liệu so sánh vẫn giữ dự báo đã tải.
+Biểu đồ mô tả quy trình xem dự báo thời tiết theo vị trí thiết bị trên ứng dụng di động. Khi người dùng mở màn hình Dự báo, ứng dụng lấy vị trí thiết bị để xác định địa điểm cần xem. Nếu không xác định được vị trí do quyền truy cập, dịch vụ vị trí hoặc kết nối, ứng dụng thông báo lỗi và cho phép thử lại. Nếu xác định được vị trí, hệ thống lấy dự báo theo giờ và theo ngày; khi có dữ liệu, ứng dụng hiển thị thời tiết và dự báo để người dùng chọn giờ hoặc ngày xem chi tiết. Trường hợp chưa có dữ liệu hoặc tải thất bại, ứng dụng hiển thị trạng thái tương ứng. Sau khi tải dự báo, ứng dụng bổ sung phần so sánh hôm qua/hôm nay nếu có số liệu, đồng thời giữ dự báo đã tải khi thiếu dữ liệu so sánh.

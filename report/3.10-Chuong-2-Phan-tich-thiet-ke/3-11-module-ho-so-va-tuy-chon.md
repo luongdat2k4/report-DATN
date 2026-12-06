@@ -124,7 +124,7 @@ stop
 
 **Hình 17a: Biểu đồ hoạt động module quản lý hồ sơ và tùy chọn cá nhân trên web**
 
-Điều kiện: đã đăng nhập. Các nhóm cập nhật là lựa chọn độc lập; có thể mở lịch sử hoạt động từ Tài khoản. Tùy chọn được lưu theo tài khoản trên hệ thống. Tài khoản đã có mật khẩu phải cung cấp mật khẩu hiện tại khi đổi; tài khoản chưa có dùng luồng đặt mật khẩu lần đầu.
+Biểu đồ mô tả quy trình cập nhật hồ sơ và tùy chọn cá nhân trên website. Sau khi đăng nhập, người dùng mở mục Tài khoản, hệ thống hiển thị hồ sơ cùng các lựa chọn chỉnh sửa. Nếu chọn tùy chọn hiển thị, người dùng điều chỉnh đơn vị đo, ngôn ngữ hoặc các thiết lập khác rồi lưu; hệ thống kiểm tra, lưu theo tài khoản và áp dụng khi thành công, còn nếu thất bại thì thông báo lỗi và giữ giá trị cũ. Nếu chọn chỉnh hồ sơ hoặc đổi/đặt mật khẩu, người dùng nhập thông tin và xác nhận để hệ thống kiểm tra, cập nhật và hiển thị kết quả. Khi đổi mật khẩu thành công, phiên đăng nhập cũng được cập nhật; tài khoản đã có mật khẩu cần cung cấp mật khẩu hiện tại, còn tài khoản chưa có thực hiện đặt mật khẩu lần đầu. Người dùng có thể mở lịch sử hoạt động từ mục Tài khoản.
 
 **Luồng trên ứng dụng di động**
 
@@ -248,4 +248,4 @@ stop
 
 **Hình 17b: Biểu đồ hoạt động quản lý hồ sơ và tùy chọn cá nhân trên ứng dụng di động**
 
-Điều kiện: đã đăng nhập. Các nhóm cập nhật là lựa chọn độc lập; có thể mở lịch sử hoạt động từ Tài khoản. Tùy chọn được lưu riêng cho tài khoản trên thiết bị; người dùng có thể đăng xuất từ Tài khoản. Tài khoản đã có mật khẩu phải cung cấp mật khẩu hiện tại khi đổi; tài khoản chưa có dùng luồng đặt mật khẩu lần đầu.
+Biểu đồ mô tả quy trình quản lý hồ sơ và tùy chọn cá nhân trên ứng dụng di động. Người dùng mở Tài khoản để xem hồ sơ và lựa chọn nội dung cần thay đổi. Khi chỉnh đơn vị đo, ngôn ngữ hoặc tùy chọn hiển thị khác, ứng dụng tự lưu riêng cho tài khoản trên thiết bị và áp dụng sau khi thành công; nếu lưu thất bại, ứng dụng thông báo lỗi và giữ tùy chọn cũ. Khi chỉnh hồ sơ hoặc đổi/đặt mật khẩu, người dùng nhập thông tin rồi xác nhận, hệ thống kiểm tra và lưu thay đổi. Nếu thành công, ứng dụng hiển thị thông tin mới và cập nhật phiên khi đổi mật khẩu; nếu thất bại, ứng dụng thông báo để người dùng sửa hoặc thử lại. Từ Tài khoản, người dùng cũng có thể xem lịch sử hoạt động hoặc đăng xuất.

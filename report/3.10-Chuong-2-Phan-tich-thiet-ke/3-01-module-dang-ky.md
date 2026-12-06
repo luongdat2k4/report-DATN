@@ -109,7 +109,7 @@ stop
 
 **Hình 7a: Biểu đồ hoạt động module đăng ký tài khoản trên web**
 
-Thông tin sai hoặc trùng định danh được trả về để sửa; lỗi tạo tài khoản cho phép thử lại. Đăng ký qua Google/Microsoft là luồng thay thế khi khả dụng.
+Biểu đồ mô tả quy trình đăng ký tài khoản trên website. Người dùng mở trang Đăng ký, hệ thống hiển thị biểu mẫu để nhập các thông tin cần thiết. Sau khi người dùng xác nhận đăng ký, hệ thống kiểm tra tính hợp lệ của thông tin và việc trùng định danh. Nếu thông tin không hợp lệ hoặc đã được sử dụng, hệ thống thông báo nội dung cần sửa; nếu hợp lệ, hệ thống tiến hành tạo tài khoản. Khi tạo tài khoản thành công, hệ thống đăng nhập cho người dùng và chuyển đến trang chính; nếu xảy ra lỗi, hệ thống thông báo để người dùng thử lại. Ngoài ra, người dùng có thể đăng ký qua Google hoặc Microsoft khi phương thức tương ứng khả dụng.
 
 **Luồng trên ứng dụng di động**
 
@@ -218,4 +218,4 @@ stop
 
 **Hình 7b: Biểu đồ hoạt động đăng ký tài khoản trên ứng dụng di động**
 
-Thông tin sai hoặc trùng định danh được trả về để sửa; lỗi tạo tài khoản cho phép thử lại. Người dùng có thể quay lại Đăng nhập mà không tạo tài khoản.
+Biểu đồ mô tả quy trình đăng ký tài khoản trên ứng dụng di động. Từ màn hình Đăng nhập, người dùng chọn Đăng ký để mở biểu mẫu đăng ký. Người dùng nhập đầy đủ thông tin, đồng ý điều khoản và xác nhận đăng ký; hệ thống kiểm tra thông tin đã nhập và việc trùng định danh. Nếu thông tin không hợp lệ hoặc đã được sử dụng, ứng dụng hiển thị lỗi để người dùng chỉnh sửa. Nếu thông tin hợp lệ, hệ thống tạo tài khoản, thiết lập phiên đăng nhập và mở màn hình Dự báo sau khi đăng ký thành công. Trường hợp không tạo được tài khoản, ứng dụng thông báo lỗi để người dùng thử lại; người dùng cũng có thể quay về Đăng nhập mà không tiếp tục đăng ký.

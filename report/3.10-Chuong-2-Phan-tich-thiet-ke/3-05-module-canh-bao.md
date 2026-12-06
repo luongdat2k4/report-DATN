@@ -115,7 +115,7 @@ stop
 
 **Hình 11a: Biểu đồ hoạt động module xem cảnh báo thời tiết và quản lý địa điểm yêu thích trên web**
 
-Người dùng có thể chỉ xem cảnh báo. Khung giờ nhập để tra cứu tạm thời không được lưu vào tài khoản; địa điểm và khung giờ không hợp lệ phải được sửa trước khi lưu.
+Biểu đồ mô tả quy trình xem cảnh báo thời tiết và lưu địa điểm, khung giờ trên website. Người dùng mở mục Cảnh báo, hệ thống hiển thị các cảnh báo hiện hành hoặc thông báo chưa có cảnh báo. Người dùng chọn tỉnh để xem nội dung chi tiết và khả năng mưa trong khung giờ đi làm. Nếu muốn lưu địa điểm hoặc khung giờ, hệ thống kiểm tra trạng thái đăng nhập; người dùng chưa đăng nhập được yêu cầu xác thực trước khi tiếp tục. Với người dùng đã đăng nhập, hệ thống kiểm tra và lưu thiết lập, cập nhật thông tin theo tài khoản khi thành công hoặc thông báo lỗi và giữ thiết lập cũ khi thất bại. Người dùng có thể chỉ xem cảnh báo hoặc nhập khung giờ để tra cứu tạm thời mà không lưu vào tài khoản.
 
 **Luồng trên ứng dụng di động**
 
@@ -219,4 +219,4 @@ stop
 
 **Hình 11b: Biểu đồ hoạt động xem cảnh báo và quản lý giờ đi làm trên ứng dụng di động**
 
-Không có cảnh báo phù hợp thì hiển thị trạng thái trống; lỗi tải cho phép thử lại. Khung giờ phải đáp ứng giới hạn của kịch bản. App chỉ mô tả xem cảnh báo và quản lý giờ đi làm, không bổ sung luồng lưu địa điểm yêu thích.
+Biểu đồ mô tả quy trình xem cảnh báo và quản lý giờ đi làm trên ứng dụng di động. Người dùng mở danh sách Cảnh báo từ Bản đồ, ứng dụng hiển thị các cảnh báo theo nhóm tỉnh. Người dùng lọc danh sách, xem nội dung cảnh báo hoặc kết luận mưa trong khung giờ đi làm của khu vực quan tâm. Nếu muốn thay đổi khung giờ, người dùng mở phần cài đặt giờ đi làm, chỉnh sửa và chọn Lưu. Hệ thống kiểm tra tính hợp lệ của khung giờ và thực hiện cập nhật; nếu thành công, ứng dụng xác nhận rồi quay lại, còn nếu thất bại thì thông báo lỗi và giữ màn hình chỉnh sửa. Khi không có cảnh báo phù hợp, ứng dụng hiển thị trạng thái trống; lỗi tải dữ liệu cho phép người dùng thử lại.
