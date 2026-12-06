@@ -38,6 +38,99 @@ flowchart LR
     U2 -- Kết thúc --> UZ
 ```
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở Tài khoản trên website;
+|Hệ thống|
+:Hiển thị tài khoản và các\nphần chức năng;
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn phần chức năng?) then (Hồ sơ / tùy chọn)
+|Hệ thống|
+repeat
+|Người dùng|
+:Sửa hồ sơ hoặc tùy chọn,\nchọn Lưu;
+|Hệ thống|
+if (Dữ liệu hợp lệ và lưu\nthành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Thông báo lỗi, giữ thông\ntin đã lưu;
+endif
+|Hệ thống|
+repeat while (Dữ liệu chưa hợp lệ\nhoặc lưu chưa thành công?) is (Có) not (Không)
+|Hệ thống|
+:Hiển thị hồ sơ mới hoặc\náp dụng tùy chọn;
+elseif (Chọn phần chức năng\nPhương án: Mật khẩu?) then (Mật khẩu)
+|Hệ thống|
+repeat
+|Người dùng|
+:Nhập thông tin đổi hoặc\nđặt mật khẩu;
+|Hệ thống|
+:Kiểm tra mật khẩu hiện\ntại nếu đã có, kiểm tra\nmật khẩu mới;
+|Hệ thống|
+if (Đổi hoặc đặt mật khẩu\nthành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Báo lỗi mật khẩu, giữ\nbiểu mẫu để sửa;
+endif
+|Hệ thống|
+repeat while (Đổi hoặc đặt mật khẩu\nchưa thành công?) is (Có) not (Không)
+|Hệ thống|
+:Cập nhật cặp mã phiên,\nthông báo thành công;
+elseif (Chọn phần chức năng\nPhương án: Lịch sử?) then (Lịch sử)
+|Hệ thống|
+:Hiển thị lịch sử của tài\nkhoản hiện tại;
+else (Kết thúc)
+stop
+endif
+|Người dùng|
+repeat while (Chưa chọn Kết thúc?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
+```
+
 **Hình 17a: Biểu đồ hoạt động module quản lý hồ sơ và tùy chọn cá nhân trên web**
 
 Người dùng đã đăng nhập chọn cập nhật hồ sơ, tùy chọn, mật khẩu hoặc xem lịch sử cá nhân. Các thay đổi chỉ có hiệu lực khi lưu thành công; đổi hoặc đặt mật khẩu còn cập nhật cặp mã phiên trên website.
@@ -98,6 +191,115 @@ flowchart LR
     U2 -- Lịch sử --> S14
     S14 --> U2
     U2 -- Quay lại --> UZ
+```
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở Tài khoản;
+|Hệ thống|
+:Tải và hiển thị tài khoản;
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn phần chức năng?) then (Hồ sơ / mật khẩu)
+|Hệ thống|
+repeat
+|Người dùng|
+:Sửa hồ sơ hoặc nhập thông\ntin đổi / đặt mật khẩu;
+|Hệ thống|
+if (Thông tin gửi lưu hợp lệ?) then (Có)
+|Hệ thống|
+:Gửi cập nhật hồ sơ hoặc\nmật khẩu;
+|Hệ thống|
+if (Cập nhật thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi, giữ màn\nhình chỉnh sửa;
+endif
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi, giữ màn\nhình chỉnh sửa;
+endif
+|Hệ thống|
+repeat while (Thông tin chưa hợp lệ\nhoặc cập nhật chưa thành công?) is (Có) not (Không)
+|Hệ thống|
+if (Thao tác đổi / đặt mật\nkhẩu?) then (Có)
+|Hệ thống|
+:Lưu cặp mã truy cập và\nlàm mới vừa được cấp;
+else (Không)
+|Hệ thống|
+:Trả hồ sơ mới về màn hình\nTài khoản;
+endif
+|Hệ thống|
+:Quay lại Tài khoản;
+elseif (Chọn phần chức năng\nPhương án: Tùy chọn?) then (Tùy chọn)
+|Hệ thống|
+repeat
+|Người dùng|
+:Chọn đơn vị nhiệt độ, gió\nhoặc ngôn ngữ;
+|Hệ thống|
+:Tự lưu tùy chọn theo tài\nkhoản trên thiết bị;
+|Hệ thống|
+if (Lưu cục bộ thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Báo lỗi, giữ tùy chọn\ntrước khi lưu;
+endif
+|Hệ thống|
+repeat while (Lưu tùy chọn cục bộ\nchưa thành công?) is (Có) not (Không)
+|Hệ thống|
+:Áp dụng đơn vị và ngôn\nngữ mới;
+elseif (Chọn phần chức năng\nPhương án: Lịch sử?) then (Lịch sử)
+|Hệ thống|
+:Mở lịch sử hoạt động cá\nnhân;
+else (Quay lại)
+stop
+endif
+|Người dùng|
+repeat while (Chưa chọn Quay lại?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
 ```
 
 **Hình 17b: Biểu đồ hoạt động quản lý hồ sơ và tùy chọn cá nhân trên ứng dụng di động**

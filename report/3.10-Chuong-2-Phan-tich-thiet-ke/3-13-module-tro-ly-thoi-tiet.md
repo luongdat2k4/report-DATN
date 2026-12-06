@@ -56,6 +56,134 @@ flowchart LR
     U2 -- Kết thúc --> UZ
 ```
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở khung trợ lý trên\nwebsite;
+|Hệ thống|
+if (Phiên đăng nhập hợp lệ?) then (Không)
+|Hệ thống|
+:Yêu cầu đăng nhập lại;
+stop
+endif
+|Hệ thống|
+:Tải danh sách hội thoại\ncủa tài khoản;
+|Người dùng|
+repeat
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn thao tác hội thoại?) then (Chọn / tạo hội thoại)
+|Người dùng|
+:Chọn hoặc tạo hội thoại;
+|Hệ thống|
+if (Hội thoại thuộc tài khoản\nvà còn hiệu lực?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Thông báo không tìm thấy\nhội thoại;
+endif
+elseif (Chọn thao tác hội thoại\nPhương án: Hỏi tiếp trong hội thoại\nhiện tại?) then (Hỏi tiếp trong hội\nthoại hiện tại)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+elseif (Chọn thao tác hội thoại\nPhương án: Xóa hội thoại?) then (Xóa hội thoại)
+|Người dùng|
+:Xác nhận xóa hội thoại;
+|Hệ thống|
+:Xóa hội thoại được phép,\ncập nhật danh sách;
+else (Kết thúc)
+stop
+endif
+|Người dùng|
+repeat while (Chưa chọn được hội thoại hợp lệ\nhoặc vừa xóa hội thoại?) is (Có) not (Không)
+|Người dùng|
+:Nhập câu hỏi hoặc bổ sung\nthông tin;
+|Hệ thống|
+repeat
+|Hệ thống|
+if (Nội dung hợp lệ và đủ\nthông tin?) then (Có)
+|Hệ thống|
+if (Yêu cầu đề xuất mô phỏng?) then (Có)
+|Hệ thống|
+if (Đủ quyền và tham số hợp\nlệ?) then (Có)
+|Hệ thống|
+:Lưu đề xuất, hiển thị thẻ\nthông số;
+|Người dùng|
+if (Người dùng chọn Xác nhận\nđề xuất mô phỏng?) then (Xác nhận)
+|Hệ thống|
+:Kiểm tra lại quyền, trạng\nthái thẻ và mô hình, yêu\ncầu chạy;
+|Hệ thống|
+:Hiển thị kết quả, mã\nphiên đang chạy hoặc lý\ndo lỗi;
+else (Không xác nhận)
+|Người dùng|
+if (Người dùng chọn Hủy\nđề xuất mô phỏng?) then (Hủy)
+|Hệ thống|
+:Đánh dấu đề xuất đã hủy;
+endif
+endif
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Thông báo thiếu quyền\nhoặc tham số cần sửa;
+|Người dùng|
+:Nhập câu hỏi hoặc bổ sung\nthông tin;
+endif
+else (Không)
+|Hệ thống|
+:Lấy dữ liệu, trả lời và\nlưu hội thoại, báo nếu\nthiếu số liệu;
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+endif
+else (Không)
+|Hệ thống|
+:Báo lỗi nội dung hoặc hỏi\nbổ sung;
+|Người dùng|
+:Nhập câu hỏi hoặc bổ sung\nthông tin;
+endif
+|Hệ thống|
+repeat while (Nội dung hoặc thông tin chưa hợp lệ\nhoặc (yêu cầu mô phỏng và\n(thiếu quyền hoặc tham số không hợp lệ))?) is (Có) not (Không)
+|Người dùng|
+repeat while (Chưa chọn Kết thúc?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
+```
+
 **Hình 19a: Biểu đồ hoạt động module trao đổi với trợ lý thời tiết trên web**
 
 Người dùng có thể chọn, tạo, xóa hội thoại hoặc hỏi tiếp sau mỗi phản hồi. Trợ lý trả lời từ dữ liệu nghiệp vụ và yêu cầu bổ sung khi thiếu thông tin. Đề xuất mô phỏng chỉ được thực thi sau xác nhận và kiểm tra lại quyền, trạng thái thẻ cùng khả năng phục vụ của mô hình.
@@ -130,6 +258,153 @@ flowchart LR
     S13 --> U5
     U5 -- Có --> U2
     U5 -- Không --> UZ
+```
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở Tài khoản → Trợ lý\nthời tiết;
+|Hệ thống|
+repeat
+|Hệ thống|
+:Tải danh sách, mở hội\nthoại đầu nếu có;
+|Hệ thống|
+if (Tải hội thoại thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi và cho tải\nlại;
+endif
+|Hệ thống|
+repeat while (Tải hội thoại chưa thành công?) is (Thử lại) not (Không)
+|Hệ thống|
+:Hiển thị tin nhắn hoặc\nlời chào;
+|Người dùng|
+repeat
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn thao tác hội thoại?) then (Chọn / tạo)
+|Người dùng|
+:Chọn hội thoại hoặc tạo\nhội thoại mới;
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+elseif (Chọn thao tác hội thoại\nPhương án: Hỏi tiếp?) then (Hỏi tiếp)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+elseif (Chọn thao tác hội thoại\nPhương án: Xóa?) then (Xóa)
+|Người dùng|
+:Xác nhận xóa hội thoại;
+|Hệ thống|
+:Gửi yêu cầu xóa hội thoại;
+|Hệ thống|
+if (Xóa thành công?) then (Có)
+|Hệ thống|
+:Cập nhật lịch sử, mở hội\nthoại còn lại hoặc trạng\nthái mới;
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi thao tác;
+|Người dùng|
+if (Người dùng không tiếp tục\nhội thoại?) then (Không tiếp tục)
+stop
+endif
+endif
+else (Đóng trợ lý)
+stop
+endif
+|Người dùng|
+repeat while (Người dùng vừa chọn\nxóa hội thoại?) is (Có) not (Không)
+|Hệ thống|
+repeat
+|Người dùng|
+:Nhập câu hỏi / chọn gợi ý\nvà gửi;
+|Hệ thống|
+:Hiển thị tin tạm, tạo hội\nthoại nếu chưa có, gửi\ncâu hỏi;
+|Hệ thống|
+if (Gửi thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Bỏ tin tạm, báo lỗi và\nkhôi phục ô nhập khi phù\nhợp;
+endif
+|Hệ thống|
+repeat while (Gửi câu hỏi chưa thành công?) is (Có) not (Không)
+|Hệ thống|
+:Hiển thị câu hỏi / phản\nhồi đã lưu, cập nhật lịch\nsử;
+|Hệ thống|
+if (Có thẻ đề xuất đang chờ?) then (Có)
+|Người dùng|
+if (Người dùng chọn Xác nhận\nđề xuất mô phỏng?) then (Xác nhận)
+|Hệ thống|
+:Gửi xác nhận, backend\nkiểm tra quyền, tạo và\nchạy mô phỏng;
+|Hệ thống|
+if (Thao tác thành công?) then (Có)
+|Hệ thống|
+:Thay thẻ bằng phản hồi\ncập nhật từ backend;
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi thao tác;
+endif
+else (Không xác nhận)
+|Người dùng|
+if (Người dùng chọn Hủy\nđề xuất mô phỏng?) then (Hủy)
+|Hệ thống|
+:Gửi hủy đề xuất, không\nchạy mô phỏng;
+|Hệ thống|
+if (Thao tác thành công?) then (Có)
+|Hệ thống|
+:Thay thẻ bằng phản hồi\ncập nhật từ backend;
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi thao tác;
+endif
+endif
+endif
+endif
+|Người dùng|
+if (Người dùng không tiếp tục\nhội thoại?) then (Không tiếp tục)
+stop
+endif
+|Người dùng|
+repeat while (Chưa đóng trợ lý\nvà chưa chọn dừng hội thoại?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
 ```
 
 **Hình 19b: Biểu đồ hoạt động trao đổi với trợ lý thời tiết trên ứng dụng di động**

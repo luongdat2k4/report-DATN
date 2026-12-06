@@ -49,6 +49,116 @@ flowchart LR
     U2 -- Kết thúc --> UZ
 ```
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở Thông báo trên website;
+|Hệ thống|
+:Hiển thị danh sách và số\nchưa đọc;
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn thao tác?) then (Lọc)
+|Người dùng|
+:Lọc danh sách;
+|Hệ thống|
+:Hiển thị danh sách và số\nchưa đọc;
+elseif (Chọn thao tác\nPhương án: Xem nội dung?) then (Xem nội dung)
+|Người dùng|
+:Mở một thông báo;
+|Hệ thống|
+:Hiển thị nội dung, cập\nnhật đã đọc;
+elseif (Chọn thao tác\nPhương án: Đọc tất cả / ẩn?) then (Đọc tất cả / ẩn)
+|Người dùng|
+:Chọn đọc tất cả hoặc ẩn\nmột thông báo;
+|Hệ thống|
+if (Cập nhật thông báo thành\ncông?) then (Có)
+|Hệ thống|
+:Hiển thị danh sách và số\nchưa đọc;
+else (Không)
+|Hệ thống|
+:Thông báo lỗi thao tác;
+endif
+elseif (Chọn thao tác\nPhương án: Cài đặt?) then (Cài đặt)
+|Hệ thống|
+repeat
+|Người dùng|
+:Chỉnh cài đặt và chọn Lưu;
+|Hệ thống|
+if (Cài đặt hợp lệ và lưu\nthành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Báo lỗi, giữ cài đặt cũ;
+endif
+|Hệ thống|
+repeat while (Cài đặt chưa hợp lệ\nhoặc lưu chưa thành công?) is (Có) not (Không)
+|Hệ thống|
+:Áp dụng cài đặt, thông\nbáo đã lưu;
+elseif (Chọn thao tác\nPhương án: Gửi thông báo hệ thống?) then (Gửi thông báo hệ thống)
+|Hệ thống|
+if (Có vai trò quản trị?) then (Có)
+|Người dùng|
+:Mở Thông báo hệ thống,\nnhập nội dung và gửi;
+|Hệ thống|
+if (Thông báo hợp lệ và gửi\nthành công?) then (Có)
+|Hệ thống|
+:Hiển thị thông báo trong\ndanh sách đã gửi;
+else (Không)
+|Hệ thống|
+:Thông báo lỗi thao tác;
+endif
+else (Không)
+|Hệ thống|
+:Từ chối thao tác gửi\nthông báo;
+endif
+else (Kết thúc)
+stop
+endif
+|Người dùng|
+repeat while (Chưa chọn Kết thúc?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
+```
+
 **Hình 18a: Biểu đồ hoạt động module quản lý thông báo trên web**
 
 Người dùng đã đăng nhập chọn xem, lọc, cập nhật trạng thái hoặc cài đặt thông báo độc lập. Nhánh gửi thông báo hệ thống chỉ dành cho người dùng có vai trò quản trị và hiển thị kết quả trong danh sách đã gửi.
@@ -114,6 +224,126 @@ flowchart LR
     S12 -- Có --> S13
     S13 --> U2
     U2 -- Quay lại --> UZ
+```
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở Tài khoản và chọn biểu\ntượng chuông;
+|Hệ thống|
+repeat
+|Hệ thống|
+repeat
+|Hệ thống|
+:Tải danh sách, tổng số và\nsố chưa đọc;
+|Hệ thống|
+if (Tải thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi và thao tác\nthử lại;
+|Người dùng|
+:Chọn Thử lại;
+endif
+|Hệ thống|
+repeat while (Tải danh sách thông báo\nchưa thành công?) is (Có) not (Không)
+|Hệ thống|
+:Hiển thị danh sách hoặc\ntrạng thái trống;
+|Hệ thống|
+repeat
+|Người dùng|
+if (Chọn thao tác với thông\nbáo?) then (Lọc / tải)
+|Người dùng|
+:Lọc trạng thái / loại,\nlàm mới hoặc tải thêm;
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+elseif (Chọn thao tác với thông\nbáo\nPhương án: Xem nội dung?) then (Xem nội dung)
+|Người dùng|
+:Chạm một thông báo;
+|Hệ thống|
+:Nếu chưa đọc, yêu cầu\nđánh dấu, mở hộp thoại\nnội dung;
+elseif (Chọn thao tác với thông\nbáo\nPhương án: Đổi trạng thái / xóa?) then (Đổi trạng thái / xóa)
+|Người dùng|
+:Chọn Đọc tất cả hoặc xóa\nmột thông báo;
+|Hệ thống|
+:Gửi cập nhật danh sách cá\nnhân;
+|Hệ thống|
+if (Cập nhật thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi thao tác;
+endif
+elseif (Chọn thao tác với thông\nbáo\nPhương án: Cài đặt?) then (Cài đặt)
+|Hệ thống|
+repeat
+|Người dùng|
+:Mở cài đặt, chỉnh lựa\nchọn và chọn Lưu;
+|Hệ thống|
+if (Cài đặt và giờ yên lặng\nhợp lệ?) then (Có)
+|Hệ thống|
+:Gửi yêu cầu lưu cài đặt;
+|Hệ thống|
+if (Lưu thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Báo lỗi, giữ màn hình cài\nđặt;
+endif
+else (Không)
+|Hệ thống|
+:Báo lỗi, giữ màn hình cài\nđặt;
+endif
+|Hệ thống|
+repeat while (Cài đặt chưa hợp lệ\nhoặc lưu chưa thành công?) is (Có) not (Không)
+|Hệ thống|
+:Thông báo đã lưu và quay\nlại;
+else (Quay lại)
+stop
+endif
+|Hệ thống|
+repeat while (Chưa cần tải lại\ndanh sách thông báo?) is (Có) not (Không)
+|Hệ thống|
+repeat while (Người dùng vừa lọc, tải thêm\nhoặc cập nhật danh sách thành công?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
 ```
 
 **Hình 18b: Biểu đồ hoạt động quản lý thông báo trên ứng dụng di động**

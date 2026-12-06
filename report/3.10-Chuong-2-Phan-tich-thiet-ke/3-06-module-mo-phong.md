@@ -46,6 +46,108 @@ flowchart LR
     U6 -- Kết thúc --> UZ
 ```
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở Mô phỏng, tạo hoặc sửa\nkịch bản;
+|Hệ thống|
+:Hiển thị biểu mẫu và giới\nhạn;
+|Người dùng|
+repeat
+|Hệ thống|
+repeat
+|Người dùng|
+:Chọn vùng, thời gian và\ntham số;
+|Người dùng|
+:Xem dữ liệu nền, chọn Lưu;
+|Hệ thống|
+if (Kịch bản hợp lệ?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Báo lỗi vùng hoặc tham số;
+endif
+|Hệ thống|
+repeat while (Kịch bản chưa hợp lệ?) is (Có) not (Không)
+|Hệ thống|
+:Lưu kịch bản vào danh\nsách;
+|Người dùng|
+if (Chạy mô phỏng ngay?) then (Không)
+stop
+endif
+|Người dùng|
+repeat
+|Người dùng|
+:Chọn Chạy mô phỏng;
+|Hệ thống|
+:Kiểm tra quyền, mô hình\nvà tiếp nhận yêu cầu;
+|Hệ thống|
+if (Yêu cầu chạy được tiếp\nnhận?) then (Có)
+|Hệ thống|
+repeat
+|Hệ thống|
+:Hiển thị tiến độ, cập\nnhật trạng thái phiên;
+|Hệ thống|
+repeat while (Phiên đang chờ\nhoặc đang chạy?) is (Có) not (Không)
+|Hệ thống|
+if (Trạng thái phiên?) then (Hoàn tất)
+|Hệ thống|
+:Thông báo hoàn tất, cho\nmở kết quả;
+stop
+else (Thất bại)
+|Hệ thống|
+:Lưu và hiển thị lý do\nphiên thất bại;
+endif
+else (Không)
+|Hệ thống|
+:Thông báo chưa có mô hình\nhoặc hàng đợi đầy, giữ\nkịch bản;
+endif
+|Người dùng|
+repeat while (Sau lỗi, người dùng\nchọn Thử lại?) is (Thử lại) not (Chỉnh / kết thúc)
+|Người dùng|
+repeat while (Sau lỗi, người dùng\nchọn Chỉnh kịch bản?) is (Chỉnh kịch bản) not (Kết thúc)
+|Người dùng|
+stop
+@enduml
+```
+
 **Hình 12a: Biểu đồ hoạt động module tạo và chạy kịch bản mô phỏng thời tiết trên web**
 
 Người dùng có vai trò nghiên cứu hoặc quản trị lưu kịch bản trước khi chạy. Yêu cầu bị từ chối được phân biệt với phiên đã tiếp nhận nhưng thất bại; kịch bản đã lưu được giữ để sửa hoặc chạy lại. Mô phỏng qua trợ lý vẫn cần xác nhận thông số và mô hình sẵn sàng.
@@ -111,6 +213,123 @@ flowchart LR
     S12 --> UZ
     U6 -- Thử lại --> S4
     U6 -- Chỉnh tham số --> U3
+```
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Chọn tỉnh / xã và mở bảng\nthông tin trên Bản đồ;
+|Hệ thống|
+if (Đủ quyền và khu vực có dữ\nliệu?) then (Có)
+|Người dùng|
+:Chọn Mô phỏng;
+|Hệ thống|
+:Tạm dừng dự báo, lấy gốc\nchỉnh sửa và tải giới hạn;
+|Người dùng|
+repeat
+|Người dùng|
+:Chạm chỉ số để chỉnh tham\nsố;
+|Người dùng|
+if (Chọn thao tác với bản\nnháp?) then (Hủy)
+|Hệ thống|
+:Dừng theo dõi và bỏ chế\nđộ mô phỏng trên app;
+stop
+endif
+|Người dùng|
+repeat
+|Hệ thống|
+if (Có điều chỉnh và mô hình\nsẵn sàng?) then (Có)
+|Hệ thống|
+:Tạo kịch bản tỉnh trong\n24 giờ từ giờ hiện tại,\nyêu cầu chạy;
+|Hệ thống|
+if (Yêu cầu được tiếp nhận?) then (Có)
+|Hệ thống|
+repeat
+|Hệ thống|
+:Hiển thị tiến độ và định\nkỳ lấy trạng thái;
+|Hệ thống|
+if (Trạng thái phiên?) then (Hoàn tất)
+|Hệ thống|
+:Tải kết quả, mở chế độ\nxem trên bản đồ;
+stop
+elseif (Trạng thái phiên\nPhương án: Thất bại?) then (Thất bại)
+|Hệ thống|
+:Hiển thị lỗi;
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Đang chờ / đang chạy /\nlỗi mạng tạm thời)
+|Người dùng|
+if (Thao tác khi đang chờ?) then (Dừng mô phỏng)
+|Hệ thống|
+:Dừng theo dõi và bỏ chế\nđộ mô phỏng trên app;
+stop
+endif
+endif
+|Hệ thống|
+repeat while (Phiên đang chờ, đang chạy\nhoặc gặp lỗi mạng tạm thời?) is (Có) not (Không)
+|Người dùng|
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi;
+endif
+' U6: Thử lại quay về kiểm tra mô hình, chỉnh tham số quay về U3.
+else (Không)
+|Hệ thống|
+:Giữ bản nháp, hiển thị lý\ndo chưa chạy được;
+|Người dùng|
+if (Xử lý bản nháp chưa chạy\nđược?) then (Hủy)
+|Hệ thống|
+:Dừng theo dõi và bỏ chế\nđộ mô phỏng trên app;
+stop
+endif
+endif
+|Người dùng|
+repeat while (Sau lỗi, người dùng\nchọn Thử lại?) is (Thử lại) not (Chỉnh tham số)
+|Người dùng|
+repeat while (Sau lỗi, người dùng\nchọn Chỉnh tham số?) is (Chỉnh tham số) not (Không)
+else (Không)
+|Hệ thống|
+:Không cung cấp thao tác\nmô phỏng khả dụng;
+endif
+|Người dùng|
+stop
+@enduml
 ```
 
 **Hình 12b: Biểu đồ hoạt động tạo và chạy kịch bản mô phỏng thời tiết trên ứng dụng di động**

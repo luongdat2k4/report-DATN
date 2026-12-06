@@ -36,6 +36,93 @@ flowchart LR
     S7 -- Không --> S9 --> U1
 ```
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Hệ thống|
+repeat
+|Người dùng|
+:Mở trang Đăng nhập;
+|Hệ thống|
+:Hiển thị các phương thức\nkhả dụng;
+|Hệ thống|
+repeat
+|Người dùng|
+:Chọn phương thức và gửi\nthông tin xác thực;
+|Hệ thống|
+if (Xác thực thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Thông báo lỗi, giữ trang\nđăng nhập;
+|Người dùng|
+:Nhập lại hoặc đổi phương\nthức;
+endif
+|Hệ thống|
+repeat while (Xác thực chưa thành công?) is (Có) not (Không)
+|Hệ thống|
+:Lưu phiên và mở trang\nchính;
+|Người dùng|
+:Tiếp tục sử dụng website;
+|Hệ thống|
+if (Mã truy cập hết hạn?) then (Có)
+|Hệ thống|
+:Yêu cầu làm mới phiên;
+|Hệ thống|
+if (Làm mới thành công?) then (Có)
+|Hệ thống|
+:Cập nhật cặp mã và gửi\nlại yêu cầu;
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Xóa phiên không hợp lệ,\nyêu cầu đăng nhập lại;
+endif
+else (Không)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+endif
+|Hệ thống|
+repeat while (Mã truy cập đã hết hạn\nvà phiên không thể làm mới?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
+```
+
 **Hình 8a: Biểu đồ hoạt động module đăng nhập và cấp lại phiên đăng nhập trên web**
 
 Người dùng đăng nhập bằng phương thức đang khả dụng trên website. Khi mã truy cập hết hạn, website yêu cầu làm mới và gửi lại yêu cầu nếu thành công; phiên không còn hợp lệ thì người dùng phải đăng nhập lại.
@@ -101,6 +188,137 @@ flowchart LR
     S11 -- Có --> S12
     S12 --> S13
     S13 --> UZ
+```
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở ứng dụng;
+|Hệ thống|
+if (Có phiên đã lưu?) then (Có)
+|Hệ thống|
+repeat
+|Hệ thống|
+:Kiểm tra phiên, tự làm\nmới mã khi có thể;
+|Hệ thống|
+if (Kết quả kiểm tra phiên?) then (Hợp lệ)
+|Hệ thống|
+:Mở Dự báo, xóa các màn\nhình xác thực;
+stop
+elseif (Kết quả kiểm tra phiên\nPhương án: Phiên không hợp lệ?) then (Phiên không hợp lệ)
+|Hệ thống|
+:Kết thúc phiên không hợp\nlệ;
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Lỗi mạng / máy chủ)
+|Hệ thống|
+:Hiển thị lỗi kết nối tại\nmàn hình khởi động;
+|Người dùng|
+:Chọn Thử lại;
+endif
+|Hệ thống|
+repeat while (Kiểm tra phiên gặp lỗi\nmạng hoặc máy chủ?) is (Có) not (Không)
+endif
+|Hệ thống|
+:Hiển thị màn hình Đăng\nnhập;
+|Hệ thống|
+repeat
+|Người dùng|
+if (Chọn phương thức đăng\nnhập?) then (Mật khẩu)
+|Người dùng|
+:Nhập định danh, mật khẩu\nvà chọn ghi nhớ;
+|Hệ thống|
+if (Định danh và mật khẩu hợp\nlệ?) then (Có)
+|Hệ thống|
+:Gửi yêu cầu xác thực tới\nbackend;
+|Hệ thống|
+if (Xác thực thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi đăng nhập;
+|Người dùng|
+:Sửa thông tin hoặc thử\nlại;
+endif
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi đăng nhập;
+|Người dùng|
+:Sửa thông tin hoặc thử\nlại;
+endif
+else (Google)
+|Người dùng|
+:Chọn tài khoản Google;
+|Hệ thống|
+:Lấy Google ID token từ\ngiao diện Google;
+|Hệ thống|
+if (Kết quả lấy ID token?) then (Có ID token)
+|Hệ thống|
+:Gửi yêu cầu xác thực tới\nbackend;
+|Hệ thống|
+if (Xác thực thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi đăng nhập;
+|Người dùng|
+:Sửa thông tin hoặc thử\nlại;
+endif
+elseif (Kết quả lấy ID token\nPhương án: Người dùng hủy?) then (Người dùng hủy)
+|Hệ thống|
+:Hiển thị màn hình Đăng\nnhập;
+else (Lỗi)
+|Hệ thống|
+:Hiển thị lỗi đăng nhập;
+|Người dùng|
+:Sửa thông tin hoặc thử\nlại;
+endif
+endif
+|Hệ thống|
+repeat while (Chưa xác thực thành công?) is (Có) not (Không)
+|Hệ thống|
+:Lưu cặp mã theo lựa chọn\nghi nhớ;
+|Hệ thống|
+:Mở Dự báo, xóa các màn\nhình xác thực;
+|Người dùng|
+stop
+@enduml
 ```
 
 **Hình 8b: Biểu đồ hoạt động đăng nhập và cấp lại phiên đăng nhập trên ứng dụng di động**

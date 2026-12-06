@@ -35,6 +35,90 @@ flowchart LR
     U2 -- Kết thúc xem --> UZ
 ```
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở phần Cảnh báo trên\nwebsite;
+|Hệ thống|
+:Hiển thị cảnh báo hoặc\ntrạng thái trống;
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn thao tác?) then (Xem chi tiết)
+|Người dùng|
+:Chọn tỉnh để xem chi tiết;
+|Hệ thống|
+:Hiển thị chi tiết cảnh\nbáo và mưa giờ đi làm;
+elseif (Chọn thao tác\nPhương án: Lưu lựa chọn?) then (Lưu lựa chọn)
+|Hệ thống|
+repeat
+|Người dùng|
+:Chọn lưu địa điểm hoặc\nkhung giờ;
+|Hệ thống|
+if (Đã đăng nhập và dữ liệu\nlưu hợp lệ?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Mời đăng nhập hoặc báo\nlỗi dữ liệu;
+|Người dùng|
+:Đăng nhập hoặc sửa thông\ntin;
+endif
+|Hệ thống|
+repeat while (Chưa đăng nhập hoặc\ndữ liệu lưu chưa hợp lệ?) is (Có) not (Không)
+|Hệ thống|
+:Lưu lựa chọn theo tài\nkhoản, cập nhật danh sách;
+elseif (Chọn thao tác\nPhương án: Tra cứu khung giờ tạm\nthời?) then (Tra cứu khung giờ tạm\nthời)
+|Người dùng|
+:Nhập khung giờ chỉ cho\nlần tra cứu;
+|Hệ thống|
+:Cập nhật kết luận, không\nlưu vào tài khoản;
+else (Kết thúc xem)
+stop
+endif
+|Người dùng|
+repeat while (Chưa chọn Kết thúc xem?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
+```
+
 **Hình 11a: Biểu đồ hoạt động module xem cảnh báo thời tiết và quản lý địa điểm yêu thích trên web**
 
 Người dùng có thể chỉ xem cảnh báo rồi kết thúc. Lưu địa điểm hoặc khung giờ là thao tác riêng, yêu cầu đăng nhập và dữ liệu hợp lệ; khung giờ tra cứu tạm thời không được lưu vào tài khoản.
@@ -104,6 +188,124 @@ flowchart LR
     S13 -- Không --> S15
     S15 --> U8
     U8 --> S12
+```
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+if (Chọn thao tác trên app?) then (Xem cảnh báo)
+|Người dùng|
+:Mở Cảnh báo trên Bản đồ;
+|Hệ thống|
+repeat
+|Hệ thống|
+:Tải danh sách cảnh báo;
+|Hệ thống|
+if (Tải thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi và thao tác\nthử lại;
+|Người dùng|
+:Chọn Thử lại;
+endif
+|Hệ thống|
+repeat while (Chưa tải được danh sách\ncảnh báo?) is (Có) not (Không)
+|Hệ thống|
+:Hiển thị nhóm tỉnh có\ncảnh báo hoặc trạng thái\ntrống;
+|Người dùng|
+:Lọc hôm nay / nguy hiểm,\nmở rộng nhóm tỉnh;
+|Hệ thống|
+:Cập nhật bộ lọc, ký hiệu\nvà chi tiết cảnh báo;
+elseif (Chọn thao tác trên app\nPhương án: Mưa giờ đi làm?) then (Mưa giờ đi làm)
+|Người dùng|
+:Chọn khu vực rồi mở Mưa\ngiờ đi làm;
+|Hệ thống|
+repeat
+|Hệ thống|
+:Tải kết luận mưa giờ đi\nlàm của tỉnh;
+|Hệ thống|
+if (Có phản hồi thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi và nút thử\nlại;
+|Người dùng|
+:Chọn Thử lại kết luận mưa;
+endif
+|Hệ thống|
+repeat while (Chưa nhận được kết luận\nmưa giờ đi làm thành công?) is (Có) not (Không)
+|Hệ thống|
+:Hiển thị kết luận theo\nkhung giờ hoặc trạng thái\ntrống;
+else (Chỉnh giờ)
+|Người dùng|
+:Mở Tài khoản → Giờ đi làm\n/ tan làm;
+|Hệ thống|
+:Đọc khung giờ đã lưu,\nkhởi tạo mặc định nếu\nrỗng;
+|Hệ thống|
+repeat
+|Người dùng|
+:Thêm, xóa hoặc chỉnh\nkhung giờ, chọn Lưu;
+|Hệ thống|
+if (Có 1–3 khung và giờ bắt\nđầu trước kết thúc?) then (Có)
+|Hệ thống|
+:Gửi yêu cầu lưu khung giờ\ntheo tài khoản;
+|Hệ thống|
+if (Lưu thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Báo lỗi, giữ màn hình\nchỉnh sửa;
+endif
+else (Không)
+|Hệ thống|
+:Báo lỗi, giữ màn hình\nchỉnh sửa;
+endif
+|Hệ thống|
+repeat while (Khung giờ chưa hợp lệ\nhoặc lưu chưa thành công?) is (Có) not (Không)
+|Hệ thống|
+:Thông báo đã lưu và quay\nlại;
+endif
+|Người dùng|
+stop
+@enduml
 ```
 
 **Hình 11b: Biểu đồ hoạt động xem cảnh báo và quản lý giờ đi làm trên ứng dụng di động**

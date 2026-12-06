@@ -50,6 +50,108 @@ flowchart LR
     U2 -- Kết thúc --> UZ
 ```
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở Dữ liệu với vai trò\nquản trị;
+|Hệ thống|
+:Hiển thị nguồn, phiên bản\nvà trạng thái engine;
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn thao tác?) then (Quản lý nguồn)
+|Người dùng|
+:Thêm, sửa, đổi trạng thái\nhoặc đồng bộ nguồn;
+|Hệ thống|
+if (Thao tác nguồn được chấp\nnhận?) then (Có)
+|Hệ thống|
+:Cập nhật danh sách và kết\nquả thao tác nguồn;
+else (Không)
+|Hệ thống|
+:Thông báo lỗi, giữ dữ\nliệu hiện tại;
+endif
+elseif (Chọn thao tác\nPhương án: Xóa nguồn?) then (Xóa nguồn)
+|Người dùng|
+:Xác nhận xóa nguồn;
+|Hệ thống|
+if (Nguồn đủ điều kiện xóa?) then (Có)
+|Hệ thống|
+:Xóa nguồn, cập nhật danh\nsách;
+else (Không)
+|Hệ thống|
+:Báo nguồn còn ràng buộc,\ngợi ý tạm ngừng;
+endif
+elseif (Chọn thao tác\nPhương án: Quản lý mô hình?) then (Quản lý mô hình)
+|Người dùng|
+:Thêm hoặc cập nhật phiên\nbản mô hình;
+|Hệ thống|
+if (Thao tác mô hình hợp lệ?) then (Có)
+|Hệ thống|
+:Lưu thông tin và trạng\nthái quản lý phiên bản;
+|Hệ thống|
+if (Cần cập nhật mô hình đang\nphục vụ?) then (Có)
+|Hệ thống|
+:Yêu cầu engine nạp lại mô\nhình;
+|Hệ thống|
+if (Engine phản hồi và nạp\nthành công?) then (Có)
+|Hệ thống|
+:Hiển thị mô hình đã nạp\nthực tế;
+else (Không)
+|Hệ thống|
+:Giữ trạng thái đã lưu,\nhiển thị lỗi nạp hoặc lỗi\nkết nối;
+endif
+endif
+else (Không)
+|Hệ thống|
+:Thông báo lỗi, giữ dữ\nliệu hiện tại;
+endif
+else (Kết thúc)
+stop
+endif
+|Người dùng|
+repeat while (Chưa chọn Kết thúc?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
+```
+
 **Hình 15a: Biểu đồ hoạt động module quản lý nguồn dữ liệu và phiên bản mô hình AI trên web**
 
 Người dùng có vai trò quản trị quản lý nguồn dữ liệu và phiên bản mô hình. Hệ thống kiểm tra ràng buộc trước khi xóa nguồn. Trạng thái phiên bản đã lưu và trạng thái nạp thực tế của engine được hiển thị riêng; lỗi nạp không tự hoàn tác trạng thái quản lý.
@@ -105,6 +207,103 @@ flowchart LR
     S10 -- Có --> S11
     S11 --> U2
     S10 -- Không --> U2
+```
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở Dữ liệu & AI, chọn\nNguồn hoặc Model AI;
+|Hệ thống|
+if (Có quyền mở Dữ liệu & AI?) then (Có)
+|Hệ thống|
+:Tải tài nguyên, tải thêm\ntrạng thái engine ở Model\nAI;
+|Hệ thống|
+repeat
+|Người dùng|
+:Xem danh sách hoặc mở chi\ntiết;
+|Hệ thống|
+if (Có quyền quản trị?) then (Có)
+|Hệ thống|
+repeat
+|Người dùng|
+if (Chọn thao tác quản trị?) then (Nguồn)
+|Người dùng|
+:Nhập biểu mẫu nguồn hoặc\nxác nhận thao tác nguồn;
+elseif (Chọn thao tác quản trị\nPhương án: Model AI?) then (Model AI)
+|Người dùng|
+:Nhập biểu mẫu model hoặc\nxác nhận đổi trạng thái /\nxóa;
+else (Kết thúc xem)
+stop
+endif
+|Hệ thống|
+:Gửi yêu cầu theo thao tác\nđã chọn;
+|Hệ thống|
+if (Backend chấp nhận?) then (Có)
+|Hệ thống|
+:Thông báo kết quả và tải\nlại danh sách;
+|Hệ thống|
+if (Đang ở Model AI?) then (Có)
+|Hệ thống|
+:Tải lại trạng thái\nengine, hiển thị riêng\nnếu lỗi;
+endif
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi, giữ dữ liệu\nhiện tại;
+endif
+|Hệ thống|
+repeat while (Backend chưa chấp nhận\nthao tác quản trị?) is (Có) not (Không)
+else (Không)
+|Hệ thống|
+:Chỉ hiển thị chức năng\nxem;
+stop
+endif
+|Hệ thống|
+repeat while (Thao tác vừa thành công\nvà quay lại danh sách?) is (Có) not (Không)
+else (Không)
+|Hệ thống|
+:Thông báo không có quyền;
+endif
+|Người dùng|
+stop
+@enduml
 ```
 
 **Hình 15b: Biểu đồ hoạt động quản lý nguồn dữ liệu và phiên bản mô hình AI trên ứng dụng di động**

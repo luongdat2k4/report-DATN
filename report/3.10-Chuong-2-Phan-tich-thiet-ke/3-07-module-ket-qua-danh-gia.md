@@ -45,6 +45,104 @@ flowchart LR
     U2 -- Kết thúc xem --> UZ
 ```
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở danh sách và chọn\nphiên mô phỏng;
+|Hệ thống|
+if (Phiên hoàn tất và được\nphép xem?) then (Có)
+|Hệ thống|
+:Hiển thị bản đồ, bảng và\ndữ liệu nền;
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn thao tác với kết\nquả?) then (Xem theo giờ / tỉnh)
+|Người dùng|
+:Chọn giờ, tỉnh hoặc biểu\nđồ;
+|Hệ thống|
+:Cập nhật kết quả theo lựa\nchọn;
+elseif (Chọn thao tác với kết\nquả\nPhương án: Lưu ghi chú?) then (Lưu ghi chú)
+|Hệ thống|
+repeat
+|Người dùng|
+:Nhập ghi chú và chọn Lưu;
+|Hệ thống|
+if (Lưu ghi chú thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Thông báo lỗi, giữ nội\ndung để sửa;
+endif
+|Hệ thống|
+repeat while (Ghi chú chưa được lưu\nthành công?) is (Có) not (Không)
+|Hệ thống|
+:Hiển thị ghi chú đã lưu;
+elseif (Chọn thao tác với kết\nquả\nPhương án: Xem đánh giá?) then (Xem đánh giá)
+|Hệ thống|
+if (Đã có đánh giá được lưu?) then (Có)
+|Hệ thống|
+:Hiển thị đánh giá đã lưu;
+else (Không)
+|Hệ thống|
+if (Có quan trắc phù hợp?) then (Có)
+|Hệ thống|
+:Tính, lưu và hiển thị sai\nsố cùng mức phủ dữ liệu;
+else (Không)
+|Hệ thống|
+:Thông báo chưa thể đánh\ngiá, giữ kết quả;
+endif
+endif
+else (Kết thúc xem)
+stop
+endif
+|Người dùng|
+repeat while (Chưa chọn Kết thúc xem?) is (Có) not (Không)
+else (Không)
+|Hệ thống|
+:Hiển thị trạng thái hoặc\nlỗi truy cập;
+endif
+|Người dùng|
+stop
+@enduml
+```
+
 **Hình 13a: Biểu đồ hoạt động module xem kết quả và đánh giá sai số của mô phỏng trên web**
 
 Người dùng có vai trò nghiên cứu hoặc quản trị xem phiên được phép truy cập, đổi giờ hoặc tỉnh và lưu ghi chú khi cần. Hệ thống hiển thị đánh giá đã lưu hoặc tính sai số khi có quan trắc phù hợp; thiếu quan trắc không ngăn xem kết quả. Trợ lý có thể giải thích kết quả nhưng không thay thế phép tính sai số.
@@ -94,6 +192,98 @@ flowchart LR
     U1 -- Thoát kết quả --> U4
     U4 --> S10
     S10 --> UZ
+```
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Hệ thống|
+:Nhận trạng thái hoàn tất\ncủa phiên đang theo dõi;
+|Hệ thống|
+:Tải chuỗi kết quả cho\ntỉnh mô phỏng;
+|Hệ thống|
+if (Có chuỗi kết quả?) then (Có)
+|Hệ thống|
+:Mở giờ đầu, hiển thị chỉ\nsố và so với nền;
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn thao tác khi xem kết\nquả?) then (Thời gian)
+|Người dùng|
+:Đổi mốc giờ hoặc phát /\ndừng chuỗi giờ;
+|Hệ thống|
+:Cập nhật kết quả theo giờ\nvà lớp đang chọn;
+|Hệ thống|
+if (Lớp có trong kết quả mô\nphỏng?) then (Có)
+|Hệ thống|
+:Cập nhật màu tỉnh theo\nkết quả;
+else (Không)
+|Hệ thống|
+:Ghi chú lớp không có số\nliệu mô phỏng;
+endif
+elseif (Chọn thao tác khi xem kết\nquả\nPhương án: Lớp dữ liệu?) then (Lớp dữ liệu)
+|Người dùng|
+:Đổi lớp bản đồ;
+|Hệ thống|
+if (Lớp có trong kết quả mô\nphỏng?) then (Có)
+|Hệ thống|
+:Cập nhật màu tỉnh theo\nkết quả;
+else (Không)
+|Hệ thống|
+:Ghi chú lớp không có số\nliệu mô phỏng;
+endif
+else (Thoát kết quả)
+|Người dùng|
+:Chọn Dừng mô phỏng;
+|Hệ thống|
+:Dừng phát, bỏ lớp kết quả\nvà về bản đồ thời tiết;
+stop
+endif
+|Người dùng|
+repeat while (Chưa chọn thoát kết quả?) is (Có) not (Không)
+else (Không / lỗi tải)
+|Hệ thống|
+:Hiển thị lỗi chưa lấy\nđược kết quả;
+endif
+|Người dùng|
+stop
+@enduml
 ```
 
 **Hình 13b: Biểu đồ hoạt động xem kết quả mô phỏng trên bản đồ ứng dụng di động**

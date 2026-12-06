@@ -37,6 +37,86 @@ flowchart LR
     U4 -- Không --> UZ
 ```
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở trang Dự báo;
+|Hệ thống|
+:Hiển thị vị trí và thời\ntiết hiện tại;
+|Người dùng|
+repeat
+|Hệ thống|
+repeat
+|Người dùng|
+:Chọn vị trí và chế độ xem;
+|Hệ thống|
+if (Chọn tra cứu lịch sử?) then (Có)
+|Người dùng|
+:Nhập khoảng ngày và độ\nchi tiết lịch sử;
+endif
+|Hệ thống|
+if (Vị trí và thời gian hợp\nlệ?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Thông báo lỗi vị trí,\nđịnh vị hoặc khoảng ngày;
+endif
+|Hệ thống|
+repeat while (Vị trí hoặc thời gian\nchưa hợp lệ?) is (Có) not (Không)
+|Hệ thống|
+:Tải dữ liệu theo chế độ\nđã chọn;
+|Hệ thống|
+if (Có dữ liệu?) then (Có)
+|Hệ thống|
+:Hiển thị số liệu và ghi\nchú phần còn thiếu;
+else (Không)
+|Hệ thống|
+:Thông báo chưa có dữ liệu;
+endif
+|Người dùng|
+repeat while (Tiếp tục xem?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
+```
+
 **Hình 10a: Biểu đồ hoạt động module xem dự báo thời tiết theo vị trí trên web**
 
 Người dùng chọn vị trí và chế độ trước khi website kiểm tra và tải dữ liệu. Tra cứu lịch sử cần thêm khoảng ngày và độ chi tiết; nếu thiếu dữ liệu hoặc định vị thất bại, website thông báo để người dùng chọn lại.
@@ -92,6 +172,107 @@ flowchart LR
     U3 -- Theo ngày --> S13
     S13 --> U3
     U3 -- Kết thúc xem --> UZ
+```
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở hoặc trở về Dự báo;
+|Hệ thống|
+repeat
+|Hệ thống|
+:Lấy tọa độ thiết bị và\nxác định địa điểm;
+|Hệ thống|
+if (Xác định được vị trí?) then (Có)
+|Hệ thống|
+:Tải đồng thời dự báo giờ\nvà ngày;
+|Hệ thống|
+if (Kết quả tải dự báo?) then (Có dữ liệu)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+elseif (Kết quả tải dự báo\nPhương án: Không có dữ liệu?) then (Không có dữ liệu)
+|Hệ thống|
+:Hiển thị trạng thái chưa\ncó dữ liệu;
+stop
+else (Lỗi)
+|Hệ thống|
+:Hiển thị lỗi và nút Thử\nlại;
+|Người dùng|
+:Khắc phục quyền / kết nối\nvà chọn Thử lại;
+endif
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi và nút Thử\nlại;
+|Người dùng|
+:Khắc phục quyền / kết nối\nvà chọn Thử lại;
+endif
+|Hệ thống|
+repeat while (Chưa xác định được vị trí\nhoặc tải dự báo gặp lỗi?) is (Có) not (Không)
+|Hệ thống|
+:Hiển thị thời tiết, danh\nsách giờ / ngày và biểu\nđồ;
+|Hệ thống|
+:Tải bổ sung số liệu so\nsánh hôm qua / hôm nay;
+|Hệ thống|
+if (Có dữ liệu so sánh?) then (Có)
+|Hệ thống|
+:Hiển thị thêm thẻ so sánh;
+else (Không / lỗi)
+|Hệ thống|
+:Giữ dự báo, không hiển\nthị thẻ so sánh;
+endif
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn cách xem dự báo?) then (Theo giờ)
+|Hệ thống|
+:Mở chi tiết theo giờ từ\ndữ liệu đã tải;
+elseif (Chọn cách xem dự báo\nPhương án: Theo ngày?) then (Theo ngày)
+|Hệ thống|
+:Mở chi tiết theo ngày từ\ndữ liệu đã tải;
+else (Kết thúc xem)
+stop
+endif
+|Người dùng|
+repeat while (Chưa chọn Kết thúc xem?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
 ```
 
 **Hình 10b: Biểu đồ hoạt động xem dự báo thời tiết theo vị trí trên ứng dụng di động**

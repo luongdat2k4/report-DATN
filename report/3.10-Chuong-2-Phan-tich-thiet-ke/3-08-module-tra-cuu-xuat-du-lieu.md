@@ -51,6 +51,137 @@ flowchart LR
     S11 -- Có --> S13 --> U6 --> S14 --> U3
 ```
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Mở phần tra cứu dữ liệu\ntrên website;
+|Người dùng|
+:Đặt bộ lọc và chọn Áp\ndụng;
+|Hệ thống|
+repeat
+|Hệ thống|
+if (Bộ lọc hợp lệ?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Yêu cầu sửa bộ lọc;
+|Người dùng|
+:Đặt bộ lọc và chọn Áp\ndụng;
+endif
+|Hệ thống|
+repeat while (Bộ lọc chưa hợp lệ?) is (Có) not (Không)
+|Hệ thống|
+:Hiển thị bảng số liệu\nhoặc trạng thái trống;
+|Người dùng|
+repeat
+|Người dùng|
+if (Chọn thao tác tiếp theo?) then (Đổi bộ lọc)
+|Hệ thống|
+repeat
+|Người dùng|
+:Đặt bộ lọc và chọn Áp\ndụng;
+|Hệ thống|
+if (Bộ lọc hợp lệ?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Yêu cầu sửa bộ lọc;
+endif
+|Hệ thống|
+repeat while (Bộ lọc chưa hợp lệ?) is (Có) not (Không)
+|Hệ thống|
+:Hiển thị bảng số liệu\nhoặc trạng thái trống;
+elseif (Chọn thao tác tiếp theo\nPhương án: Xuất dữ liệu?) then (Xuất dữ liệu)
+|Người dùng|
+:Chọn Xuất Excel;
+|Hệ thống|
+:Gửi yêu cầu tạo tệp;
+|Hệ thống|
+if (Yêu cầu được tiếp nhận?) then (Có)
+|Hệ thống|
+repeat
+|Hệ thống|
+:Tải trạng thái tác vụ\nxuất;
+|Hệ thống|
+if (Trạng thái tác vụ?) then (Chờ / đang xử lý)
+|Hệ thống|
+:Hiển thị đang chờ hoặc\nđang xử lý;
+|Người dùng|
+if (Người dùng ngừng\ntheo dõi tác vụ?) then (Ngừng theo dõi)
+stop
+endif
+elseif (Trạng thái tác vụ\nPhương án: Thất bại?) then (Thất bại)
+|Hệ thống|
+:Hiển thị lý do tạo tệp\nthất bại;
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Hoàn tất)
+|Hệ thống|
+if (Tệp còn hiệu lực và được\nphép tải?) then (Có)
+|Hệ thống|
+:Hiển thị tệp sẵn sàng,\nghi rõ nếu dữ liệu bị cắt\nbớt;
+|Người dùng|
+:Chọn Tải xuống;
+|Hệ thống|
+:Trình duyệt tải tệp Excel\nvề máy;
+else (Không)
+|Hệ thống|
+:Thông báo hết hạn, mất\ntệp hoặc không đủ quyền;
+endif
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+endif
+|Hệ thống|
+repeat while (Tác vụ đang chờ\nhoặc đang xử lý?) is (Có) not (Không)
+else (Không)
+|Hệ thống|
+:Báo lỗi hoặc hàng đợi\nđầy, không ghi nhận đã\ntiếp nhận;
+endif
+else (Kết thúc tra cứu)
+stop
+endif
+|Người dùng|
+repeat while (Chưa chọn kết thúc tra cứu?) is (Có) not (Không)
+|Người dùng|
+stop
+@enduml
+```
+
 **Hình 14a: Biểu đồ hoạt động module tra cứu và xuất dữ liệu khí tượng trên web**
 
 Người dùng có vai trò nghiên cứu hoặc quản trị có thể chỉ tra cứu hoặc tạo yêu cầu xuất Excel. Tác vụ xuất có trạng thái chờ, đang xử lý, hoàn tất hoặc thất bại; tệp chỉ được tải khi còn hiệu lực và đúng quyền truy cập.
@@ -115,6 +246,123 @@ flowchart LR
     S12 -- Có --> S14
     S14 --> U6
     U6 --> UZ
+```
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam ArrowColor Black
+skinparam ArrowThickness 1.2
+skinparam RoundCorner 20
+skinparam Padding 4
+skinparam nodesep 20
+skinparam ranksep 30
+skinparam ConditionEndStyle diamond
+
+skinparam activity {
+    BackgroundColor #87CEEB
+    BorderColor #407B91
+    BorderThickness 1.2
+    FontColor Black
+    FontSize 16
+    DiamondBackgroundColor #87CEEB
+    DiamondBorderColor #407B91
+    DiamondFontSize 15
+    StartColor Black
+    EndColor Black
+}
+skinparam swimlane {
+    BorderColor Black
+    BorderThickness 1.5
+    TitleBackgroundColor White
+    TitleFontColor Black
+    TitleFontSize 17
+}
+
+|Người dùng|
+start
+|Người dùng|
+:Chọn Dữ liệu trên thanh\nđiều hướng dưới;
+|Hệ thống|
+if (Có quyền nghiên cứu hoặc\nquản trị?) then (Có)
+|Người dùng|
+:Chọn Đầu vào / Thực đo và\nđặt bộ lọc;
+|Hệ thống|
+:Tra cứu, hiển thị bản\nghi, biểu đồ hoặc lỗi để\nchỉnh / thử lại;
+|Hệ thống|
+repeat
+|Người dùng|
+if (Chọn thao tác sau tra\ncứu?) then (Đổi bộ lọc / thử lại)
+|Người dùng|
+:Chọn Đầu vào / Thực đo và\nđặt bộ lọc;
+|Hệ thống|
+:Tra cứu, hiển thị bản\nghi, biểu đồ hoặc lỗi để\nchỉnh / thử lại;
+elseif (Chọn thao tác sau tra\ncứu\nPhương án: Xuất khi có bản ghi?) then (Xuất khi có bản ghi)
+|Người dùng|
+:Chọn Xuất Excel;
+|Hệ thống|
+:Gửi yêu cầu xuất theo bộ\nlọc;
+|Hệ thống|
+if (Tạo yêu cầu thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi tạo yêu cầu;
+endif
+else (Dừng tra cứu)
+stop
+endif
+|Hệ thống|
+repeat while (Yêu cầu xuất chưa\nđược tạo thành công?) is (Có) not (Không)
+|Hệ thống|
+repeat
+|Hệ thống|
+repeat
+|Hệ thống|
+:Chuyển sang Xuất file,\ntải danh sách công việc;
+|Hệ thống|
+if (Trạng thái tệp?) then (Chờ / đang chạy)
+|Hệ thống|
+:Đợi và cập nhật lại trạng\nthái;
+elseif (Trạng thái tệp\nPhương án: Thất bại / không còn hiệu\nlực?) then (Thất bại / không còn\nhiệu lực)
+|Hệ thống|
+:Hiển thị lý do thất bại /\nhết hạn / chưa thể tải;
+stop
+else (Hoàn tất và còn hiệu\nlực)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+endif
+|Hệ thống|
+repeat while (Tệp đang chờ\nhoặc đang tạo?) is (Có) not (Không)
+|Người dùng|
+:Chọn tải khi tệp sẵn sàng;
+|Hệ thống|
+:Tải tệp Excel vào thư mục\ntạm;
+|Hệ thống|
+if (Tải thành công?) then (Có)
+' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+else (Không)
+|Hệ thống|
+:Hiển thị lỗi và tải lại\ndanh sách;
+endif
+|Hệ thống|
+repeat while (Tải tệp chưa thành công?) is (Có) not (Không)
+|Hệ thống|
+:Mở bảng chia sẻ của thiết\nbị;
+|Người dùng|
+:Chọn nơi lưu / ứng dụng\nnhận tệp hoặc đóng bảng\nchia sẻ;
+else (Không)
+|Hệ thống|
+:Thông báo không có quyền\ntruy cập;
+endif
+|Người dùng|
+stop
+@enduml
 ```
 
 **Hình 14b: Biểu đồ hoạt động tra cứu và xuất dữ liệu khí tượng trên ứng dụng di động**
