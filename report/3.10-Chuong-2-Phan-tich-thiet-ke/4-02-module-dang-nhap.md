@@ -25,29 +25,30 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.2.
 **Kịch bản trên web:**
 
 1. Người dùng nhập thư điện tử hoặc số điện thoại cùng mật khẩu trên giao diện đăng nhập.
-2. Giao diện đăng nhập gửi yêu cầu đăng nhập đến AuthController.
-3. AuthController yêu cầu AuthService xác thực thông tin đăng nhập.
-4. AuthService yêu cầu kho dữ liệu đọc tài khoản và thông tin đăng nhập.
+2. Giao diện đăng nhập gọi hàm "`AuthController.login(request)`" để yêu cầu đăng nhập.
+3. Bộ điều khiển gọi hàm "`AuthService.login(request)`" để xác thực thông tin.
+4. Dịch vụ xử lý gọi các hàm "`UserRepository.findByEmail(email)`" hoặc "`UserRepository.findByPhone(phone)`", "`UserCredentialRepository.findById(userId)`" để đọc tài khoản và thông tin đăng nhập.
 5. Kho dữ liệu trả tài khoản, trạng thái và bản băm mật khẩu cho AuthService.
-6. AuthService kiểm tra trạng thái tài khoản và đối chiếu mật khẩu.
-7. Nếu xác thực thất bại, AuthService yêu cầu kho dữ liệu ghi nhật ký đăng nhập thất bại.
+6. Dịch vụ xử lý thực hiện lời gọi "`AuthServiceImpl.authenticate(user, password)`" để kiểm tra trạng thái và đối chiếu mật khẩu.
+7. Nếu xác thực thất bại, dịch vụ xử lý gọi hàm "`AuditLogRepository.insert(log)`" để ghi nhật ký đăng nhập thất bại.
 8. AuthService trả lỗi xác thực hoặc lỗi tài khoản bị khóa cho AuthController.
 9. AuthController trả thông báo đăng nhập thất bại về giao diện đăng nhập.
 10. Giao diện đăng nhập cho phép người dùng nhập lại thông tin đăng nhập.
-11. Nếu xác thực thành công, AuthService phối hợp TokenService sinh cặp token.
-12. AuthService yêu cầu kho dữ liệu cập nhật tài khoản, lưu bản băm token và nhật ký đăng nhập.
-13. AuthService trả thông tin tài khoản và cặp token cho AuthController.
-14. AuthController trả kết quả đăng nhập về giao diện đăng nhập.
-15. Giao diện đăng nhập mở màn hình chính cho người dùng.
-16. Khi access token hết hạn trong quá trình sử dụng, ứng dụng web gửi refresh token đến AuthController để yêu cầu cấp lại phiên.
-17. AuthController yêu cầu AuthService kiểm tra và thay thế refresh token.
-18. AuthService yêu cầu kho dữ liệu đọc token và tài khoản, đồng thời cập nhật token nếu hợp lệ.
-19. Kho dữ liệu trả kết quả kiểm tra và cập nhật cho AuthService.
-20. Nếu refresh token hợp lệ, AuthService trả cặp token mới cho AuthController.
-21. AuthController trả phiên mới về ứng dụng web.
-22. Nếu refresh token không hợp lệ, AuthService thông báo từ chối cấp lại phiên cho AuthController.
-23. AuthController yêu cầu ứng dụng web chuyển người dùng về màn hình đăng nhập.
-24. Ứng dụng khách hiển thị màn hình đăng nhập cho người dùng.
+11. Nếu xác thực thành công, dịch vụ xử lý gọi hàm "`UserRepository.updateLastLoginAt(...)`" để cập nhật lần đăng nhập gần nhất.
+12. Nếu xác thực thành công, dịch vụ xử lý thực hiện lời gọi "`TokenService.issueTokens(user)`" để sinh cặp token.
+13. Dịch vụ xử lý gọi các hàm "`RefreshTokenRepository.insert(token)`", "`AuditLogRepository.insert(log)`" để cập nhật tài khoản, lưu băm token và nhật ký.
+14. AuthService trả thông tin tài khoản và cặp token cho AuthController.
+15. AuthController trả kết quả đăng nhập về giao diện đăng nhập.
+16. Giao diện đăng nhập mở màn hình chính cho người dùng.
+17. Khi access token hết hạn trong quá trình sử dụng, giao diện đăng nhập gọi hàm "`AuthController.refresh(request)`" để yêu cầu cấp lại bằng refresh token.
+18. Bộ điều khiển gọi hàm "`TokenService.refresh(refreshToken)`" để kiểm tra và thay thế refresh token.
+19. Dịch vụ xử lý gọi các hàm "`RefreshTokenRepository.rotate(hash, now)`", "`UserRepository.findById(userId)`", "`RefreshTokenRepository.insert(token)`" để đọc token và tài khoản, cập nhật token nếu hợp lệ.
+20. Kho dữ liệu trả kết quả kiểm tra và cập nhật cho AuthService.
+21. Nếu refresh token hợp lệ, AuthService trả cặp token mới cho AuthController.
+22. AuthController trả phiên mới về ứng dụng web.
+23. Nếu refresh token không hợp lệ, AuthService thông báo từ chối cấp lại phiên cho AuthController.
+24. AuthController yêu cầu ứng dụng web chuyển người dùng về màn hình đăng nhập.
+25. Ứng dụng khách hiển thị màn hình đăng nhập cho người dùng.
 
 ```mermaid
 sequenceDiagram
@@ -58,26 +59,27 @@ sequenceDiagram
     participant S as «control» AuthService / TokenService
     participant D as Repository / weather_auth_db (Lifeline gộp)
     U->>UI: Nhập định danh và mật khẩu
-    UI->>C: Yêu cầu đăng nhập
-    C->>S: Xác thực thông tin
-    S->>D: Đọc tài khoản và thông tin đăng nhập
+    UI->>C: AuthController.login(request)
+    C->>S: AuthService.login(request)
+    S->>D: UserRepository.findByEmail(email) / UserRepository.findByPhone(phone)#59; UserCredentialRepository.findById(userId)
     D-->>S: Tài khoản, trạng thái và passwordHash
-    S->>S: Kiểm tra trạng thái và đối chiếu mật khẩu
+    S->>S: AuthServiceImpl.authenticate(user, password)
     alt Xác thực thất bại
-        S->>D: Ghi nhật ký đăng nhập thất bại
+        S->>D: AuditLogRepository.insert(log)
         S-->>C: Lỗi xác thực hoặc tài khoản bị khóa
         C-->>UI: Thông báo đăng nhập thất bại
         UI-->>U: Cho phép nhập lại
     else Xác thực thành công
-        S->>S: Sinh cặp token
-        S->>D: Cập nhật tài khoản, lưu băm token và nhật ký
+        S->>D: UserRepository.updateLastLoginAt(...)
+        S->>S: TokenService.issueTokens(user)
+        S->>D: RefreshTokenRepository.insert(token)#59; AuditLogRepository.insert(log)
         S-->>C: Tài khoản và cặp token
         C-->>UI: Kết quả đăng nhập
         UI-->>U: Mở màn hình chính
         opt Access token hết hạn khi tiếp tục sử dụng
-            UI->>C: Yêu cầu cấp lại bằng refresh token
-            C->>S: Kiểm tra và thay thế refresh token
-            S->>D: Đọc token và tài khoản, cập nhật token nếu hợp lệ
+            UI->>C: AuthController.refresh(request)
+            C->>S: TokenService.refresh(refreshToken)
+            S->>D: RefreshTokenRepository.rotate(hash, now)#59; UserRepository.findById(userId)#59; RefreshTokenRepository.insert(token)
             D-->>S: Kết quả kiểm tra và cập nhật
             alt Refresh token hợp lệ
                 S-->>C: Cặp token mới
@@ -144,32 +146,33 @@ participant "«control»\nAuthController" as C
 participant "«control»\nAuthService / TokenService" as S
 participant "Repository /\nweather_auth_db (Lifeline\ngộp)" as D
 U -> UI : Nhập định danh và mật khẩu
-UI -> C : Yêu cầu đăng nhập
-C -> S : Xác thực thông tin
-S -> D : Đọc tài khoản và thông tin đăng nhập
+UI -> C : AuthController.login(request)
+C -> S : AuthService.login(request)
+S -> D : UserRepository.findByEmail(email) /\nUserRepository.findByPhone(phone);\nUserCredentialRepository.findById(userId)
 activate D
 D --> S : Tài khoản, trạng thái và passwordHash
 deactivate D
 activate S
-S -> S : Kiểm tra trạng thái và đối chiếu mật khẩu
+S -> S : AuthServiceImpl.authenticate(user, password)
 deactivate S
 alt Xác thực thất bại
-    S -> D : Ghi nhật ký đăng nhập thất bại
+    S -> D : AuditLogRepository.insert(log)
     S --> C : Lỗi xác thực hoặc tài khoản bị khóa
     C --> UI : Thông báo đăng nhập thất bại
     UI --> U : Cho phép nhập lại
 else Xác thực thành công
+    S -> D : UserRepository.updateLastLoginAt(...)
     activate S
-    S -> S : Sinh cặp token
+    S -> S : TokenService.issueTokens(user)
     deactivate S
-    S -> D : Cập nhật tài khoản, lưu băm token và nhật\nký
+    S -> D : RefreshTokenRepository.insert(token);\nAuditLogRepository.insert(log)
     S --> C : Tài khoản và cặp token
     C --> UI : Kết quả đăng nhập
     UI --> U : Mở màn hình chính
     opt Access token hết hạn khi tiếp tục sử dụng
-        UI -> C : Yêu cầu cấp lại bằng refresh token
-        C -> S : Kiểm tra và thay thế refresh token
-        S -> D : Đọc token và tài khoản, cập nhật token nếu\nhợp lệ
+        UI -> C : AuthController.refresh(request)
+        C -> S : TokenService.refresh(refreshToken)
+        S -> D : RefreshTokenRepository.rotate(hash, now);\nUserRepository.findById(userId);\nRefreshTokenRepository.insert(token)
         activate D
         D --> S : Kết quả kiểm tra và cập nhật
         deactivate D
@@ -208,50 +211,51 @@ end
 **Kịch bản trên app:**
 
 1. Người dùng mở app trên giao diện khởi động và đăng nhập.
-2. Giao diện khởi động và đăng nhập yêu cầu bộ xử lý phiên và đăng nhập trên app kiểm tra phiên khởi động.
-3. Bộ xử lý phiên và đăng nhập trên app yêu cầu bộ lưu trữ phiên trên thiết bị đọc phiên đã lưu.
+2. Giao diện đăng nhập trên app gọi hàm "`SplashRepositories.checkSession()`" để kiểm tra phiên khởi động.
+3. Bộ xử lý đăng nhập trên app gọi các hàm "`TokenStorage.hasSession()`", "`TokenStorage.accessToken()`" để đọc phiên đã lưu.
 4. Bộ lưu trữ phiên trên thiết bị trả phiên hoặc chưa có phiên cho bộ xử lý phiên và đăng nhập trên app.
-5. Nếu có phiên để kiểm tra, bộ xử lý phiên và đăng nhập trên app gửi yêu cầu GET /auth/me kèm mã truy cập đến bộ điều khiển `AuthController`.
-6. Bộ điều khiển `AuthController` yêu cầu dịch vụ xác thực và quản lý phiên xác minh và lấy tài khoản hiện tại.
-7. Dịch vụ xác thực và quản lý phiên yêu cầu kho dữ liệu đọc tài khoản.
+5. Nếu có phiên để kiểm tra, bộ xử lý đăng nhập trên app gọi hàm "`AuthController.me(principal)`" để lấy hồ sơ của tài khoản hiện tại.
+6. Bộ điều khiển gọi hàm "`AuthService.getProfile(userId)`" để xác minh và lấy tài khoản hiện tại.
+7. Dịch vụ xử lý gọi hàm "`UserRepository.findById(userId)`" để đọc tài khoản.
 8. Kho dữ liệu trả tài khoản hoặc lỗi cho dịch vụ xác thực và quản lý phiên.
-9. Dịch vụ xác thực và quản lý phiên trả kết quả cho bộ điều khiển `AuthController`.
-10. Bộ điều khiển `AuthController` trả hồ sơ hoặc lỗi phiên / kết nối cho bộ xử lý phiên và đăng nhập trên app.
+9. Dịch vụ xác thực và quản lý phiên trả kết quả cho bộ điều khiển "`AuthController`".
+10. Bộ điều khiển "`AuthController`" trả hồ sơ hoặc lỗi phiên / kết nối cho bộ xử lý phiên và đăng nhập trên app.
 11. Nếu phiên hợp lệ, bộ xử lý phiên và đăng nhập trên app trả phản hồi để giao diện khởi động và đăng nhập mở Dự báo.
-12. Nếu phiên không còn hợp lệ, bộ xử lý phiên và đăng nhập trên app yêu cầu bộ lưu trữ phiên trên thiết bị kết thúc phiên.
+12. Nếu phiên không còn hợp lệ, bộ xử lý đăng nhập trên app gọi hàm "`SessionManager.end(expired: false)`" để kết thúc phiên.
 13. Bộ xử lý phiên và đăng nhập trên app trả phản hồi để giao diện khởi động và đăng nhập mở Đăng nhập.
 14. Nếu lỗi mạng hoặc máy chủ, bộ xử lý phiên và đăng nhập trên app trả phản hồi để giao diện khởi động và đăng nhập báo lỗi tại khởi động và cho Thử lại.
 15. Nếu chưa có phiên, bộ xử lý phiên và đăng nhập trên app trả phản hồi để giao diện khởi động và đăng nhập mở Đăng nhập.
 16. Nếu người dùng thực hiện đăng nhập mới, người dùng chọn phương thức và lựa chọn ghi nhớ trên giao diện khởi động và đăng nhập.
 17. Nếu người dùng chọn đăng nhập bằng mật khẩu, người dùng nhập định danh và mật khẩu trên giao diện khởi động và đăng nhập.
-18. Giao diện khởi động và đăng nhập yêu cầu bộ xử lý phiên và đăng nhập trên app kiểm tra dữ liệu.
-19. Nếu dữ liệu không hợp lệ, bộ xử lý phiên và đăng nhập trên app trả lỗi nhập liệu, chưa gọi API cho giao diện khởi động và đăng nhập.
-20. Nếu hợp lệ, bộ xử lý phiên và đăng nhập trên app gửi yêu cầu POST /auth/login đến bộ điều khiển `AuthController`.
-21. Bộ điều khiển `AuthController` yêu cầu dịch vụ xác thực và quản lý phiên xác thực và cấp phiên.
-22. Dịch vụ xác thực và quản lý phiên yêu cầu kho dữ liệu đọc tài khoản, lưu phiên và nhật ký theo kết quả.
-23. Dịch vụ xác thực và quản lý phiên trả phiên hoặc lỗi xác thực cho bộ điều khiển `AuthController`.
-24. Bộ điều khiển `AuthController` trả kết quả cho bộ xử lý phiên và đăng nhập trên app.
-25. Nếu người dùng chọn đăng nhập bằng Google, giao diện khởi động và đăng nhập yêu cầu thành phần đăng nhập Google trên thiết bị mở chọn tài khoản.
-26. Thành phần đăng nhập Google trên thiết bị trả ID token, hủy hoặc lỗi cho bộ xử lý phiên và đăng nhập trên app.
-27. Nếu có ID token, bộ xử lý phiên và đăng nhập trên app gửi yêu cầu POST /auth/oauth2/google/token đến bộ điều khiển `AuthController`.
-28. Bộ điều khiển `AuthController` yêu cầu dịch vụ xác thực và quản lý phiên kiểm tra ID token, tạo / liên kết tài khoản và cấp phiên.
-29. Dịch vụ xác thực và quản lý phiên yêu cầu kho dữ liệu đọc / ghi tài khoản, phiên và nhật ký.
-30. Dịch vụ xác thực và quản lý phiên trả phiên hoặc lỗi cho bộ điều khiển `AuthController`.
-31. Bộ điều khiển `AuthController` trả kết quả cho bộ xử lý phiên và đăng nhập trên app.
-32. Nếu nhận được phiên hợp lệ, bộ xử lý phiên và đăng nhập trên app yêu cầu bộ lưu trữ phiên trên thiết bị lưu cặp mã theo lựa chọn ghi nhớ.
-33. Bộ xử lý phiên và đăng nhập trên app trả phản hồi để giao diện khởi động và đăng nhập mở Dự báo và xóa các màn hình xác thực.
-34. Nếu xác thực hoặc kết nối thất bại, bộ xử lý phiên và đăng nhập trên app trả phản hồi để giao diện khởi động và đăng nhập hiển thị lỗi để nhập lại.
-35. Nếu yêu cầu có mã truy cập gặp lỗi phiên có thể làm mới, bộ xử lý phiên và đăng nhập trên app yêu cầu bộ lưu trữ phiên trên thiết bị đọc refresh token.
-36. Bộ xử lý phiên và đăng nhập trên app gửi yêu cầu POST /auth/refresh đến bộ điều khiển `AuthController`.
-37. Bộ điều khiển `AuthController` yêu cầu dịch vụ xác thực và quản lý phiên kiểm tra và thay refresh token.
-38. Dịch vụ xác thực và quản lý phiên yêu cầu kho dữ liệu đọc và cập nhật phiên hợp lệ.
-39. Dịch vụ xác thực và quản lý phiên trả cặp mã mới hoặc lỗi cho bộ điều khiển `AuthController`.
-40. Bộ điều khiển `AuthController` trả kết quả làm mới cho bộ xử lý phiên và đăng nhập trên app.
-41. Nếu có cặp mã mới, bộ xử lý phiên và đăng nhập trên app yêu cầu bộ lưu trữ phiên trên thiết bị lưu phiên mới.
-42. Bộ xử lý phiên và đăng nhập trên app gọi lại yêu cầu ban đầu bằng mã mới.
-43. Nếu phiên không còn hợp lệ, bộ xử lý phiên và đăng nhập trên app yêu cầu bộ lưu trữ phiên trên thiết bị xóa phiên và thông báo kết thúc.
-44. Bộ lưu trữ phiên trên thiết bị trả phản hồi để giao diện khởi động và đăng nhập mở Đăng nhập.
-45. Nếu lỗi mạng, bộ xử lý phiên và đăng nhập trên app trả trả lỗi kết nối cho màn hình xử lý cho giao diện khởi động và đăng nhập.
+18. Giao diện đăng nhập trên app gọi hàm "`AuthRepositories.login(...)`" để kiểm tra dữ liệu.
+19. Nếu dữ liệu không hợp lệ, bộ xử lý phiên và đăng nhập trên app trả lỗi nhập liệu, chưa gọi bộ điều khiển cho giao diện khởi động và đăng nhập.
+20. Nếu hợp lệ, bộ xử lý đăng nhập trên app gọi hàm "`AuthController.login(request)`" để đăng nhập bằng định danh và mật khẩu.
+21. Bộ điều khiển gọi hàm "`AuthService.login(request)`" để xác thực và cấp phiên.
+22. Dịch vụ xử lý gọi các hàm "`UserRepository.findByEmail(email)`" hoặc "`UserRepository.findByPhone(phone)`", "`UserCredentialRepository.findById(userId)`", "`RefreshTokenRepository.insert(token)`", "`AuditLogRepository.insert(log)`" để đọc tài khoản, lưu phiên và nhật ký theo kết quả.
+23. Dịch vụ xác thực và quản lý phiên trả phiên hoặc lỗi xác thực cho bộ điều khiển "`AuthController`".
+24. Bộ điều khiển "`AuthController`" trả kết quả cho bộ xử lý phiên và đăng nhập trên app.
+25. Nếu người dùng chọn Google, giao diện đăng nhập trên app gọi hàm "`AuthRepositories.loginWithGoogle(remember: remember)`" để bắt đầu đăng nhập.
+26. Bộ xử lý đăng nhập trên app gọi hàm "`GoogleAuth.idToken()`" để mở bước chọn tài khoản và lấy ID token.
+27. Thành phần đăng nhập Google trên thiết bị trả ID token, hủy hoặc lỗi cho bộ xử lý phiên và đăng nhập trên app.
+28. Nếu có ID token, bộ xử lý đăng nhập trên app gọi hàm "`AuthController.googleTokenLogin(request)`" để đăng nhập bằng ID token Google.
+29. Bộ điều khiển gọi hàm "`GoogleTokenLoginService.login(request)`" để kiểm tra ID token, tạo / liên kết tài khoản và cấp phiên.
+30. Dịch vụ xử lý gọi các hàm "`UserRepository.findByEmail(email)`", "`SocialAccountRepository.insert(account)`", "`RefreshTokenRepository.insert(token)`", "`AuditLogRepository.insert(log)`" để đọc / ghi tài khoản, phiên và nhật ký.
+31. Dịch vụ xác thực và quản lý phiên trả phiên hoặc lỗi cho bộ điều khiển "`AuthController`".
+32. Bộ điều khiển "`AuthController`" trả kết quả cho bộ xử lý phiên và đăng nhập trên app.
+33. Nếu nhận được phiên hợp lệ, bộ xử lý đăng nhập trên app gọi hàm "`TokenStorage.save(...)`" để lưu cặp mã theo lựa chọn ghi nhớ.
+34. Bộ xử lý phiên và đăng nhập trên app trả phản hồi để giao diện khởi động và đăng nhập mở Dự báo và xóa các màn hình xác thực.
+35. Nếu xác thực hoặc kết nối thất bại, bộ xử lý phiên và đăng nhập trên app trả phản hồi để giao diện khởi động và đăng nhập hiển thị lỗi để nhập lại.
+36. Nếu yêu cầu có mã truy cập gặp lỗi phiên có thể làm mới, bộ xử lý đăng nhập trên app gọi hàm "`TokenStorage.refreshToken()`" để đọc refresh token.
+37. Bộ xử lý đăng nhập trên app gọi hàm "`AuthController.refresh(request)`" để làm mới phiên đăng nhập.
+38. Bộ điều khiển gọi hàm "`TokenService.refresh(refreshToken)`" để kiểm tra và thay refresh token.
+39. Dịch vụ xử lý gọi các hàm "`RefreshTokenRepository.rotate(hash, now)`", "`UserRepository.findById(userId)`", "`RefreshTokenRepository.insert(token)`" để đọc và cập nhật phiên hợp lệ.
+40. Dịch vụ xác thực và quản lý phiên trả cặp mã mới hoặc lỗi cho bộ điều khiển "`AuthController`".
+41. Bộ điều khiển "`AuthController`" trả kết quả làm mới cho bộ xử lý phiên và đăng nhập trên app.
+42. Nếu có cặp mã mới, bộ xử lý đăng nhập trên app gọi hàm "`TokenStorage.save(...)`" để lưu phiên mới.
+43. Bộ xử lý đăng nhập trên app thực hiện lời gọi "`Dio.fetch(requestOptions)`" để gọi lại yêu cầu ban đầu bằng mã mới.
+44. Nếu phiên không còn hợp lệ, bộ xử lý đăng nhập trên app gọi hàm "`SessionManager.expire()`" để xóa phiên và thông báo kết thúc.
+45. Bộ lưu trữ phiên trên thiết bị trả phản hồi để giao diện khởi động và đăng nhập mở Đăng nhập.
+46. Nếu lỗi mạng, bộ xử lý phiên và đăng nhập trên app trả trả lỗi kết nối cho màn hình xử lý cho giao diện khởi động và đăng nhập.
 
 ```mermaid
 sequenceDiagram
@@ -265,13 +269,13 @@ sequenceDiagram
     participant S as «control» AuthService / GoogleTokenLoginService / TokenService
     participant D as Repository / weather_auth_db
     U->>UI: Mở app
-    UI->>M: Kiểm tra phiên khởi động
-    M->>L: Đọc phiên đã lưu
+    UI->>M: SplashRepositories.checkSession()
+    M->>L: TokenStorage.hasSession()#59; TokenStorage.accessToken()
     L-->>M: Phiên hoặc chưa có phiên
     alt Có phiên để kiểm tra
-        M->>C: GET /auth/me kèm mã truy cập
-        C->>S: Xác minh và lấy tài khoản hiện tại
-        S->>D: Đọc tài khoản
+        M->>C: AuthController.me(principal)
+        C->>S: AuthService.getProfile(userId)
+        S->>D: UserRepository.findById(userId)
         D-->>S: Tài khoản hoặc lỗi
         S-->>C: Kết quả
         C-->>M: Hồ sơ hoặc lỗi phiên / kết nối
@@ -279,7 +283,7 @@ sequenceDiagram
         alt Phiên hợp lệ
             M-->>UI: Mở Dự báo
         else Phiên không còn hợp lệ
-            M->>L: Kết thúc phiên
+            M->>L: SessionManager.end(expired: false)
             M-->>UI: Mở Đăng nhập
         else Lỗi mạng hoặc máy chủ
             M-->>UI: Báo lỗi tại khởi động và cho Thử lại
@@ -291,30 +295,31 @@ sequenceDiagram
         U->>UI: Chọn phương thức và lựa chọn ghi nhớ
         alt Mật khẩu
             U->>UI: Nhập định danh và mật khẩu
-            UI->>M: Kiểm tra dữ liệu
+            UI->>M: AuthRepositories.login(...)
             alt Dữ liệu không hợp lệ
                 M-->>UI: Lỗi nhập liệu, chưa gọi API
             else Hợp lệ
-                M->>C: POST /auth/login
-                C->>S: Xác thực và cấp phiên
-                S->>D: Đọc tài khoản, lưu phiên và nhật ký theo kết quả
+                M->>C: AuthController.login(request)
+                C->>S: AuthService.login(request)
+                S->>D: UserRepository.findByEmail(email) / UserRepository.findByPhone(phone)#59; UserCredentialRepository.findById(userId)#59; RefreshTokenRepository.insert(token)#59; AuditLogRepository.insert(log)
                 S-->>C: Phiên hoặc lỗi xác thực
                 C-->>M: Kết quả
             end
         else Google
-            UI->>G: Mở chọn tài khoản
+            UI->>M: AuthRepositories.loginWithGoogle(remember: remember)
+            M->>G: GoogleAuth.idToken()
             G-->>M: ID token, hủy hoặc lỗi
             opt Có ID token
-                M->>C: POST /auth/oauth2/google/token
-                C->>S: Kiểm tra ID token, tạo / liên kết tài khoản và cấp phiên
-                S->>D: Đọc / ghi tài khoản, phiên và nhật ký
+                M->>C: AuthController.googleTokenLogin(request)
+                C->>S: GoogleTokenLoginService.login(request)
+                S->>D: UserRepository.findByEmail(email)#59; SocialAccountRepository.insert(account)#59; RefreshTokenRepository.insert(token)#59; AuditLogRepository.insert(log)
                 S-->>C: Phiên hoặc lỗi
                 C-->>M: Kết quả
             end
             Note over UI,M: Hủy chọn Google thì giữ Đăng nhập, không báo lỗi
         end
         opt Nhận được phiên hợp lệ
-            M->>L: Lưu cặp mã theo lựa chọn ghi nhớ
+            M->>L: TokenStorage.save(...)
             M-->>UI: Mở Dự báo và xóa các màn hình xác thực
         end
         opt Xác thực hoặc kết nối thất bại
@@ -322,17 +327,17 @@ sequenceDiagram
         end
     end
     opt Yêu cầu có mã truy cập gặp lỗi phiên có thể làm mới
-        M->>L: Đọc refresh token
-        M->>C: POST /auth/refresh
-        C->>S: Kiểm tra và thay refresh token
-        S->>D: Đọc và cập nhật phiên hợp lệ
+        M->>L: TokenStorage.refreshToken()
+        M->>C: AuthController.refresh(request)
+        C->>S: TokenService.refresh(refreshToken)
+        S->>D: RefreshTokenRepository.rotate(hash, now)#59; UserRepository.findById(userId)#59; RefreshTokenRepository.insert(token)
         S-->>C: Cặp mã mới hoặc lỗi
         C-->>M: Kết quả làm mới
         alt Có cặp mã mới
-            M->>L: Lưu phiên mới
-            M->>M: Gọi lại yêu cầu ban đầu bằng mã mới
+            M->>L: TokenStorage.save(...)
+            M->>M: Dio.fetch(requestOptions)
         else Phiên không còn hợp lệ
-            M->>L: Xóa phiên và thông báo kết thúc
+            M->>L: SessionManager.expire()
             L-->>UI: Mở Đăng nhập
         else Lỗi mạng
             M-->>UI: Trả lỗi kết nối cho màn hình xử lý
@@ -396,15 +401,15 @@ participant "«control»\nAuthController" as C
 participant "«control»\nAuthService /\nGoogleTokenLoginService /\nTokenService" as S
 participant "Repository /\nweather_auth_db" as D
 U -> UI : Mở app
-UI -> M : Kiểm tra phiên khởi động
-M -> L : Đọc phiên đã lưu
+UI -> M : SplashRepositories.checkSession()
+M -> L : TokenStorage.hasSession();\nTokenStorage.accessToken()
 activate L
 L --> M : Phiên hoặc chưa có phiên
 deactivate L
 alt Có phiên để kiểm tra
-    M -> C : GET /auth/me kèm mã truy cập
-    C -> S : Xác minh và lấy tài khoản hiện tại
-    S -> D : Đọc tài khoản
+    M -> C : AuthController.me(principal)
+    C -> S : AuthService.getProfile(userId)
+    S -> D : UserRepository.findById(userId)
     activate D
     D --> S : Tài khoản hoặc lỗi
     deactivate D
@@ -414,7 +419,7 @@ alt Có phiên để kiểm tra
     alt Phiên hợp lệ
         M --> UI : Mở Dự báo
     else Phiên không còn hợp lệ
-        M -> L : Kết thúc phiên
+        M -> L : SessionManager.end(expired: false)
         M --> UI : Mở Đăng nhập
     else Lỗi mạng hoặc máy chủ
         M --> UI : Báo lỗi tại khởi động và cho Thử lại
@@ -426,30 +431,33 @@ opt Người dùng thực hiện đăng nhập mới
     U -> UI : Chọn phương thức và lựa chọn ghi nhớ
     alt Mật khẩu
         U -> UI : Nhập định danh và mật khẩu
-        UI -> M : Kiểm tra dữ liệu
+        UI -> M : AuthRepositories.login(...)
         alt Dữ liệu không hợp lệ
             M --> UI : Lỗi nhập liệu, chưa gọi API
-        else Dữ liệu đăng nhập hợp lệ
-            M -> C : POST /auth/login
-            C -> S : Xác thực và cấp phiên
-            S -> D : Đọc tài khoản, lưu phiên và nhật ký theo\nkết quả
+        else Hợp lệ
+            M -> C : AuthController.login(request)
+            C -> S : AuthService.login(request)
+            S -> D : UserRepository.findByEmail(email) /\nUserRepository.findByPhone(phone);\nUserCredentialRepository.findById(userId);\nRefreshTokenRepository.insert(token);\nAuditLogRepository.insert(log)
             S --> C : Phiên hoặc lỗi xác thực
             C --> M : Kết quả
         end
     else Google
-        UI -> G : Mở chọn tài khoản
+        UI -> M : AuthRepositories.loginWithGoogle(remember: remember)
+        M -> G : GoogleAuth.idToken()
+        activate G
         G --> M : ID token, hủy hoặc lỗi
+        deactivate G
         opt Có ID token
-            M -> C : POST /auth/oauth2/google/token
-            C -> S : Kiểm tra ID token, tạo / liên kết tài khoản\nvà cấp phiên
-            S -> D : Đọc / ghi tài khoản, phiên và nhật ký
+            M -> C : AuthController.googleTokenLogin(request)
+            C -> S : GoogleTokenLoginService.login(request)
+            S -> D : UserRepository.findByEmail(email);\nSocialAccountRepository.insert(account);\nRefreshTokenRepository.insert(token);\nAuditLogRepository.insert(log)
             S --> C : Phiên hoặc lỗi
             C --> M : Kết quả
         end
         note over UI,M : Hủy chọn Google thì giữ Đăng nhập, không báo lỗi
     end
     opt Nhận được phiên hợp lệ
-        M -> L : Lưu cặp mã theo lựa chọn ghi nhớ
+        M -> L : TokenStorage.save(...)
         M --> UI : Mở Dự báo và xóa các màn hình xác thực
     end
     opt Xác thực hoặc kết nối thất bại
@@ -457,19 +465,19 @@ opt Người dùng thực hiện đăng nhập mới
     end
 end
 opt Yêu cầu có mã truy cập gặp lỗi phiên có thể làm mới
-    M -> L : Đọc refresh token
-    M -> C : POST /auth/refresh
-    C -> S : Kiểm tra và thay refresh token
-    S -> D : Đọc và cập nhật phiên hợp lệ
+    M -> L : TokenStorage.refreshToken()
+    M -> C : AuthController.refresh(request)
+    C -> S : TokenService.refresh(refreshToken)
+    S -> D : RefreshTokenRepository.rotate(hash, now);\nUserRepository.findById(userId);\nRefreshTokenRepository.insert(token)
     S --> C : Cặp mã mới hoặc lỗi
     C --> M : Kết quả làm mới
     alt Có cặp mã mới
-        M -> L : Lưu phiên mới
+        M -> L : TokenStorage.save(...)
         activate M
-        M -> M : Gọi lại yêu cầu ban đầu bằng mã mới
+        M -> M : Dio.fetch(requestOptions)
         deactivate M
     else Phiên không còn hợp lệ
-        M -> L : Xóa phiên và thông báo kết thúc
+        M -> L : SessionManager.expire()
         L --> UI : Mở Đăng nhập
     else Lỗi mạng
         M --> UI : Trả lỗi kết nối cho màn hình xử lý

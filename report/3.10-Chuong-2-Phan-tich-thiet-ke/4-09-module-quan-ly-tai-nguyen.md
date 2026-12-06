@@ -26,35 +26,35 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.9.
 **Kịch bản trên web:**
 
 1. Quản trị viên mở phần nguồn dữ liệu hoặc mô hình trên giao diện quản lý nguồn dữ liệu và mô hình AI.
-2. Giao diện quản lý nguồn dữ liệu và mô hình AI gửi yêu cầu lấy danh sách kèm JWT quản trị đến API nguồn dữ liệu và mô hình.
-3. API yêu cầu dịch vụ xử lý kiểm tra quyền và đọc danh mục.
-4. Dịch vụ xử lý yêu cầu kho dữ liệu truy vấn nguồn dữ liệu hoặc mô hình.
+2. Giao diện quản lý tài nguyên gọi các hàm "`DataSourceController.list()`" hoặc "`ModelVersionController.list(purpose, status)`" để lấy danh sách kèm JWT quản trị.
+3. Bộ điều khiển gọi các hàm "`DataSourceService.list()`" hoặc "`ModelVersionService.list(purpose, status)`" để kiểm tra quyền và đọc danh mục.
+4. Dịch vụ xử lý gọi các hàm "`WeatherDataSourceRepository.findAll(sort)`" hoặc "`AiModelVersionRepository.search(purpose, status)`" để truy vấn nguồn hoặc mô hình.
 5. Kho dữ liệu trả danh sách hiện tại cho dịch vụ xử lý.
-6. Dịch vụ xử lý trả dữ liệu danh mục cho API.
-7. API trả danh sách về giao diện quản lý nguồn dữ liệu và mô hình AI để hiển thị.
+6. Dịch vụ xử lý trả dữ liệu danh mục cho bộ điều khiển.
+7. Bộ điều khiển trả danh sách về giao diện quản lý nguồn dữ liệu và mô hình AI để hiển thị.
 8. Quản trị viên nhập thay đổi và xác nhận trên giao diện quản lý nguồn dữ liệu và mô hình AI.
-9. Giao diện quản lý nguồn dữ liệu và mô hình AI gửi yêu cầu lưu hoặc chuyển trạng thái đến API.
-10. API yêu cầu dịch vụ xử lý kiểm tra và xử lý cập nhật.
-11. Nếu thông tin hoặc thao tác không hợp lệ, dịch vụ xử lý trả lỗi nghiệp vụ cho API.
-12. API trả thông báo về giao diện quản lý nguồn dữ liệu và mô hình AI, cho biết thay đổi bị từ chối không được ghi.
+9. Giao diện quản lý tài nguyên gọi các hàm "`DataSourceController.update(code, request)`" hoặc "`DataSourceController.updateStatus(code, request)`" hoặc "`ModelVersionController.updateStatus(id, request)`" để yêu cầu lưu hoặc chuyển trạng thái.
+10. Bộ điều khiển gọi các hàm "`DataSourceService.update(code, request)`" hoặc "`DataSourceService.updateStatus(code, status)`" hoặc "`ModelVersionService.updateStatus(id, status)`" để kiểm tra và xử lý cập nhật.
+11. Nếu thông tin hoặc thao tác không hợp lệ, dịch vụ xử lý trả lỗi nghiệp vụ cho bộ điều khiển.
+12. Bộ điều khiển trả thông báo về giao diện quản lý nguồn dữ liệu và mô hình AI, cho biết thay đổi bị từ chối không được ghi.
 13. Giao diện quản lý nguồn dữ liệu và mô hình AI yêu cầu quản trị viên chỉnh sửa.
-14. Nếu cập nhật nguồn dữ liệu hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu lưu thông tin hoặc trạng thái nguồn.
+14. Nếu cập nhật nguồn dữ liệu hợp lệ, dịch vụ xử lý gọi các hàm "`WeatherDataSourceRepository.updateAdminFields(...)`" hoặc "`WeatherDataSourceRepository.updateStatus(...)`" để lưu thông tin hoặc trạng thái nguồn.
 15. Kho dữ liệu trả nguồn sau cập nhật cho dịch vụ xử lý.
-16. Dịch vụ xử lý trả kết quả lưu cho API.
-17. API trả danh sách nguồn đã cập nhật về giao diện quản lý nguồn dữ liệu và mô hình AI.
-18. Nếu chuyển trạng thái mô hình hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu lưu trạng thái và thời điểm triển khai nếu có.
-19. Nếu phiên bản mới được triển khai, dịch vụ xử lý yêu cầu kho dữ liệu chuyển các bản DEPLOYED khác cùng mục đích sang RETIRED.
-20. Dịch vụ xử lý yêu cầu ai-engine nạp lại mô hình.
+16. Dịch vụ xử lý trả kết quả lưu cho bộ điều khiển.
+17. Bộ điều khiển trả danh sách nguồn đã cập nhật về giao diện quản lý nguồn dữ liệu và mô hình AI.
+18. Nếu chuyển trạng thái mô hình hợp lệ, dịch vụ xử lý gọi hàm "`AiModelVersionRepository.save(model)`" để lưu trạng thái và thời điểm triển khai nếu có.
+19. Nếu phiên bản mới được triển khai, dịch vụ xử lý gọi hàm "`AiModelVersionRepository.retireDeployed(...)`" để chuyển bản DEPLOYED khác cùng mục đích sang RETIRED.
+20. Dịch vụ xử lý gọi hàm "`AiEngineClient.reloadModels()`" để yêu cầu nạp lại mô hình.
 21. ai-engine trả kết quả gọi hoặc lỗi kết nối cho dịch vụ xử lý.
-22. Dịch vụ xử lý vô hiệu hóa trạng thái engine đã lưu trong bộ nhớ đệm.
-23. Dịch vụ xử lý trả thông tin phiên bản đã lưu cho API.
-24. API trả trạng thái quản lý đã cập nhật về giao diện quản lý nguồn dữ liệu và mô hình AI.
-25. Giao diện quản lý nguồn dữ liệu và mô hình AI yêu cầu API kiểm tra trạng thái mô hình thực tế.
-26. API yêu cầu dịch vụ xử lý lấy trạng thái engine.
-27. Dịch vụ xử lý truy vấn ai-engine khi cần làm mới trạng thái.
+22. Dịch vụ xử lý thực hiện lời gọi "`EngineStatusService.invalidate()`" để vô hiệu hóa trạng thái engine đã đệm.
+23. Dịch vụ xử lý trả thông tin phiên bản đã lưu cho bộ điều khiển.
+24. Bộ điều khiển trả trạng thái quản lý đã cập nhật về giao diện quản lý nguồn dữ liệu và mô hình AI.
+25. Giao diện quản lý tài nguyên gọi hàm "`ModelVersionController.engine()`" để kiểm tra trạng thái mô hình thực tế.
+26. Bộ điều khiển gọi hàm "`ModelVersionService.engineStatus()`" để lấy trạng thái engine.
+27. Dịch vụ xử lý gọi hàm "`AiEngineClient.health()`" để truy vấn khi cần làm mới.
 28. ai-engine trả thông tin mô hình đã nạp hoặc tình trạng không khả dụng cho dịch vụ xử lý.
-29. Dịch vụ xử lý trả trạng thái thực tế cho API.
-30. API trả thông tin đối chiếu về giao diện quản lý nguồn dữ liệu và mô hình AI.
+29. Dịch vụ xử lý trả trạng thái thực tế cho bộ điều khiển.
+30. Bộ điều khiển trả thông tin đối chiếu về giao diện quản lý nguồn dữ liệu và mô hình AI.
 31. Giao diện quản lý nguồn dữ liệu và mô hình AI hiển thị mô hình sẵn sàng hoặc cảnh báo cho quản trị viên.
 
 ```mermaid
@@ -62,42 +62,42 @@ sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Giao diện quản lý nguồn dữ liệu và mô hình AI trên web
-    participant C as «control» API nguồn dữ liệu và mô hình
-    participant S as «control» DataSourceService / ModelVersionService
+    participant C as «control» DataSourceController / ModelVersionController
+    participant S as «control» DataSourceService / ModelVersionService / EngineStatusService
     participant D as Repository / weather_db (Lifeline gộp)
     participant AI as «service» ai-engine
     U->>UI: Mở nguồn dữ liệu hoặc mô hình
-    UI->>C: Lấy danh sách kèm JWT quản trị
-    C->>S: Kiểm tra quyền và đọc danh mục
-    S->>D: Truy vấn nguồn hoặc mô hình
+    UI->>C: DataSourceController.list() / ModelVersionController.list(purpose, status)
+    C->>S: DataSourceService.list() / ModelVersionService.list(purpose, status)
+    S->>D: WeatherDataSourceRepository.findAll(sort) / AiModelVersionRepository.search(purpose, status)
     D-->>S: Danh sách hiện tại
     S-->>C: Dữ liệu danh mục
     C-->>UI: Hiển thị danh sách
     U->>UI: Nhập thay đổi và xác nhận
-    UI->>C: Yêu cầu lưu hoặc chuyển trạng thái
-    C->>S: Kiểm tra và xử lý cập nhật
+    UI->>C: DataSourceController.update(code, request) / DataSourceController.updateStatus(code, request) / ModelVersionController.updateStatus(id, request)
+    C->>S: DataSourceService.update(code, request) / DataSourceService.updateStatus(code, status) / ModelVersionService.updateStatus(id, status)
     alt Thông tin hoặc thao tác không hợp lệ
         S-->>C: Lỗi nghiệp vụ
         C-->>UI: Thông báo, không ghi thay đổi bị từ chối
         UI-->>U: Yêu cầu chỉnh sửa
     else Cập nhật nguồn dữ liệu
-        S->>D: Lưu thông tin hoặc trạng thái nguồn
+        S->>D: WeatherDataSourceRepository.updateAdminFields(...) / WeatherDataSourceRepository.updateStatus(...)
         D-->>S: Nguồn sau cập nhật
         S-->>C: Kết quả lưu
         C-->>UI: Cập nhật danh sách nguồn
     else Chuyển trạng thái mô hình
-        S->>D: Lưu trạng thái và thời điểm triển khai nếu có
+        S->>D: AiModelVersionRepository.save(model)
         opt Phiên bản mới được triển khai
-            S->>D: Chuyển bản DEPLOYED khác cùng mục đích sang RETIRED
+            S->>D: AiModelVersionRepository.retireDeployed(...)
         end
-        S->>AI: Yêu cầu nạp lại mô hình
+        S->>AI: AiEngineClient.reloadModels()
         AI-->>S: Kết quả gọi hoặc lỗi kết nối
-        S->>S: Vô hiệu hóa trạng thái engine đã đệm
+        S->>S: EngineStatusService.invalidate()
         S-->>C: Thông tin phiên bản đã lưu
         C-->>UI: Cập nhật trạng thái quản lý
-        UI->>C: Kiểm tra trạng thái mô hình thực tế
-        C->>S: Lấy trạng thái engine
-        S->>AI: Truy vấn khi cần làm mới
+        UI->>C: ModelVersionController.engine()
+        C->>S: ModelVersionService.engineStatus()
+        S->>AI: AiEngineClient.health()
         AI-->>S: Mô hình đã nạp hoặc tình trạng không khả dụng
         S-->>C: Trạng thái thực tế
         C-->>UI: Thông tin đối chiếu
@@ -154,50 +154,50 @@ autonumber
 ' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
 participant "«boundary»\nGiao diện quản lý nguồn dữ\nliệu và mô hình AI trên web" as UI
-participant "«control»\nAPI nguồn dữ liệu và mô\nhình" as C
-participant "«control»\nDataSourceService /\nModelVersionService" as S
+participant "«control»\nDataSourceController /\nModelVersionController" as C
+participant "«control»\nDataSourceService /\nModelVersionService /\nEngineStatusService" as S
 participant "Repository / weather_db\n(Lifeline gộp)" as D
 participant "«service»\nai-engine" as AI
 U -> UI : Mở nguồn dữ liệu hoặc mô hình
-UI -> C : Lấy danh sách kèm JWT quản trị
-C -> S : Kiểm tra quyền và đọc danh mục
-S -> D : Truy vấn nguồn hoặc mô hình
+UI -> C : DataSourceController.list() /\nModelVersionController.list(purpose, status)
+C -> S : DataSourceService.list() /\nModelVersionService.list(purpose, status)
+S -> D : WeatherDataSourceRepository.findAll(sort) /\nAiModelVersionRepository.search(purpose, status)
 activate D
 D --> S : Danh sách hiện tại
 deactivate D
 S --> C : Dữ liệu danh mục
 C --> UI : Hiển thị danh sách
 U -> UI : Nhập thay đổi và xác nhận
-UI -> C : Yêu cầu lưu hoặc chuyển trạng thái
-C -> S : Kiểm tra và xử lý cập nhật
+UI -> C : DataSourceController.update(code, request) /\nDataSourceController.updateStatus(code, request) /\nModelVersionController.updateStatus(id, request)
+C -> S : DataSourceService.update(code, request) /\nDataSourceService.updateStatus(code, status) /\nModelVersionService.updateStatus(id, status)
 alt Thông tin hoặc thao tác không hợp lệ
     S --> C : Lỗi nghiệp vụ
     C --> UI : Thông báo, không ghi thay đổi bị từ chối
     UI --> U : Yêu cầu chỉnh sửa
 else Cập nhật nguồn dữ liệu
-    S -> D : Lưu thông tin hoặc trạng thái nguồn
+    S -> D : WeatherDataSourceRepository.updateAdminFields(...) /\nWeatherDataSourceRepository.updateStatus(...)
     activate D
     D --> S : Nguồn sau cập nhật
     deactivate D
     S --> C : Kết quả lưu
     C --> UI : Cập nhật danh sách nguồn
 else Chuyển trạng thái mô hình
-    S -> D : Lưu trạng thái và thời điểm triển khai nếu\ncó
+    S -> D : AiModelVersionRepository.save(model)
     opt Phiên bản mới được triển khai
-        S -> D : Chuyển bản DEPLOYED khác cùng mục đích sang\nRETIRED
+        S -> D : AiModelVersionRepository.retireDeployed(...)
     end
-    S -> AI : Yêu cầu nạp lại mô hình
+    S -> AI : AiEngineClient.reloadModels()
     activate AI
     AI --> S : Kết quả gọi hoặc lỗi kết nối
     deactivate AI
     activate S
-    S -> S : Vô hiệu hóa trạng thái engine đã đệm
+    S -> S : EngineStatusService.invalidate()
     deactivate S
     S --> C : Thông tin phiên bản đã lưu
     C --> UI : Cập nhật trạng thái quản lý
-    UI -> C : Kiểm tra trạng thái mô hình thực tế
-    C -> S : Lấy trạng thái engine
-    S -> AI : Truy vấn khi cần làm mới
+    UI -> C : ModelVersionController.engine()
+    C -> S : ModelVersionService.engineStatus()
+    S -> AI : AiEngineClient.health()
     activate AI
     AI --> S : Mô hình đã nạp hoặc tình trạng không khả\ndụng
     deactivate AI
@@ -229,36 +229,36 @@ end
 **Kịch bản trên app:**
 
 1. Người dùng mở Nguồn hoặc Model AI trên giao diện quản lý nguồn và mô hình trên app.
-2. Giao diện quản lý nguồn và mô hình trên app yêu cầu bộ xử lý tài nguyên trên app tải tài nguyên khi có quyền dữ liệu.
-3. Bộ xử lý tài nguyên trên app yêu cầu API quản lý nguồn và mô hình lấy danh sách tài nguyên.
-4. API quản lý nguồn và mô hình yêu cầu dịch vụ quản lý nguồn, mô hình và trạng thái engine kiểm tra quyền và tra cứu.
-5. Dịch vụ quản lý nguồn, mô hình và trạng thái engine yêu cầu kho dữ liệu đọc nguồn hoặc mô hình.
-6. Dịch vụ quản lý nguồn, mô hình và trạng thái engine trả danh sách hoặc lỗi cho API quản lý nguồn và mô hình.
-7. API quản lý nguồn và mô hình trả kết quả cho bộ xử lý tài nguyên trên app.
+2. Giao diện quản lý tài nguyên trên app gọi các hàm "`_SourcesTabState._load()`" hoặc "`_ModelsTabState._load()`" để tải tài nguyên khi có quyền dữ liệu.
+3. Bộ xử lý quản lý tài nguyên trên app gọi các hàm "`DataSourceController.list()`" hoặc "`ModelVersionController.list(purpose, status)`" để lấy danh sách tài nguyên.
+4. Bộ điều khiển gọi các hàm "`DataSourceService.list()`" hoặc "`ModelVersionService.list(purpose, status)`" để kiểm tra quyền và tra cứu.
+5. Dịch vụ xử lý gọi các hàm "`WeatherDataSourceRepository.findAll(sort)`" hoặc "`AiModelVersionRepository.search(purpose, status)`" để đọc nguồn hoặc mô hình.
+6. Dịch vụ quản lý nguồn, mô hình và trạng thái engine trả danh sách hoặc lỗi cho bộ điều khiển quản lý nguồn và mô hình.
+7. Bộ điều khiển quản lý nguồn và mô hình trả kết quả cho bộ xử lý tài nguyên trên app.
 8. Bộ xử lý tài nguyên trên app trả danh sách / lỗi và các thao tác theo vai trò cho giao diện quản lý nguồn và mô hình trên app.
-9. Nếu đang ở Model AI, bộ xử lý tài nguyên trên app yêu cầu API quản lý nguồn và mô hình lấy trạng thái engine.
-10. API quản lý nguồn và mô hình yêu cầu dịch vụ quản lý nguồn, mô hình và trạng thái engine đối chiếu trạng thái mô hình thực tế.
-11. Dịch vụ quản lý nguồn, mô hình và trạng thái engine yêu cầu máy chủ suy luận AI lấy trạng thái.
+9. Nếu đang ở Model AI, bộ xử lý quản lý tài nguyên trên app gọi hàm "`ModelVersionController.engine()`" để lấy trạng thái engine.
+10. Bộ điều khiển gọi hàm "`ModelVersionService.engineStatus()`" để đối chiếu trạng thái mô hình thực tế.
+11. Dịch vụ xử lý gọi hàm "`AiEngineClient.health()`" để lấy trạng thái.
 12. Máy chủ suy luận AI trả trạng thái hoặc lỗi cho dịch vụ quản lý nguồn, mô hình và trạng thái engine.
-13. Dịch vụ quản lý nguồn, mô hình và trạng thái engine trả kết quả cho API quản lý nguồn và mô hình.
-14. API quản lý nguồn và mô hình trả kết quả engine riêng cho bộ xử lý tài nguyên trên app.
+13. Dịch vụ quản lý nguồn, mô hình và trạng thái engine trả kết quả cho bộ điều khiển quản lý nguồn và mô hình.
+14. Bộ điều khiển quản lý nguồn và mô hình trả kết quả engine riêng cho bộ xử lý tài nguyên trên app.
 15. Bộ xử lý tài nguyên trên app trả trạng thái hoặc lỗi engine cho giao diện quản lý nguồn và mô hình trên app.
 16. Nếu người dùng chỉ có quyền nghiên cứu, người dùng mở chi tiết để xem trên giao diện quản lý nguồn và mô hình trên app.
 17. Giao diện quản lý nguồn và mô hình trên app hiển thị thông tin tài nguyên, không có nút thay đổi cho người dùng.
 18. Nếu quản trị viên thực hiện thay đổi, người dùng chọn thao tác quản lý nguồn hoặc model trên giao diện quản lý nguồn và mô hình trên app.
 19. Giao diện quản lý nguồn và mô hình trên app hiển thị biểu mẫu hoặc yêu cầu xác nhận khi cần cho người dùng.
-20. Nếu người dùng lưu / xác nhận, giao diện quản lý nguồn và mô hình trên app chuyển thông tin thao tác đến bộ xử lý tài nguyên trên app.
-21. Bộ xử lý tài nguyên trên app yêu cầu API quản lý nguồn và mô hình thêm / sửa / đổi trạng thái / xóa hoặc đồng bộ.
-22. API quản lý nguồn và mô hình yêu cầu dịch vụ quản lý nguồn, mô hình và trạng thái engine kiểm tra ADMIN và ràng buộc nghiệp vụ.
-23. Dịch vụ quản lý nguồn, mô hình và trạng thái engine yêu cầu kho dữ liệu cập nhật tài nguyên nếu hợp lệ.
-24. Nếu thao tác yêu cầu nạp lại mô hình, dịch vụ quản lý nguồn, mô hình và trạng thái engine yêu cầu máy chủ suy luận AI nạp lại.
+20. Nếu người dùng lưu / xác nhận, giao diện quản lý tài nguyên trên app gọi các hàm "`_SourceFormState._submit()`" hoặc "`_ModelFormState._submit()`" hoặc "`_SourcesTabState._toggle(...)`" hoặc "`_ModelsTabState._changeStatus(...)`" để gửi thông tin thao tác.
+21. Bộ xử lý quản lý tài nguyên trên app gọi các hàm "`DataSourceController.create(request)`" hoặc "`DataSourceController.update(code, request)`" hoặc "`DataSourceController.updateStatus(code, request)`" hoặc "`DataSourceController.delete(code)`" hoặc "`DataSourceController.sync(code, user)`" hoặc "`ModelVersionController.create(user, request)`" hoặc "`ModelVersionController.update(id, request)`" hoặc "`ModelVersionController.updateStatus(id, request)`" hoặc "`ModelVersionController.delete(id)`" để yêu cầu thêm / sửa / đổi trạng thái / xóa hoặc đồng bộ.
+22. Bộ điều khiển gọi các hàm "`DataSourceService.create(request)`" hoặc "`DataSourceService.update(code, request)`" hoặc "`DataSourceService.updateStatus(code, status)`" hoặc "`DataSourceService.delete(code)`" hoặc "`DataSourceService.sync(code, userId)`" hoặc "`ModelVersionService.create(user, request)`" hoặc "`ModelVersionService.update(id, request)`" hoặc "`ModelVersionService.updateStatus(id, status)`" hoặc "`ModelVersionService.delete(id)`" để kiểm tra ADMIN và ràng buộc nghiệp vụ.
+23. Dịch vụ xử lý gọi các hàm "`WeatherDataSourceRepository.insert(source)`" hoặc "`WeatherDataSourceRepository.updateAdminFields(...)`" hoặc "`WeatherDataSourceRepository.updateStatus(...)`" hoặc "`WeatherDataSourceRepository.deleteById(code)`" hoặc "`AiModelVersionRepository.insert(model)`" hoặc "`AiModelVersionRepository.save(model)`" hoặc "`AiModelVersionRepository.deleteById(id)`" để cập nhật tài nguyên nếu hợp lệ.
+24. Nếu thao tác yêu cầu nạp lại mô hình, dịch vụ xử lý gọi hàm "`AiEngineClient.reloadModels()`" để yêu cầu nạp lại.
 25. Máy chủ suy luận AI trả kết quả yêu cầu cho dịch vụ quản lý nguồn, mô hình và trạng thái engine.
-26. Nếu người dùng lưu / xác nhận, dịch vụ quản lý nguồn, mô hình và trạng thái engine trả kết quả xử lý cho API quản lý nguồn và mô hình.
-27. API quản lý nguồn và mô hình thông báo thành công hoặc lỗi cho bộ xử lý tài nguyên trên app.
-28. Nếu thành công, bộ xử lý tài nguyên trên app yêu cầu API quản lý nguồn và mô hình tải lại danh sách.
-29. API quản lý nguồn và mô hình trả danh sách mới cho bộ xử lý tài nguyên trên app.
-30. Nếu đang ở Model AI, bộ xử lý tài nguyên trên app yêu cầu API quản lý nguồn và mô hình lấy lại trạng thái engine.
-31. API quản lý nguồn và mô hình trả trạng thái hoặc lỗi riêng cho bộ xử lý tài nguyên trên app.
+26. Nếu người dùng lưu / xác nhận, dịch vụ quản lý nguồn, mô hình và trạng thái engine trả kết quả xử lý cho bộ điều khiển quản lý nguồn và mô hình.
+27. Bộ điều khiển quản lý nguồn và mô hình thông báo thành công hoặc lỗi cho bộ xử lý tài nguyên trên app.
+28. Nếu thành công, bộ xử lý quản lý tài nguyên trên app gọi các hàm "`DataSourceController.list()`" hoặc "`ModelVersionController.list(purpose, status)`" để tải lại danh sách.
+29. Bộ điều khiển quản lý nguồn và mô hình trả danh sách mới cho bộ xử lý tài nguyên trên app.
+30. Nếu đang ở Model AI, bộ xử lý quản lý tài nguyên trên app gọi hàm "`ModelVersionController.engine()`" để lấy lại trạng thái engine.
+31. Bộ điều khiển quản lý nguồn và mô hình trả trạng thái hoặc lỗi riêng cho bộ xử lý tài nguyên trên app.
 32. Nếu thành công, bộ xử lý tài nguyên trên app trả phản hồi để giao diện quản lý nguồn và mô hình trên app cập nhật hiển thị.
 33. Nếu thất bại, bộ xử lý tài nguyên trên app trả phản hồi để giao diện quản lý nguồn và mô hình trên app thông báo lỗi, giữ dữ liệu đã có.
 
@@ -269,21 +269,21 @@ sequenceDiagram
     participant UI as «boundary» Nguồn / Model AI trên app
     participant M as «control» Trạng thái thẻ / DataAiService
     participant C as «control» DataSourceController / ModelVersionController
-    participant S as «control» Dịch vụ nguồn / mô hình / trạng thái engine
+    participant S as «control» DataSourceService / ModelVersionService / EngineStatusService
     participant D as Repository / weather_db
     participant AI as «service» ai-engine
     U->>UI: Mở Nguồn hoặc Model AI
-    UI->>M: Tải tài nguyên khi có quyền dữ liệu
-    M->>C: Lấy danh sách tài nguyên
-    C->>S: Kiểm tra quyền và tra cứu
-    S->>D: Đọc nguồn hoặc mô hình
+    UI->>M: _SourcesTabState._load() / _ModelsTabState._load()
+    M->>C: DataSourceController.list() / ModelVersionController.list(purpose, status)
+    C->>S: DataSourceService.list() / ModelVersionService.list(purpose, status)
+    S->>D: WeatherDataSourceRepository.findAll(sort) / AiModelVersionRepository.search(purpose, status)
     S-->>C: Danh sách hoặc lỗi
     C-->>M: Kết quả
     M-->>UI: Danh sách / lỗi và các thao tác theo vai trò
     opt Đang ở Model AI
-        M->>C: Lấy trạng thái engine
-        C->>S: Đối chiếu trạng thái mô hình thực tế
-        S->>AI: Lấy trạng thái
+        M->>C: ModelVersionController.engine()
+        C->>S: ModelVersionService.engineStatus()
+        S->>AI: AiEngineClient.health()
         AI-->>S: Trạng thái hoặc lỗi
         S-->>C: Kết quả
         C-->>M: Kết quả engine riêng
@@ -296,21 +296,21 @@ sequenceDiagram
         U->>UI: Chọn thao tác quản lý nguồn hoặc model
         UI-->>U: Biểu mẫu hoặc yêu cầu xác nhận khi cần
         opt Người dùng lưu / xác nhận
-            UI->>M: Gửi thông tin thao tác
-            M->>C: Yêu cầu thêm / sửa / đổi trạng thái / xóa hoặc đồng bộ
-            C->>S: Kiểm tra ADMIN và ràng buộc nghiệp vụ
-            S->>D: Cập nhật tài nguyên nếu hợp lệ
+            UI->>M: _SourceFormState._submit() / _ModelFormState._submit() / _SourcesTabState._toggle(...) / _ModelsTabState._changeStatus(...)
+            M->>C: DataSourceController.create(request) / DataSourceController.update(code, request) / DataSourceController.updateStatus(code, request) / DataSourceController.delete(code) / DataSourceController.sync(code, user) / ModelVersionController.create(user, request) / ModelVersionController.update(id, request) / ModelVersionController.updateStatus(id, request) / ModelVersionController.delete(id)
+            C->>S: DataSourceService.create(request) / DataSourceService.update(code, request) / DataSourceService.updateStatus(code, status) / DataSourceService.delete(code) / DataSourceService.sync(code, userId) / ModelVersionService.create(user, request) / ModelVersionService.update(id, request) / ModelVersionService.updateStatus(id, status) / ModelVersionService.delete(id)
+            S->>D: WeatherDataSourceRepository.insert(source) / WeatherDataSourceRepository.updateAdminFields(...) / WeatherDataSourceRepository.updateStatus(...) / WeatherDataSourceRepository.deleteById(code) / AiModelVersionRepository.insert(model) / AiModelVersionRepository.save(model) / AiModelVersionRepository.deleteById(id)
             opt Thao tác yêu cầu nạp lại mô hình
-                S->>AI: Yêu cầu nạp lại
+                S->>AI: AiEngineClient.reloadModels()
                 AI-->>S: Kết quả yêu cầu
             end
             S-->>C: Kết quả xử lý
             C-->>M: Thành công hoặc lỗi
             alt Thành công
-                M->>C: Tải lại danh sách
+                M->>C: DataSourceController.list() / ModelVersionController.list(purpose, status)
                 C-->>M: Danh sách mới
                 opt Đang ở Model AI
-                    M->>C: Lấy lại trạng thái engine
+                    M->>C: ModelVersionController.engine()
                     C-->>M: Trạng thái hoặc lỗi riêng
                 end
                 M-->>UI: Cập nhật hiển thị
@@ -372,21 +372,21 @@ actor "Người dùng trên app" as U
 participant "«boundary»\nNguồn / Model AI trên app" as UI
 participant "«control»\nTrạng thái thẻ /\nDataAiService" as M
 participant "«control»\nDataSourceController /\nModelVersionController" as C
-participant "«control»\nDịch vụ nguồn / mô hình /\ntrạng thái engine" as S
+participant "«control»\nDataSourceService /\nModelVersionService /\nEngineStatusService" as S
 participant "Repository / weather_db" as D
 participant "«service»\nai-engine" as AI
 U -> UI : Mở Nguồn hoặc Model AI
-UI -> M : Tải tài nguyên khi có quyền dữ liệu
-M -> C : Lấy danh sách tài nguyên
-C -> S : Kiểm tra quyền và tra cứu
-S -> D : Đọc nguồn hoặc mô hình
+UI -> M : _SourcesTabState._load() /\n_ModelsTabState._load()
+M -> C : DataSourceController.list() /\nModelVersionController.list(purpose, status)
+C -> S : DataSourceService.list() /\nModelVersionService.list(purpose, status)
+S -> D : WeatherDataSourceRepository.findAll(sort) /\nAiModelVersionRepository.search(purpose, status)
 S --> C : Danh sách hoặc lỗi
 C --> M : Kết quả
 M --> UI : Danh sách / lỗi và các thao tác theo vai\ntrò
 opt Đang ở Model AI
-    M -> C : Lấy trạng thái engine
-    C -> S : Đối chiếu trạng thái mô hình thực tế
-    S -> AI : Lấy trạng thái
+    M -> C : ModelVersionController.engine()
+    C -> S : ModelVersionService.engineStatus()
+    S -> AI : AiEngineClient.health()
     activate AI
     AI --> S : Trạng thái hoặc lỗi
     deactivate AI
@@ -405,31 +405,31 @@ else Quản trị viên thực hiện thay đổi
     UI --> U : Biểu mẫu hoặc yêu cầu xác nhận khi cần
     deactivate UI
     opt Người dùng lưu / xác nhận
-        UI -> M : Gửi thông tin thao tác
-        M -> C : Yêu cầu thêm / sửa / đổi trạng thái / xóa\nhoặc đồng bộ
-        C -> S : Kiểm tra ADMIN và ràng buộc nghiệp vụ
-        S -> D : Cập nhật tài nguyên nếu hợp lệ
+        UI -> M : _SourceFormState._submit() /\n_ModelFormState._submit() /\n_SourcesTabState._toggle(...) /\n_ModelsTabState._changeStatus(...)
+        M -> C : DataSourceController.create(request) /\nDataSourceController.update(code, request) /\nDataSourceController.updateStatus(code, request) /\nDataSourceController.delete(code) /\nDataSourceController.sync(code, user) /\nModelVersionController.create(user, request) /\nModelVersionController.update(id, request) /\nModelVersionController.updateStatus(id, request) /\nModelVersionController.delete(id)
+        C -> S : DataSourceService.create(request) /\nDataSourceService.update(code, request) /\nDataSourceService.updateStatus(code, status) /\nDataSourceService.delete(code) /\nDataSourceService.sync(code, userId) /\nModelVersionService.create(user, request) /\nModelVersionService.update(id, request) /\nModelVersionService.updateStatus(id, status) /\nModelVersionService.delete(id)
+        S -> D : WeatherDataSourceRepository.insert(source) /\nWeatherDataSourceRepository.updateAdminFields(...) /\nWeatherDataSourceRepository.updateStatus(...) /\nWeatherDataSourceRepository.deleteById(code) /\nAiModelVersionRepository.insert(model) /\nAiModelVersionRepository.save(model) /\nAiModelVersionRepository.deleteById(id)
         opt Thao tác yêu cầu nạp lại mô hình
-            S -> AI : Yêu cầu nạp lại
+            S -> AI : AiEngineClient.reloadModels()
             activate AI
             AI --> S : Kết quả yêu cầu
             deactivate AI
         end
         S --> C : Kết quả xử lý
         C --> M : Thành công hoặc lỗi
-        alt Thao tác quản lý tài nguyên thành công
-            M -> C : Tải lại danh sách
+        alt Thành công
+            M -> C : DataSourceController.list() /\nModelVersionController.list(purpose, status)
             activate C
             C --> M : Danh sách mới
             deactivate C
             opt Đang ở Model AI
-                M -> C : Lấy lại trạng thái engine
+                M -> C : ModelVersionController.engine()
                 activate C
                 C --> M : Trạng thái hoặc lỗi riêng
                 deactivate C
             end
             M --> UI : Cập nhật hiển thị
-        else Thao tác quản lý tài nguyên thất bại
+        else Thất bại
             M --> UI : Thông báo lỗi, giữ dữ liệu đã có
         end
     end

@@ -24,22 +24,22 @@ Kịch bản dưới đây mô tả trình tự tương tác được thể hi�
 
 **Kịch bản trên web:**
 
-1. Người dùng nhập thông tin vào biểu mẫu trên giao diện đăng ký tài khoản và chọn **Đăng ký**.
-2. Giao diện đăng ký tài khoản gửi thông tin đăng ký đến bộ điều khiển `AuthController`.
-3. Bộ điều khiển `AuthController` chuyển yêu cầu đến dịch vụ `AuthService` để kiểm tra và xử lý đăng ký.
-4. Dịch vụ `AuthService` yêu cầu kho dữ liệu tra cứu thư điện tử và số điện thoại nếu có để kiểm tra định danh đã được sử dụng hay chưa.
-5. Kho dữ liệu trả kết quả kiểm tra định danh cho dịch vụ `AuthService`.
-6. Nếu dữ liệu không hợp lệ hoặc trùng định danh, dịch vụ `AuthService` trả lỗi đăng ký cho bộ điều khiển `AuthController`.
-7. Bộ điều khiển `AuthController` trả mã lỗi và nội dung cần sửa về giao diện đăng ký tài khoản.
+1. Người dùng nhập thông tin vào biểu mẫu trên giao diện đăng ký tài khoản và chọn "**Đăng ký**".
+2. Giao diện đăng ký tài khoản gọi hàm "`AuthController.register(request)`" để gửi thông tin đăng ký.
+3. Bộ điều khiển gọi hàm "`AuthService.register(request)`" để kiểm tra và xử lý đăng ký.
+4. Dịch vụ xử lý gọi các hàm "`UserRepository.existsByEmail(email)`", "`UserRepository.existsByPhone(phone)`" để tra cứu email và số điện thoại nếu có.
+5. Kho dữ liệu trả kết quả kiểm tra định danh cho dịch vụ "`AuthService`".
+6. Nếu dữ liệu không hợp lệ hoặc trùng định danh, dịch vụ "`AuthService`" trả lỗi đăng ký cho bộ điều khiển "`AuthController`".
+7. Bộ điều khiển "`AuthController`" trả mã lỗi và nội dung cần sửa về giao diện đăng ký tài khoản.
 8. Giao diện đăng ký tài khoản hiển thị lỗi cho người dùng và giữ nguyên biểu mẫu, kết thúc xử lý yêu cầu trong trường hợp này.
-9. Nếu thông tin hợp lệ, dịch vụ `AuthService` thực hiện băm mật khẩu và gán vai trò `USER` cho tài khoản.
-10. Dịch vụ `AuthService` yêu cầu kho dữ liệu tạo tài khoản `User` và thông tin xác thực `UserCredential`.
-11. Kho dữ liệu trả thông tin tài khoản đã tạo cho dịch vụ `AuthService`.
-12. Dịch vụ `AuthService` sinh cặp access token và refresh token cho tài khoản vừa tạo.
-13. Dịch vụ `AuthService` yêu cầu kho dữ liệu lưu bản băm refresh token và nhật ký đăng ký.
-14. Kho dữ liệu trả kết quả lưu cho dịch vụ `AuthService`.
-15. Dịch vụ `AuthService` trả thông tin tài khoản và cặp token cho bộ điều khiển `AuthController`.
-16. Bộ điều khiển `AuthController` trả phản hồi đăng ký thành công về giao diện đăng ký tài khoản.
+9. Nếu thông tin hợp lệ, dịch vụ xử lý thực hiện các lời gọi "`PasswordEncoder.encode(password)`", "`UserMapper.toNewUser(...)`" để băm mật khẩu, gán vai trò USER.
+10. Dịch vụ xử lý gọi các hàm "`UserRepository.insert(user)`", "`UserCredentialRepository.insert(credential)`" để tạo User và UserCredential.
+11. Kho dữ liệu trả thông tin tài khoản đã tạo cho dịch vụ "`AuthService`".
+12. Dịch vụ xử lý thực hiện lời gọi "`TokenService.issueTokens(user)`" để sinh cặp access token và refresh token.
+13. Dịch vụ xử lý gọi các hàm "`RefreshTokenRepository.insert(token)`", "`AuditLogRepository.insert(log)`" để lưu băm refresh token và nhật ký đăng ký.
+14. Kho dữ liệu trả kết quả lưu cho dịch vụ "`AuthService`".
+15. Dịch vụ "`AuthService`" trả thông tin tài khoản và cặp token cho bộ điều khiển "`AuthController`".
+16. Bộ điều khiển "`AuthController`" trả phản hồi đăng ký thành công về giao diện đăng ký tài khoản.
 17. Giao diện đăng ký tài khoản chuyển người dùng đến màn hình chính để bắt đầu sử dụng hệ thống.
 
 ```mermaid
@@ -51,20 +51,20 @@ sequenceDiagram
     participant S as «control» AuthService / TokenService
     participant D as Repository / weather_auth_db (Lifeline gộp)
     U->>UI: Nhập thông tin và chọn Đăng ký
-    UI->>C: Gửi thông tin đăng ký
-    C->>S: Kiểm tra và xử lý đăng ký
-    S->>D: Tra cứu email và số điện thoại nếu có
+    UI->>C: AuthController.register(request)
+    C->>S: AuthService.register(request)
+    S->>D: UserRepository.existsByEmail(email)#59; UserRepository.existsByPhone(phone)
     D-->>S: Kết quả kiểm tra định danh
     alt Dữ liệu không hợp lệ hoặc trùng định danh
         S-->>C: Lỗi đăng ký
         C-->>UI: Mã lỗi và nội dung cần sửa
         UI-->>U: Hiển thị lỗi, giữ biểu mẫu
     else Thông tin đăng ký hợp lệ
-        S->>S: Băm mật khẩu, gán vai trò USER
-        S->>D: Tạo User và UserCredential
+        S->>S: PasswordEncoder.encode(password)#59; UserMapper.toNewUser(...)
+        S->>D: UserRepository.insert(user)#59; UserCredentialRepository.insert(credential)
         D-->>S: Tài khoản đã tạo
-        S->>S: Sinh cặp access token và refresh token
-        S->>D: Lưu băm refresh token và nhật ký đăng ký
+        S->>S: TokenService.issueTokens(user)
+        S->>D: RefreshTokenRepository.insert(token)#59; AuditLogRepository.insert(log)
         D-->>S: Kết quả lưu
         S-->>C: Thông tin tài khoản và cặp token
         C-->>UI: Đăng ký thành công
@@ -125,9 +125,9 @@ participant "«control»\nAuthController" as C
 participant "«control»\nAuthService / TokenService" as S
 participant "Repository /\nweather_auth_db (Lifeline\ngộp)" as D
 U -> UI : Nhập thông tin và chọn Đăng ký
-UI -> C : Gửi thông tin đăng ký
-C -> S : Kiểm tra và xử lý đăng ký
-S -> D : Tra cứu email và số điện thoại nếu có
+UI -> C : AuthController.register(request)
+C -> S : AuthService.register(request)
+S -> D : UserRepository.existsByEmail(email);\nUserRepository.existsByPhone(phone)
 activate D
 D --> S : Kết quả kiểm tra định danh
 deactivate D
@@ -137,16 +137,16 @@ alt Dữ liệu không hợp lệ hoặc trùng định danh
     UI --> U : Hiển thị lỗi, giữ biểu mẫu
 else Thông tin đăng ký hợp lệ
     activate S
-    S -> S : Băm mật khẩu, gán vai trò USER
+    S -> S : PasswordEncoder.encode(password);\nUserMapper.toNewUser(...)
     deactivate S
-    S -> D : Tạo User và UserCredential
+    S -> D : UserRepository.insert(user);\nUserCredentialRepository.insert(credential)
     activate D
     D --> S : Tài khoản đã tạo
     deactivate D
     activate S
-    S -> S : Sinh cặp access token và refresh token
+    S -> S : TokenService.issueTokens(user)
     deactivate S
-    S -> D : Lưu băm refresh token và nhật ký đăng ký
+    S -> D : RefreshTokenRepository.insert(token);\nAuditLogRepository.insert(log)
     activate D
     D --> S : Kết quả lưu
     deactivate D
@@ -180,26 +180,26 @@ end
 1. Khách mở Đăng ký từ Đăng nhập trên giao diện đăng ký trên app.
 2. Giao diện đăng ký trên app hiển thị biểu mẫu và ô đồng ý điều khoản cho khách.
 3. Khách nhập thông tin và chọn Đăng ký trên giao diện đăng ký trên app.
-4. Giao diện đăng ký trên app chuyển dữ liệu và trạng thái đồng ý điều khoản đến bộ xử lý đăng ký trên app.
-5. Bộ xử lý đăng ký trên app kiểm tra trường nhập và điều khoản.
+4. Giao diện đăng ký tài khoản trên app gọi hàm "`AuthRepositories.register(...)`" để gửi dữ liệu và trạng thái đồng ý điều khoản.
+5. Bộ xử lý đăng ký tài khoản trên app thực hiện lời gọi "`AuthRepositories._rejectInvalid(errors)`" để kiểm tra trường nhập và điều khoản.
 6. Nếu dữ liệu chưa hợp lệ, bộ xử lý đăng ký trên app trả lỗi theo trường hoặc điều khoản cho giao diện đăng ký trên app.
 7. Giao diện đăng ký trên app giữ biểu mẫu để chỉnh sửa.
-8. Nếu dữ liệu hợp lệ, bộ xử lý đăng ký trên app gửi yêu cầu POST /auth/register đến bộ điều khiển `AuthController`.
-9. Bộ điều khiển `AuthController` yêu cầu dịch vụ `AuthService` và `TokenService` kiểm tra và đăng ký tài khoản.
-10. Dịch vụ xử lý yêu cầu kho dữ liệu tra cứu thư điện tử và định danh liên quan.
+8. Nếu dữ liệu hợp lệ, bộ xử lý đăng ký tài khoản trên app gọi hàm "`AuthController.register(request)`" để đăng ký tài khoản.
+9. Bộ điều khiển gọi hàm "`AuthService.register(request)`" để kiểm tra và đăng ký tài khoản.
+10. Dịch vụ xử lý gọi hàm "`UserRepository.existsByEmail(email)`" để tra cứu email và định danh liên quan.
 11. Kho dữ liệu trả kết quả kiểm tra định danh cho dịch vụ xử lý.
-12. Nếu thông tin đăng ký không hợp lệ hoặc trùng định danh, dịch vụ xử lý trả lỗi đăng ký cho bộ điều khiển `AuthController`.
-13. Nếu thông tin đăng ký hợp lệ, dịch vụ xử lý băm mật khẩu và gán vai trò USER cho tài khoản.
-14. Dịch vụ xử lý yêu cầu kho dữ liệu tạo tài khoản User và thông tin xác thực UserCredential.
+12. Nếu thông tin đăng ký không hợp lệ hoặc trùng định danh, dịch vụ xử lý trả lỗi đăng ký cho bộ điều khiển "`AuthController`".
+13. Nếu thông tin đăng ký hợp lệ, dịch vụ xử lý thực hiện các lời gọi "`PasswordEncoder.encode(password)`", "`UserMapper.toNewUser(...)`" để băm mật khẩu và gán vai trò USER.
+14. Dịch vụ xử lý gọi các hàm "`UserRepository.insert(user)`", "`UserCredentialRepository.insert(credential)`" để tạo User và UserCredential.
 15. Kho dữ liệu trả thông tin tài khoản đã tạo cho dịch vụ xử lý.
-16. Dịch vụ xử lý sinh access token và refresh token.
-17. Dịch vụ xử lý yêu cầu kho dữ liệu lưu bản băm refresh token và nhật ký đăng ký.
-18. Dịch vụ xử lý trả tài khoản và cặp mã cho bộ điều khiển `AuthController`.
-19. Bộ điều khiển `AuthController` trả kết quả đăng ký cho bộ xử lý đăng ký trên app.
-20. Nếu đăng ký thành công, bộ xử lý đăng ký trên app yêu cầu bộ lưu trữ phiên trên thiết bị lưu access token và refresh token.
+16. Dịch vụ xử lý thực hiện lời gọi "`TokenService.issueTokens(user)`" để sinh access token và refresh token.
+17. Dịch vụ xử lý gọi các hàm "`RefreshTokenRepository.insert(token)`", "`AuditLogRepository.insert(log)`" để lưu băm refresh token và nhật ký đăng ký.
+18. Dịch vụ xử lý trả tài khoản và cặp mã cho bộ điều khiển "`AuthController`".
+19. Bộ điều khiển "`AuthController`" trả kết quả đăng ký cho bộ xử lý đăng ký trên app.
+20. Nếu đăng ký thành công, bộ xử lý đăng ký tài khoản trên app gọi hàm "`TokenStorage.save(...)`" để lưu access token và refresh token.
 21. Bộ lưu trữ phiên trên thiết bị xác nhận với bộ xử lý đăng ký trên app rằng dữ liệu đã được lưu.
 22. Bộ xử lý đăng ký trên app thông báo đăng ký thành công cho giao diện đăng ký trên app.
-23. Giao diện đăng ký trên app đóng Đăng ký, mở Dự báo và xóa màn hình xác thực.
+23. Giao diện đăng ký tài khoản trên app thực hiện các lời gọi "`Navigator.of(context).pop(true)`", "`Navigator.of(context).pushAndRemoveUntil(...)`" để đóng Đăng ký, mở Dự báo và xóa màn hình xác thực.
 24. Giao diện đăng ký trên app hiển thị màn hình Dự báo cho khách.
 25. Nếu bị từ chối hoặc kết nối lỗi, bộ xử lý đăng ký trên app trả lỗi trường hoặc lỗi chung cho giao diện đăng ký trên app.
 26. Giao diện đăng ký trên app giữ màn hình để sửa hoặc thử lại.
@@ -217,32 +217,32 @@ sequenceDiagram
     U->>UI: Mở Đăng ký từ Đăng nhập
     UI-->>U: Biểu mẫu và ô đồng ý điều khoản
     U->>UI: Nhập thông tin và chọn Đăng ký
-    UI->>M: Gửi dữ liệu và trạng thái đồng ý điều khoản
-    M->>M: Kiểm tra trường nhập và điều khoản
+    UI->>M: AuthRepositories.register(...)
+    M->>M: AuthRepositories._rejectInvalid(errors)
     alt Dữ liệu chưa hợp lệ
         M-->>UI: Lỗi theo trường hoặc điều khoản
         UI-->>U: Giữ biểu mẫu để chỉnh sửa
     else Dữ liệu hợp lệ
-        M->>C: POST /auth/register
-        C->>S: Kiểm tra và đăng ký tài khoản
-        S->>D: Tra cứu email và định danh liên quan
+        M->>C: AuthController.register(request)
+        C->>S: AuthService.register(request)
+        S->>D: UserRepository.existsByEmail(email)
         D-->>S: Kết quả kiểm tra định danh
         alt Thông tin đăng ký không hợp lệ hoặc trùng định danh
             S-->>C: Lỗi đăng ký
         else Thông tin đăng ký hợp lệ
-            S->>S: Băm mật khẩu và gán vai trò USER
-            S->>D: Tạo User và UserCredential
+            S->>S: PasswordEncoder.encode(password)#59; UserMapper.toNewUser(...)
+            S->>D: UserRepository.insert(user)#59; UserCredentialRepository.insert(credential)
             D-->>S: Tài khoản đã tạo
-            S->>S: Sinh access token và refresh token
-            S->>D: Lưu băm refresh token và nhật ký đăng ký
+            S->>S: TokenService.issueTokens(user)
+            S->>D: RefreshTokenRepository.insert(token)#59; AuditLogRepository.insert(log)
             S-->>C: Tài khoản và cặp mã
         end
         C-->>M: Kết quả đăng ký
         alt Đăng ký thành công
-            M->>L: Lưu access token và refresh token
+            M->>L: TokenStorage.save(...)
             L-->>M: Đã lưu
             M-->>UI: Đăng ký thành công
-            UI->>UI: Đóng Đăng ký, mở Dự báo và xóa màn hình xác thực
+            UI->>UI: Navigator.of(context).pop(true)#59; Navigator.of(context).pushAndRemoveUntil(...)
             UI-->>U: Màn hình Dự báo
         else Bị từ chối hoặc kết nối lỗi
             M-->>UI: Lỗi trường hoặc lỗi chung
@@ -310,17 +310,17 @@ activate UI
 UI --> U : Biểu mẫu và ô đồng ý điều khoản
 deactivate UI
 U -> UI : Nhập thông tin và chọn Đăng ký
-UI -> M : Gửi dữ liệu và trạng thái đồng ý điều khoản
+UI -> M : AuthRepositories.register(...)
 activate M
-M -> M : Kiểm tra trường nhập và điều khoản
+M -> M : AuthRepositories._rejectInvalid(errors)
 deactivate M
 alt Dữ liệu chưa hợp lệ
     M --> UI : Lỗi theo trường hoặc điều khoản
     UI --> U : Giữ biểu mẫu để chỉnh sửa
 else Dữ liệu hợp lệ
-    M -> C : POST /auth/register
-    C -> S : Kiểm tra và đăng ký tài khoản
-    S -> D : Tra cứu email và định danh liên quan
+    M -> C : AuthController.register(request)
+    C -> S : AuthService.register(request)
+    S -> D : UserRepository.existsByEmail(email)
     activate D
     D --> S : Kết quả kiểm tra định danh
     deactivate D
@@ -328,27 +328,27 @@ else Dữ liệu hợp lệ
         S --> C : Lỗi đăng ký
     else Thông tin đăng ký hợp lệ
         activate S
-        S -> S : Băm mật khẩu và gán vai trò USER
+        S -> S : PasswordEncoder.encode(password);\nUserMapper.toNewUser(...)
         deactivate S
-        S -> D : Tạo User và UserCredential
+        S -> D : UserRepository.insert(user);\nUserCredentialRepository.insert(credential)
         activate D
         D --> S : Tài khoản đã tạo
         deactivate D
         activate S
-        S -> S : Sinh access token và refresh token
+        S -> S : TokenService.issueTokens(user)
         deactivate S
-        S -> D : Lưu băm refresh token và nhật ký đăng ký
+        S -> D : RefreshTokenRepository.insert(token);\nAuditLogRepository.insert(log)
         S --> C : Tài khoản và cặp mã
     end
     C --> M : Kết quả đăng ký
     alt Đăng ký thành công
-        M -> L : Lưu access token và refresh token
+        M -> L : TokenStorage.save(...)
         activate L
         L --> M : Đã lưu
         deactivate L
         M --> UI : Đăng ký thành công
         activate UI
-        UI -> UI : Đóng Đăng ký, mở Dự báo và xóa màn hình xác\nthực
+        UI -> UI : Navigator.of(context).pop(true);\nNavigator.of(context).pushAndRemoveUntil(...)
         deactivate UI
         UI --> U : Màn hình Dự báo
     else Bị từ chối hoặc kết nối lỗi

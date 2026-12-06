@@ -30,23 +30,23 @@ Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏ
 **Kịch bản trên web:**
 
 1. Người dùng chọn hội thoại và nhập câu hỏi trong khung hội thoại trợ lý thời tiết.
-2. Khung hội thoại trợ lý thời tiết gửi tin nhắn kèm JWT đến ChatController.
-3. ChatController yêu cầu ChatService xử lý câu hỏi.
-4. ChatService yêu cầu kho hội thoại đọc hội thoại theo mã và chủ sở hữu.
+2. Giao diện trợ lý thời tiết gọi hàm "`ChatController.sendMessage(...)`" để gửi tin nhắn kèm JWT.
+3. Bộ điều khiển gọi hàm "`ChatService.sendMessage(...)`" để xử lý câu hỏi.
+4. Dịch vụ xử lý hội thoại gọi hàm "`ChatConversationRepository.findByIdAndUserId(conversationId, userId)`" để đọc hội thoại theo mã và chủ sở hữu.
 5. Kho hội thoại trả hội thoại hoặc kết quả không tìm thấy cho ChatService.
 6. Nếu hội thoại không được phép truy cập, ChatService thông báo không tìm thấy hội thoại cho ChatController.
 7. ChatController trả phản hồi lỗi về khung hội thoại trợ lý thời tiết.
 8. Khung hội thoại trợ lý thời tiết yêu cầu người dùng chọn lại hội thoại.
-9. Nếu hội thoại hợp lệ, ChatService yêu cầu kho hội thoại lưu tin nhắn USER.
-10. ChatService điều phối ChatAgent, dùng RuleBasedResponder khi agent không khả dụng; hai nhánh dùng ngữ cảnh hội thoại.
-11. Khi cần mô hình ngôn ngữ, nhóm xử lý gửi yêu cầu hiểu câu hỏi, chọn công cụ hoặc diễn đạt.
+9. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại gọi hàm "`ChatMessageRepository.save(userMessage)`" để lưu tin nhắn USER.
+10. Dịch vụ xử lý hội thoại thực hiện lời gọi "`ChatServiceImpl.answer(...)`" để điều phối agent, dùng luồng luật khi agent không khả dụng.
+11. Khi cần mô hình ngôn ngữ, dịch vụ xử lý hội thoại gọi các hàm "`LlmClient.chat(...)`" hoặc "`LlmClient.complete(...)`" hoặc "`OllamaClient.chatJson(...)`" để yêu cầu hiểu câu hỏi / chọn công cụ / diễn đạt.
 12. Dịch vụ mô hình trả kết quả xử lý hoặc trạng thái không khả dụng cho nhóm điều phối.
-13. ChatService đối chiếu địa danh và thông tin cần thiết.
-14. Nếu thiếu thông tin hoặc câu hỏi ngoài phạm vi, ChatService tạo câu hỏi bổ sung hoặc hướng dẫn.
-15. Nếu có thể truy vấn dữ liệu, ChatService yêu cầu các dịch vụ service1 hoặc service2 cung cấp dữ liệu nghiệp vụ bằng token người dùng.
+13. Dịch vụ xử lý hội thoại thực hiện lời gọi "`AgentToolExecutor.execute(...)`" hoặc "`QueryUnderstanding.understand(message, context)`" để đối chiếu địa danh và thông tin cần thiết.
+14. Nếu thiếu thông tin hoặc câu hỏi ngoài phạm vi, dịch vụ xử lý hội thoại thực hiện lời gọi "`ChatAgent.finish(...)`" hoặc "`RuleBasedResponder.askPlace(...)`" hoặc "`RuleBasedResponder.reply(...)`" để tạo câu hỏi bổ sung hoặc hướng dẫn.
+15. Nếu có thể truy vấn dữ liệu, dịch vụ xử lý hội thoại gọi các hàm "`WeatherPlatformClient.getHourlyForecast(...)`" hoặc "`WeatherPlatformClient.getDailyForecast(...)`" hoặc "`WeatherPlatformClient.getAirQuality(...)`" hoặc "`WeatherPlatformClient.getAdvisories(...)`" để lấy dữ liệu nghiệp vụ bằng token người dùng.
 16. Dịch vụ được gọi trả dữ liệu nguồn hoặc trạng thái thiếu dữ liệu cho ChatService.
-17. ChatService tạo phản hồi từ dữ liệu thực tế.
-18. ChatService yêu cầu kho hội thoại lưu tin nhắn ASSISTANT và cập nhật ngữ cảnh hội thoại.
+17. Dịch vụ xử lý hội thoại thực hiện lời gọi "`AnswerWriter.write(...)`" hoặc "`RuleBasedResponder.answer(...)`" để tạo phản hồi từ dữ liệu thực tế.
+18. Dịch vụ xử lý hội thoại gọi các hàm "`ChatMessageRepository.save(assistantMessage)`", "`ChatConversationRepository.save(conversation)`" để lưu ASSISTANT và cập nhật ngữ cảnh hội thoại.
 19. Kho hội thoại trả hội thoại và tin nhắn sau cập nhật cho ChatService.
 20. ChatService trả cặp tin nhắn và hội thoại mới nhất cho ChatController.
 21. ChatController trả phản hồi của trợ lý về khung hội thoại trợ lý thời tiết.
@@ -63,30 +63,30 @@ sequenceDiagram
     participant LLM as «service» Dịch vụ mô hình ngôn ngữ
     participant API as «service» service1 / service2
     U->>UI: Chọn hội thoại và nhập câu hỏi
-    UI->>C: Gửi tin nhắn kèm JWT
-    C->>S: Xử lý câu hỏi
-    S->>D: Đọc hội thoại theo mã và chủ sở hữu
+    UI->>C: ChatController.sendMessage(...)
+    C->>S: ChatService.sendMessage(...)
+    S->>D: ChatConversationRepository.findByIdAndUserId(conversationId, userId)
     D-->>S: Hội thoại hoặc không tìm thấy
     alt Hội thoại không được phép truy cập
         S-->>C: Không tìm thấy hội thoại
         C-->>UI: Phản hồi lỗi
         UI-->>U: Yêu cầu chọn lại hội thoại
     else Hội thoại hợp lệ
-        S->>D: Lưu tin nhắn USER
-        S->>S: Điều phối agent, dùng luồng luật khi agent không khả dụng
+        S->>D: ChatMessageRepository.save(userMessage)
+        S->>S: ChatServiceImpl.answer(...)
         opt Cần mô hình hỗ trợ hiểu câu hỏi
-            S->>LLM: Yêu cầu hiểu câu hỏi / chọn công cụ / diễn đạt
+            S->>LLM: LlmClient.chat(...) / LlmClient.complete(...) / OllamaClient.chatJson(...)
             LLM-->>S: Kết quả xử lý hoặc không khả dụng
         end
-        S->>S: Đối chiếu địa danh và thông tin cần thiết
+        S->>S: AgentToolExecutor.execute(...) / QueryUnderstanding.understand(message, context)
         alt Thiếu thông tin hoặc ngoài phạm vi
-            S->>S: Tạo câu hỏi bổ sung hoặc hướng dẫn
+            S->>S: ChatAgent.finish(...) / RuleBasedResponder.askPlace(...) / RuleBasedResponder.reply(...)
         else Có thể truy vấn dữ liệu
-            S->>API: Lấy dữ liệu nghiệp vụ bằng token người dùng
+            S->>API: WeatherPlatformClient.getHourlyForecast(...) / WeatherPlatformClient.getDailyForecast(...) / WeatherPlatformClient.getAirQuality(...) / WeatherPlatformClient.getAdvisories(...)
             API-->>S: Dữ liệu nguồn hoặc trạng thái thiếu dữ liệu
-            S->>S: Tạo phản hồi từ dữ liệu thực tế
+            S->>S: AnswerWriter.write(...) / RuleBasedResponder.answer(...)
         end
-        S->>D: Lưu ASSISTANT và cập nhật ngữ cảnh hội thoại
+        S->>D: ChatMessageRepository.save(assistantMessage)#59; ChatConversationRepository.save(conversation)
         D-->>S: Hội thoại và tin nhắn sau cập nhật
         S-->>C: Cặp tin nhắn và hội thoại mới nhất
         C-->>UI: Phản hồi của trợ lý
@@ -149,9 +149,9 @@ participant "Repository hội thoại /\nweather_db (Lifeline gộp)" as D
 participant "«service»\nDịch vụ mô hình ngôn ngữ" as LLM
 participant "«service»\nservice1 / service2" as API
 U -> UI : Chọn hội thoại và nhập câu hỏi
-UI -> C : Gửi tin nhắn kèm JWT
-C -> S : Xử lý câu hỏi
-S -> D : Đọc hội thoại theo mã và chủ sở hữu
+UI -> C : ChatController.sendMessage(...)
+C -> S : ChatService.sendMessage(...)
+S -> D : ChatConversationRepository.findByIdAndUserId(conversationId, userId)
 activate D
 D --> S : Hội thoại hoặc không tìm thấy
 deactivate D
@@ -160,33 +160,33 @@ alt Hội thoại không được phép truy cập
     C --> UI : Phản hồi lỗi
     UI --> U : Yêu cầu chọn lại hội thoại
 else Hội thoại hợp lệ
-    S -> D : Lưu tin nhắn USER
+    S -> D : ChatMessageRepository.save(userMessage)
     activate S
-    S -> S : Điều phối agent, dùng luồng luật khi agent\nkhông khả dụng
+    S -> S : ChatServiceImpl.answer(...)
     deactivate S
     opt Cần mô hình hỗ trợ hiểu câu hỏi
-        S -> LLM : Yêu cầu hiểu câu hỏi / chọn công cụ / diễn\nđạt
+        S -> LLM : LlmClient.chat(...) /\nLlmClient.complete(...) /\nOllamaClient.chatJson(...)
         activate LLM
         LLM --> S : Kết quả xử lý hoặc không khả dụng
         deactivate LLM
     end
     activate S
-    S -> S : Đối chiếu địa danh và thông tin cần thiết
+    S -> S : AgentToolExecutor.execute(...) /\nQueryUnderstanding.understand(message, context)
     deactivate S
     alt Thiếu thông tin hoặc ngoài phạm vi
         activate S
-        S -> S : Tạo câu hỏi bổ sung hoặc hướng dẫn
+        S -> S : ChatAgent.finish(...) /\nRuleBasedResponder.askPlace(...) /\nRuleBasedResponder.reply(...)
         deactivate S
     else Có thể truy vấn dữ liệu
-        S -> API : Lấy dữ liệu nghiệp vụ bằng token người dùng
+        S -> API : WeatherPlatformClient.getHourlyForecast(...) /\nWeatherPlatformClient.getDailyForecast(...) /\nWeatherPlatformClient.getAirQuality(...) /\nWeatherPlatformClient.getAdvisories(...)
         activate API
         API --> S : Dữ liệu nguồn hoặc trạng thái thiếu dữ liệu
         deactivate API
         activate S
-        S -> S : Tạo phản hồi từ dữ liệu thực tế
+        S -> S : AnswerWriter.write(...) /\nRuleBasedResponder.answer(...)
         deactivate S
     end
-    S -> D : Lưu ASSISTANT và cập nhật ngữ cảnh hội\nthoại
+    S -> D : ChatMessageRepository.save(assistantMessage);\nChatConversationRepository.save(conversation)
     activate D
     D --> S : Hội thoại và tin nhắn sau cập nhật
     deactivate D
@@ -204,39 +204,39 @@ end
 **Kịch bản trên web:**
 
 1. Người dùng có quyền mô phỏng nhập yêu cầu mô phỏng trong khung hội thoại trợ lý thời tiết.
-2. Khung hội thoại trợ lý thời tiết gửi tin nhắn kèm JWT đến ChatController.
-3. ChatController yêu cầu ChatService hiểu đề xuất và kiểm tra vai trò.
-4. ChatService yêu cầu simulation-service cung cấp tham số và giới hạn bằng token người dùng.
+2. Giao diện trợ lý thời tiết gọi hàm "`ChatController.sendMessage(...)`" để gửi tin nhắn kèm JWT.
+3. Bộ điều khiển gọi hàm "`ChatService.sendMessage(...)`" để hiểu đề xuất và kiểm tra vai trò.
+4. Dịch vụ xử lý hội thoại gọi các hàm "`WeatherPlatformClient.getSimulationParams(bearerToken)`", "`WeatherPlatformClient.getSimulationLimits(bearerToken)`" để lấy tham số và giới hạn bằng token người dùng.
 5. simulation-service trả danh mục tham số và giới hạn cho ChatService.
-6. ChatService kiểm tra tỉnh, thời lượng và các điều chỉnh.
+6. Dịch vụ xử lý hội thoại thực hiện lời gọi "`SimulationProposer.propose(...)`" để kiểm tra tỉnh, thời lượng và điều chỉnh.
 7. Nếu đề xuất chưa hợp lệ, ChatService trả câu hỏi bổ sung hoặc lý do từ chối cho ChatController.
 8. ChatController trả phản hồi cần chỉnh về khung hội thoại trợ lý thời tiết.
 9. Khung hội thoại trợ lý thời tiết hiển thị hướng dẫn cho người dùng.
-10. Nếu đề xuất hợp lệ, ChatService yêu cầu kho hội thoại lưu tin nhắn với pendingAction ở trạng thái PENDING.
+10. Nếu đề xuất hợp lệ, dịch vụ xử lý hội thoại gọi hàm "`ChatMessageRepository.save(assistantMessage)`" để lưu tin nhắn với pendingAction PENDING.
 11. ChatService trả thẻ thông số chờ xác nhận cho ChatController.
 12. ChatController chuyển thẻ về khung hội thoại trợ lý thời tiết để hiển thị.
 13. Khung hội thoại trợ lý thời tiết hiển thị lựa chọn Xác nhận hoặc Hủy cho người dùng.
 14. Nếu quyết định hủy, người dùng chọn Hủy trong khung hội thoại trợ lý thời tiết.
-15. Khung hội thoại trợ lý thời tiết gửi yêu cầu hủy thẻ đến ChatController.
-16. ChatController yêu cầu ChatService kiểm tra chủ sở hữu và trạng thái PENDING.
-17. ChatService yêu cầu kho hội thoại cập nhật trạng thái CANCELLED nếu thẻ hợp lệ.
+15. Giao diện trợ lý thời tiết gọi hàm "`ChatController.cancelAction(...)`" để yêu cầu hủy thẻ.
+16. Bộ điều khiển gọi hàm "`ChatService.cancelAction(...)`" để kiểm tra chủ sở hữu và trạng thái PENDING.
+17. Dịch vụ xử lý hội thoại gọi các hàm "`ChatMessageRepository.save(message)`", "`ChatConversationRepository.save(conversation)`" để cập nhật CANCELLED nếu hợp lệ.
 18. ChatService trả thẻ đã hủy hoặc lỗi trạng thái cho ChatController.
 19. ChatController trả thông tin cập nhật thẻ về khung hội thoại trợ lý thời tiết.
 20. Nếu quyết định thực thi, người dùng chọn Xác nhận trong khung hội thoại trợ lý thời tiết.
-21. Khung hội thoại trợ lý thời tiết gửi yêu cầu xác nhận thẻ đến ChatController.
-22. ChatController yêu cầu ChatService kiểm tra lại chủ sở hữu, trạng thái PENDING và vai trò.
+21. Giao diện trợ lý thời tiết gọi hàm "`ChatController.confirmAction(...)`" để yêu cầu xác nhận thẻ.
+22. Bộ điều khiển gọi hàm "`ChatService.confirmAction(...)`" để kiểm tra lại chủ sở hữu, PENDING và vai trò.
 23. Nếu xác nhận không hợp lệ, ChatService trả lỗi quyền hoặc trạng thái thẻ cho ChatController.
 24. ChatController trả phản hồi không thực thi lại đề xuất về khung hội thoại trợ lý thời tiết.
-25. Nếu xác nhận hợp lệ, ChatService yêu cầu simulation-service tạo kịch bản bằng token người dùng.
+25. Nếu xác nhận hợp lệ, dịch vụ xử lý hội thoại gọi hàm "`WeatherPlatformClient.createScenario(payload, bearerToken)`" để tạo kịch bản bằng token người dùng.
 26. simulation-service trả mã kịch bản hoặc lỗi cho ChatService.
-27. Nếu tạo kịch bản thành công, ChatService yêu cầu simulation-service chạy kịch bản.
+27. Nếu tạo kịch bản thành công, dịch vụ xử lý hội thoại gọi hàm "`WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)`" để yêu cầu chạy kịch bản.
 28. simulation-service trả mã phiên hoặc lỗi khởi chạy cho ChatService.
-29. Nếu đã khởi chạy phiên, ChatService lặp lại yêu cầu lấy trạng thái gửi đến simulation-service khi phiên chưa kết thúc và còn thời gian chờ.
+29. Nếu đã khởi chạy phiên, dịch vụ xử lý hội thoại gọi hàm "`WeatherPlatformClient.getSession(sessionId, bearerToken)`" để lấy trạng thái phiên.
 30. simulation-service trả trạng thái hiện tại cho ChatService ở mỗi lần kiểm tra.
-31. Nếu phiên hoàn tất, ChatService yêu cầu simulation-service lấy kết quả theo tỉnh.
+31. Nếu phiên hoàn tất, dịch vụ xử lý hội thoại gọi hàm "`WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)`" để lấy kết quả theo tỉnh.
 32. simulation-service trả đường nền và chuỗi kết quả cho ChatService.
-33. ChatService tạo phần giải thích, thông tin mã phiên đang chạy hoặc lý do lỗi theo kết quả xử lý.
-34. ChatService yêu cầu kho hội thoại lưu thẻ ở trạng thái CONFIRMED hoặc FAILED cùng các mã đã tạo.
+33. Dịch vụ xử lý hội thoại thực hiện các lời gọi "`message.setContent(content)`", "`action.setStatus(status)`" để tạo giải thích, mã phiên đang chạy hoặc lý do lỗi.
+34. Dịch vụ xử lý hội thoại gọi các hàm "`ChatMessageRepository.save(message)`", "`ChatConversationRepository.save(conversation)`" để lưu thẻ CONFIRMED hoặc FAILED và mã đã tạo.
 35. ChatService trả tin nhắn đã cập nhật cho ChatController.
 36. ChatController trả kết quả xử lý xác nhận về khung hội thoại trợ lý thời tiết.
 37. Khung hội thoại trợ lý thời tiết hiển thị kết quả hoặc hướng dẫn theo dõi phiên cho người dùng.
@@ -251,53 +251,53 @@ sequenceDiagram
     participant D as Repository hội thoại / weather_db (Lifeline gộp)
     participant SIM as «service» simulation-service
     U->>UI: Nhập yêu cầu mô phỏng
-    UI->>C: Gửi tin nhắn kèm JWT
-    C->>S: Hiểu đề xuất và kiểm tra vai trò
-    S->>SIM: Lấy tham số và giới hạn bằng token người dùng
+    UI->>C: ChatController.sendMessage(...)
+    C->>S: ChatService.sendMessage(...)
+    S->>SIM: WeatherPlatformClient.getSimulationParams(bearerToken)#59; WeatherPlatformClient.getSimulationLimits(bearerToken)
     SIM-->>S: Danh mục và giới hạn
-    S->>S: Kiểm tra tỉnh, thời lượng và điều chỉnh
+    S->>S: SimulationProposer.propose(...)
     alt Đề xuất chưa hợp lệ
         S-->>C: Hỏi bổ sung hoặc nêu lý do từ chối
         C-->>UI: Phản hồi cần chỉnh
         UI-->>U: Hiển thị hướng dẫn
     else Đề xuất hợp lệ
-        S->>D: Lưu tin nhắn với pendingAction PENDING
+        S->>D: ChatMessageRepository.save(assistantMessage)
         S-->>C: Thẻ thông số chờ xác nhận
         C-->>UI: Hiển thị thẻ
         UI-->>U: Chọn Xác nhận hoặc Hủy
         alt Người dùng hủy
             U->>UI: Chọn Hủy
-            UI->>C: Yêu cầu hủy thẻ
-            C->>S: Kiểm tra chủ sở hữu và trạng thái PENDING
-            S->>D: Cập nhật CANCELLED nếu hợp lệ
+            UI->>C: ChatController.cancelAction(...)
+            C->>S: ChatService.cancelAction(...)
+            S->>D: ChatMessageRepository.save(message)#59; ChatConversationRepository.save(conversation)
             S-->>C: Thẻ đã hủy hoặc lỗi trạng thái
             C-->>UI: Cập nhật thẻ
         else Người dùng xác nhận
             U->>UI: Chọn Xác nhận
-            UI->>C: Yêu cầu xác nhận thẻ
-            C->>S: Kiểm tra lại chủ sở hữu, PENDING và vai trò
+            UI->>C: ChatController.confirmAction(...)
+            C->>S: ChatService.confirmAction(...)
             alt Xác nhận không hợp lệ
                 S-->>C: Lỗi quyền hoặc trạng thái thẻ
                 C-->>UI: Không thực thi lại đề xuất
             else Xác nhận hợp lệ
-                S->>SIM: Tạo kịch bản bằng token người dùng
+                S->>SIM: WeatherPlatformClient.createScenario(payload, bearerToken)
                 SIM-->>S: Mã kịch bản hoặc lỗi
                 opt Tạo kịch bản thành công
-                    S->>SIM: Yêu cầu chạy kịch bản
+                    S->>SIM: WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)
                     SIM-->>S: Mã phiên hoặc lỗi khởi chạy
                     opt Đã khởi chạy phiên
                         loop Phiên chưa kết thúc và còn thời gian chờ
-                            S->>SIM: Lấy trạng thái phiên
+                            S->>SIM: WeatherPlatformClient.getSession(sessionId, bearerToken)
                             SIM-->>S: Trạng thái hiện tại
                         end
                         opt Phiên hoàn tất
-                            S->>SIM: Lấy kết quả theo tỉnh
+                            S->>SIM: WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)
                             SIM-->>S: Đường nền và chuỗi kết quả
                         end
                     end
                 end
-                S->>S: Tạo giải thích, mã phiên đang chạy hoặc lý do lỗi
-                S->>D: Lưu thẻ CONFIRMED hoặc FAILED và mã đã tạo
+                S->>S: message.setContent(content)#59; action.setStatus(status)
+                S->>D: ChatMessageRepository.save(message)#59; ChatConversationRepository.save(conversation)
                 S-->>C: Tin nhắn đã cập nhật
                 C-->>UI: Kết quả xử lý xác nhận
                 UI-->>U: Hiển thị kết quả hoặc hướng dẫn theo dõi phiên
@@ -360,57 +360,57 @@ participant "«control»\nChatService" as S
 participant "Repository hội thoại /\nweather_db (Lifeline gộp)" as D
 participant "«service»\nsimulation-service" as SIM
 U -> UI : Nhập yêu cầu mô phỏng
-UI -> C : Gửi tin nhắn kèm JWT
-C -> S : Hiểu đề xuất và kiểm tra vai trò
-S -> SIM : Lấy tham số và giới hạn bằng token người\ndùng
+UI -> C : ChatController.sendMessage(...)
+C -> S : ChatService.sendMessage(...)
+S -> SIM : WeatherPlatformClient.getSimulationParams(bearerToken);\nWeatherPlatformClient.getSimulationLimits(bearerToken)
 activate SIM
 SIM --> S : Danh mục và giới hạn
 deactivate SIM
 activate S
-S -> S : Kiểm tra tỉnh, thời lượng và điều chỉnh
+S -> S : SimulationProposer.propose(...)
 deactivate S
 alt Đề xuất chưa hợp lệ
     S --> C : Hỏi bổ sung hoặc nêu lý do từ chối
     C --> UI : Phản hồi cần chỉnh
     UI --> U : Hiển thị hướng dẫn
 else Đề xuất hợp lệ
-    S -> D : Lưu tin nhắn với pendingAction PENDING
+    S -> D : ChatMessageRepository.save(assistantMessage)
     S --> C : Thẻ thông số chờ xác nhận
     C --> UI : Hiển thị thẻ
     UI --> U : Chọn Xác nhận hoặc Hủy
     alt Người dùng hủy
         U -> UI : Chọn Hủy
-        UI -> C : Yêu cầu hủy thẻ
-        C -> S : Kiểm tra chủ sở hữu và trạng thái PENDING
-        S -> D : Cập nhật CANCELLED nếu hợp lệ
+        UI -> C : ChatController.cancelAction(...)
+        C -> S : ChatService.cancelAction(...)
+        S -> D : ChatMessageRepository.save(message);\nChatConversationRepository.save(conversation)
         S --> C : Thẻ đã hủy hoặc lỗi trạng thái
         C --> UI : Cập nhật thẻ
     else Người dùng xác nhận
         U -> UI : Chọn Xác nhận
-        UI -> C : Yêu cầu xác nhận thẻ
-        C -> S : Kiểm tra lại chủ sở hữu, PENDING và vai trò
+        UI -> C : ChatController.confirmAction(...)
+        C -> S : ChatService.confirmAction(...)
         alt Xác nhận không hợp lệ
             S --> C : Lỗi quyền hoặc trạng thái thẻ
             C --> UI : Không thực thi lại đề xuất
         else Xác nhận hợp lệ
-            S -> SIM : Tạo kịch bản bằng token người dùng
+            S -> SIM : WeatherPlatformClient.createScenario(payload, bearerToken)
             activate SIM
             SIM --> S : Mã kịch bản hoặc lỗi
             deactivate SIM
             opt Tạo kịch bản thành công
-                S -> SIM : Yêu cầu chạy kịch bản
+                S -> SIM : WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)
                 activate SIM
                 SIM --> S : Mã phiên hoặc lỗi khởi chạy
                 deactivate SIM
                 opt Đã khởi chạy phiên
                     loop Phiên chưa kết thúc và còn thời gian chờ
-                        S -> SIM : Lấy trạng thái phiên
+                        S -> SIM : WeatherPlatformClient.getSession(sessionId, bearerToken)
                         activate SIM
                         SIM --> S : Trạng thái hiện tại
                         deactivate SIM
                     end
                     opt Phiên hoàn tất
-                        S -> SIM : Lấy kết quả theo tỉnh
+                        S -> SIM : WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)
                         activate SIM
                         SIM --> S : Đường nền và chuỗi kết quả
                         deactivate SIM
@@ -418,9 +418,9 @@ else Đề xuất hợp lệ
                 end
             end
             activate S
-            S -> S : Tạo giải thích, mã phiên đang chạy hoặc lý\ndo lỗi
+            S -> S : message.setContent(content);\naction.setStatus(status)
             deactivate S
-            S -> D : Lưu thẻ CONFIRMED hoặc FAILED và mã đã tạo
+            S -> D : ChatMessageRepository.save(message);\nChatConversationRepository.save(conversation)
             S --> C : Tin nhắn đã cập nhật
             C --> UI : Kết quả xử lý xác nhận
             UI --> U : Hiển thị kết quả hoặc hướng dẫn theo dõi\nphiên
@@ -452,44 +452,44 @@ end
 **Kịch bản A trên app — hỏi đáp và quản lý hội thoại**
 
 1. Người dùng mở trợ lý từ Tài khoản trên giao diện trợ lý trên app.
-2. Giao diện trợ lý trên app yêu cầu bộ xử lý hội thoại trên app tải hội thoại.
-3. Bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` lấy danh sách hội thoại.
-4. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại liệt kê hội thoại của tài khoản.
-5. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu đọc hội thoại theo người dùng.
-6. Dịch vụ xử lý hội thoại trả danh sách cho bộ điều khiển `ChatController`.
-7. Bộ điều khiển `ChatController` trả hội thoại hoặc lỗi cho bộ xử lý hội thoại trên app.
-8. Nếu có hội thoại và tải danh sách thành công, bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` lấy tin nhắn hội thoại đầu tiên.
-9. Bộ điều khiển `ChatController` trả tin nhắn hoặc lỗi cho bộ xử lý hội thoại trên app.
+2. Giao diện trợ lý thời tiết trên app gọi hàm "`ChatRepositories.init()`" để tải hội thoại.
+3. Bộ xử lý trợ lý thời tiết trên app gọi hàm "`ChatController.listConversations(authentication)`" để lấy danh sách hội thoại.
+4. Bộ điều khiển gọi hàm "`ChatService.listConversations(userId)`" để liệt kê hội thoại của tài khoản.
+5. Dịch vụ xử lý hội thoại gọi hàm "`ChatConversationRepository.findByUserIdOrderByUpdatedAtDesc(userId)`" để đọc hội thoại theo người dùng.
+6. Dịch vụ xử lý hội thoại trả danh sách cho bộ điều khiển "`ChatController`".
+7. Bộ điều khiển "`ChatController`" trả hội thoại hoặc lỗi cho bộ xử lý hội thoại trên app.
+8. Nếu có hội thoại và tải danh sách thành công, bộ xử lý trợ lý thời tiết trên app gọi hàm "`ChatController.getMessages(...)`" để lấy tin nhắn hội thoại đầu tiên.
+9. Bộ điều khiển "`ChatController`" trả tin nhắn hoặc lỗi cho bộ xử lý hội thoại trên app.
 10. Bộ xử lý hội thoại trên app trả tin nhắn, lời chào hoặc lỗi tải cho giao diện trợ lý trên app.
 11. Người dùng chọn hội thoại khác hoặc tạo mới trên giao diện trợ lý trên app.
-12. Giao diện trợ lý trên app chuyển lựa chọn đến bộ xử lý hội thoại trên app.
-13. Nếu chọn hội thoại khác đã có, bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` lấy tin nhắn của hội thoại được chọn.
-14. Bộ điều khiển `ChatController` trả tin nhắn hoặc lỗi cho bộ xử lý hội thoại trên app.
+12. Giao diện trợ lý thời tiết trên app gọi các hàm "`ChatRepositories.select(id)`" hoặc "`ChatRepositories.newConversation()`" để chuyển lựa chọn hội thoại.
+13. Nếu chọn hội thoại khác đã có, bộ xử lý trợ lý thời tiết trên app gọi hàm "`ChatController.getMessages(...)`" để lấy tin nhắn hội thoại được chọn.
+14. Bộ điều khiển "`ChatController`" trả tin nhắn hoặc lỗi cho bộ xử lý hội thoại trên app.
 15. Bộ xử lý hội thoại trên app trả tin nhắn hoặc lỗi tải cho giao diện trợ lý trên app.
-16. Nếu chọn tạo mới, bộ xử lý hội thoại trên app xóa mã hội thoại đang chọn và danh sách tin nhắn cục bộ, chưa tạo bản ghi trên server.
+16. Nếu chọn tạo mới, bộ xử lý trợ lý thời tiết trên app thực hiện phép gán "`activeId = null`", "`messages = []`" để xóa mã hội thoại và tin nhắn cục bộ, chưa tạo bản ghi.
 17. Người dùng nhập câu hỏi / chọn gợi ý và gửi trên giao diện trợ lý trên app.
-18. Giao diện trợ lý trên app chuyển nội dung không rỗng đến bộ xử lý hội thoại trên app.
+18. Giao diện trợ lý thời tiết trên app gọi hàm "`ChatRepositories.send(text)`" để gửi nội dung không rỗng.
 19. Bộ xử lý hội thoại trên app trả tin nhắn tạm và trạng thái đang trả lời cho giao diện trợ lý trên app.
-20. Nếu chưa có mã hội thoại, bộ xử lý hội thoại trên app gửi yêu cầu POST /chat/conversations đến bộ điều khiển `ChatController`.
-21. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại tạo hội thoại theo tài khoản.
-22. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu lưu hội thoại mới.
-23. Dịch vụ xử lý hội thoại trả hội thoại cho bộ điều khiển `ChatController`.
-24. Bộ điều khiển `ChatController` trả mã hội thoại hoặc lỗi cho bộ xử lý hội thoại trên app.
-25. Nếu có mã hội thoại để gửi, bộ xử lý hội thoại trên app chuyển câu hỏi và ngôn ngữ đến bộ điều khiển `ChatController`.
-26. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại xử lý tin nhắn.
-27. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu kiểm tra quyền sở hữu, lưu câu hỏi nếu hợp lệ.
-28. Nếu hội thoại không được phép truy cập, dịch vụ xử lý hội thoại trả lỗi quyền sở hữu hoặc không tìm thấy cho bộ điều khiển `ChatController`.
-29. Bộ điều khiển `ChatController` trả kết quả lỗi cho bộ xử lý hội thoại trên app.
-30. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại điều phối agent, dùng luồng luật khi agent không khả dụng.
-31. Nếu câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin, dịch vụ xử lý hội thoại yêu cầu các dịch vụ dữ liệu nghiệp vụ lấy số liệu bằng quyền người dùng.
+20. Nếu chưa có mã hội thoại, bộ xử lý trợ lý thời tiết trên app gọi hàm "`ChatController.createConversation(...)`" để tạo hội thoại theo tài khoản.
+21. Bộ điều khiển gọi hàm "`ChatService.createConversation(userId, request)`" để tạo hội thoại theo tài khoản.
+22. Dịch vụ xử lý hội thoại gọi hàm "`ChatConversationRepository.save(conversation)`" để lưu hội thoại mới.
+23. Dịch vụ xử lý hội thoại trả hội thoại cho bộ điều khiển "`ChatController`".
+24. Bộ điều khiển "`ChatController`" trả mã hội thoại hoặc lỗi cho bộ xử lý hội thoại trên app.
+25. Nếu có mã hội thoại để gửi, bộ xử lý trợ lý thời tiết trên app gọi hàm "`ChatController.sendMessage(...)`" để gửi câu hỏi và ngôn ngữ.
+26. Bộ điều khiển gọi hàm "`ChatService.sendMessage(...)`" để xử lý tin nhắn.
+27. Dịch vụ xử lý hội thoại gọi các hàm "`ChatConversationRepository.findByIdAndUserId(conversationId, userId)`", "`ChatMessageRepository.save(userMessage)`" để kiểm tra quyền sở hữu, lưu câu hỏi nếu hợp lệ.
+28. Nếu hội thoại không được phép truy cập, dịch vụ xử lý hội thoại trả lỗi quyền sở hữu hoặc không tìm thấy cho bộ điều khiển "`ChatController`".
+29. Bộ điều khiển "`ChatController`" trả kết quả lỗi cho bộ xử lý hội thoại trên app.
+30. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại thực hiện lời gọi "`ChatServiceImpl.answer(...)`" để điều phối agent, dùng luồng luật khi agent không khả dụng.
+31. Nếu câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin, dịch vụ xử lý hội thoại gọi các hàm "`WeatherPlatformClient.getHourlyForecast(...)`" hoặc "`WeatherPlatformClient.getDailyForecast(...)`" hoặc "`WeatherPlatformClient.getAirQuality(...)`" hoặc "`WeatherPlatformClient.getAdvisories(...)`" để lấy số liệu bằng quyền người dùng.
 32. Các dịch vụ dữ liệu nghiệp vụ trả dữ liệu hoặc trạng thái thiếu cho dịch vụ xử lý hội thoại.
-33. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại yêu cầu kho dữ liệu lưu phản hồi và cập nhật hội thoại nếu xử lý thành công.
-34. Dịch vụ xử lý hội thoại trả cặp tin nhắn / hội thoại hoặc lỗi cho bộ điều khiển `ChatController`.
-35. Bộ điều khiển `ChatController` trả kết quả gửi cho bộ xử lý hội thoại trên app.
+33. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại gọi các hàm "`ChatMessageRepository.save(assistantMessage)`", "`ChatConversationRepository.save(conversation)`" để lưu phản hồi và cập nhật hội thoại nếu xử lý thành công.
+34. Dịch vụ xử lý hội thoại trả cặp tin nhắn / hội thoại hoặc lỗi cho bộ điều khiển "`ChatController`".
+35. Bộ điều khiển "`ChatController`" trả kết quả gửi cho bộ xử lý hội thoại trên app.
 36. Nếu gửi thành công, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app thay tin tạm bằng cặp tin nhắn đã lưu, cập nhật lịch sử.
 37. Giao diện trợ lý trên app hiển thị phản hồi hoặc thẻ đề xuất.
 38. Nếu tạo hội thoại hoặc gửi thất bại, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app bỏ tin tạm, hiển thị lỗi.
-39. Giao diện trợ lý trên app phục hồi nội dung nếu ô nhập chưa có câu khác.
+39. Giao diện trợ lý thời tiết trên app thực hiện phép gán "`_controller.text = text`" để phục hồi nội dung khi ô nhập chưa có câu khác.
 
 ```mermaid
 sequenceDiagram
@@ -502,50 +502,50 @@ sequenceDiagram
     participant D as Repository hội thoại / weather_db
     participant API as «service» Dịch vụ dữ liệu nghiệp vụ
     U->>UI: Mở trợ lý từ Tài khoản
-    UI->>M: Tải hội thoại
-    M->>C: Lấy danh sách hội thoại
-    C->>S: Liệt kê hội thoại của tài khoản
-    S->>D: Đọc hội thoại theo người dùng
+    UI->>M: ChatRepositories.init()
+    M->>C: ChatController.listConversations(authentication)
+    C->>S: ChatService.listConversations(userId)
+    S->>D: ChatConversationRepository.findByUserIdOrderByUpdatedAtDesc(userId)
     S-->>C: Danh sách
     C-->>M: Hội thoại hoặc lỗi
     opt Có hội thoại và tải danh sách thành công
-        M->>C: Lấy tin nhắn hội thoại đầu tiên
+        M->>C: ChatController.getMessages(...)
         C-->>M: Tin nhắn hoặc lỗi
     end
     M-->>UI: Tin nhắn, lời chào hoặc lỗi tải
     U->>UI: Chọn hội thoại khác hoặc tạo mới
-    UI->>M: Chuyển lựa chọn hội thoại
+    UI->>M: ChatRepositories.select(id) / ChatRepositories.newConversation()
     alt Chọn hội thoại khác đã có
-        M->>C: Lấy tin nhắn hội thoại được chọn
+        M->>C: ChatController.getMessages(...)
         C-->>M: Tin nhắn hoặc lỗi
         M-->>UI: Tin nhắn hoặc lỗi tải
     else Chọn tạo mới
-        M->>M: Xóa mã hội thoại và tin nhắn cục bộ, chưa tạo bản ghi
+        M->>M: activeId = null#59; messages = []
     end
     U->>UI: Nhập câu hỏi / chọn gợi ý và gửi
-    UI->>M: Gửi nội dung không rỗng
+    UI->>M: ChatRepositories.send(text)
     M-->>UI: Tin nhắn tạm và trạng thái đang trả lời
     opt Chưa có mã hội thoại
-        M->>C: POST /chat/conversations
-        C->>S: Tạo hội thoại theo tài khoản
-        S->>D: Lưu hội thoại mới
+        M->>C: ChatController.createConversation(...)
+        C->>S: ChatService.createConversation(userId, request)
+        S->>D: ChatConversationRepository.save(conversation)
         S-->>C: Hội thoại
         C-->>M: Mã hội thoại hoặc lỗi
     end
     opt Có mã hội thoại để gửi
-        M->>C: Gửi câu hỏi và ngôn ngữ
-        C->>S: Xử lý tin nhắn
-        S->>D: Kiểm tra quyền sở hữu, lưu câu hỏi nếu hợp lệ
+        M->>C: ChatController.sendMessage(...)
+        C->>S: ChatService.sendMessage(...)
+        S->>D: ChatConversationRepository.findByIdAndUserId(conversationId, userId)#59; ChatMessageRepository.save(userMessage)
         alt Hội thoại không được phép truy cập
             S-->>C: Lỗi quyền sở hữu hoặc không tìm thấy
             C-->>M: Kết quả lỗi
         else Hội thoại hợp lệ
-            S->>S: Điều phối agent, dùng luồng luật khi agent không khả dụng
+            S->>S: ChatServiceImpl.answer(...)
             opt Câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin
-                S->>API: Lấy số liệu bằng quyền người dùng
+                S->>API: WeatherPlatformClient.getHourlyForecast(...) / WeatherPlatformClient.getDailyForecast(...) / WeatherPlatformClient.getAirQuality(...) / WeatherPlatformClient.getAdvisories(...)
                 API-->>S: Dữ liệu hoặc trạng thái thiếu
             end
-            S->>D: Lưu phản hồi và cập nhật hội thoại nếu xử lý thành công
+            S->>D: ChatMessageRepository.save(assistantMessage)#59; ChatConversationRepository.save(conversation)
             S-->>C: Cặp tin nhắn / hội thoại hoặc lỗi
             C-->>M: Kết quả gửi
         end
@@ -555,7 +555,7 @@ sequenceDiagram
         UI-->>U: Hiển thị phản hồi hoặc thẻ đề xuất
     else Tạo hội thoại hoặc gửi thất bại
         M-->>UI: Bỏ tin tạm, hiển thị lỗi
-        UI->>UI: Phục hồi nội dung nếu ô nhập chưa có câu khác
+        UI->>UI: _controller.text = text
     end
 ```
 
@@ -614,62 +614,62 @@ participant "«control»\nChatServiceImpl và thành\nphần trả lời" as S
 participant "Repository hội thoại /\nweather_db" as D
 participant "«service»\nDịch vụ dữ liệu nghiệp vụ" as API
 U -> UI : Mở trợ lý từ Tài khoản
-UI -> M : Tải hội thoại
-M -> C : Lấy danh sách hội thoại
-C -> S : Liệt kê hội thoại của tài khoản
-S -> D : Đọc hội thoại theo người dùng
+UI -> M : ChatRepositories.init()
+M -> C : ChatController.listConversations(authentication)
+C -> S : ChatService.listConversations(userId)
+S -> D : ChatConversationRepository.findByUserIdOrderByUpdatedAtDesc(userId)
 S --> C : Danh sách
 C --> M : Hội thoại hoặc lỗi
 opt Có hội thoại và tải danh sách thành công
-    M -> C : Lấy tin nhắn hội thoại đầu tiên
+    M -> C : ChatController.getMessages(...)
     activate C
     C --> M : Tin nhắn hoặc lỗi
     deactivate C
 end
 M --> UI : Tin nhắn, lời chào hoặc lỗi tải
 U -> UI : Chọn hội thoại khác hoặc tạo mới
-UI -> M : Chuyển lựa chọn hội thoại
+UI -> M : ChatRepositories.select(id) /\nChatRepositories.newConversation()
 alt Chọn hội thoại khác đã có
-    M -> C : Lấy tin nhắn hội thoại được chọn
+    M -> C : ChatController.getMessages(...)
     activate C
     C --> M : Tin nhắn hoặc lỗi
     deactivate C
     M --> UI : Tin nhắn hoặc lỗi tải
 else Chọn tạo mới
     activate M
-    M -> M : Xóa mã hội thoại và tin nhắn cục bộ, chưa\ntạo bản ghi
+    M -> M : activeId = null;\nmessages = []
     deactivate M
 end
 U -> UI : Nhập câu hỏi / chọn gợi ý và gửi
-UI -> M : Gửi nội dung không rỗng
+UI -> M : ChatRepositories.send(text)
 activate M
 M --> UI : Tin nhắn tạm và trạng thái đang trả lời
 deactivate M
 opt Chưa có mã hội thoại
-    M -> C : POST /chat/conversations
-    C -> S : Tạo hội thoại theo tài khoản
-    S -> D : Lưu hội thoại mới
+    M -> C : ChatController.createConversation(...)
+    C -> S : ChatService.createConversation(userId, request)
+    S -> D : ChatConversationRepository.save(conversation)
     S --> C : Hội thoại
     C --> M : Mã hội thoại hoặc lỗi
 end
 opt Có mã hội thoại để gửi
-    M -> C : Gửi câu hỏi và ngôn ngữ
-    C -> S : Xử lý tin nhắn
-    S -> D : Kiểm tra quyền sở hữu, lưu câu hỏi nếu hợp\nlệ
+    M -> C : ChatController.sendMessage(...)
+    C -> S : ChatService.sendMessage(...)
+    S -> D : ChatConversationRepository.findByIdAndUserId(conversationId, userId);\nChatMessageRepository.save(userMessage)
     alt Hội thoại không được phép truy cập
         S --> C : Lỗi quyền sở hữu hoặc không tìm thấy
         C --> M : Kết quả lỗi
     else Hội thoại hợp lệ
         activate S
-        S -> S : Điều phối agent, dùng luồng luật khi agent\nkhông khả dụng
+        S -> S : ChatServiceImpl.answer(...)
         deactivate S
         opt Câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin
-            S -> API : Lấy số liệu bằng quyền người dùng
+            S -> API : WeatherPlatformClient.getHourlyForecast(...) /\nWeatherPlatformClient.getDailyForecast(...) /\nWeatherPlatformClient.getAirQuality(...) /\nWeatherPlatformClient.getAdvisories(...)
             activate API
             API --> S : Dữ liệu hoặc trạng thái thiếu
             deactivate API
         end
-        S -> D : Lưu phản hồi và cập nhật hội thoại nếu xử\nlý thành công
+        S -> D : ChatMessageRepository.save(assistantMessage);\nChatConversationRepository.save(conversation)
         S --> C : Cặp tin nhắn / hội thoại hoặc lỗi
         C --> M : Kết quả gửi
     end
@@ -680,7 +680,7 @@ alt Gửi thành công
 else Tạo hội thoại hoặc gửi thất bại
     M --> UI : Bỏ tin tạm, hiển thị lỗi
     activate UI
-    UI -> UI : Phục hồi nội dung nếu ô nhập chưa có câu\nkhác
+    UI -> UI : _controller.text = text
     deactivate UI
 end
 @enduml
@@ -689,31 +689,31 @@ end
 **Kịch bản B trên app — xác nhận hoặc hủy đề xuất mô phỏng**
 
 1. Người dùng chọn Xác nhận hoặc Hủy trên giao diện trợ lý trên app.
-2. Giao diện trợ lý trên app chuyển thao tác theo hội thoại và mã tin nhắn đến bộ xử lý hội thoại trên app.
+2. Giao diện trợ lý thời tiết trên app gọi các hàm "`ChatRepositories.confirm(messageId)`" hoặc "`ChatRepositories.cancel(messageId)`" để gửi thao tác theo hội thoại và mã tin nhắn.
 3. Bộ xử lý hội thoại trên app trả khóa thao tác của thẻ khi đang gửi cho giao diện trợ lý trên app.
-4. Nếu chọn Hủy, bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` hủy đề xuất.
-5. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại kiểm tra chủ sở hữu và trạng thái PENDING.
-6. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu cập nhật CANCELLED nếu hợp lệ.
-7. Dịch vụ xử lý hội thoại trả tin nhắn đã cập nhật hoặc lỗi cho bộ điều khiển `ChatController`.
-8. Bộ điều khiển `ChatController` trả kết quả cho bộ xử lý hội thoại trên app.
-9. Nếu chọn Xác nhận, bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` xác nhận đề xuất.
-10. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại kiểm tra chủ sở hữu, trạng thái và quyền.
-11. Nếu không hợp lệ, dịch vụ xử lý hội thoại trả lỗi quyền / hội thoại / trạng thái cho bộ điều khiển `ChatController`.
-12. Bộ điều khiển `ChatController` trả không thực thi đề xuất cho bộ xử lý hội thoại trên app.
-13. Nếu hợp lệ, dịch vụ xử lý hội thoại yêu cầu dịch vụ mô phỏng tạo kịch bản bằng token người dùng.
+4. Nếu chọn Hủy, bộ xử lý trợ lý thời tiết trên app gọi hàm "`ChatController.cancelAction(...)`" để yêu cầu hủy đề xuất.
+5. Bộ điều khiển gọi hàm "`ChatService.cancelAction(...)`" để kiểm tra chủ sở hữu và trạng thái PENDING.
+6. Dịch vụ xử lý hội thoại gọi các hàm "`ChatMessageRepository.save(message)`", "`ChatConversationRepository.save(conversation)`" để cập nhật CANCELLED nếu hợp lệ.
+7. Dịch vụ xử lý hội thoại trả tin nhắn đã cập nhật hoặc lỗi cho bộ điều khiển "`ChatController`".
+8. Bộ điều khiển "`ChatController`" trả kết quả cho bộ xử lý hội thoại trên app.
+9. Nếu chọn Xác nhận, bộ xử lý trợ lý thời tiết trên app gọi hàm "`ChatController.confirmAction(...)`" để yêu cầu xác nhận đề xuất.
+10. Bộ điều khiển gọi hàm "`ChatService.confirmAction(...)`" để kiểm tra chủ sở hữu, trạng thái và quyền.
+11. Nếu không hợp lệ, dịch vụ xử lý hội thoại trả lỗi quyền / hội thoại / trạng thái cho bộ điều khiển "`ChatController`".
+12. Bộ điều khiển "`ChatController`" trả không thực thi đề xuất cho bộ xử lý hội thoại trên app.
+13. Nếu hợp lệ, dịch vụ xử lý hội thoại gọi hàm "`WeatherPlatformClient.createScenario(payload, bearerToken)`" để tạo kịch bản bằng token người dùng.
 14. Dịch vụ mô phỏng trả mã kịch bản hoặc lỗi cho dịch vụ xử lý hội thoại.
-15. Nếu tạo kịch bản thành công, dịch vụ xử lý hội thoại yêu cầu dịch vụ mô phỏng chạy.
+15. Nếu tạo kịch bản thành công, dịch vụ xử lý hội thoại gọi hàm "`WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)`" để yêu cầu chạy.
 16. Dịch vụ mô phỏng trả mã phiên hoặc lỗi cho dịch vụ xử lý hội thoại.
-17. Khi phiên chưa kết thúc và còn thời gian chờ backend, dịch vụ xử lý hội thoại yêu cầu dịch vụ mô phỏng lấy trạng thái phiên.
+17. Khi phiên chưa kết thúc và còn thời gian chờ backend, dịch vụ xử lý hội thoại gọi hàm "`WeatherPlatformClient.getSession(sessionId, bearerToken)`" để lấy trạng thái phiên.
 18. Dịch vụ mô phỏng trả trạng thái cho dịch vụ xử lý hội thoại.
-19. Nếu phiên hoàn tất, dịch vụ xử lý hội thoại yêu cầu dịch vụ mô phỏng lấy kết quả theo tỉnh.
+19. Nếu phiên hoàn tất, dịch vụ xử lý hội thoại gọi hàm "`WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)`" để lấy kết quả theo tỉnh.
 20. Dịch vụ mô phỏng trả kết quả và dữ liệu nền cho dịch vụ xử lý hội thoại.
-21. Nếu hợp lệ, dịch vụ xử lý hội thoại yêu cầu kho dữ liệu lưu tin nhắn cập nhật với kết quả / mã phiên / lý do lỗi.
-22. Dịch vụ xử lý hội thoại trả tin nhắn chứa thẻ đã cập nhật cho bộ điều khiển `ChatController`.
-23. Bộ điều khiển `ChatController` trả kết quả xác nhận cho bộ xử lý hội thoại trên app.
-24. Nếu API trả tin nhắn đã cập nhật, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app thay tin nhắn cũ và mở khóa trạng thái gửi.
+21. Nếu hợp lệ, dịch vụ xử lý hội thoại gọi các hàm "`ChatMessageRepository.save(message)`", "`ChatConversationRepository.save(conversation)`" để lưu tin nhắn cập nhật với kết quả / mã phiên / lý do lỗi.
+22. Dịch vụ xử lý hội thoại trả tin nhắn chứa thẻ đã cập nhật cho bộ điều khiển "`ChatController`".
+23. Bộ điều khiển "`ChatController`" trả kết quả xác nhận cho bộ xử lý hội thoại trên app.
+24. Nếu bộ điều khiển trả tin nhắn đã cập nhật, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app thay tin nhắn cũ và mở khóa trạng thái gửi.
 25. Giao diện trợ lý trên app hiển thị trạng thái và nội dung, bỏ nút nếu không còn PENDING.
-26. Nếu API lỗi hoặc kết nối thất bại, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app mở khóa và hiển thị lỗi thao tác.
+26. Nếu bộ điều khiển lỗi hoặc kết nối thất bại, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app mở khóa và hiển thị lỗi thao tác.
 
 ```mermaid
 sequenceDiagram
@@ -727,38 +727,38 @@ sequenceDiagram
     participant SIM as «service» simulation-service
     Note over U,D: Bắt đầu khi tin nhắn đã có thẻ PENDING từ luồng hỏi đáp
     U->>UI: Chọn Xác nhận hoặc Hủy
-    UI->>M: Gửi thao tác theo hội thoại và mã tin nhắn
+    UI->>M: ChatRepositories.confirm(messageId) / ChatRepositories.cancel(messageId)
     M-->>UI: Khóa thao tác của thẻ khi đang gửi
     alt Chọn Hủy
-        M->>C: Yêu cầu hủy đề xuất
-        C->>S: Kiểm tra chủ sở hữu và trạng thái PENDING
-        S->>D: Cập nhật CANCELLED nếu hợp lệ
+        M->>C: ChatController.cancelAction(...)
+        C->>S: ChatService.cancelAction(...)
+        S->>D: ChatMessageRepository.save(message)#59; ChatConversationRepository.save(conversation)
         S-->>C: Tin nhắn đã cập nhật hoặc lỗi
         C-->>M: Kết quả
     else Chọn Xác nhận
-        M->>C: Yêu cầu xác nhận đề xuất
-        C->>S: Kiểm tra chủ sở hữu, trạng thái và quyền
+        M->>C: ChatController.confirmAction(...)
+        C->>S: ChatService.confirmAction(...)
         alt Chủ sở hữu, trạng thái PENDING hoặc quyền xác nhận không hợp lệ
             S-->>C: Lỗi quyền / hội thoại / trạng thái
             C-->>M: Không thực thi đề xuất
         else Chủ sở hữu, trạng thái PENDING và quyền xác nhận hợp lệ
-            S->>SIM: Tạo kịch bản bằng token người dùng
+            S->>SIM: WeatherPlatformClient.createScenario(payload, bearerToken)
             SIM-->>S: Mã kịch bản hoặc lỗi
             opt Tạo kịch bản thành công
-                S->>SIM: Yêu cầu chạy
+                S->>SIM: WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)
                 SIM-->>S: Mã phiên hoặc lỗi
                 opt Đã tiếp nhận phiên
                     loop Phiên chưa kết thúc và còn thời gian chờ backend
-                        S->>SIM: Lấy trạng thái phiên
+                        S->>SIM: WeatherPlatformClient.getSession(sessionId, bearerToken)
                         SIM-->>S: Trạng thái
                     end
                     opt Phiên hoàn tất
-                        S->>SIM: Lấy kết quả theo tỉnh
+                        S->>SIM: WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)
                         SIM-->>S: Kết quả và dữ liệu nền
                     end
                 end
             end
-            S->>D: Lưu tin nhắn cập nhật với kết quả / mã phiên / lý do lỗi
+            S->>D: ChatMessageRepository.save(message)#59; ChatConversationRepository.save(conversation)
             S-->>C: Tin nhắn chứa thẻ đã cập nhật
             C-->>M: Kết quả xác nhận
         end
@@ -828,51 +828,49 @@ participant "«control»\nChatService /\nSimulationActionRunner" as S
 participant "Repository hội thoại /\nweather_db" as D
 participant "«service»\nsimulation-service" as SIM
 note over U,D : Bắt đầu khi tin nhắn đã có thẻ PENDING từ luồng hỏi đáp
-note over U,D : Bắt đầu khi tin nhắn đã có thẻ PENDING từ luồng hỏi đáp
-note over U,D : Bắt đầu khi tin nhắn đã có thẻ PENDING từ luồng hỏi đáp
 U -> UI : Chọn Xác nhận hoặc Hủy
-UI -> M : Gửi thao tác theo hội thoại và mã tin nhắn
+UI -> M : ChatRepositories.confirm(messageId) /\nChatRepositories.cancel(messageId)
 activate M
 M --> UI : Khóa thao tác của thẻ khi đang gửi
 deactivate M
 alt Chọn Hủy
-    M -> C : Yêu cầu hủy đề xuất
-    C -> S : Kiểm tra chủ sở hữu và trạng thái PENDING
-    S -> D : Cập nhật CANCELLED nếu hợp lệ
+    M -> C : ChatController.cancelAction(...)
+    C -> S : ChatService.cancelAction(...)
+    S -> D : ChatMessageRepository.save(message);\nChatConversationRepository.save(conversation)
     S --> C : Tin nhắn đã cập nhật hoặc lỗi
     C --> M : Kết quả
 else Chọn Xác nhận
-    M -> C : Yêu cầu xác nhận đề xuất
-    C -> S : Kiểm tra chủ sở hữu, trạng thái và quyền
+    M -> C : ChatController.confirmAction(...)
+    C -> S : ChatService.confirmAction(...)
     alt Chủ sở hữu, trạng thái PENDING hoặc quyền xác nhận không hợp lệ
         S --> C : Lỗi quyền / hội thoại / trạng thái
         C --> M : Không thực thi đề xuất
     else Chủ sở hữu, trạng thái PENDING và quyền xác nhận hợp lệ
-        S -> SIM : Tạo kịch bản bằng token người dùng
+        S -> SIM : WeatherPlatformClient.createScenario(payload, bearerToken)
         activate SIM
         SIM --> S : Mã kịch bản hoặc lỗi
         deactivate SIM
         opt Tạo kịch bản thành công
-            S -> SIM : Yêu cầu chạy
+            S -> SIM : WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)
             activate SIM
             SIM --> S : Mã phiên hoặc lỗi
             deactivate SIM
             opt Đã tiếp nhận phiên
                 loop Phiên chưa kết thúc và còn thời gian chờ backend
-                    S -> SIM : Lấy trạng thái phiên
+                    S -> SIM : WeatherPlatformClient.getSession(sessionId, bearerToken)
                     activate SIM
                     SIM --> S : Trạng thái
                     deactivate SIM
                 end
                 opt Phiên hoàn tất
-                    S -> SIM : Lấy kết quả theo tỉnh
+                    S -> SIM : WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)
                     activate SIM
                     SIM --> S : Kết quả và dữ liệu nền
                     deactivate SIM
                 end
             end
         end
-        S -> D : Lưu tin nhắn cập nhật với kết quả / mã\nphiên / lý do lỗi
+        S -> D : ChatMessageRepository.save(message);\nChatConversationRepository.save(conversation)
         S --> C : Tin nhắn chứa thẻ đã cập nhật
         C --> M : Kết quả xác nhận
     end

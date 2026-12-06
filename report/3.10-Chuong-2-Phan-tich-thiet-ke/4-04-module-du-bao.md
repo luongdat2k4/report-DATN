@@ -25,18 +25,18 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.4.
 **Kịch bản trên web:**
 
 1. Người dùng chọn vị trí và chế độ xem trên giao diện dự báo và tra cứu thời tiết.
-2. Giao diện dự báo và tra cứu thời tiết gửi vị trí, chế độ và tham số thời gian đến ForecastController.
-3. ForecastController yêu cầu dịch vụ xử lý tra cứu thông tin thời tiết.
-4. Dịch vụ xử lý yêu cầu kho dữ liệu đọc thông tin vị trí.
+2. Giao diện dự báo gọi các hàm "`ForecastController.hourly(...)`" hoặc "`ForecastController.daily(...)`" hoặc "`ForecastController.historyHourly(...)`" hoặc "`ForecastController.historyDaily(...)`" hoặc "`ForecastController.compare(locationId)`" để gửi vị trí, chế độ và tham số thời gian.
+3. Bộ điều khiển gọi các hàm "`HourlyForecastService.hourly(...)`" hoặc "`DailyForecastService.daily(...)`" hoặc "`WeatherHistoryService.hourly(...)`" hoặc "`WeatherHistoryService.daily(...)`" hoặc "`CompareYesterdayService.compare(locationId)`" để tra cứu thông tin thời tiết.
+4. Dịch vụ xử lý gọi hàm "`AdministrativeBoundaryRepository.findDetailById(locationId)`" để đọc thông tin vị trí.
 5. Kho dữ liệu trả vị trí phù hợp cho dịch vụ xử lý.
 6. Nếu vị trí hoặc khoảng thời gian không hợp lệ, dịch vụ xử lý trả lỗi kiểm tra đầu vào cho ForecastController.
 7. ForecastController trả thông báo cần sửa về giao diện dự báo và tra cứu thời tiết.
 8. Giao diện dự báo và tra cứu thời tiết cho phép người dùng chọn lại vị trí hoặc thời gian.
-9. Nếu yêu cầu hợp lệ và người dùng xem dự báo theo giờ hoặc ngày, dịch vụ xử lý yêu cầu kho dữ liệu đọc dự báo theo vị trí và thời gian.
-10. Nếu người dùng xem thời tiết đã qua, dịch vụ xử lý yêu cầu kho dữ liệu đọc quan trắc lịch sử theo khoảng ngày.
-11. Nếu người dùng đối chiếu hôm qua, dịch vụ xử lý yêu cầu kho dữ liệu đọc dự báo lưu trữ và quan trắc tương ứng.
+9. Nếu yêu cầu hợp lệ và người dùng xem dự báo theo giờ hoặc ngày, dịch vụ xử lý gọi các hàm "`HourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...)`" hoặc "`DailyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastDateAscIssuedAtDesc(...)`" để đọc dự báo theo vị trí và thời gian.
+10. Nếu người dùng xem thời tiết đã qua, dịch vụ xử lý gọi hàm "`ObservedWeatherHistoryRepository.findHourly(...)`" để đọc quan trắc lịch sử theo khoảng ngày.
+11. Nếu người dùng đối chiếu hôm qua, dịch vụ xử lý gọi các hàm "`ObservedWeatherHistoryRepository.findHourly(...)`", "`HourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...)`" để đọc dự báo hiện tại và quan trắc tương ứng.
 12. Kho dữ liệu trả các bản ghi phù hợp với chế độ đã chọn cho dịch vụ xử lý.
-13. Dịch vụ xử lý tổng hợp và ánh xạ dữ liệu phản hồi.
+13. Dịch vụ xử lý thực hiện lời gọi "`ForecastMapper.toHourly(...)`" hoặc "`ForecastMapper.toDaily(...)`" hoặc "`ForecastMapper.toCompare(...)`" để tổng hợp và ánh xạ dữ liệu phản hồi.
 14. Dịch vụ xử lý trả chuỗi chỉ số và thông tin thời gian cho ForecastController.
 15. ForecastController trả kết quả tra cứu về giao diện dự báo và tra cứu thời tiết.
 16. Giao diện dự báo và tra cứu thời tiết hiển thị biểu đồ, bảng và ghi chú phần dữ liệu còn thiếu cho người dùng.
@@ -46,13 +46,13 @@ sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Giao diện dự báo và tra cứu thời tiết trên web
-    participant C as «control» ForecastController (service2)
-    participant S as «control» Dịch vụ dự báo / lịch sử / đối chiếu
+    participant C as «control» ForecastController
+    participant S as «control» HourlyForecastService / DailyForecastService / WeatherHistoryService / CompareYesterdayService
     participant D as Repository / weather_db (Lifeline gộp)
     U->>UI: Chọn vị trí và chế độ xem
-    UI->>C: Gửi vị trí, chế độ và tham số thời gian
-    C->>S: Tra cứu thông tin thời tiết
-    S->>D: Đọc thông tin vị trí
+    UI->>C: ForecastController.hourly(...) / ForecastController.daily(...) / ForecastController.historyHourly(...) / ForecastController.historyDaily(...) / ForecastController.compare(locationId)
+    C->>S: HourlyForecastService.hourly(...) / DailyForecastService.daily(...) / WeatherHistoryService.hourly(...) / WeatherHistoryService.daily(...) / CompareYesterdayService.compare(locationId)
+    S->>D: AdministrativeBoundaryRepository.findDetailById(locationId)
     D-->>S: Vị trí phù hợp
     alt Vị trí hoặc khoảng thời gian không hợp lệ
         S-->>C: Lỗi kiểm tra đầu vào
@@ -60,14 +60,14 @@ sequenceDiagram
         UI-->>U: Cho chọn lại vị trí hoặc thời gian
     else Yêu cầu hợp lệ
         alt Xem dự báo theo giờ hoặc theo ngày
-            S->>D: Đọc dự báo theo vị trí và thời gian
+            S->>D: HourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...) / DailyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastDateAscIssuedAtDesc(...)
         else Xem thời tiết đã qua
-            S->>D: Đọc quan trắc lịch sử theo khoảng ngày
+            S->>D: ObservedWeatherHistoryRepository.findHourly(...)
         else Đối chiếu hôm qua
-            S->>D: Đọc dự báo lưu trữ và quan trắc tương ứng
+            S->>D: ObservedWeatherHistoryRepository.findHourly(...)#59; HourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...)
         end
         D-->>S: Các bản ghi phù hợp
-        S->>S: Tổng hợp và ánh xạ dữ liệu phản hồi
+        S->>S: ForecastMapper.toHourly(...) / ForecastMapper.toDaily(...) / ForecastMapper.toCompare(...)
         S-->>C: Chuỗi chỉ số và thông tin thời gian
         C-->>UI: Kết quả tra cứu
         UI-->>U: Biểu đồ, bảng và ghi chú phần thiếu
@@ -123,13 +123,13 @@ autonumber
 ' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
 participant "«boundary»\nGiao diện dự báo và tra cứu\nthời tiết trên web" as UI
-participant "«control»\nForecastController\n(service2)" as C
-participant "«control»\nDịch vụ dự báo / lịch sử /\nđối chiếu" as S
+participant "«control»\nForecastController" as C
+participant "«control»\nHourlyForecastService /\nDailyForecastService /\nWeatherHistoryService /\nCompareYesterdayService" as S
 participant "Repository / weather_db\n(Lifeline gộp)" as D
 U -> UI : Chọn vị trí và chế độ xem
-UI -> C : Gửi vị trí, chế độ và tham số thời gian
-C -> S : Tra cứu thông tin thời tiết
-S -> D : Đọc thông tin vị trí
+UI -> C : ForecastController.hourly(...) /\nForecastController.daily(...) /\nForecastController.historyHourly(...) /\nForecastController.historyDaily(...) /\nForecastController.compare(locationId)
+C -> S : HourlyForecastService.hourly(...) /\nDailyForecastService.daily(...) /\nWeatherHistoryService.hourly(...) /\nWeatherHistoryService.daily(...) /\nCompareYesterdayService.compare(locationId)
+S -> D : AdministrativeBoundaryRepository.findDetailById(locationId)
 activate D
 D --> S : Vị trí phù hợp
 deactivate D
@@ -139,15 +139,15 @@ alt Vị trí hoặc khoảng thời gian không hợp lệ
     UI --> U : Cho chọn lại vị trí hoặc thời gian
 else Yêu cầu hợp lệ
     alt Xem dự báo theo giờ hoặc theo ngày
-        S -> D : Đọc dự báo theo vị trí và thời gian
+        S -> D : HourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...) /\nDailyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastDateAscIssuedAtDesc(...)
     else Xem thời tiết đã qua
-        S -> D : Đọc quan trắc lịch sử theo khoảng ngày
+        S -> D : ObservedWeatherHistoryRepository.findHourly(...)
     else Đối chiếu hôm qua
-        S -> D : Đọc dự báo lưu trữ và quan trắc tương ứng
+        S -> D : ObservedWeatherHistoryRepository.findHourly(...);\nHourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...)
     end
     D --> S : Các bản ghi phù hợp
     activate S
-    S -> S : Tổng hợp và ánh xạ dữ liệu phản hồi
+    S -> S : ForecastMapper.toHourly(...) /\nForecastMapper.toDaily(...) /\nForecastMapper.toCompare(...)
     deactivate S
     S --> C : Chuỗi chỉ số và thông tin thời gian
     C --> UI : Kết quả tra cứu
@@ -177,38 +177,38 @@ end
 **Kịch bản trên app:**
 
 1. Người dùng mở Dự báo trên giao diện dự báo trên app.
-2. Giao diện dự báo trên app yêu cầu bộ xử lý dự báo trên app tải dự báo.
-3. Bộ xử lý dự báo trên app yêu cầu thành phần định vị thiết bị lấy vị trí thiết bị.
+2. Giao diện dự báo trên app gọi hàm "`WeatherRepositories.loadForecast()`" để tải dự báo.
+3. Bộ xử lý dự báo trên app gọi hàm "`LocationHelper.getCurrentPosition()`" để lấy vị trí thiết bị.
 4. Thành phần định vị thiết bị trả tọa độ hoặc lỗi quyền / vị trí cho bộ xử lý dự báo trên app.
 5. Nếu không có tọa độ, bộ xử lý dự báo trên app trả lỗi vị trí và nút Thử lại cho giao diện dự báo trên app.
-6. Nếu có tọa độ, bộ xử lý dự báo trên app yêu cầu API vị trí và dự báo resolve địa điểm theo tọa độ.
-7. API vị trí và dự báo yêu cầu dịch vụ vị trí, dự báo và đối chiếu xác định địa điểm.
-8. Dịch vụ vị trí, dự báo và đối chiếu yêu cầu kho dữ liệu đọc đơn vị hành chính.
-9. Dịch vụ vị trí, dự báo và đối chiếu trả địa điểm hoặc lỗi cho API vị trí và dự báo.
-10. API vị trí và dự báo trả kết quả xác định cho bộ xử lý dự báo trên app.
+6. Nếu có tọa độ, bộ xử lý dự báo trên app gọi hàm "`LocationController.resolve(lat, lon)`" để xác định địa điểm từ tọa độ thiết bị.
+7. Bộ điều khiển gọi hàm "`LocationService.resolve(lat, lon)`" để xác định địa điểm.
+8. Dịch vụ xử lý gọi các hàm "`AdministrativeBoundaryRepository.findFirstIntersecting(...)`", "`AdministrativeBoundaryRepository.findNearest(...)`" để đọc đơn vị hành chính.
+9. Dịch vụ vị trí, dự báo và đối chiếu trả địa điểm hoặc lỗi cho bộ điều khiển vị trí và dự báo.
+10. Bộ điều khiển vị trí và dự báo trả kết quả xác định cho bộ xử lý dự báo trên app.
 11. Nếu xác định địa điểm thất bại, bộ xử lý dự báo trên app trả phản hồi để giao diện dự báo trên app báo lỗi và cho thử lại.
-12. Trong luồng dự báo giờ chạy song song, bộ xử lý dự báo trên app yêu cầu API vị trí và dự báo lấy dự báo 24 giờ.
-13. API vị trí và dự báo yêu cầu dịch vụ vị trí, dự báo và đối chiếu tra cứu dự báo giờ.
-14. Dịch vụ vị trí, dự báo và đối chiếu yêu cầu kho dữ liệu đọc dự báo giờ.
-15. Dịch vụ vị trí, dự báo và đối chiếu trả kết quả cho API vị trí và dự báo.
-16. API vị trí và dự báo trả dự báo giờ hoặc lỗi cho bộ xử lý dự báo trên app.
-17. Trong luồng dự báo ngày chạy song song, bộ xử lý dự báo trên app yêu cầu API vị trí và dự báo lấy dự báo 7 ngày.
-18. API vị trí và dự báo yêu cầu dịch vụ vị trí, dự báo và đối chiếu tra cứu dự báo ngày.
-19. Dịch vụ vị trí, dự báo và đối chiếu yêu cầu kho dữ liệu đọc dự báo ngày.
-20. Dịch vụ vị trí, dự báo và đối chiếu trả kết quả cho API vị trí và dự báo.
-21. API vị trí và dự báo trả dự báo ngày hoặc lỗi cho bộ xử lý dự báo trên app.
+12. Trong luồng dự báo giờ chạy song song, bộ xử lý dự báo trên app gọi hàm "`ForecastController.hourly(...)`" để lấy dự báo 24 giờ.
+13. Bộ điều khiển gọi hàm "`HourlyForecastService.hourly(...)`" để tra cứu dự báo giờ.
+14. Dịch vụ xử lý gọi hàm "`HourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...)`" để đọc dự báo giờ.
+15. Dịch vụ vị trí, dự báo và đối chiếu trả kết quả cho bộ điều khiển vị trí và dự báo.
+16. Bộ điều khiển vị trí và dự báo trả dự báo giờ hoặc lỗi cho bộ xử lý dự báo trên app.
+17. Trong luồng dự báo ngày chạy song song, bộ xử lý dự báo trên app gọi hàm "`ForecastController.daily(...)`" để lấy dự báo 7 ngày.
+18. Bộ điều khiển gọi hàm "`DailyForecastService.daily(...)`" để tra cứu dự báo ngày.
+19. Dịch vụ xử lý gọi hàm "`DailyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastDateAscIssuedAtDesc(...)`" để đọc dự báo ngày.
+20. Dịch vụ vị trí, dự báo và đối chiếu trả kết quả cho bộ điều khiển vị trí và dự báo.
+21. Bộ điều khiển vị trí và dự báo trả dự báo ngày hoặc lỗi cho bộ xử lý dự báo trên app.
 22. Nếu tải dự báo lỗi, bộ xử lý dự báo trên app trả lỗi và nút Thử lại cho giao diện dự báo trên app.
 23. Nếu không có dữ liệu dự báo, bộ xử lý dự báo trên app trả trạng thái chưa có dữ liệu cho giao diện dự báo trên app.
 24. Nếu có dự báo, bộ xử lý dự báo trên app trả thời tiết, danh sách giờ / ngày và biểu đồ cho giao diện dự báo trên app.
-25. Bộ xử lý dự báo trên app yêu cầu API vị trí và dự báo lấy so sánh hôm qua / hôm nay.
-26. API vị trí và dự báo yêu cầu dịch vụ vị trí, dự báo và đối chiếu đối chiếu dữ liệu.
-27. Dịch vụ vị trí, dự báo và đối chiếu yêu cầu kho dữ liệu đọc số liệu tương ứng.
-28. Dịch vụ vị trí, dự báo và đối chiếu trả kết quả đối chiếu cho API vị trí và dự báo.
-29. API vị trí và dự báo trả số liệu hoặc trạng thái thiếu / lỗi cho bộ xử lý dự báo trên app.
+25. Bộ xử lý dự báo trên app gọi hàm "`ForecastController.compare(locationId)`" để lấy so sánh hôm qua / hôm nay.
+26. Bộ điều khiển gọi hàm "`CompareYesterdayService.compare(locationId)`" để đối chiếu dữ liệu.
+27. Dịch vụ xử lý gọi các hàm "`ObservedWeatherHistoryRepository.findHourly(...)`", "`HourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...)`" để đọc số liệu tương ứng.
+28. Dịch vụ vị trí, dự báo và đối chiếu trả kết quả đối chiếu cho bộ điều khiển vị trí và dự báo.
+29. Bộ điều khiển vị trí và dự báo trả số liệu hoặc trạng thái thiếu / lỗi cho bộ xử lý dự báo trên app.
 30. Nếu có số liệu so sánh, bộ xử lý dự báo trên app trả phản hồi để giao diện dự báo trên app hiển thị thêm thẻ so sánh.
 31. Nếu không có hoặc tải lỗi, bộ xử lý dự báo trên app trả phản hồi để giao diện dự báo trên app giữ dự báo, không hiển thị thẻ.
 32. Nếu người dùng xem chi tiết, người dùng chạm phần dự báo giờ hoặc ngày trên giao diện dự báo trên app.
-33. Giao diện dự báo trên app mở màn hình chi tiết bằng dữ liệu đã tải.
+33. Giao diện dự báo trên app thực hiện lời gọi "`Navigator.of(context).push(...)`" để mở màn hình chi tiết bằng dữ liệu đã tải.
 34. Giao diện dự báo trên app hiển thị chi tiết.
 
 ```mermaid
@@ -218,34 +218,34 @@ sequenceDiagram
     participant UI as «boundary» Dự báo / chi tiết
     participant M as «control» WeatherRepositories / WeatherService
     participant G as Định vị thiết bị
-    participant C as «control» API vị trí / dự báo service2
-    participant S as «control» Dịch vụ vị trí / dự báo / đối chiếu
+    participant C as «control» LocationController / ForecastController
+    participant S as «control» LocationService / HourlyForecastService / DailyForecastService / CompareYesterdayService
     participant D as Repository / weather_db
     U->>UI: Mở Dự báo
-    UI->>M: Tải dự báo
-    M->>G: Lấy vị trí thiết bị
+    UI->>M: WeatherRepositories.loadForecast()
+    M->>G: LocationHelper.getCurrentPosition()
     G-->>M: Tọa độ hoặc lỗi quyền / vị trí
     alt Không có tọa độ
         M-->>UI: Lỗi vị trí và nút Thử lại
     else Có tọa độ
-        M->>C: Resolve địa điểm theo tọa độ
-        C->>S: Xác định địa điểm
-        S->>D: Đọc đơn vị hành chính
+        M->>C: LocationController.resolve(lat, lon)
+        C->>S: LocationService.resolve(lat, lon)
+        S->>D: AdministrativeBoundaryRepository.findFirstIntersecting(...)#59; AdministrativeBoundaryRepository.findNearest(...)
         S-->>C: Địa điểm hoặc lỗi
         C-->>M: Kết quả xác định
         alt Xác định địa điểm thất bại
             M-->>UI: Báo lỗi và cho thử lại
         else Có địa điểm
             par Dự báo giờ
-                M->>C: Lấy dự báo 24 giờ
-                C->>S: Tra cứu dự báo giờ
-                S->>D: Đọc dự báo giờ
+                M->>C: ForecastController.hourly(...)
+                C->>S: HourlyForecastService.hourly(...)
+                S->>D: HourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...)
                 S-->>C: Kết quả
                 C-->>M: Dự báo giờ hoặc lỗi
             and Dự báo ngày
-                M->>C: Lấy dự báo 7 ngày
-                C->>S: Tra cứu dự báo ngày
-                S->>D: Đọc dự báo ngày
+                M->>C: ForecastController.daily(...)
+                C->>S: DailyForecastService.daily(...)
+                S->>D: DailyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastDateAscIssuedAtDesc(...)
                 S-->>C: Kết quả
                 C-->>M: Dự báo ngày hoặc lỗi
             end
@@ -255,9 +255,9 @@ sequenceDiagram
                 M-->>UI: Trạng thái chưa có dữ liệu
             else Có dự báo
                 M-->>UI: Thời tiết, danh sách giờ / ngày và biểu đồ
-                M->>C: Lấy so sánh hôm qua / hôm nay
-                C->>S: Đối chiếu dữ liệu
-                S->>D: Đọc số liệu tương ứng
+                M->>C: ForecastController.compare(locationId)
+                C->>S: CompareYesterdayService.compare(locationId)
+                S->>D: ObservedWeatherHistoryRepository.findHourly(...)#59; HourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...)
                 S-->>C: Kết quả đối chiếu
                 C-->>M: Số liệu hoặc trạng thái thiếu / lỗi
                 alt Có số liệu so sánh
@@ -267,7 +267,7 @@ sequenceDiagram
                 end
                 opt Người dùng xem chi tiết
                     U->>UI: Chạm phần dự báo giờ hoặc ngày
-                    UI->>UI: Mở màn hình chi tiết bằng dữ liệu đã tải
+                    UI->>UI: Navigator.of(context).push(...)
                     UI-->>U: Hiển thị chi tiết
                 end
             end
@@ -326,36 +326,36 @@ actor "Người dùng trên app" as U
 participant "«boundary»\nDự báo / chi tiết" as UI
 participant "«control»\nWeatherRepositories /\nWeatherService" as M
 participant "Định vị thiết bị" as G
-participant "«control»\nAPI vị trí / dự báo\nservice2" as C
-participant "«control»\nDịch vụ vị trí / dự báo /\nđối chiếu" as S
+participant "«control»\nLocationController /\nForecastController" as C
+participant "«control»\nLocationService /\nHourlyForecastService /\nDailyForecastService /\nCompareYesterdayService" as S
 participant "Repository / weather_db" as D
 U -> UI : Mở Dự báo
-UI -> M : Tải dự báo
-M -> G : Lấy vị trí thiết bị
+UI -> M : WeatherRepositories.loadForecast()
+M -> G : LocationHelper.getCurrentPosition()
 activate G
 G --> M : Tọa độ hoặc lỗi quyền / vị trí
 deactivate G
 alt Không có tọa độ
     M --> UI : Lỗi vị trí và nút Thử lại
 else Có tọa độ
-    M -> C : Resolve địa điểm theo tọa độ
-    C -> S : Xác định địa điểm
-    S -> D : Đọc đơn vị hành chính
+    M -> C : LocationController.resolve(lat, lon)
+    C -> S : LocationService.resolve(lat, lon)
+    S -> D : AdministrativeBoundaryRepository.findFirstIntersecting(...);\nAdministrativeBoundaryRepository.findNearest(...)
     S --> C : Địa điểm hoặc lỗi
     C --> M : Kết quả xác định
     alt Xác định địa điểm thất bại
         M --> UI : Báo lỗi và cho thử lại
     else Có địa điểm
         par Dự báo giờ
-            M -> C : Lấy dự báo 24 giờ
-            C -> S : Tra cứu dự báo giờ
-            S -> D : Đọc dự báo giờ
+            M -> C : ForecastController.hourly(...)
+            C -> S : HourlyForecastService.hourly(...)
+            S -> D : HourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...)
             S --> C : Kết quả
             C --> M : Dự báo giờ hoặc lỗi
         else Dự báo ngày
-            M -> C : Lấy dự báo 7 ngày
-            C -> S : Tra cứu dự báo ngày
-            S -> D : Đọc dự báo ngày
+            M -> C : ForecastController.daily(...)
+            C -> S : DailyForecastService.daily(...)
+            S -> D : DailyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastDateAscIssuedAtDesc(...)
             S --> C : Kết quả
             C --> M : Dự báo ngày hoặc lỗi
         end
@@ -365,9 +365,9 @@ else Có tọa độ
             M --> UI : Trạng thái chưa có dữ liệu
         else Có dự báo
             M --> UI : Thời tiết, danh sách giờ / ngày và biểu đồ
-            M -> C : Lấy so sánh hôm qua / hôm nay
-            C -> S : Đối chiếu dữ liệu
-            S -> D : Đọc số liệu tương ứng
+            M -> C : ForecastController.compare(locationId)
+            C -> S : CompareYesterdayService.compare(locationId)
+            S -> D : ObservedWeatherHistoryRepository.findHourly(...);\nHourlyForecastRepository.findByRegionCodeAndSourceTypeAndSourceCodeOrderByForecastTimeAscIssuedAtDesc(...)
             S --> C : Kết quả đối chiếu
             C --> M : Số liệu hoặc trạng thái thiếu / lỗi
             alt Có số liệu so sánh
@@ -378,7 +378,7 @@ else Có tọa độ
             opt Người dùng xem chi tiết
                 U -> UI : Chạm phần dự báo giờ hoặc ngày
                 activate UI
-                UI -> UI : Mở màn hình chi tiết bằng dữ liệu đã tải
+                UI -> UI : Navigator.of(context).push(...)
                 deactivate UI
                 UI --> U : Hiển thị chi tiết
             end

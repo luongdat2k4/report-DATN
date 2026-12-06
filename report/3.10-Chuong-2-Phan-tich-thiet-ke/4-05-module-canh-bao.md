@@ -25,26 +25,26 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.5.
 **Kịch bản trên web:**
 
 1. Người dùng mở cảnh báo và chọn tỉnh trên giao diện cảnh báo và địa điểm yêu thích.
-2. Giao diện cảnh báo và địa điểm yêu thích yêu cầu API cảnh báo và địa điểm lấy cảnh báo theo khu vực.
-3. API yêu cầu dịch vụ xử lý đọc cảnh báo và thông tin liên quan.
-4. Dịch vụ xử lý yêu cầu kho dữ liệu đọc snapshot cảnh báo, chuỗi dự báo trong bộ nhớ đệm và dữ liệu liên quan.
+2. Giao diện cảnh báo và giờ đi làm gọi hàm "`AdvisoryController.region(regionCode, commute, user)`" để lấy cảnh báo theo khu vực.
+3. Bộ điều khiển gọi hàm "`AdvisoryService.region(regionCode, commute, userId)`" để đọc cảnh báo và thông tin liên quan.
+4. Dịch vụ xử lý gọi hàm "`GeoCache.getJson(...)`" để đọc snapshot/chuỗi dự báo trong cache và dữ liệu liên quan.
 5. Kho dữ liệu trả kết quả cảnh báo cho dịch vụ xử lý.
-6. Dịch vụ xử lý trả danh sách cảnh báo, mức độ và thời gian cho API.
-7. API trả thông tin cảnh báo về giao diện cảnh báo và địa điểm yêu thích.
+6. Dịch vụ xử lý trả danh sách cảnh báo, mức độ và thời gian cho bộ điều khiển.
+7. Bộ điều khiển trả thông tin cảnh báo về giao diện cảnh báo và địa điểm yêu thích.
 8. Giao diện cảnh báo và địa điểm yêu thích hiển thị chi tiết cảnh báo cho người dùng.
 9. Khi muốn lưu địa điểm hoặc khung giờ, người dùng chọn địa điểm, nhập giờ và chọn Lưu trên giao diện cảnh báo và địa điểm yêu thích.
-10. Giao diện cảnh báo và địa điểm yêu thích gửi yêu cầu cập nhật kèm JWT đến API.
-11. Nếu chưa có phiên hợp lệ, API trả phản hồi từ chối yêu cầu được bảo vệ về giao diện cảnh báo và địa điểm yêu thích.
+10. Giao diện cảnh báo và giờ đi làm gọi các hàm "`FavoriteController.save(request, user)`" hoặc "`FavoriteController.saveCommute(request, user)`" để gửi cập nhật kèm JWT.
+11. Nếu chưa có phiên hợp lệ, bộ điều khiển trả phản hồi từ chối yêu cầu được bảo vệ về giao diện cảnh báo và địa điểm yêu thích.
 12. Giao diện cảnh báo và địa điểm yêu thích mời người dùng đăng nhập.
-13. Nếu có phiên hợp lệ, API yêu cầu dịch vụ xử lý lưu lựa chọn theo tài khoản.
-14. Dịch vụ xử lý kiểm tra tỉnh, khung giờ và giới hạn cho phép.
-15. Nếu dữ liệu không hợp lệ, dịch vụ xử lý trả lỗi cho API và không ghi cập nhật.
-16. API trả nội dung cần sửa về giao diện cảnh báo và địa điểm yêu thích.
+13. Nếu có phiên hợp lệ, bộ điều khiển gọi các hàm "`FavoriteService.saveRegions(userId, request)`" hoặc "`FavoriteService.saveCommuteWindows(userId, request)`" để lưu lựa chọn theo tài khoản.
+14. Dịch vụ xử lý thực hiện các lời gọi "`UnitCatalog.province(code)`", "`AdvisoryService.validateWindows(windows)`" để kiểm tra tỉnh, khung giờ và giới hạn.
+15. Nếu dữ liệu không hợp lệ, dịch vụ xử lý trả lỗi cho bộ điều khiển và không ghi cập nhật.
+16. Bộ điều khiển trả nội dung cần sửa về giao diện cảnh báo và địa điểm yêu thích.
 17. Giao diện cảnh báo và địa điểm yêu thích giữ lựa chọn đã lưu của người dùng.
-18. Nếu dữ liệu hợp lệ, dịch vụ xử lý yêu cầu kho dữ liệu cập nhật tùy chọn của người dùng.
+18. Nếu dữ liệu hợp lệ, dịch vụ xử lý gọi các hàm "`UserPreferenceRepository.setWatchedRegionCodes(...)`" hoặc "`UserPreferenceRepository.setCommuteWindows(...)`" để cập nhật tùy chọn của người dùng.
 19. Kho dữ liệu trả danh sách sau cập nhật cho dịch vụ xử lý.
-20. Dịch vụ xử lý trả địa điểm và thông tin liên quan cho API.
-21. API trả kết quả lưu về giao diện cảnh báo và địa điểm yêu thích.
+20. Dịch vụ xử lý trả địa điểm và thông tin liên quan cho bộ điều khiển.
+21. Bộ điều khiển trả kết quả lưu về giao diện cảnh báo và địa điểm yêu thích.
 22. Giao diện cảnh báo và địa điểm yêu thích cập nhật danh sách cá nhân để người dùng xem.
 
 ```mermaid
@@ -52,32 +52,32 @@ sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Giao diện cảnh báo và địa điểm yêu thích trên web
-    participant C as «control» API cảnh báo và địa điểm (service1)
+    participant C as «control» AdvisoryController / FavoriteController
     participant S as «control» AdvisoryService / FavoriteService
     participant D as Repository / MongoDB và Hazelcast (Lifeline gộp)
     U->>UI: Mở cảnh báo và chọn tỉnh
-    UI->>C: Lấy cảnh báo theo khu vực
-    C->>S: Đọc cảnh báo và thông tin liên quan
-    S->>D: Đọc snapshot/chuỗi dự báo trong cache và dữ liệu liên quan
+    UI->>C: AdvisoryController.region(regionCode, commute, user)
+    C->>S: AdvisoryService.region(regionCode, commute, userId)
+    S->>D: GeoCache.getJson(...)
     D-->>S: Kết quả cảnh báo
     S-->>C: Danh sách, mức độ và thời gian
     C-->>UI: Thông tin cảnh báo
     UI-->>U: Hiển thị chi tiết
     opt Người dùng lưu địa điểm hoặc khung giờ
         U->>UI: Chọn địa điểm, nhập giờ và chọn Lưu
-        UI->>C: Gửi cập nhật kèm JWT
+        UI->>C: FavoriteController.save(request, user) / FavoriteController.saveCommute(request, user)
         alt Chưa có phiên hợp lệ
             C-->>UI: Từ chối yêu cầu được bảo vệ
             UI-->>U: Mời đăng nhập
         else Có phiên hợp lệ
-            C->>S: Lưu lựa chọn theo tài khoản
-            S->>S: Kiểm tra tỉnh, khung giờ và giới hạn
+            C->>S: FavoriteService.saveRegions(userId, request) / FavoriteService.saveCommuteWindows(userId, request)
+            S->>S: UnitCatalog.province(code)#59; AdvisoryService.validateWindows(windows)
             alt Dữ liệu không hợp lệ
                 S-->>C: Lỗi, không ghi cập nhật
                 C-->>UI: Nội dung cần sửa
                 UI-->>U: Giữ lựa chọn đã lưu
             else Dữ liệu hợp lệ
-                S->>D: Cập nhật tùy chọn của người dùng
+                S->>D: UserPreferenceRepository.setWatchedRegionCodes(...) / UserPreferenceRepository.setCommuteWindows(...)
                 D-->>S: Danh sách sau cập nhật
                 S-->>C: Địa điểm và thông tin liên quan
                 C-->>UI: Kết quả lưu
@@ -136,13 +136,13 @@ autonumber
 ' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
 participant "«boundary»\nGiao diện cảnh báo và địa\nđiểm yêu thích trên web" as UI
-participant "«control»\nAPI cảnh báo và địa điểm\n(service1)" as C
+participant "«control»\nAdvisoryController /\nFavoriteController" as C
 participant "«control»\nAdvisoryService /\nFavoriteService" as S
 participant "Repository / MongoDB và\nHazelcast (Lifeline gộp)" as D
 U -> UI : Mở cảnh báo và chọn tỉnh
-UI -> C : Lấy cảnh báo theo khu vực
-C -> S : Đọc cảnh báo và thông tin liên quan
-S -> D : Đọc snapshot/chuỗi dự báo trong cache và dữ\nliệu liên quan
+UI -> C : AdvisoryController.region(regionCode, commute, user)
+C -> S : AdvisoryService.region(regionCode, commute, userId)
+S -> D : GeoCache.getJson(...)
 activate D
 D --> S : Kết quả cảnh báo
 deactivate D
@@ -151,21 +151,21 @@ C --> UI : Thông tin cảnh báo
 UI --> U : Hiển thị chi tiết
 opt Người dùng lưu địa điểm hoặc khung giờ
     U -> UI : Chọn địa điểm, nhập giờ và chọn Lưu
-    UI -> C : Gửi cập nhật kèm JWT
+    UI -> C : FavoriteController.save(request, user) /\nFavoriteController.saveCommute(request, user)
     alt Chưa có phiên hợp lệ
         C --> UI : Từ chối yêu cầu được bảo vệ
         UI --> U : Mời đăng nhập
     else Có phiên hợp lệ
-        C -> S : Lưu lựa chọn theo tài khoản
+        C -> S : FavoriteService.saveRegions(userId, request) /\nFavoriteService.saveCommuteWindows(userId, request)
         activate S
-        S -> S : Kiểm tra tỉnh, khung giờ và giới hạn
+        S -> S : UnitCatalog.province(code);\nAdvisoryService.validateWindows(windows)
         deactivate S
         alt Dữ liệu không hợp lệ
             S --> C : Lỗi, không ghi cập nhật
             C --> UI : Nội dung cần sửa
             UI --> U : Giữ lựa chọn đã lưu
         else Dữ liệu hợp lệ
-            S -> D : Cập nhật tùy chọn của người dùng
+            S -> D : UserPreferenceRepository.setWatchedRegionCodes(...) /\nUserPreferenceRepository.setCommuteWindows(...)
             activate D
             D --> S : Danh sách sau cập nhật
             deactivate D
@@ -198,41 +198,41 @@ end
 **Kịch bản trên app:**
 
 1. Người dùng mở Cảnh báo từ Bản đồ trên giao diện cảnh báo và giờ đi làm.
-2. Giao diện cảnh báo và giờ đi làm yêu cầu bộ xử lý cảnh báo và cài đặt trên app tải danh sách cảnh báo.
-3. Bộ xử lý cảnh báo và cài đặt trên app gửi yêu cầu GET /map/advisories đến API cảnh báo và địa điểm.
-4. API cảnh báo và địa điểm yêu cầu dịch vụ cảnh báo và địa điểm lấy cảnh báo.
-5. Dịch vụ cảnh báo và địa điểm yêu cầu kho dữ liệu đọc snapshot cảnh báo và dữ liệu liên quan.
-6. Dịch vụ cảnh báo và địa điểm trả danh sách và thời điểm hoặc lỗi cho API cảnh báo và địa điểm.
-7. API cảnh báo và địa điểm trả kết quả cho bộ xử lý cảnh báo và cài đặt trên app.
+2. Giao diện cảnh báo và giờ đi làm trên app gọi hàm "`WeatherMapRepositories.loadAdvisories()`" để tải danh sách cảnh báo.
+3. Bộ xử lý cảnh báo và giờ đi làm trên app gọi hàm "`AdvisoryController.all()`" để lấy danh sách cảnh báo.
+4. Bộ điều khiển gọi hàm "`AdvisoryService.all()`" để lấy cảnh báo.
+5. Dịch vụ xử lý gọi hàm "`GeoCache.getJson(...)`" để đọc snapshot cảnh báo và dữ liệu liên quan.
+6. Dịch vụ cảnh báo và địa điểm trả danh sách và thời điểm hoặc lỗi cho bộ điều khiển cảnh báo và địa điểm.
+7. Bộ điều khiển cảnh báo và địa điểm trả kết quả cho bộ xử lý cảnh báo và cài đặt trên app.
 8. Nếu tải lỗi, bộ xử lý cảnh báo và cài đặt trên app trả phản hồi để giao diện cảnh báo và giờ đi làm báo lỗi và cho Thử lại.
 9. Nếu tải thành công, bộ xử lý cảnh báo và cài đặt trên app trả các nhóm tỉnh hoặc trạng thái trống cho giao diện cảnh báo và giờ đi làm.
 10. Nếu người dùng lọc / mở rộng nhóm, người dùng chọn hôm nay, nguy hiểm hoặc mở nhóm tỉnh trên giao diện cảnh báo và giờ đi làm.
-11. Giao diện cảnh báo và giờ đi làm yêu cầu bộ xử lý cảnh báo và cài đặt trên app cập nhật bộ lọc.
+11. Giao diện cảnh báo và giờ đi làm trên app gọi hàm "`setState(...)`" để cập nhật bộ lọc.
 12. Bộ xử lý cảnh báo và cài đặt trên app trả danh sách và ký hiệu theo dữ liệu đã tải cho giao diện cảnh báo và giờ đi làm.
 13. Nếu xem mưa giờ đi làm tại khu vực, người dùng chọn Mưa giờ đi làm trong bảng thông tin trên giao diện cảnh báo và giờ đi làm.
-14. Giao diện cảnh báo và giờ đi làm yêu cầu bộ xử lý cảnh báo và cài đặt trên app tra cứu tỉnh chứa khu vực.
-15. Bộ xử lý cảnh báo và cài đặt trên app gửi yêu cầu GET /map/advisories theo tỉnh đến API cảnh báo và địa điểm.
-16. API cảnh báo và địa điểm yêu cầu dịch vụ cảnh báo và địa điểm lấy kết luận theo khung giờ phù hợp.
-17. Dịch vụ cảnh báo và địa điểm trả kết luận hoặc lỗi cho API cảnh báo và địa điểm.
-18. API cảnh báo và địa điểm trả kết quả cho bộ xử lý cảnh báo và cài đặt trên app.
+14. Giao diện cảnh báo và giờ đi làm trên app gọi hàm "`_CommuteSheetState.fetch()`" để tra cứu tỉnh chứa khu vực.
+15. Bộ xử lý cảnh báo và giờ đi làm trên app gọi hàm "`AdvisoryController.region(regionCode, commute, user)`" để lấy cảnh báo và kết luận theo tỉnh.
+16. Bộ điều khiển gọi hàm "`AdvisoryService.region(regionCode, commute, userId)`" để lấy kết luận theo khung giờ phù hợp.
+17. Dịch vụ cảnh báo và địa điểm trả kết luận hoặc lỗi cho bộ điều khiển cảnh báo và địa điểm.
+18. Bộ điều khiển cảnh báo và địa điểm trả kết quả cho bộ xử lý cảnh báo và cài đặt trên app.
 19. Bộ xử lý cảnh báo và cài đặt trên app trả kết luận, trạng thái trống hoặc nút Thử lại cho giao diện cảnh báo và giờ đi làm.
 20. Nếu chỉnh khung giờ trong Tài khoản, người dùng mở Giờ đi làm / tan làm trên giao diện cảnh báo và giờ đi làm.
-21. Giao diện cảnh báo và giờ đi làm yêu cầu bộ xử lý cảnh báo và cài đặt trên app tải khung giờ.
-22. Bộ xử lý cảnh báo và cài đặt trên app gửi yêu cầu GET /geo/favorites đến API cảnh báo và địa điểm.
-23. API cảnh báo và địa điểm yêu cầu dịch vụ cảnh báo và địa điểm đọc thông tin cá nhân.
-24. Dịch vụ cảnh báo và địa điểm yêu cầu kho dữ liệu đọc user_preferences của tài khoản.
+21. Giao diện cảnh báo và giờ đi làm trên app gọi hàm "`_AccountSettingsScreenState.load()`" để tải khung giờ.
+22. Bộ xử lý cảnh báo và giờ đi làm trên app gọi hàm "`FavoriteController.get(user)`" để lấy khung giờ đã lưu.
+23. Bộ điều khiển gọi hàm "`FavoriteService.get(userId)`" để đọc thông tin cá nhân.
+24. Dịch vụ xử lý gọi hàm "`UserPreferenceRepository.findFavoritesById(userId)`" để đọc user_preferences của tài khoản.
 25. Kho dữ liệu trả tùy chọn cho dịch vụ cảnh báo và địa điểm.
-26. Dịch vụ cảnh báo và địa điểm trả khung giờ đã lưu cho API cảnh báo và địa điểm.
-27. API cảnh báo và địa điểm trả dữ liệu cho bộ xử lý cảnh báo và cài đặt trên app.
+26. Dịch vụ cảnh báo và địa điểm trả khung giờ đã lưu cho bộ điều khiển cảnh báo và địa điểm.
+27. Bộ điều khiển cảnh báo và địa điểm trả dữ liệu cho bộ xử lý cảnh báo và cài đặt trên app.
 28. Bộ xử lý cảnh báo và cài đặt trên app trả khung giờ đã lưu hoặc giá trị mặc định khi rỗng cho giao diện cảnh báo và giờ đi làm.
 29. Người dùng chỉnh giờ và chọn Lưu trên giao diện cảnh báo và giờ đi làm.
-30. Giao diện cảnh báo và giờ đi làm yêu cầu bộ xử lý cảnh báo và cài đặt trên app kiểm tra danh sách khung giờ.
+30. Giao diện cảnh báo và giờ đi làm trên app gọi hàm "`_AccountSettingsScreenState.save()`" để kiểm tra danh sách khung giờ.
 31. Nếu rỗng, quá 3 khung hoặc giờ không hợp lệ, bộ xử lý cảnh báo và cài đặt trên app trả phản hồi để giao diện cảnh báo và giờ đi làm báo lỗi, chưa gửi cập nhật.
-32. Nếu hợp lệ, bộ xử lý cảnh báo và cài đặt trên app gửi yêu cầu PUT /geo/favorites/commute đến API cảnh báo và địa điểm.
-33. API cảnh báo và địa điểm yêu cầu dịch vụ cảnh báo và địa điểm kiểm tra và lưu theo tài khoản.
-34. Dịch vụ cảnh báo và địa điểm yêu cầu kho dữ liệu cập nhật khung giờ nếu hợp lệ.
-35. Dịch vụ cảnh báo và địa điểm thông báo thành công hoặc lỗi cho API cảnh báo và địa điểm.
-36. API cảnh báo và địa điểm trả kết quả cho bộ xử lý cảnh báo và cài đặt trên app.
+32. Nếu hợp lệ, bộ xử lý cảnh báo và giờ đi làm trên app gọi hàm "`FavoriteController.saveCommute(request, user)`" để lưu khung giờ đi làm và tan làm.
+33. Bộ điều khiển gọi hàm "`FavoriteService.saveCommuteWindows(userId, request)`" để kiểm tra và lưu theo tài khoản.
+34. Dịch vụ xử lý gọi hàm "`UserPreferenceRepository.setCommuteWindows(...)`" để cập nhật khung giờ nếu hợp lệ.
+35. Dịch vụ cảnh báo và địa điểm thông báo thành công hoặc lỗi cho bộ điều khiển cảnh báo và địa điểm.
+36. Bộ điều khiển cảnh báo và địa điểm trả kết quả cho bộ xử lý cảnh báo và cài đặt trên app.
 37. Bộ xử lý cảnh báo và cài đặt trên app trả phản hồi để giao diện cảnh báo và giờ đi làm thành công thì quay lại, lỗi thì giữ màn hình.
 
 ```mermaid
@@ -245,10 +245,10 @@ sequenceDiagram
     participant S as «control» AdvisoryService / FavoriteService
     participant D as Repository / MongoDB và Hazelcast
     U->>UI: Mở Cảnh báo từ Bản đồ
-    UI->>M: Tải danh sách cảnh báo
-    M->>C: GET /map/advisories
-    C->>S: Lấy cảnh báo
-    S->>D: Đọc snapshot cảnh báo và dữ liệu liên quan
+    UI->>M: WeatherMapRepositories.loadAdvisories()
+    M->>C: AdvisoryController.all()
+    C->>S: AdvisoryService.all()
+    S->>D: GeoCache.getJson(...)
     S-->>C: Danh sách và thời điểm hoặc lỗi
     C-->>M: Kết quả
     alt Tải lỗi
@@ -257,37 +257,37 @@ sequenceDiagram
         M-->>UI: Các nhóm tỉnh hoặc trạng thái trống
         opt Người dùng lọc / mở rộng nhóm
             U->>UI: Chọn hôm nay, nguy hiểm hoặc mở nhóm tỉnh
-            UI->>M: Cập nhật bộ lọc
+            UI->>M: setState(...)
             M-->>UI: Danh sách và ký hiệu theo dữ liệu đã tải
         end
     end
     opt Xem mưa giờ đi làm tại khu vực
         U->>UI: Chọn Mưa giờ đi làm trong bảng thông tin
-        UI->>M: Tra cứu tỉnh chứa khu vực
-        M->>C: GET /map/advisories theo tỉnh
-        C->>S: Lấy kết luận theo khung giờ phù hợp
+        UI->>M: _CommuteSheetState.fetch()
+        M->>C: AdvisoryController.region(regionCode, commute, user)
+        C->>S: AdvisoryService.region(regionCode, commute, userId)
         S-->>C: Kết luận hoặc lỗi
         C-->>M: Kết quả
         M-->>UI: Kết luận, trạng thái trống hoặc nút Thử lại
     end
     opt Chỉnh khung giờ trong Tài khoản
         U->>UI: Mở Giờ đi làm / tan làm
-        UI->>M: Tải khung giờ
-        M->>C: GET /geo/favorites
-        C->>S: Đọc thông tin cá nhân
-        S->>D: Đọc user_preferences của tài khoản
+        UI->>M: _AccountSettingsScreenState.load()
+        M->>C: FavoriteController.get(user)
+        C->>S: FavoriteService.get(userId)
+        S->>D: UserPreferenceRepository.findFavoritesById(userId)
         D-->>S: Tùy chọn
         S-->>C: Khung giờ đã lưu
         C-->>M: Dữ liệu
         M-->>UI: Khung giờ đã lưu hoặc giá trị mặc định khi rỗng
         U->>UI: Chỉnh giờ và chọn Lưu
-        UI->>M: Kiểm tra danh sách khung giờ
+        UI->>M: _AccountSettingsScreenState.save()
         alt Rỗng, quá 3 khung hoặc giờ không hợp lệ
             M-->>UI: Báo lỗi, chưa gửi cập nhật
         else Hợp lệ
-            M->>C: PUT /geo/favorites/commute
-            C->>S: Kiểm tra và lưu theo tài khoản
-            S->>D: Cập nhật khung giờ nếu hợp lệ
+            M->>C: FavoriteController.saveCommute(request, user)
+            C->>S: FavoriteService.saveCommuteWindows(userId, request)
+            S->>D: UserPreferenceRepository.setCommuteWindows(...)
             S-->>C: Thành công hoặc lỗi
             C-->>M: Kết quả
             M-->>UI: Thành công thì quay lại, lỗi thì giữ màn hình
@@ -349,10 +349,10 @@ participant "«control»\nAdvisoryController /\nFavoriteController" as C
 participant "«control»\nAdvisoryService /\nFavoriteService" as S
 participant "Repository / MongoDB và\nHazelcast" as D
 U -> UI : Mở Cảnh báo từ Bản đồ
-UI -> M : Tải danh sách cảnh báo
-M -> C : GET /map/advisories
-C -> S : Lấy cảnh báo
-S -> D : Đọc snapshot cảnh báo và dữ liệu liên quan
+UI -> M : WeatherMapRepositories.loadAdvisories()
+M -> C : AdvisoryController.all()
+C -> S : AdvisoryService.all()
+S -> D : GeoCache.getJson(...)
 S --> C : Danh sách và thời điểm hoặc lỗi
 C --> M : Kết quả
 alt Tải lỗi
@@ -361,7 +361,7 @@ else Tải thành công
     M --> UI : Các nhóm tỉnh hoặc trạng thái trống
     opt Người dùng lọc / mở rộng nhóm
         U -> UI : Chọn hôm nay, nguy hiểm hoặc mở nhóm tỉnh
-        UI -> M : Cập nhật bộ lọc
+        UI -> M : setState(...)
         activate M
         M --> UI : Danh sách và ký hiệu theo dữ liệu đã tải
         deactivate M
@@ -369,9 +369,9 @@ else Tải thành công
 end
 opt Xem mưa giờ đi làm tại khu vực
     U -> UI : Chọn Mưa giờ đi làm trong bảng thông tin
-    UI -> M : Tra cứu tỉnh chứa khu vực
-    M -> C : GET /map/advisories theo tỉnh
-    C -> S : Lấy kết luận theo khung giờ phù hợp
+    UI -> M : _CommuteSheetState.fetch()
+    M -> C : AdvisoryController.region(regionCode, commute, user)
+    C -> S : AdvisoryService.region(regionCode, commute, userId)
     activate S
     S --> C : Kết luận hoặc lỗi
     deactivate S
@@ -380,10 +380,10 @@ opt Xem mưa giờ đi làm tại khu vực
 end
 opt Chỉnh khung giờ trong Tài khoản
     U -> UI : Mở Giờ đi làm / tan làm
-    UI -> M : Tải khung giờ
-    M -> C : GET /geo/favorites
-    C -> S : Đọc thông tin cá nhân
-    S -> D : Đọc user_preferences của tài khoản
+    UI -> M : _AccountSettingsScreenState.load()
+    M -> C : FavoriteController.get(user)
+    C -> S : FavoriteService.get(userId)
+    S -> D : UserPreferenceRepository.findFavoritesById(userId)
     activate D
     D --> S : Tùy chọn
     deactivate D
@@ -391,13 +391,13 @@ opt Chỉnh khung giờ trong Tài khoản
     C --> M : Dữ liệu
     M --> UI : Khung giờ đã lưu hoặc giá trị mặc định khi\nrỗng
     U -> UI : Chỉnh giờ và chọn Lưu
-    UI -> M : Kiểm tra danh sách khung giờ
+    UI -> M : _AccountSettingsScreenState.save()
     alt Rỗng, quá 3 khung hoặc giờ không hợp lệ
         M --> UI : Báo lỗi, chưa gửi cập nhật
-    else Danh sách khung giờ hợp lệ
-        M -> C : PUT /geo/favorites/commute
-        C -> S : Kiểm tra và lưu theo tài khoản
-        S -> D : Cập nhật khung giờ nếu hợp lệ
+    else Hợp lệ
+        M -> C : FavoriteController.saveCommute(request, user)
+        C -> S : FavoriteService.saveCommuteWindows(userId, request)
+        S -> D : UserPreferenceRepository.setCommuteWindows(...)
         S --> C : Thành công hoặc lỗi
         C --> M : Kết quả
         M --> UI : Thành công thì quay lại, lỗi thì giữ màn\nhình

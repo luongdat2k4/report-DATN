@@ -27,43 +27,43 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.6.
 **Kịch bản trên web:**
 
 1. Người dùng chọn vùng, thời gian và điều chỉnh tham số trên giao diện mô phỏng.
-2. Giao diện mô phỏng gửi yêu cầu lưu kịch bản kèm JWT đến API kịch bản và phiên mô phỏng.
-3. API yêu cầu dịch vụ xử lý kiểm tra quyền và nội dung kịch bản.
-4. Dịch vụ xử lý yêu cầu kho dữ liệu xác định vùng ảnh hưởng và lưu kịch bản hợp lệ.
+2. Giao diện mô phỏng gọi hàm "`ScenarioController.create(user, request)`" để lưu kịch bản kèm JWT.
+3. Bộ điều khiển gọi hàm "`ScenarioService.create(user, request)`" để kiểm tra quyền và nội dung kịch bản.
+4. Dịch vụ xử lý gọi hàm "`SimulationScenarioRepository.insert(scenario)`" để xác định vùng ảnh hưởng và lưu kịch bản hợp lệ.
 5. Kho dữ liệu trả kịch bản đã lưu cho dịch vụ xử lý.
-6. Dịch vụ xử lý trả thông tin kịch bản cho API.
-7. API trả mã kịch bản về giao diện mô phỏng.
+6. Dịch vụ xử lý trả thông tin kịch bản cho bộ điều khiển.
+7. Bộ điều khiển trả mã kịch bản về giao diện mô phỏng.
 8. Người dùng chọn Chạy mô phỏng trên giao diện mô phỏng.
-9. Giao diện mô phỏng gửi yêu cầu chạy kịch bản đến API.
-10. API yêu cầu dịch vụ xử lý kiểm tra chủ sở hữu và mức độ sẵn sàng của mô hình.
-11. Dịch vụ xử lý yêu cầu kho dữ liệu đọc kịch bản và phiên bản mô hình.
+9. Giao diện mô phỏng gọi hàm "`ScenarioController.run(user, id, request)`" để yêu cầu chạy kịch bản.
+10. Bộ điều khiển gọi hàm "`SimulationRunService.run(user, scenarioId, request)`" để kiểm tra chủ sở hữu và mô hình sẵn sàng.
+11. Dịch vụ xử lý gọi các hàm "`SimulationScenarioRepository.findById(id)`", "`AiModelVersionRepository.findFirstByPurposeAndStatusOrderByDeployedAtDesc(...)`" để đọc kịch bản và phiên bản mô hình.
 12. Kho dữ liệu trả dữ liệu kiểm tra cho dịch vụ xử lý.
-13. Nếu không đủ quyền hoặc mô hình chưa sẵn sàng, dịch vụ xử lý thông báo từ chối khởi chạy cho API.
-14. API trả lý do không thể chạy về giao diện mô phỏng.
+13. Nếu không đủ quyền hoặc mô hình chưa sẵn sàng, dịch vụ xử lý thông báo từ chối khởi chạy cho bộ điều khiển.
+14. Bộ điều khiển trả lý do không thể chạy về giao diện mô phỏng.
 15. Giao diện mô phỏng giữ kịch bản để người dùng xử lý sau.
-16. Nếu đủ điều kiện, dịch vụ xử lý yêu cầu kho dữ liệu tạo phiên ở trạng thái QUEUED.
+16. Nếu đủ điều kiện, dịch vụ xử lý gọi hàm "`SimulationSessionRepository.insert(session)`" để tạo phiên QUEUED.
 17. Kho dữ liệu trả mã phiên cho dịch vụ xử lý.
-18. Dịch vụ xử lý giao việc thực thi phiên cho tác vụ SimulationExecutionService chạy trong nền.
-19. Nếu hàng đợi từ chối tác vụ, dịch vụ xử lý yêu cầu kho dữ liệu xóa phiên vừa tạo.
-20. Dịch vụ xử lý trả lỗi hàng đợi đầy cho API.
-21. API thông báo không tiếp nhận phiên về giao diện mô phỏng.
-22. Nếu tác vụ được tiếp nhận, dịch vụ xử lý trả mã phiên và trạng thái ban đầu cho API.
-23. API trả kết quả khởi chạy về giao diện mô phỏng.
-24. Trong quá trình thực thi nền, tác vụ SimulationExecutionService yêu cầu kho dữ liệu đọc phiên và cập nhật trạng thái RUNNING.
-25. Tác vụ SimulationExecutionService yêu cầu kho dữ liệu đọc dữ liệu đường nền.
+18. Dịch vụ xử lý gọi hàm "`SimulationExecutionService.execute(sessionId)`" để giao thực thi phiên trong nền.
+19. Nếu hàng đợi từ chối tác vụ, dịch vụ xử lý gọi hàm "`SimulationSessionRepository.deleteById(sessionId)`" để xóa phiên vừa tạo.
+20. Dịch vụ xử lý trả lỗi hàng đợi đầy cho bộ điều khiển.
+21. Bộ điều khiển thông báo không tiếp nhận phiên về giao diện mô phỏng.
+22. Nếu tác vụ được tiếp nhận, dịch vụ xử lý trả mã phiên và trạng thái ban đầu cho bộ điều khiển.
+23. Bộ điều khiển trả kết quả khởi chạy về giao diện mô phỏng.
+24. Trong quá trình thực thi nền, tác vụ thực thi mô phỏng gọi các hàm "`SimulationSessionRepository.findById(sessionId)`", "`SimulationSessionRepository.markRunning(...)`" để đọc phiên và cập nhật RUNNING.
+25. Tác vụ thực thi mô phỏng gọi các hàm "`HourlyForecastRepository.findRange(...)`", "`ForecastArchiveRepository.findCandidates(...)`", "`ObservedWeatherHistoryRepository.findHourly(...)`" để đọc dữ liệu đường nền.
 26. Kho dữ liệu trả dữ liệu đường nền cho tác vụ SimulationExecutionService.
-27. Tác vụ SimulationExecutionService dựng đầu vào mô phỏng từ phiên và dữ liệu đường nền.
-28. Tác vụ SimulationExecutionService gửi yêu cầu mô phỏng đến ai-engine.
+27. Tác vụ thực thi mô phỏng thực hiện lời gọi "`SimulationExecutionServiceImpl.buildRequest(session, baseline)`" để dựng đầu vào mô phỏng.
+28. Tác vụ thực thi mô phỏng gọi hàm "`AiEngineClient.simulate(request)`" để yêu cầu mô phỏng.
 29. Nếu suy luận thành công, ai-engine trả chuỗi kết quả cho tác vụ SimulationExecutionService.
-30. Tác vụ SimulationExecutionService yêu cầu kho dữ liệu lưu kết quả và cập nhật trạng thái COMPLETED.
+30. Tác vụ thực thi mô phỏng gọi các hàm "`SimulationResultRepository.insert(results)`", "`SimulationSessionRepository.markCompleted(...)`" để lưu kết quả, cập nhật COMPLETED.
 31. Nếu suy luận thất bại, ai-engine trả lỗi hoặc phản hồi không hợp lệ cho tác vụ SimulationExecutionService.
-32. Tác vụ SimulationExecutionService yêu cầu kho dữ liệu cập nhật trạng thái FAILED và lý do.
-33. Song song với việc thực thi nền, giao diện mô phỏng gửi yêu cầu lấy trạng thái phiên đến API; tiếp tục hỏi khi còn theo dõi, phiên ở trạng thái QUEUED hoặc RUNNING và chưa có lỗi tải.
-34. API yêu cầu dịch vụ xử lý lấy phiên mà người dùng được phép truy cập.
-35. Dịch vụ xử lý yêu cầu kho dữ liệu đọc trạng thái phiên.
+32. Tác vụ thực thi mô phỏng gọi hàm "`SimulationSessionRepository.markFailed(...)`" để cập nhật FAILED và lý do.
+33. Song song với việc thực thi nền, giao diện mô phỏng gọi hàm "`SessionController.get(user, id)`" để lấy trạng thái phiên.
+34. Bộ điều khiển gọi hàm "`SessionService.get(user, id)`" để lấy phiên được phép truy cập.
+35. Dịch vụ xử lý gọi hàm "`SimulationSessionRepository.findById(id)`" để đọc trạng thái phiên.
 36. Kho dữ liệu trả trạng thái và tiến độ cho dịch vụ xử lý.
-37. Dịch vụ xử lý trả thông tin phiên cho API.
-38. API trả thông tin cập nhật phiên về giao diện mô phỏng.
+37. Dịch vụ xử lý trả thông tin phiên cho bộ điều khiển.
+38. Bộ điều khiển trả thông tin cập nhật phiên về giao diện mô phỏng.
 39. Nếu giao diện còn mở và nhận được trạng thái COMPLETED hoặc FAILED, giao diện mô phỏng mở kết quả hoặc thông báo lỗi mô phỏng cho người dùng.
 
 ```mermaid
@@ -71,56 +71,56 @@ sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Giao diện mô phỏng trên web
-    participant C as «control» API kịch bản và phiên mô phỏng
-    participant S as «control» ScenarioService / SimulationRunService
+    participant C as «control» SimulationController / ScenarioController / SessionController
+    participant S as «control» ScenarioService / SimulationRunService / SessionService
     participant D as Repository / weather_db (Lifeline gộp)
     participant W as «control» Tác vụ SimulationExecutionService
     participant AI as «service» ai-engine
     U->>UI: Chọn vùng, thời gian và điều chỉnh tham số
-    UI->>C: Lưu kịch bản kèm JWT
-    C->>S: Kiểm tra quyền và nội dung kịch bản
-    S->>D: Xác định vùng ảnh hưởng và lưu kịch bản hợp lệ
+    UI->>C: ScenarioController.create(user, request)
+    C->>S: ScenarioService.create(user, request)
+    S->>D: SimulationScenarioRepository.insert(scenario)
     D-->>S: Kịch bản đã lưu
     S-->>C: Thông tin kịch bản
     C-->>UI: Mã kịch bản
     U->>UI: Chọn Chạy mô phỏng
-    UI->>C: Yêu cầu chạy kịch bản
-    C->>S: Kiểm tra chủ sở hữu và mô hình sẵn sàng
-    S->>D: Đọc kịch bản và phiên bản mô hình
+    UI->>C: ScenarioController.run(user, id, request)
+    C->>S: SimulationRunService.run(user, scenarioId, request)
+    S->>D: SimulationScenarioRepository.findById(id)#59; AiModelVersionRepository.findFirstByPurposeAndStatusOrderByDeployedAtDesc(...)
     D-->>S: Dữ liệu kiểm tra
     alt Không đủ quyền hoặc mô hình chưa sẵn sàng
         S-->>C: Từ chối khởi chạy
         C-->>UI: Lý do không thể chạy
         UI-->>U: Giữ kịch bản để xử lý sau
     else Người dùng đủ quyền và mô hình sẵn sàng
-        S->>D: Tạo phiên QUEUED
+        S->>D: SimulationSessionRepository.insert(session)
         D-->>S: Mã phiên
-        S-)W: Giao thực thi phiên trong nền
+        S-)W: SimulationExecutionService.execute(sessionId)
         alt Hàng đợi từ chối tác vụ
-            S->>D: Xóa phiên vừa tạo
+            S->>D: SimulationSessionRepository.deleteById(sessionId)
             S-->>C: Lỗi hàng đợi đầy
             C-->>UI: Không tiếp nhận phiên
         else Tác vụ được tiếp nhận
             S-->>C: Mã phiên và trạng thái ban đầu
             C-->>UI: Kết quả khởi chạy
             par Thực thi nền
-                W->>D: Đọc phiên và cập nhật RUNNING
-                W->>D: Đọc dữ liệu đường nền
+                W->>D: SimulationSessionRepository.findById(sessionId)#59; SimulationSessionRepository.markRunning(...)
+                W->>D: HourlyForecastRepository.findRange(...)#59; ForecastArchiveRepository.findCandidates(...)#59; ObservedWeatherHistoryRepository.findHourly(...)
                 D-->>W: Dữ liệu đường nền
-                W->>W: Dựng đầu vào mô phỏng
-                W->>AI: Yêu cầu mô phỏng
+                W->>W: SimulationExecutionServiceImpl.buildRequest(session, baseline)
+                W->>AI: AiEngineClient.simulate(request)
                 alt Suy luận thành công
                     AI-->>W: Chuỗi kết quả
-                    W->>D: Lưu kết quả, cập nhật COMPLETED
+                    W->>D: SimulationResultRepository.insert(results)#59; SimulationSessionRepository.markCompleted(...)
                 else Suy luận thất bại
                     AI-->>W: Lỗi hoặc không có phản hồi hợp lệ
-                    W->>D: Cập nhật FAILED và lý do
+                    W->>D: SimulationSessionRepository.markFailed(...)
                 end
             and Giao diện theo dõi trạng thái
                 loop Giao diện còn theo dõi, phiên QUEUED hoặc RUNNING và chưa có lỗi tải
-                    UI->>C: Lấy trạng thái phiên
-                    C->>S: Lấy phiên được phép truy cập
-                    S->>D: Đọc trạng thái phiên
+                    UI->>C: SessionController.get(user, id)
+                    C->>S: SessionService.get(user, id)
+                    S->>D: SimulationSessionRepository.findById(id)
                     D-->>S: Trạng thái và tiến độ
                     S-->>C: Thông tin phiên
                     C-->>UI: Cập nhật phiên
@@ -183,24 +183,24 @@ autonumber
 ' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
 participant "«boundary»\nGiao diện mô phỏng trên web" as UI
-participant "«control»\nAPI kịch bản và phiên mô\nphỏng" as C
-participant "«control»\nScenarioService /\nSimulationRunService" as S
+participant "«control»\nSimulationController /\nScenarioController /\nSessionController" as C
+participant "«control»\nScenarioService /\nSimulationRunService /\nSessionService" as S
 participant "Repository / weather_db\n(Lifeline gộp)" as D
 participant "«control»\nTác vụ\nSimulationExecutionService" as W
 participant "«service»\nai-engine" as AI
 U -> UI : Chọn vùng, thời gian và điều chỉnh tham số
-UI -> C : Lưu kịch bản kèm JWT
-C -> S : Kiểm tra quyền và nội dung kịch bản
-S -> D : Xác định vùng ảnh hưởng và lưu kịch bản hợp\nlệ
+UI -> C : ScenarioController.create(user, request)
+C -> S : ScenarioService.create(user, request)
+S -> D : SimulationScenarioRepository.insert(scenario)
 activate D
 D --> S : Kịch bản đã lưu
 deactivate D
 S --> C : Thông tin kịch bản
 C --> UI : Mã kịch bản
 U -> UI : Chọn Chạy mô phỏng
-UI -> C : Yêu cầu chạy kịch bản
-C -> S : Kiểm tra chủ sở hữu và mô hình sẵn sàng
-S -> D : Đọc kịch bản và phiên bản mô hình
+UI -> C : ScenarioController.run(user, id, request)
+C -> S : SimulationRunService.run(user, scenarioId, request)
+S -> D : SimulationScenarioRepository.findById(id);\nAiModelVersionRepository.findFirstByPurposeAndStatusOrderByDeployedAtDesc(...)
 activate D
 D --> S : Dữ liệu kiểm tra
 deactivate D
@@ -209,40 +209,40 @@ alt Không đủ quyền hoặc mô hình chưa sẵn sàng
     C --> UI : Lý do không thể chạy
     UI --> U : Giữ kịch bản để xử lý sau
 else Người dùng đủ quyền và mô hình sẵn sàng
-    S -> D : Tạo phiên QUEUED
+    S -> D : SimulationSessionRepository.insert(session)
     activate D
     D --> S : Mã phiên
     deactivate D
-    S ->> W : Giao thực thi phiên trong nền
+    S ->> W : SimulationExecutionService.execute(sessionId)
     alt Hàng đợi từ chối tác vụ
-        S -> D : Xóa phiên vừa tạo
+        S -> D : SimulationSessionRepository.deleteById(sessionId)
         S --> C : Lỗi hàng đợi đầy
         C --> UI : Không tiếp nhận phiên
     else Tác vụ được tiếp nhận
         S --> C : Mã phiên và trạng thái ban đầu
         C --> UI : Kết quả khởi chạy
         par Thực thi nền
-            W -> D : Đọc phiên và cập nhật RUNNING
-            W -> D : Đọc dữ liệu đường nền
+            W -> D : SimulationSessionRepository.findById(sessionId);\nSimulationSessionRepository.markRunning(...)
+            W -> D : HourlyForecastRepository.findRange(...);\nForecastArchiveRepository.findCandidates(...);\nObservedWeatherHistoryRepository.findHourly(...)
             activate D
             D --> W : Dữ liệu đường nền
             deactivate D
             activate W
-            W -> W : Dựng đầu vào mô phỏng
+            W -> W : SimulationExecutionServiceImpl.buildRequest(session, baseline)
             deactivate W
-            W -> AI : Yêu cầu mô phỏng
+            W -> AI : AiEngineClient.simulate(request)
             alt Suy luận thành công
                 AI --> W : Chuỗi kết quả
-                W -> D : Lưu kết quả, cập nhật COMPLETED
+                W -> D : SimulationResultRepository.insert(results);\nSimulationSessionRepository.markCompleted(...)
             else Suy luận thất bại
                 AI --> W : Lỗi hoặc không có phản hồi hợp lệ
-                W -> D : Cập nhật FAILED và lý do
+                W -> D : SimulationSessionRepository.markFailed(...)
             end
         else Giao diện theo dõi trạng thái
             loop Giao diện còn theo dõi, phiên QUEUED hoặc RUNNING và chưa có lỗi\ntải
-                UI -> C : Lấy trạng thái phiên
-                C -> S : Lấy phiên được phép truy cập
-                S -> D : Đọc trạng thái phiên
+                UI -> C : SessionController.get(user, id)
+                C -> S : SessionService.get(user, id)
+                S -> D : SimulationSessionRepository.findById(id)
                 activate D
                 D --> S : Trạng thái và tiến độ
                 deactivate D
@@ -281,51 +281,51 @@ end
 **Kịch bản trên app:**
 
 1. Người dùng chọn khu vực và Mô phỏng trên giao diện mô phỏng trên bản đồ.
-2. Giao diện mô phỏng trên bản đồ yêu cầu bộ xử lý mô phỏng trên app mở bản nháp khi có quyền và dữ liệu.
-3. Bộ xử lý mô phỏng trên app dừng phát dự báo, xác định tỉnh, lấy gốc chỉnh sửa.
-4. Bộ xử lý mô phỏng trên app yêu cầu API mô phỏng lấy giới hạn tham số và khả năng chạy.
-5. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra danh mục và mức sẵn sàng.
-6. Dịch vụ quản lý kịch bản và phiên mô phỏng trả giới hạn và khả năng chạy cho API mô phỏng.
-7. API mô phỏng trả kết quả cho bộ xử lý mô phỏng trên app.
+2. Giao diện mô phỏng trên app gọi hàm "`MapSimulationMixin.startSimulationEdit()`" để mở bản nháp khi có quyền và dữ liệu.
+3. Bộ xử lý mô phỏng trên app thực hiện các lời gọi "`MapSimulationMixin.pause()`", "`SimulationParam.baseOf(metrics)`" để dừng phát dự báo, xác định tỉnh, lấy gốc chỉnh sửa.
+4. Bộ xử lý mô phỏng trên app gọi các hàm "`SimulationController.params()`", "`SimulationController.availability(modelVersionId)`" để lấy giới hạn tham số và khả năng chạy.
+5. Bộ điều khiển gọi các hàm "`SimulationCatalogService.params()`", "`SimulationRunService.availability(modelVersionId)`" để kiểm tra danh mục và mức sẵn sàng.
+6. Dịch vụ quản lý kịch bản và phiên mô phỏng trả giới hạn và khả năng chạy cho bộ điều khiển mô phỏng.
+7. Bộ điều khiển mô phỏng trả kết quả cho bộ xử lý mô phỏng trên app.
 8. Bộ xử lý mô phỏng trên app trả tham số chỉnh sửa và lý do chưa sẵn sàng nếu có cho giao diện mô phỏng trên bản đồ.
 9. Người dùng điều chỉnh rồi chọn Bắt đầu trên giao diện mô phỏng trên bản đồ.
-10. Giao diện mô phỏng trên bản đồ yêu cầu bộ xử lý mô phỏng trên app khởi chạy với bộ điều chỉnh.
-11. Bộ xử lý mô phỏng trên app yêu cầu API mô phỏng kiểm tra lại khả năng chạy.
-12. API mô phỏng trả khả dụng hoặc lý do từ chối cho bộ xử lý mô phỏng trên app.
+10. Giao diện mô phỏng trên app gọi hàm "`MapSimulationMixin.startSimulation()`" để khởi chạy với bộ điều chỉnh.
+11. Bộ xử lý mô phỏng trên app gọi hàm "`SimulationController.availability(modelVersionId)`" để kiểm tra lại khả năng chạy.
+12. Bộ điều khiển mô phỏng trả khả dụng hoặc lý do từ chối cho bộ xử lý mô phỏng trên app.
 13. Nếu chưa có điều chỉnh hoặc chưa sẵn sàng, bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ giữ bản nháp, không khởi chạy.
-14. Nếu chưa có mã kịch bản cho bộ tham số này, bộ xử lý mô phỏng trên app yêu cầu API mô phỏng tạo kịch bản PROVINCE, giờ hiện tại, 24 giờ.
-15. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra và lưu kịch bản.
-16. Dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu ghi kịch bản hợp lệ.
-17. Dịch vụ quản lý kịch bản và phiên mô phỏng trả mã kịch bản hoặc lỗi cho API mô phỏng.
-18. API mô phỏng trả kết quả lưu cho bộ xử lý mô phỏng trên app.
+14. Nếu chưa có mã kịch bản cho bộ tham số này, bộ xử lý mô phỏng trên app gọi hàm "`ScenarioController.create(user, request)`" để tạo kịch bản PROVINCE, giờ hiện tại, 24 giờ.
+15. Bộ điều khiển gọi hàm "`ScenarioService.create(user, request)`" để kiểm tra và lưu kịch bản.
+16. Dịch vụ xử lý gọi hàm "`SimulationScenarioRepository.insert(scenario)`" để ghi kịch bản hợp lệ.
+17. Dịch vụ quản lý kịch bản và phiên mô phỏng trả mã kịch bản hoặc lỗi cho bộ điều khiển mô phỏng.
+18. Bộ điều khiển mô phỏng trả kết quả lưu cho bộ xử lý mô phỏng trên app.
 19. Nếu không tạo được kịch bản, bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ hiển thị lỗi tạo kịch bản, giữ bản nháp.
-20. Nếu có mã kịch bản, bộ xử lý mô phỏng trên app yêu cầu API mô phỏng chạy kịch bản.
-21. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra quyền, mô hình và tiếp nhận phiên.
-22. Dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu tạo phiên QUEUED nếu đủ điều kiện.
-23. Nếu đã tạo phiên QUEUED, dịch vụ quản lý kịch bản và phiên mô phỏng giao việc thực thi nền cho tác vụ thực thi mô phỏng.
-24. Nếu hàng đợi từ chối sau khi tạo phiên, dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu xóa phiên vừa tạo.
-25. Nếu không tiếp nhận hoặc hàng đợi từ chối, dịch vụ quản lý kịch bản và phiên mô phỏng trả lý do không tiếp nhận cho API mô phỏng.
-26. API mô phỏng trả lỗi khởi chạy cho bộ xử lý mô phỏng trên app.
+20. Nếu có mã kịch bản, bộ xử lý mô phỏng trên app gọi hàm "`ScenarioController.run(user, id, request)`" để yêu cầu chạy kịch bản.
+21. Bộ điều khiển gọi hàm "`SimulationRunService.run(user, scenarioId, request)`" để kiểm tra quyền, mô hình và tiếp nhận phiên.
+22. Dịch vụ xử lý gọi hàm "`SimulationSessionRepository.insert(session)`" để tạo phiên QUEUED nếu đủ điều kiện.
+23. Nếu đã tạo phiên QUEUED, dịch vụ xử lý gọi hàm "`SimulationExecutionService.execute(sessionId)`" để giao thực thi nền.
+24. Nếu hàng đợi từ chối sau khi tạo phiên, dịch vụ xử lý gọi hàm "`SimulationSessionRepository.deleteById(sessionId)`" để xóa phiên vừa tạo.
+25. Nếu không tiếp nhận hoặc hàng đợi từ chối, dịch vụ quản lý kịch bản và phiên mô phỏng trả lý do không tiếp nhận cho bộ điều khiển mô phỏng.
+26. Bộ điều khiển mô phỏng trả lỗi khởi chạy cho bộ xử lý mô phỏng trên app.
 27. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ báo lỗi, cho thử lại hoặc chỉnh tham số.
-28. Nếu tiếp nhận thành công, dịch vụ quản lý kịch bản và phiên mô phỏng trả mã phiên và trạng thái ban đầu cho API mô phỏng.
-29. API mô phỏng trả phiên đã tiếp nhận cho bộ xử lý mô phỏng trên app.
+28. Nếu tiếp nhận thành công, dịch vụ quản lý kịch bản và phiên mô phỏng trả mã phiên và trạng thái ban đầu cho bộ điều khiển mô phỏng.
+29. Bộ điều khiển mô phỏng trả phiên đã tiếp nhận cho bộ xử lý mô phỏng trên app.
 30. Bộ xử lý mô phỏng trên app trả trạng thái chờ và tiến độ cho giao diện mô phỏng trên bản đồ.
-31. Trong luồng backend thực thi chạy song song, tác vụ thực thi mô phỏng yêu cầu kho dữ liệu đọc phiên và cập nhật RUNNING.
-32. Tác vụ thực thi mô phỏng yêu cầu kho dữ liệu đọc dữ liệu đường nền.
+31. Trong luồng backend thực thi chạy song song, tác vụ thực thi mô phỏng gọi các hàm "`SimulationSessionRepository.findById(sessionId)`", "`SimulationSessionRepository.markRunning(...)`" để đọc phiên và cập nhật RUNNING.
+32. Tác vụ thực thi mô phỏng gọi các hàm "`HourlyForecastRepository.findRange(...)`", "`ForecastArchiveRepository.findCandidates(...)`", "`ObservedWeatherHistoryRepository.findHourly(...)`" để đọc dữ liệu đường nền.
 33. Kho dữ liệu trả dữ liệu đường nền cho tác vụ thực thi mô phỏng.
-34. Tác vụ thực thi mô phỏng dựng đầu vào mô phỏng từ phiên và dữ liệu đường nền.
-35. Tác vụ thực thi mô phỏng yêu cầu máy chủ suy luận AI suy luận mô phỏng.
+34. Tác vụ thực thi mô phỏng thực hiện lời gọi "`SimulationExecutionServiceImpl.buildRequest(session, baseline)`" để dựng đầu vào mô phỏng.
+35. Tác vụ thực thi mô phỏng gọi hàm "`AiEngineClient.simulate(request)`" để suy luận mô phỏng.
 36. Máy chủ suy luận AI trả kết quả hoặc lỗi cho tác vụ thực thi mô phỏng.
-37. Tác vụ thực thi mô phỏng yêu cầu kho dữ liệu lưu kết quả COMPLETED hoặc lý do FAILED.
-38. Khi app còn theo dõi và phiên chưa kết thúc, bộ xử lý mô phỏng trên app yêu cầu API mô phỏng lấy trạng thái phiên.
-39. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra truy cập và đọc phiên.
-40. Dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu đọc phiên.
-41. Dịch vụ quản lý kịch bản và phiên mô phỏng trả trạng thái và tiến độ cho API mô phỏng.
-42. API mô phỏng trả kết quả trạng thái cho bộ xử lý mô phỏng trên app.
+37. Tác vụ thực thi mô phỏng gọi các hàm "`SimulationResultRepository.insert(results)`", "`SimulationSessionRepository.markCompleted(...)`", "`SimulationSessionRepository.markFailed(...)`" để lưu kết quả COMPLETED hoặc lý do FAILED.
+38. Khi app còn theo dõi và phiên chưa kết thúc, bộ xử lý mô phỏng trên app gọi hàm "`SessionController.get(user, id)`" để lấy trạng thái phiên.
+39. Bộ điều khiển gọi hàm "`SessionService.get(user, id)`" để kiểm tra truy cập và đọc phiên.
+40. Dịch vụ xử lý gọi hàm "`SimulationSessionRepository.findById(id)`" để đọc phiên.
+41. Dịch vụ quản lý kịch bản và phiên mô phỏng trả trạng thái và tiến độ cho bộ điều khiển mô phỏng.
+42. Bộ điều khiển mô phỏng trả kết quả trạng thái cho bộ xử lý mô phỏng trên app.
 43. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ cập nhật tiến độ hoặc lỗi phiên.
-44. Nếu phiên hoàn tất và app còn theo dõi, bộ xử lý mô phỏng trên app tải chuỗi kết quả theo mục 4.7.
+44. Nếu phiên hoàn tất và app còn theo dõi, bộ xử lý mô phỏng trên app thực hiện lời gọi "`MapSimulationMixin._loadResult(token, session)`" để tải chuỗi kết quả theo mục 4.7.
 45. Nếu người dùng chọn Dừng mô phỏng khi còn ở chế độ mô phỏng, người dùng dừng mô phỏng trên giao diện mô phỏng trên bản đồ.
-46. Giao diện mô phỏng trên bản đồ yêu cầu bộ xử lý mô phỏng trên app bỏ bản nháp và dừng bộ theo dõi / phát.
+46. Giao diện mô phỏng trên app gọi hàm "`MapSimulationMixin.cancelSimulation()`" để bỏ bản nháp và dừng bộ theo dõi / phát.
 47. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ trở về bản đồ thời tiết.
 
 ```mermaid
@@ -334,30 +334,30 @@ sequenceDiagram
     actor U as Người dùng có quyền mô phỏng trên app
     participant UI as «boundary» Bản đồ / bảng mô phỏng
     participant M as «control» MapSimulationMixin / WeatherMapService
-    participant C as «control» API mô phỏng
-    participant S as «control» Dịch vụ kịch bản / chạy / phiên
+    participant C as «control» SimulationController / ScenarioController / SessionController
+    participant S as «control» SimulationCatalogService / ScenarioService / SimulationRunService / SessionService
     participant D as Repository / weather_db
     participant W as «control» Tác vụ SimulationExecutionService
     participant AI as «service» ai-engine
     U->>UI: Chọn khu vực và Mô phỏng
-    UI->>M: Mở bản nháp khi có quyền và dữ liệu
-    M->>M: Dừng phát dự báo, xác định tỉnh, lấy gốc chỉnh sửa
-    M->>C: Lấy giới hạn tham số và khả năng chạy
-    C->>S: Kiểm tra danh mục và mức sẵn sàng
+    UI->>M: MapSimulationMixin.startSimulationEdit()
+    M->>M: MapSimulationMixin.pause()#59; SimulationParam.baseOf(metrics)
+    M->>C: SimulationController.params()#59; SimulationController.availability(modelVersionId)
+    C->>S: SimulationCatalogService.params()#59; SimulationRunService.availability(modelVersionId)
     S-->>C: Giới hạn và khả năng chạy
     C-->>M: Kết quả
     M-->>UI: Tham số chỉnh sửa và lý do chưa sẵn sàng nếu có
     U->>UI: Điều chỉnh rồi chọn Bắt đầu
-    UI->>M: Khởi chạy với bộ điều chỉnh
-    M->>C: Kiểm tra lại khả năng chạy
+    UI->>M: MapSimulationMixin.startSimulation()
+    M->>C: SimulationController.availability(modelVersionId)
     C-->>M: Khả dụng hoặc lý do từ chối
     alt Chưa có điều chỉnh hoặc chưa sẵn sàng
         M-->>UI: Giữ bản nháp, không khởi chạy
     else Đủ điều kiện phía app
         opt Chưa có mã kịch bản cho bộ tham số này
-            M->>C: Tạo kịch bản PROVINCE, giờ hiện tại, 24 giờ
-            C->>S: Kiểm tra và lưu kịch bản
-            S->>D: Ghi kịch bản hợp lệ
+            M->>C: ScenarioController.create(user, request)
+            C->>S: ScenarioService.create(user, request)
+            S->>D: SimulationScenarioRepository.insert(scenario)
             S-->>C: Mã kịch bản hoặc lỗi
             C-->>M: Kết quả lưu
         end
@@ -365,15 +365,15 @@ sequenceDiagram
             M-->>UI: Hiển thị lỗi tạo kịch bản, giữ bản nháp
         end
         opt Có mã kịch bản
-            M->>C: Yêu cầu chạy kịch bản
-            C->>S: Kiểm tra quyền, mô hình và tiếp nhận phiên
-            S->>D: Tạo phiên QUEUED nếu đủ điều kiện
+            M->>C: ScenarioController.run(user, id, request)
+            C->>S: SimulationRunService.run(user, scenarioId, request)
+            S->>D: SimulationSessionRepository.insert(session)
             opt Đã tạo phiên QUEUED
-                S-)W: Giao thực thi nền
+                S-)W: SimulationExecutionService.execute(sessionId)
             end
             alt Không tiếp nhận hoặc hàng đợi từ chối
                 opt Hàng đợi từ chối sau khi tạo phiên
-                    S->>D: Xóa phiên vừa tạo
+                    S->>D: SimulationSessionRepository.deleteById(sessionId)
                 end
                 S-->>C: Lý do không tiếp nhận
                 C-->>M: Lỗi khởi chạy
@@ -383,18 +383,18 @@ sequenceDiagram
                 C-->>M: Phiên đã tiếp nhận
                 M-->>UI: Trạng thái chờ và tiến độ
                 par Backend thực thi
-                    W->>D: Đọc phiên và cập nhật RUNNING
-                    W->>D: Đọc dữ liệu đường nền
+                    W->>D: SimulationSessionRepository.findById(sessionId)#59; SimulationSessionRepository.markRunning(...)
+                    W->>D: HourlyForecastRepository.findRange(...)#59; ForecastArchiveRepository.findCandidates(...)#59; ObservedWeatherHistoryRepository.findHourly(...)
                     D-->>W: Dữ liệu đường nền
-                    W->>W: Dựng đầu vào mô phỏng
-                    W->>AI: Suy luận mô phỏng
+                    W->>W: SimulationExecutionServiceImpl.buildRequest(session, baseline)
+                    W->>AI: AiEngineClient.simulate(request)
                     AI-->>W: Kết quả hoặc lỗi
-                    W->>D: Lưu kết quả COMPLETED hoặc lý do FAILED
+                    W->>D: SimulationResultRepository.insert(results)#59; SimulationSessionRepository.markCompleted(...)#59; SimulationSessionRepository.markFailed(...)
                 and App theo dõi phiên
                     loop App còn theo dõi và phiên chưa kết thúc
-                        M->>C: Lấy trạng thái phiên
-                        C->>S: Kiểm tra truy cập và đọc phiên
-                        S->>D: Đọc phiên
+                        M->>C: SessionController.get(user, id)
+                        C->>S: SessionService.get(user, id)
+                        S->>D: SimulationSessionRepository.findById(id)
                         S-->>C: Trạng thái và tiến độ
                         C-->>M: Kết quả trạng thái
                         M-->>UI: Cập nhật tiến độ hoặc lỗi phiên
@@ -402,14 +402,14 @@ sequenceDiagram
                     Note over M,C: Lỗi mạng tạm thời thì hỏi lại ở nhịp sau
                 end
                 opt Phiên hoàn tất và app còn theo dõi
-                    M->>M: Tải chuỗi kết quả theo mục 4.7
+                    M->>M: MapSimulationMixin._loadResult(token, session)
                 end
             end
         end
     end
     opt Người dùng chọn Dừng mô phỏng khi còn ở chế độ mô phỏng
         U->>UI: Dừng mô phỏng
-        UI->>M: Bỏ bản nháp và dừng bộ theo dõi / phát
+        UI->>M: MapSimulationMixin.cancelSimulation()
         M-->>UI: Trở về bản đồ thời tiết
         Note over M,C: Không gửi yêu cầu hủy tác vụ backend
     end
@@ -465,26 +465,26 @@ autonumber
 actor "Người dùng có quyền mô\nphỏng trên app" as U
 participant "«boundary»\nBản đồ / bảng mô phỏng" as UI
 participant "«control»\nMapSimulationMixin /\nWeatherMapService" as M
-participant "«control»\nAPI mô phỏng" as C
-participant "«control»\nDịch vụ kịch bản / chạy /\nphiên" as S
+participant "«control»\nSimulationController /\nScenarioController /\nSessionController" as C
+participant "«control»\nSimulationCatalogService /\nScenarioService /\nSimulationRunService /\nSessionService" as S
 participant "Repository / weather_db" as D
 participant "«control»\nTác vụ\nSimulationExecutionService" as W
 participant "«service»\nai-engine" as AI
 U -> UI : Chọn khu vực và Mô phỏng
-UI -> M : Mở bản nháp khi có quyền và dữ liệu
+UI -> M : MapSimulationMixin.startSimulationEdit()
 activate M
-M -> M : Dừng phát dự báo, xác định tỉnh, lấy gốc\nchỉnh sửa
+M -> M : MapSimulationMixin.pause();\nSimulationParam.baseOf(metrics)
 deactivate M
-M -> C : Lấy giới hạn tham số và khả năng chạy
-C -> S : Kiểm tra danh mục và mức sẵn sàng
+M -> C : SimulationController.params();\nSimulationController.availability(modelVersionId)
+C -> S : SimulationCatalogService.params();\nSimulationRunService.availability(modelVersionId)
 activate S
 S --> C : Giới hạn và khả năng chạy
 deactivate S
 C --> M : Kết quả
 M --> UI : Tham số chỉnh sửa và lý do chưa sẵn sàng\nnếu có
 U -> UI : Điều chỉnh rồi chọn Bắt đầu
-UI -> M : Khởi chạy với bộ điều chỉnh
-M -> C : Kiểm tra lại khả năng chạy
+UI -> M : MapSimulationMixin.startSimulation()
+M -> C : SimulationController.availability(modelVersionId)
 activate C
 C --> M : Khả dụng hoặc lý do từ chối
 deactivate C
@@ -492,9 +492,9 @@ alt Chưa có điều chỉnh hoặc chưa sẵn sàng
     M --> UI : Giữ bản nháp, không khởi chạy
 else Đủ điều kiện phía app
     opt Chưa có mã kịch bản cho bộ tham số này
-        M -> C : Tạo kịch bản PROVINCE, giờ hiện tại, 24 giờ
-        C -> S : Kiểm tra và lưu kịch bản
-        S -> D : Ghi kịch bản hợp lệ
+        M -> C : ScenarioController.create(user, request)
+        C -> S : ScenarioService.create(user, request)
+        S -> D : SimulationScenarioRepository.insert(scenario)
         S --> C : Mã kịch bản hoặc lỗi
         C --> M : Kết quả lưu
     end
@@ -502,15 +502,15 @@ else Đủ điều kiện phía app
         M --> UI : Hiển thị lỗi tạo kịch bản, giữ bản nháp
     end
     opt Có mã kịch bản
-        M -> C : Yêu cầu chạy kịch bản
-        C -> S : Kiểm tra quyền, mô hình và tiếp nhận phiên
-        S -> D : Tạo phiên QUEUED nếu đủ điều kiện
+        M -> C : ScenarioController.run(user, id, request)
+        C -> S : SimulationRunService.run(user, scenarioId, request)
+        S -> D : SimulationSessionRepository.insert(session)
         opt Đã tạo phiên QUEUED
-            S ->> W : Giao thực thi nền
+            S ->> W : SimulationExecutionService.execute(sessionId)
         end
         alt Không tiếp nhận hoặc hàng đợi từ chối
             opt Hàng đợi từ chối sau khi tạo phiên
-                S -> D : Xóa phiên vừa tạo
+                S -> D : SimulationSessionRepository.deleteById(sessionId)
             end
             S --> C : Lý do không tiếp nhận
             C --> M : Lỗi khởi chạy
@@ -520,24 +520,24 @@ else Đủ điều kiện phía app
             C --> M : Phiên đã tiếp nhận
             M --> UI : Trạng thái chờ và tiến độ
             par Backend thực thi
-                W -> D : Đọc phiên và cập nhật RUNNING
-                W -> D : Đọc dữ liệu đường nền
+                W -> D : SimulationSessionRepository.findById(sessionId);\nSimulationSessionRepository.markRunning(...)
+                W -> D : HourlyForecastRepository.findRange(...);\nForecastArchiveRepository.findCandidates(...);\nObservedWeatherHistoryRepository.findHourly(...)
                 activate D
                 D --> W : Dữ liệu đường nền
                 deactivate D
                 activate W
-                W -> W : Dựng đầu vào mô phỏng
+                W -> W : SimulationExecutionServiceImpl.buildRequest(session, baseline)
                 deactivate W
-                W -> AI : Suy luận mô phỏng
+                W -> AI : AiEngineClient.simulate(request)
                 activate AI
                 AI --> W : Kết quả hoặc lỗi
                 deactivate AI
-                W -> D : Lưu kết quả COMPLETED hoặc lý do FAILED
+                W -> D : SimulationResultRepository.insert(results);\nSimulationSessionRepository.markCompleted(...);\nSimulationSessionRepository.markFailed(...)
             else App theo dõi phiên
                 loop App còn theo dõi và phiên chưa kết thúc
-                    M -> C : Lấy trạng thái phiên
-                    C -> S : Kiểm tra truy cập và đọc phiên
-                    S -> D : Đọc phiên
+                    M -> C : SessionController.get(user, id)
+                    C -> S : SessionService.get(user, id)
+                    S -> D : SimulationSessionRepository.findById(id)
                     S --> C : Trạng thái và tiến độ
                     C --> M : Kết quả trạng thái
                     M --> UI : Cập nhật tiến độ hoặc lỗi phiên
@@ -546,7 +546,7 @@ else Đủ điều kiện phía app
             end
             opt Phiên hoàn tất và app còn theo dõi
                 activate M
-                M -> M : Tải chuỗi kết quả theo mục 4.7
+                M -> M : MapSimulationMixin._loadResult(token, session)
                 deactivate M
             end
         end
@@ -554,7 +554,7 @@ else Đủ điều kiện phía app
 end
 opt Người dùng chọn Dừng mô phỏng khi còn ở chế độ mô phỏng
     U -> UI : Dừng mô phỏng
-    UI -> M : Bỏ bản nháp và dừng bộ theo dõi / phát
+    UI -> M : MapSimulationMixin.cancelSimulation()
     activate M
     M --> UI : Trở về bản đồ thời tiết
     deactivate M
