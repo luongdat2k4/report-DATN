@@ -10,56 +10,90 @@ Kịch bản dưới đây mô tả trình tự tương tác được thể hi�
 
 **Các đối tượng tham gia và loại UML khi vẽ:**
 
-| Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài hệ thống | Khách chưa đăng nhập, thực hiện đăng ký tài khoản mới. |
-| UI | **Boundary** | Tầng trình bày web | Giao diện đăng ký tài khoản trên web: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| C | **Control** | Tầng API của `authen-service` | `AuthController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Tầng nghiệp vụ của `authen-service` | `AuthService / TokenService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** — nhóm Repository/Database | Repository của `authen-service` và MongoDB `weather_auth_db` | `UserRepository`, `UserCredentialRepository`, `RefreshTokenRepository`, `AuditLogRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện web | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `AuthController` | **Control** | API backend — authen-service | Đối tượng AuthController; tiếp nhận `register(request)`. |
+| `AuthService` | **Control** | Xử lý backend — authen-service | Đối tượng AuthService; tiếp nhận `register(request)`. |
+| `UserRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng UserRepository; tiếp nhận `existsByEmail(email)`, `existsByPhone(phone)`, `insert(user)`. |
+| `UserCredentialRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng UserCredentialRepository; tiếp nhận `insert(credential)`. |
+| `TokenService` | **Control** | Xử lý backend — authen-service | Đối tượng TokenService; tiếp nhận `issueTokens(user)`. |
+| `RefreshTokenRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng RefreshTokenRepository; tiếp nhận `insert(token)`. |
+| `UserProfileService` | **Control** | Xử lý backend — authen-service | Đối tượng UserProfileService; tiếp nhận `buildResponse(user)`. |
+| `AuditLogService` | **Control** | Xử lý backend — authen-service | Đối tượng AuditLogService; tiếp nhận `record(registerEvent)`. |
+| `AuditLogRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng AuditLogRepository; tiếp nhận `insert(log)`. |
 
-**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
+**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho người dùng, Boundary cho giao diện và Control cho controller/service điều phối. Mỗi repository, client và lớp truy cập cache có đường sống riêng như bảng đối tượng. Tên phương thức trên mũi tên thuộc đối tượng nhận; mũi tên tự gọi chỉ dùng cho phương thức của chính đối tượng. MongoDB và chi tiết thư viện được lược bỏ khi không cần thiết cho kịch bản.
 
 **Mục tiêu và điều kiện:** Khách đăng ký tài khoản bằng thư điện tử, số điện thoại và mật khẩu hợp lệ, sau đó nhận phiên đăng nhập và mở màn hình chính. Khách đang ở biểu mẫu đăng ký; thông tin nhập hợp lệ, thư điện tử và số điện thoại chưa được sử dụng.
 
 **Kịch bản trên web:**
 
-1. Người dùng nhập thông tin và chọn Đăng ký trên giao diện.
-2. Giao diện gọi hàm "`AuthController.register(request)`" để gửi thông tin đăng ký.
-3. Bộ điều khiển gọi hàm "`AuthService.register(request)`" để kiểm tra và xử lý đăng ký.
-4. Dịch vụ xử lý gọi các hàm "`UserRepository.existsByEmail(email)`", "`UserRepository.existsByPhone(phone)`" để kiểm tra thư điện tử và số điện thoại chưa được sử dụng.
-5. Kho dữ liệu trả kết quả kiểm tra định danh cho dịch vụ xử lý.
-6. Dịch vụ xử lý thực hiện các lời gọi "`PasswordEncoder.encode(password)`", "`UserMapper.toNewUser(...)`" để băm mật khẩu, gán vai trò USER.
-7. Dịch vụ xử lý gọi các hàm "`UserRepository.insert(user)`", "`UserCredentialRepository.insert(credential)`" để tạo User và UserCredential.
-8. Kho dữ liệu trả tài khoản đã tạo cho dịch vụ xử lý.
-9. Dịch vụ xử lý thực hiện lời gọi "`TokenService.issueTokens(user)`" để sinh cặp access token và refresh token.
-10. Dịch vụ xử lý gọi các hàm "`RefreshTokenRepository.insert(token)`", "`AuditLogRepository.insert(log)`" để lưu băm refresh token và nhật ký đăng ký.
-11. Kho dữ liệu trả kết quả lưu cho dịch vụ xử lý.
-12. Dịch vụ xử lý trả thông tin tài khoản và cặp token cho bộ điều khiển.
-13. Bộ điều khiển trả đăng ký thành công cho giao diện.
-14. Giao diện mở màn hình chính cho người dùng.
+1. Người dùng thao tác trên Giao diện đăng ký tài khoản trên web: Nhập thông tin hợp lệ và chọn Đăng ký.
+2. Giao diện đăng ký tài khoản trên web gọi phương thức `register(request)` của AuthController.
+3. AuthController gọi phương thức `register(request)` của AuthService.
+4. AuthService gọi phương thức `existsByEmail(email)` của UserRepository.
+5. UserRepository trả về cho AuthService: false — email chưa được sử dụng.
+6. AuthService gọi phương thức `existsByPhone(phone)` của UserRepository.
+7. UserRepository trả về cho AuthService: false — số điện thoại chưa được sử dụng.
+8. AuthService gọi phương thức `insert(user)` của UserRepository.
+9. UserRepository trả về cho AuthService: Tài khoản vừa tạo.
+10. AuthService gọi phương thức `insert(credential)` của UserCredentialRepository.
+11. UserCredentialRepository trả về cho AuthService: Thông tin xác thực đã lưu.
+12. AuthService gọi phương thức `issueTokens(user)` của TokenService.
+13. TokenService gọi phương thức `insert(token)` của RefreshTokenRepository.
+14. RefreshTokenRepository trả về cho TokenService: Refresh token đã lưu.
+15. TokenService gọi phương thức `buildResponse(user)` của UserProfileService.
+16. UserProfileService trả về cho TokenService: Thông tin tài khoản.
+17. TokenService trả về cho AuthService: AuthResponse gồm tài khoản và cặp token.
+18. AuthService gọi phương thức `record(registerEvent)` của AuditLogService.
+19. AuditLogService gọi phương thức `insert(log)` của AuditLogRepository.
+20. AuditLogRepository trả về cho AuditLogService: Bản ghi nhật ký.
+21. AuditLogService trả về cho AuthService: Hoàn tất ghi nhật ký.
+22. AuthService trả về cho AuthController: Kết quả xác thực thành công.
+23. AuthController trả về cho Giao diện đăng ký tài khoản trên web: Kết quả xác thực thành công.
+24. Giao diện đăng ký tài khoản trên web hiển thị cho người dùng: Mở màn hình chính.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Giao diện đăng ký tài khoản trên web
-    participant C as «control» AuthController
-    participant S as «control» AuthService / TokenService
-    participant D as Repository / weather_auth_db (Lifeline gộp)
-    U->>UI: Nhập thông tin và chọn Đăng ký
-    UI->>C: AuthController.register(request)
-    C->>S: AuthService.register(request)
-    S->>D: UserRepository.existsByEmail(email)#59; UserRepository.existsByPhone(phone)
-    D-->>S: Kết quả kiểm tra định danh
-    S->>S: PasswordEncoder.encode(password)#59; UserMapper.toNewUser(...)
-    S->>D: UserRepository.insert(user)#59; UserCredentialRepository.insert(credential)
-    D-->>S: Tài khoản đã tạo
-    S->>S: TokenService.issueTokens(user)
-    S->>D: RefreshTokenRepository.insert(token)#59; AuditLogRepository.insert(log)
-    D-->>S: Kết quả lưu
-    S-->>C: Thông tin tài khoản và cặp token
-    C-->>UI: Đăng ký thành công
+    participant AuthController as «control» AuthController
+    participant AuthService as «control» AuthService
+    participant UserRepository as «repository» UserRepository
+    participant UserCredentialRepository as «repository» UserCredentialRepository
+    participant TokenService as «control» TokenService
+    participant RefreshTokenRepository as «repository» RefreshTokenRepository
+    participant UserProfileService as «control» UserProfileService
+    participant AuditLogService as «control» AuditLogService
+    participant AuditLogRepository as «repository» AuditLogRepository
+    U->>UI: Nhập thông tin hợp lệ và chọn Đăng ký
+    UI->>AuthController: register(request)
+    AuthController->>AuthService: register(request)
+    AuthService->>UserRepository: existsByEmail(email)
+    UserRepository-->>AuthService: false — email chưa được sử dụng
+    AuthService->>UserRepository: existsByPhone(phone)
+    UserRepository-->>AuthService: false — số điện thoại chưa được sử dụng
+    Note over AuthService: Kiểm tra dữ liệu, băm mật khẩu và dựng tài khoản có vai trò USER.
+    AuthService->>UserRepository: insert(user)
+    UserRepository-->>AuthService: Tài khoản vừa tạo
+    AuthService->>UserCredentialRepository: insert(credential)
+    UserCredentialRepository-->>AuthService: Thông tin xác thực đã lưu
+    AuthService->>TokenService: issueTokens(user)
+    Note over TokenService: Sinh access token và refresh token, băm refresh token trước khi lưu.
+    TokenService->>RefreshTokenRepository: insert(token)
+    RefreshTokenRepository-->>TokenService: Refresh token đã lưu
+    TokenService->>UserProfileService: buildResponse(user)
+    UserProfileService-->>TokenService: Thông tin tài khoản
+    TokenService-->>AuthService: AuthResponse gồm tài khoản và cặp token
+    AuthService->>AuditLogService: record(registerEvent)
+    AuditLogService->>AuditLogRepository: insert(log)
+    AuditLogRepository-->>AuditLogService: Bản ghi nhật ký
+    AuditLogService-->>AuthService: Hoàn tất ghi nhật ký
+    AuthService-->>AuthController: Kết quả xác thực thành công
+    AuthController-->>UI: Kết quả xác thực thành công
     UI-->>U: Mở màn hình chính
 ```
 
@@ -106,38 +140,44 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
-participant "«boundary»\nGiao diện đăng ký tài khoản\ntrên web" as UI
-participant "«control»\nAuthController" as C
-participant "«control»\nAuthService / TokenService" as S
-participant "Repository /\nweather_auth_db (Lifeline\ngộp)" as D
-U -> UI : Nhập thông tin và chọn Đăng ký
-UI -> C : AuthController.register(request)
-C -> S : AuthService.register(request)
-S -> D : UserRepository.existsByEmail(email);\nUserRepository.existsByPhone(phone)
-activate D
-D --> S : Kết quả kiểm tra định danh
-deactivate D
-activate S
-S -> S : PasswordEncoder.encode(password);\nUserMapper.toNewUser(...)
-deactivate S
-S -> D : UserRepository.insert(user);\nUserCredentialRepository.insert(credential)
-activate D
-D --> S : Tài khoản đã tạo
-deactivate D
-activate S
-S -> S : TokenService.issueTokens(user)
-deactivate S
-S -> D : RefreshTokenRepository.insert(token);\nAuditLogRepository.insert(log)
-activate D
-D --> S : Kết quả lưu
-deactivate D
-S --> C : Thông tin tài khoản và cặp token
-C --> UI : Đăng ký thành công
+participant "«boundary»\nGiao diện đăng ký tài khoản trên web" as UI
+participant "«control»\nAuthController" as AuthController
+participant "«control»\nAuthService" as AuthService
+participant "«repository»\nUserRepository" as UserRepository
+participant "«repository»\nUserCredentialRepository" as UserCredentialRepository
+participant "«control»\nTokenService" as TokenService
+participant "«repository»\nRefreshTokenRepository" as RefreshTokenRepository
+participant "«control»\nUserProfileService" as UserProfileService
+participant "«control»\nAuditLogService" as AuditLogService
+participant "«repository»\nAuditLogRepository" as AuditLogRepository
+U -> UI : Nhập thông tin hợp lệ và chọn Đăng ký
+UI -> AuthController : register(request)
+AuthController -> AuthService : register(request)
+AuthService -> UserRepository : existsByEmail(email)
+UserRepository --> AuthService : false — email chưa được sử dụng
+AuthService -> UserRepository : existsByPhone(phone)
+UserRepository --> AuthService : false — số điện thoại chưa được sử dụng
+note over AuthService : Kiểm tra dữ liệu, băm mật khẩu và dựng tài khoản có vai trò USER.
+AuthService -> UserRepository : insert(user)
+UserRepository --> AuthService : Tài khoản vừa tạo
+AuthService -> UserCredentialRepository : insert(credential)
+UserCredentialRepository --> AuthService : Thông tin xác thực đã lưu
+AuthService -> TokenService : issueTokens(user)
+note over TokenService : Sinh access token và refresh token, băm refresh token trước khi lưu.
+TokenService -> RefreshTokenRepository : insert(token)
+RefreshTokenRepository --> TokenService : Refresh token đã lưu
+TokenService -> UserProfileService : buildResponse(user)
+UserProfileService --> TokenService : Thông tin tài khoản
+TokenService --> AuthService : AuthResponse gồm tài khoản và cặp token
+AuthService -> AuditLogService : record(registerEvent)
+AuditLogService -> AuditLogRepository : insert(log)
+AuditLogRepository --> AuditLogService : Bản ghi nhật ký
+AuditLogService --> AuthService : Hoàn tất ghi nhật ký
+AuthService --> AuthController : Kết quả xác thực thành công
+AuthController --> UI : Kết quả xác thực thành công
 UI --> U : Mở màn hình chính
 @enduml
 ```
@@ -150,70 +190,106 @@ UI --> U : Mở màn hình chính
 
 | Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
-| UI | **Boundary** | Tầng trình bày Flutter | Đăng ký trên app: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| M | **Control** | Xử lý và giao tiếp API phía app | `AuthRepositories / AuthService`: kiểm tra dữ liệu, giữ trạng thái và gọi các hàm xử lý phía app. |
-| C | **Control** | Tầng API của `authen-service` | `AuthController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Tầng nghiệp vụ của `authen-service` | `AuthService / TokenService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** — nhóm Repository/Database | Repository của `authen-service` và MongoDB `weather_auth_db` | `UserRepository`, `UserCredentialRepository`, `RefreshTokenRepository`, `AuditLogRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
-| L | **Lifeline thường** | Lưu trữ trên thiết bị | `TokenStorage`: lưu cặp mã truy cập và làm mới. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện Flutter | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `AuthRepositories` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng AuthRepositories; tiếp nhận `register(...)`. |
+| `AuthServiceApp` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng AuthService (Flutter); tiếp nhận `register(request)`. |
+| `TokenStorage` | **Lifeline** | Thiết bị / nền tảng | Đối tượng TokenStorage; tiếp nhận `save(...)`. |
+| `AuthController` | **Control** | API backend — authen-service | Đối tượng AuthController; tiếp nhận `register(request)`. |
+| `AuthService` | **Control** | Xử lý backend — authen-service | Đối tượng AuthService; tiếp nhận `register(request)`. |
+| `UserRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng UserRepository; tiếp nhận `existsByEmail(email)`, `insert(user)`. |
+| `UserCredentialRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng UserCredentialRepository; tiếp nhận `insert(credential)`. |
+| `TokenService` | **Control** | Xử lý backend — authen-service | Đối tượng TokenService; tiếp nhận `issueTokens(user)`. |
+| `RefreshTokenRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng RefreshTokenRepository; tiếp nhận `insert(token)`. |
+| `UserProfileService` | **Control** | Xử lý backend — authen-service | Đối tượng UserProfileService; tiếp nhận `buildResponse(user)`. |
+| `AuditLogService` | **Control** | Xử lý backend — authen-service | Đối tượng AuditLogService; tiếp nhận `record(registerEvent)`. |
+| `AuditLogRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng AuditLogRepository; tiếp nhận `insert(log)`. |
 
 **Mục tiêu và điều kiện trên app:** Khách đăng ký từ màn hình Đăng nhập, đồng ý điều khoản và hoàn tất việc lưu phiên trước khi mở Dự báo. Khách nhập đầy đủ thông tin hợp lệ, xác nhận mật khẩu trùng khớp và đồng ý điều khoản; thư điện tử chưa được sử dụng.
 
 **Kịch bản trên app:**
 
-1. Người dùng mở Đăng ký từ Đăng nhập trên giao diện.
-2. Giao diện hiển thị biểu mẫu và ô đồng ý điều khoản cho người dùng.
-3. Người dùng nhập thông tin và chọn Đăng ký trên giao diện.
-4. Giao diện gọi hàm "`AuthRepositories.register(...)`" để gửi dữ liệu và trạng thái đồng ý điều khoản.
-5. Bộ xử lý trên app thực hiện lời gọi "`AuthRepositories._rejectInvalid(errors)`" để kiểm tra trường nhập và điều khoản.
-6. Bộ xử lý trên app gọi hàm "`AuthController.register(request)`" để đăng ký tài khoản.
-7. Bộ điều khiển gọi hàm "`AuthService.register(request)`" để kiểm tra và đăng ký tài khoản.
-8. Dịch vụ xử lý gọi hàm "`UserRepository.existsByEmail(email)`" để tra cứu email và định danh liên quan.
-9. Kho dữ liệu trả kết quả kiểm tra định danh cho dịch vụ xử lý.
-10. Dịch vụ xử lý thực hiện các lời gọi "`PasswordEncoder.encode(password)`", "`UserMapper.toNewUser(...)`" để băm mật khẩu và gán vai trò USER.
-11. Dịch vụ xử lý gọi các hàm "`UserRepository.insert(user)`", "`UserCredentialRepository.insert(credential)`" để tạo User và UserCredential.
-12. Kho dữ liệu trả tài khoản đã tạo cho dịch vụ xử lý.
-13. Dịch vụ xử lý thực hiện lời gọi "`TokenService.issueTokens(user)`" để sinh access token và refresh token.
-14. Dịch vụ xử lý gọi các hàm "`RefreshTokenRepository.insert(token)`", "`AuditLogRepository.insert(log)`" để lưu băm refresh token và nhật ký đăng ký.
-15. Dịch vụ xử lý trả tài khoản và cặp mã cho bộ điều khiển.
-16. Bộ điều khiển trả kết quả đăng ký cho bộ xử lý trên app.
-17. Bộ xử lý trên app gọi hàm "`TokenStorage.save(...)`" để lưu access token và refresh token.
-18. Bộ lưu trữ trên thiết bị trả đã lưu cho bộ xử lý trên app.
-19. Bộ xử lý trên app trả đăng ký thành công cho giao diện.
-20. Giao diện thực hiện các lời gọi "`Navigator.of(context).pop(true)`", "`Navigator.of(context).pushAndRemoveUntil(...)`" để đóng Đăng ký, mở Dự báo và xóa màn hình xác thực.
-21. Giao diện hiển thị màn hình Dự báo cho người dùng.
+1. Người dùng thao tác trên Đăng ký trên app: Mở Đăng ký từ Đăng nhập.
+2. Đăng ký trên app hiển thị cho người dùng: Biểu mẫu và ô đồng ý điều khoản.
+3. Người dùng thao tác trên Đăng ký trên app: Nhập thông tin hợp lệ và chọn Đăng ký.
+4. Đăng ký trên app gọi phương thức `register(...)` của AuthRepositories.
+5. AuthRepositories gọi phương thức `register(request)` của AuthService (Flutter).
+6. AuthService (Flutter) gọi phương thức `register(request)` của AuthController.
+7. AuthController gọi phương thức `register(request)` của AuthService.
+8. AuthService gọi phương thức `existsByEmail(email)` của UserRepository.
+9. UserRepository trả về cho AuthService: false — email chưa được sử dụng.
+10. AuthService gọi phương thức `insert(user)` của UserRepository.
+11. UserRepository trả về cho AuthService: Tài khoản vừa tạo.
+12. AuthService gọi phương thức `insert(credential)` của UserCredentialRepository.
+13. UserCredentialRepository trả về cho AuthService: Thông tin xác thực đã lưu.
+14. AuthService gọi phương thức `issueTokens(user)` của TokenService.
+15. TokenService gọi phương thức `insert(token)` của RefreshTokenRepository.
+16. RefreshTokenRepository trả về cho TokenService: Refresh token đã lưu.
+17. TokenService gọi phương thức `buildResponse(user)` của UserProfileService.
+18. UserProfileService trả về cho TokenService: Thông tin tài khoản.
+19. TokenService trả về cho AuthService: AuthResponse gồm tài khoản và cặp token.
+20. AuthService gọi phương thức `record(registerEvent)` của AuditLogService.
+21. AuditLogService gọi phương thức `insert(log)` của AuditLogRepository.
+22. AuditLogRepository trả về cho AuditLogService: Bản ghi nhật ký.
+23. AuditLogService trả về cho AuthService: Hoàn tất ghi nhật ký.
+24. AuthService trả về cho AuthController: Kết quả xác thực thành công.
+25. AuthController trả về cho AuthService (Flutter): Kết quả xác thực thành công.
+26. AuthService (Flutter) trả về cho AuthRepositories: Kết quả xác thực thành công.
+27. AuthRepositories gọi phương thức `save(...)` của TokenStorage.
+28. TokenStorage trả về cho AuthRepositories: Đã lưu cặp token theo lựa chọn ghi nhớ.
+29. AuthRepositories trả về cho Đăng ký trên app: Xác thực thành công.
+30. Đăng ký trên app hiển thị cho người dùng: Màn hình Dự báo.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Khách trên app
     participant UI as «boundary» Đăng ký trên app
-    participant M as «control» AuthRepositories / AuthService
-    participant C as «control» AuthController
-    participant S as «control» AuthService / TokenService
-    participant D as Repository / weather_auth_db
-    participant L as TokenStorage trên thiết bị
+    participant AuthRepositories as «control» AuthRepositories
+    participant AuthServiceApp as «control» AuthService (Flutter)
+    participant TokenStorage as TokenStorage
+    participant AuthController as «control» AuthController
+    participant AuthService as «control» AuthService
+    participant UserRepository as «repository» UserRepository
+    participant UserCredentialRepository as «repository» UserCredentialRepository
+    participant TokenService as «control» TokenService
+    participant RefreshTokenRepository as «repository» RefreshTokenRepository
+    participant UserProfileService as «control» UserProfileService
+    participant AuditLogService as «control» AuditLogService
+    participant AuditLogRepository as «repository» AuditLogRepository
     U->>UI: Mở Đăng ký từ Đăng nhập
     UI-->>U: Biểu mẫu và ô đồng ý điều khoản
-    U->>UI: Nhập thông tin và chọn Đăng ký
-    UI->>M: AuthRepositories.register(...)
-    M->>M: AuthRepositories._rejectInvalid(errors)
-    M->>C: AuthController.register(request)
-    C->>S: AuthService.register(request)
-    S->>D: UserRepository.existsByEmail(email)
-    D-->>S: Kết quả kiểm tra định danh
-    S->>S: PasswordEncoder.encode(password)#59; UserMapper.toNewUser(...)
-    S->>D: UserRepository.insert(user)#59; UserCredentialRepository.insert(credential)
-    D-->>S: Tài khoản đã tạo
-    S->>S: TokenService.issueTokens(user)
-    S->>D: RefreshTokenRepository.insert(token)#59; AuditLogRepository.insert(log)
-    S-->>C: Tài khoản và cặp mã
-    C-->>M: Kết quả đăng ký
-    M->>L: TokenStorage.save(...)
-    L-->>M: Đã lưu
-    M-->>UI: Đăng ký thành công
-    UI->>UI: Navigator.of(context).pop(true)#59; Navigator.of(context).pushAndRemoveUntil(...)
+    U->>UI: Nhập thông tin hợp lệ và chọn Đăng ký
+    UI->>AuthRepositories: register(...)
+    Note over AuthRepositories: Kiểm tra dữ liệu nhập hợp lệ trước khi gửi yêu cầu.
+    AuthRepositories->>AuthServiceApp: register(request)
+    AuthServiceApp->>AuthController: register(request)
+    AuthController->>AuthService: register(request)
+    AuthService->>UserRepository: existsByEmail(email)
+    UserRepository-->>AuthService: false — email chưa được sử dụng
+    Note over AuthService: Kiểm tra dữ liệu, băm mật khẩu và dựng tài khoản có vai trò USER.
+    AuthService->>UserRepository: insert(user)
+    UserRepository-->>AuthService: Tài khoản vừa tạo
+    AuthService->>UserCredentialRepository: insert(credential)
+    UserCredentialRepository-->>AuthService: Thông tin xác thực đã lưu
+    AuthService->>TokenService: issueTokens(user)
+    Note over TokenService: Sinh access token và refresh token, băm refresh token trước khi lưu.
+    TokenService->>RefreshTokenRepository: insert(token)
+    RefreshTokenRepository-->>TokenService: Refresh token đã lưu
+    TokenService->>UserProfileService: buildResponse(user)
+    UserProfileService-->>TokenService: Thông tin tài khoản
+    TokenService-->>AuthService: AuthResponse gồm tài khoản và cặp token
+    AuthService->>AuditLogService: record(registerEvent)
+    AuditLogService->>AuditLogRepository: insert(log)
+    AuditLogRepository-->>AuditLogService: Bản ghi nhật ký
+    AuditLogService-->>AuthService: Hoàn tất ghi nhật ký
+    AuthService-->>AuthController: Kết quả xác thực thành công
+    AuthController-->>AuthServiceApp: Kết quả xác thực thành công
+    AuthServiceApp-->>AuthRepositories: Kết quả xác thực thành công
+    AuthRepositories->>TokenStorage: save(...)
+    TokenStorage-->>AuthRepositories: Đã lưu cặp token theo lựa chọn ghi nhớ
+    AuthRepositories-->>UI: Xác thực thành công
+    Note over UI: Điều hướng đến Dự báo và xóa các màn hình xác thực.
     UI-->>U: Màn hình Dự báo
 ```
 
@@ -260,53 +336,55 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Khách trên app" as U
 participant "«boundary»\nĐăng ký trên app" as UI
-participant "«control»\nAuthRepositories /\nAuthService" as M
-participant "«control»\nAuthController" as C
-participant "«control»\nAuthService / TokenService" as S
-participant "Repository /\nweather_auth_db" as D
-participant "TokenStorage trên thiết bị" as L
+participant "«control»\nAuthRepositories" as AuthRepositories
+participant "«control»\nAuthService (Flutter)" as AuthServiceApp
+participant "TokenStorage" as TokenStorage
+participant "«control»\nAuthController" as AuthController
+participant "«control»\nAuthService" as AuthService
+participant "«repository»\nUserRepository" as UserRepository
+participant "«repository»\nUserCredentialRepository" as UserCredentialRepository
+participant "«control»\nTokenService" as TokenService
+participant "«repository»\nRefreshTokenRepository" as RefreshTokenRepository
+participant "«control»\nUserProfileService" as UserProfileService
+participant "«control»\nAuditLogService" as AuditLogService
+participant "«repository»\nAuditLogRepository" as AuditLogRepository
 U -> UI : Mở Đăng ký từ Đăng nhập
-activate UI
 UI --> U : Biểu mẫu và ô đồng ý điều khoản
-deactivate UI
-U -> UI : Nhập thông tin và chọn Đăng ký
-UI -> M : AuthRepositories.register(...)
-activate M
-M -> M : AuthRepositories._rejectInvalid(errors)
-deactivate M
-M -> C : AuthController.register(request)
-C -> S : AuthService.register(request)
-S -> D : UserRepository.existsByEmail(email)
-activate D
-D --> S : Kết quả kiểm tra định danh
-deactivate D
-activate S
-S -> S : PasswordEncoder.encode(password);\nUserMapper.toNewUser(...)
-deactivate S
-S -> D : UserRepository.insert(user);\nUserCredentialRepository.insert(credential)
-activate D
-D --> S : Tài khoản đã tạo
-deactivate D
-activate S
-S -> S : TokenService.issueTokens(user)
-deactivate S
-S -> D : RefreshTokenRepository.insert(token);\nAuditLogRepository.insert(log)
-S --> C : Tài khoản và cặp mã
-C --> M : Kết quả đăng ký
-M -> L : TokenStorage.save(...)
-activate L
-L --> M : Đã lưu
-deactivate L
-M --> UI : Đăng ký thành công
-activate UI
-UI -> UI : Navigator.of(context).pop(true);\nNavigator.of(context).pushAndRemoveUntil(...)
-deactivate UI
+U -> UI : Nhập thông tin hợp lệ và chọn Đăng ký
+UI -> AuthRepositories : register(...)
+note over AuthRepositories : Kiểm tra dữ liệu nhập hợp lệ trước khi gửi yêu cầu.
+AuthRepositories -> AuthServiceApp : register(request)
+AuthServiceApp -> AuthController : register(request)
+AuthController -> AuthService : register(request)
+AuthService -> UserRepository : existsByEmail(email)
+UserRepository --> AuthService : false — email chưa được sử dụng
+note over AuthService : Kiểm tra dữ liệu, băm mật khẩu và dựng tài khoản có vai trò USER.
+AuthService -> UserRepository : insert(user)
+UserRepository --> AuthService : Tài khoản vừa tạo
+AuthService -> UserCredentialRepository : insert(credential)
+UserCredentialRepository --> AuthService : Thông tin xác thực đã lưu
+AuthService -> TokenService : issueTokens(user)
+note over TokenService : Sinh access token và refresh token, băm refresh token trước khi lưu.
+TokenService -> RefreshTokenRepository : insert(token)
+RefreshTokenRepository --> TokenService : Refresh token đã lưu
+TokenService -> UserProfileService : buildResponse(user)
+UserProfileService --> TokenService : Thông tin tài khoản
+TokenService --> AuthService : AuthResponse gồm tài khoản và cặp token
+AuthService -> AuditLogService : record(registerEvent)
+AuditLogService -> AuditLogRepository : insert(log)
+AuditLogRepository --> AuditLogService : Bản ghi nhật ký
+AuditLogService --> AuthService : Hoàn tất ghi nhật ký
+AuthService --> AuthController : Kết quả xác thực thành công
+AuthController --> AuthServiceApp : Kết quả xác thực thành công
+AuthServiceApp --> AuthRepositories : Kết quả xác thực thành công
+AuthRepositories -> TokenStorage : save(...)
+TokenStorage --> AuthRepositories : Đã lưu cặp token theo lựa chọn ghi nhớ
+AuthRepositories --> UI : Xác thực thành công
+note over UI : Điều hướng đến Dự báo và xóa các màn hình xác thực.
 UI --> U : Màn hình Dự báo
 @enduml
 ```

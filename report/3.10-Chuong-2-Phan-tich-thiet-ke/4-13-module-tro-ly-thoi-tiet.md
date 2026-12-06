@@ -10,76 +10,109 @@ Chức năng tại mục 2.13 được trình bày bằng hai kịch bản: hỏ
 
 **Các đối tượng tham gia và loại UML khi vẽ:**
 
-| Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày web | Khung hội thoại trợ lý thời tiết trên web: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| C | **Control** | Tầng API của `chatbot-service` | `ChatController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Nghiệp vụ chatbot-service | `ChatServiceImpl / ChatAgent / AgentToolExecutor / ChatService / SimulationProposer / SimulationActionRunner`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** — nhóm Repository/Database | Repository của `chatbot-service` và MongoDB `weather_db` | `ChatConversationRepository`, `ChatMessageRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
-| LLM | **Lifeline thường, «service»** | Dịch vụ mô hình ngôn ngữ | Chọn công cụ dự báo và diễn đạt câu trả lời từ dữ liệu công cụ. |
-| API | **Lifeline thường**, ghi `«service»` | Các dịch vụ `service1` và `service2` của hệ thống | `WeatherPlatformClient` lấy dữ liệu dự báo theo ngày và theo giờ từ service2. |
-| SIM | **Lifeline thường**, ghi `«service»` | Dịch vụ `simulation-service` của hệ thống | `WeatherPlatformClient` gọi danh mục tham số/giới hạn, tạo kịch bản, chạy, lấy trạng thái và kết quả bằng token người dùng. Việc suy luận trong ai-engine nằm sau dịch vụ này, không do chatbot truy cập repository mô phỏng trực tiếp. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện web | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `ChatController` | **Control** | API backend — chatbot-service | Đối tượng ChatController; tiếp nhận `sendMessage(...)`. |
+| `ChatService` | **Control** | Xử lý backend — chatbot-service | Đối tượng ChatService; tiếp nhận `sendMessage(...)`. |
+| `ChatConversationRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — chatbot-service | Đối tượng ChatConversationRepository; tiếp nhận `findByIdAndUserId(conversationId, userId)`, `save(conversation)`. |
+| `ChatMessageRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — chatbot-service | Đối tượng ChatMessageRepository; tiếp nhận `save(userMessage)`, `save(assistantMessage)`. |
+| `ChatAgent` | **Control** | Xử lý backend — chatbot-service | Đối tượng ChatAgent; tiếp nhận `run(user, bearerToken, history, question, locale)`, `finish(...)`. |
+| `LlmClient` | **Lifeline «client»** | Giao tiếp mô hình ngôn ngữ | Đối tượng LlmClient; tiếp nhận `chat(...)`, `complete(...)`. |
+| `AgentToolExecutor` | **Control** | Xử lý backend — chatbot-service | Đối tượng AgentToolExecutor; tiếp nhận `execute(...)`. |
+| `ForecastAPI` | **Lifeline «service»** | Dịch vụ backend phối hợp | Đối tượng service2 — API dự báo; tiếp nhận `GET /api/v1/forecast/daily`, `GET /api/v1/forecast/hourly`. |
+| `WeatherPlatformClient` | **Lifeline «client»** | Xử lý backend | Đối tượng WeatherPlatformClient; tiếp nhận `getDailyForecast(...)`, `getHourlyForecast(...)`. |
 
-**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
+**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho người dùng, Boundary cho giao diện và Control cho controller/service điều phối. Mỗi repository, client và lớp truy cập cache có đường sống riêng như bảng đối tượng. Tên phương thức trên mũi tên thuộc đối tượng nhận; mũi tên tự gọi chỉ dùng cho phương thức của chính đối tượng. MongoDB và chi tiết thư viện được lược bỏ khi không cần thiết cho kịch bản.
 
 **Kịch bản A trên web — hỏi đáp dự báo thời tiết thành công**
 
 **Mục tiêu và điều kiện:** Người dùng hỏi dự báo thời tiết của một địa điểm xác định trong hội thoại đang mở và nhận câu trả lời có dữ liệu thực tế. Người dùng đã đăng nhập, hội thoại thuộc tài khoản, câu hỏi đủ địa điểm và thời gian; agent và mô hình ngôn ngữ khả dụng, dịch vụ dự báo có dữ liệu đầy đủ.
 
+**Giả thiết của hình:** Luồng hỏi đáp/đề xuất dùng agent đang khả dụng và đã xác định được địa điểm; không vẽ nhánh dự phòng. Luồng xác nhận minh họa phiên hoàn tất trong thời gian chờ.
+
 **Kịch bản trên web:**
 
-1. Người dùng chọn hội thoại và hỏi dự báo của một địa điểm trên giao diện.
-2. Giao diện gọi hàm "`ChatController.sendMessage(...)`" để gửi tin nhắn kèm JWT.
-3. Bộ điều khiển gọi hàm "`ChatService.sendMessage(...)`" để xử lý câu hỏi.
-4. Dịch vụ xử lý gọi hàm "`ChatConversationRepository.findByIdAndUserId(conversationId, userId)`" để đọc hội thoại theo mã và chủ sở hữu.
-5. Kho dữ liệu trả hội thoại thuộc tài khoản cho dịch vụ xử lý.
-6. Dịch vụ xử lý gọi hàm "`ChatMessageRepository.save(userMessage)`" để lưu tin nhắn USER.
-7. Dịch vụ xử lý thực hiện lời gọi "`ChatServiceImpl.answer(...)`" để điều phối agent, dùng luồng luật khi agent không khả dụng.
-8. Dịch vụ xử lý gọi hàm "`LlmClient.chat(...)`" để chọn công cụ lấy dự báo phù hợp với câu hỏi.
-9. Dịch vụ mô hình ngôn ngữ trả lời gọi công cụ dự báo cho dịch vụ xử lý.
-10. Dịch vụ xử lý thực hiện lời gọi "`AgentToolExecutor.execute(...)`" để thực thi công cụ dự báo cho địa điểm đã xác định.
-11. Dịch vụ xử lý gọi các hàm "`WeatherPlatformClient.getDailyForecast(...)`", "`WeatherPlatformClient.getHourlyForecast(...)`" để lấy dữ liệu dự báo ngày và giờ của địa điểm.
-12. Dịch vụ dự báo trả dữ liệu dự báo ngày và giờ cho dịch vụ xử lý.
-13. Dịch vụ xử lý gọi hàm "`LlmClient.complete(...)`" để diễn đạt câu trả lời từ dữ liệu dự báo đã truy vấn.
-14. Dịch vụ mô hình ngôn ngữ trả câu trả lời dựa trên dữ liệu dự báo cho dịch vụ xử lý.
-15. Dịch vụ xử lý thực hiện lời gọi "`ChatAgent.finish(...)`" để kiểm tra câu trả lời dựa trên dữ liệu công cụ.
-16. Dịch vụ xử lý gọi các hàm "`ChatMessageRepository.save(assistantMessage)`", "`ChatConversationRepository.save(conversation)`" để lưu ASSISTANT và cập nhật ngữ cảnh hội thoại.
-17. Kho dữ liệu trả hội thoại và tin nhắn sau cập nhật cho dịch vụ xử lý.
-18. Dịch vụ xử lý trả cặp tin nhắn và hội thoại mới nhất cho bộ điều khiển.
-19. Bộ điều khiển trả phản hồi của trợ lý cho giao diện.
-20. Giao diện hiển thị câu trả lời dự báo cho người dùng.
+1. Người dùng thao tác trên Khung hội thoại trợ lý thời tiết trên web: Chọn hội thoại và hỏi dự báo của một địa điểm.
+2. Khung hội thoại trợ lý thời tiết trên web gọi phương thức `sendMessage(...)` của ChatController.
+3. ChatController gọi phương thức `sendMessage(...)` của ChatService.
+4. ChatService gọi phương thức `findByIdAndUserId(conversationId, userId)` của ChatConversationRepository.
+5. ChatConversationRepository trả về cho ChatService: Hội thoại thuộc người dùng.
+6. ChatService gọi phương thức `save(userMessage)` của ChatMessageRepository.
+7. ChatMessageRepository trả về cho ChatService: Tin nhắn USER đã lưu.
+8. ChatService gọi phương thức `run(user, bearerToken, history, question, locale)` của ChatAgent.
+9. ChatAgent gọi phương thức `chat(...)` của LlmClient.
+10. LlmClient trả về cho ChatAgent: Lời gọi công cụ dự báo.
+11. ChatAgent gọi phương thức `execute(...)` của AgentToolExecutor.
+12. AgentToolExecutor gọi phương thức `getDailyForecast(...)` của WeatherPlatformClient.
+13. WeatherPlatformClient gửi yêu cầu HTTP `GET /api/v1/forecast/daily` tới service2 — API dự báo.
+14. service2 — API dự báo trả về cho WeatherPlatformClient: Dữ liệu dự báo ngày.
+15. WeatherPlatformClient trả về cho AgentToolExecutor: Dữ liệu dự báo ngày.
+16. AgentToolExecutor gọi phương thức `getHourlyForecast(...)` của WeatherPlatformClient.
+17. WeatherPlatformClient gửi yêu cầu HTTP `GET /api/v1/forecast/hourly` tới service2 — API dự báo.
+18. service2 — API dự báo trả về cho WeatherPlatformClient: Dữ liệu dự báo giờ.
+19. WeatherPlatformClient trả về cho AgentToolExecutor: Dữ liệu dự báo giờ.
+20. AgentToolExecutor trả về cho ChatAgent: Dữ kiện dự báo.
+21. ChatAgent gọi phương thức `complete(...)` của LlmClient.
+22. LlmClient trả về cho ChatAgent: Câu trả lời dựa trên dữ kiện.
+23. ChatAgent gọi phương thức nội bộ `finish(...)`.
+24. ChatAgent trả về cho ChatAgent: Câu trả lời đã kiểm tra.
+25. ChatAgent trả về cho ChatService: Câu trả lời dự báo đã kiểm tra.
+26. ChatService gọi phương thức `save(assistantMessage)` của ChatMessageRepository.
+27. ChatMessageRepository trả về cho ChatService: Tin nhắn ASSISTANT.
+28. ChatService gọi phương thức `save(conversation)` của ChatConversationRepository.
+29. ChatConversationRepository trả về cho ChatService: Hội thoại sau cập nhật.
+30. ChatService trả về cho ChatController: Cặp tin nhắn và hội thoại mới nhất.
+31. ChatController trả về cho Khung hội thoại trợ lý thời tiết trên web: Cặp tin nhắn và hội thoại mới nhất.
+32. Khung hội thoại trợ lý thời tiết trên web hiển thị cho người dùng: Câu trả lời dự báo dựa trên dữ liệu thật.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Khung hội thoại trợ lý thời tiết trên web
-    participant C as «control» ChatController
-    participant S as «control» ChatServiceImpl / ChatAgent / AgentToolExecutor
-    participant D as Repository hội thoại / weather_db (Lifeline gộp)
-    participant LLM as «service» Dịch vụ mô hình ngôn ngữ
-    participant API as «service» Dịch vụ dự báo service2
+    participant ChatController as «control» ChatController
+    participant ChatService as «control» ChatService
+    participant ChatConversationRepository as «repository» ChatConversationRepository
+    participant ChatMessageRepository as «repository» ChatMessageRepository
+    participant ChatAgent as «control» ChatAgent
+    participant LlmClient as «client» LlmClient
+    participant AgentToolExecutor as «control» AgentToolExecutor
+    participant ForecastAPI as «service» service2 — API dự báo
+    participant WeatherPlatformClient as «client» WeatherPlatformClient
     U->>UI: Chọn hội thoại và hỏi dự báo của một địa điểm
-    UI->>C: ChatController.sendMessage(...)
-    C->>S: ChatService.sendMessage(...)
-    S->>D: ChatConversationRepository.findByIdAndUserId(conversationId, userId)
-    D-->>S: Hội thoại thuộc tài khoản
-    S->>D: ChatMessageRepository.save(userMessage)
-    S->>S: ChatServiceImpl.answer(...)
-    S->>LLM: LlmClient.chat(...)
-    LLM-->>S: Lời gọi công cụ dự báo
-    S->>S: AgentToolExecutor.execute(...)
-    S->>API: WeatherPlatformClient.getDailyForecast(...)#59; WeatherPlatformClient.getHourlyForecast(...)
-    API-->>S: Dữ liệu dự báo ngày và giờ
-    S->>LLM: LlmClient.complete(...)
-    LLM-->>S: Câu trả lời dựa trên dữ liệu dự báo
-    S->>S: ChatAgent.finish(...)
-    S->>D: ChatMessageRepository.save(assistantMessage)#59; ChatConversationRepository.save(conversation)
-    D-->>S: Hội thoại và tin nhắn sau cập nhật
-    S-->>C: Cặp tin nhắn và hội thoại mới nhất
-    C-->>UI: Phản hồi của trợ lý
-    UI-->>U: Hiển thị câu trả lời dự báo
+    UI->>ChatController: sendMessage(...)
+    ChatController->>ChatService: sendMessage(...)
+    ChatService->>ChatConversationRepository: findByIdAndUserId(conversationId, userId)
+    ChatConversationRepository-->>ChatService: Hội thoại thuộc người dùng
+    ChatService->>ChatMessageRepository: save(userMessage)
+    ChatMessageRepository-->>ChatService: Tin nhắn USER đã lưu
+    ChatService->>ChatAgent: run(user, bearerToken, history, question, locale)
+    ChatAgent->>LlmClient: chat(...)
+    LlmClient-->>ChatAgent: Lời gọi công cụ dự báo
+    ChatAgent->>AgentToolExecutor: execute(...)
+    AgentToolExecutor->>WeatherPlatformClient: getDailyForecast(...)
+    WeatherPlatformClient->>ForecastAPI: GET /api/v1/forecast/daily
+    ForecastAPI-->>WeatherPlatformClient: Dữ liệu dự báo ngày
+    WeatherPlatformClient-->>AgentToolExecutor: Dữ liệu dự báo ngày
+    AgentToolExecutor->>WeatherPlatformClient: getHourlyForecast(...)
+    WeatherPlatformClient->>ForecastAPI: GET /api/v1/forecast/hourly
+    ForecastAPI-->>WeatherPlatformClient: Dữ liệu dự báo giờ
+    WeatherPlatformClient-->>AgentToolExecutor: Dữ liệu dự báo giờ
+    AgentToolExecutor-->>ChatAgent: Dữ kiện dự báo
+    ChatAgent->>LlmClient: complete(...)
+    LlmClient-->>ChatAgent: Câu trả lời dựa trên dữ kiện
+    ChatAgent->>ChatAgent: finish(...)
+    ChatAgent-->>ChatAgent: Câu trả lời đã kiểm tra
+    ChatAgent-->>ChatService: Câu trả lời dự báo đã kiểm tra
+    ChatService->>ChatMessageRepository: save(assistantMessage)
+    ChatMessageRepository-->>ChatService: Tin nhắn ASSISTANT
+    ChatService->>ChatConversationRepository: save(conversation)
+    ChatConversationRepository-->>ChatService: Hội thoại sau cập nhật
+    ChatService-->>ChatController: Cặp tin nhắn và hội thoại mới nhất
+    ChatController-->>UI: Cặp tin nhắn và hội thoại mới nhất
+    UI-->>U: Câu trả lời dự báo dựa trên dữ liệu thật
 ```
 
 **Hình 32a: Biểu đồ tuần tự hỏi đáp dự báo thời tiết trên web**
@@ -125,127 +158,233 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
-participant "«boundary»\nKhung hội thoại trợ lý thời\ntiết trên web" as UI
-participant "«control»\nChatController" as C
-participant "«control»\nChatServiceImpl / ChatAgent\n/ AgentToolExecutor" as S
-participant "Repository hội thoại /\nweather_db (Lifeline gộp)" as D
-participant "«service»\nDịch vụ mô hình ngôn ngữ" as LLM
-participant "«service»\nDịch vụ dự báo service2" as API
-U -> UI : Chọn hội thoại và hỏi dự báo của một địa\nđiểm
-UI -> C : ChatController.sendMessage(...)
-C -> S : ChatService.sendMessage(...)
-S -> D : ChatConversationRepository.findByIdAndUserId(conversationId, userId)
-activate D
-D --> S : Hội thoại thuộc tài khoản
-deactivate D
-S -> D : ChatMessageRepository.save(userMessage)
-activate S
-S -> S : ChatServiceImpl.answer(...)
-deactivate S
-S -> LLM : LlmClient.chat(...)
-activate LLM
-LLM --> S : Lời gọi công cụ dự báo
-deactivate LLM
-activate S
-S -> S : AgentToolExecutor.execute(...)
-deactivate S
-S -> API : WeatherPlatformClient.getDailyForecast(...);\nWeatherPlatformClient.getHourlyForecast(...)
-activate API
-API --> S : Dữ liệu dự báo ngày và giờ
-deactivate API
-S -> LLM : LlmClient.complete(...)
-activate LLM
-LLM --> S : Câu trả lời dựa trên dữ liệu dự báo
-deactivate LLM
-activate S
-S -> S : ChatAgent.finish(...)
-deactivate S
-S -> D : ChatMessageRepository.save(assistantMessage);\nChatConversationRepository.save(conversation)
-activate D
-D --> S : Hội thoại và tin nhắn sau cập nhật
-deactivate D
-S --> C : Cặp tin nhắn và hội thoại mới nhất
-C --> UI : Phản hồi của trợ lý
-UI --> U : Hiển thị câu trả lời dự báo
+participant "«boundary»\nKhung hội thoại trợ lý thời tiết trên web" as UI
+participant "«control»\nChatController" as ChatController
+participant "«control»\nChatService" as ChatService
+participant "«repository»\nChatConversationRepository" as ChatConversationRepository
+participant "«repository»\nChatMessageRepository" as ChatMessageRepository
+participant "«control»\nChatAgent" as ChatAgent
+participant "«client»\nLlmClient" as LlmClient
+participant "«control»\nAgentToolExecutor" as AgentToolExecutor
+participant "«service»\nservice2 — API dự báo" as ForecastAPI
+participant "«client»\nWeatherPlatformClient" as WeatherPlatformClient
+U -> UI : Chọn hội thoại và hỏi dự báo của một địa điểm
+UI -> ChatController : sendMessage(...)
+ChatController -> ChatService : sendMessage(...)
+ChatService -> ChatConversationRepository : findByIdAndUserId(conversationId, userId)
+ChatConversationRepository --> ChatService : Hội thoại thuộc người dùng
+ChatService -> ChatMessageRepository : save(userMessage)
+ChatMessageRepository --> ChatService : Tin nhắn USER đã lưu
+ChatService -> ChatAgent : run(user, bearerToken, history, question, locale)
+ChatAgent -> LlmClient : chat(...)
+LlmClient --> ChatAgent : Lời gọi công cụ dự báo
+ChatAgent -> AgentToolExecutor : execute(...)
+AgentToolExecutor -> WeatherPlatformClient : getDailyForecast(...)
+WeatherPlatformClient -> ForecastAPI : GET /api/v1/forecast/daily
+ForecastAPI --> WeatherPlatformClient : Dữ liệu dự báo ngày
+WeatherPlatformClient --> AgentToolExecutor : Dữ liệu dự báo ngày
+AgentToolExecutor -> WeatherPlatformClient : getHourlyForecast(...)
+WeatherPlatformClient -> ForecastAPI : GET /api/v1/forecast/hourly
+ForecastAPI --> WeatherPlatformClient : Dữ liệu dự báo giờ
+WeatherPlatformClient --> AgentToolExecutor : Dữ liệu dự báo giờ
+AgentToolExecutor --> ChatAgent : Dữ kiện dự báo
+ChatAgent -> LlmClient : complete(...)
+LlmClient --> ChatAgent : Câu trả lời dựa trên dữ kiện
+ChatAgent -> ChatAgent : finish(...)
+ChatAgent --> ChatAgent : Câu trả lời đã kiểm tra
+ChatAgent --> ChatService : Câu trả lời dự báo đã kiểm tra
+ChatService -> ChatMessageRepository : save(assistantMessage)
+ChatMessageRepository --> ChatService : Tin nhắn ASSISTANT
+ChatService -> ChatConversationRepository : save(conversation)
+ChatConversationRepository --> ChatService : Hội thoại sau cập nhật
+ChatService --> ChatController : Cặp tin nhắn và hội thoại mới nhất
+ChatController --> UI : Cặp tin nhắn và hội thoại mới nhất
+UI --> U : Câu trả lời dự báo dựa trên dữ liệu thật
 @enduml
 ```
 
 **Kịch bản B trên web — đề xuất và xác nhận mô phỏng**
 
+**Các đối tượng của kịch bản:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện web | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `ChatController` | **Control** | API backend — chatbot-service | Đối tượng ChatController; tiếp nhận `sendMessage(...)`, `confirmAction(...)`. |
+| `ChatService` | **Control** | Xử lý backend — chatbot-service | Đối tượng ChatService; tiếp nhận `sendMessage(...)`, `confirmAction(...)`. |
+| `ChatConversationRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — chatbot-service | Đối tượng ChatConversationRepository; tiếp nhận `findByIdAndUserId(conversationId, userId)`, `save(conversation)`. |
+| `ChatMessageRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — chatbot-service | Đối tượng ChatMessageRepository; tiếp nhận `save(userMessage)`, `save(assistantMessage)`, `findByIdAndConversationId(...)`, `save(message)`. |
+| `ChatAgent` | **Control** | Xử lý backend — chatbot-service | Đối tượng ChatAgent; tiếp nhận `run(...)`. |
+| `LlmClient` | **Lifeline «client»** | Xử lý backend | Đối tượng LlmClient; tiếp nhận `chat(...)`. |
+| `AgentToolExecutor` | **Control** | Xử lý backend — chatbot-service | Đối tượng AgentToolExecutor; tiếp nhận `execute(...)`. |
+| `SimulationProposer` | **Control** | Xử lý backend — chatbot-service | Đối tượng SimulationProposer; tiếp nhận `propose(...)`. |
+| `SimulationAPI` | **Lifeline «service»** | Dịch vụ backend phối hợp | Đối tượng simulation-service; tiếp nhận `GET /api/v1/simulation/params`, `GET /api/v1/simulation/limits`, `POST /api/v1/simulation/scenarios`, `POST /api/v1/simulation/scenarios/{id}/runs`, `GET /api/v1/simulation/sessions/{id}`, `GET /api/v1/simulation/sessions/{id}/results/{regionCode}`. |
+| `WeatherPlatformClient` | **Lifeline «client»** | Xử lý backend | Đối tượng WeatherPlatformClient; tiếp nhận `getSimulationParams(bearerToken)`, `getSimulationLimits(bearerToken)`, `createScenario(payload, bearerToken)`, `runScenario(scenarioId, note, bearerToken)`, `getSession(sessionId, bearerToken)`, `getSessionRegionResults(sessionId, regionCode, bearerToken)`. |
+| `SimulationActionRunner` | **Control** | Xử lý backend — chatbot-service | Đối tượng SimulationActionRunner; tiếp nhận `run(action, message, bearerToken)`. |
+| `AnswerWriter` | **Control** | Xử lý backend — chatbot-service | Đối tượng AnswerWriter; tiếp nhận `write(...)`. |
+
 **Mục tiêu và điều kiện:** Người dùng yêu cầu một mô phỏng hợp lệ, xem thẻ đề xuất và xác nhận để nhận kết quả mô phỏng trong hội thoại. Tài khoản có quyền RESEARCHER hoặc ADMIN, hội thoại thuộc tài khoản; thông số đề xuất hợp lệ, thẻ ở trạng thái PENDING và việc tạo, chạy mô phỏng hoàn tất trong thời gian chờ của chatbot.
+
+**Giả thiết của hình:** Luồng hỏi đáp/đề xuất dùng agent đang khả dụng và đã xác định được địa điểm; không vẽ nhánh dự phòng. Luồng xác nhận minh họa phiên hoàn tất trong thời gian chờ.
 
 **Kịch bản trên web:**
 
-1. Người dùng nhập yêu cầu mô phỏng trên giao diện.
-2. Giao diện gọi hàm "`ChatController.sendMessage(...)`" để gửi tin nhắn kèm JWT.
-3. Bộ điều khiển gọi hàm "`ChatService.sendMessage(...)`" để hiểu đề xuất và kiểm tra vai trò.
-4. Dịch vụ xử lý gọi các hàm "`WeatherPlatformClient.getSimulationParams(bearerToken)`", "`WeatherPlatformClient.getSimulationLimits(bearerToken)`" để lấy tham số và giới hạn bằng token người dùng.
-5. Dịch vụ mô phỏng trả danh mục và giới hạn cho dịch vụ xử lý.
-6. Dịch vụ xử lý thực hiện lời gọi "`SimulationProposer.propose(...)`" để kiểm tra tỉnh, thời lượng và điều chỉnh.
-7. Dịch vụ xử lý gọi hàm "`ChatMessageRepository.save(assistantMessage)`" để lưu tin nhắn với pendingAction PENDING.
-8. Dịch vụ xử lý trả thẻ thông số chờ xác nhận cho bộ điều khiển.
-9. Bộ điều khiển trả hiển thị thẻ cho giao diện.
-10. Giao diện hiển thị thẻ đề xuất PENDING và nút Xác nhận cho người dùng.
-11. Người dùng chọn Xác nhận trên giao diện.
-12. Giao diện gọi hàm "`ChatController.confirmAction(...)`" để yêu cầu xác nhận thẻ.
-13. Bộ điều khiển gọi hàm "`ChatService.confirmAction(...)`" để kiểm tra lại chủ sở hữu, PENDING và vai trò.
-14. Dịch vụ xử lý thực hiện lời gọi "`SimulationActionRunner.run(action, message, bearerToken)`" để thực thi đề xuất mô phỏng đã được xác nhận.
-15. Dịch vụ xử lý gọi hàm "`WeatherPlatformClient.createScenario(payload, bearerToken)`" để tạo kịch bản bằng token người dùng.
-16. Dịch vụ mô phỏng trả mã kịch bản đã tạo cho dịch vụ xử lý.
-17. Dịch vụ xử lý gọi hàm "`WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)`" để yêu cầu chạy kịch bản.
-18. Dịch vụ mô phỏng trả mã phiên đã tiếp nhận cho dịch vụ xử lý.
-19. Dịch vụ xử lý gọi hàm "`WeatherPlatformClient.getSession(sessionId, bearerToken)`" để lấy trạng thái phiên.
-20. Dịch vụ mô phỏng trả phiên COMPLETED cho dịch vụ xử lý.
-21. Dịch vụ xử lý gọi hàm "`WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)`" để lấy kết quả theo tỉnh.
-22. Dịch vụ mô phỏng trả đường nền và chuỗi kết quả cho dịch vụ xử lý.
-23. Dịch vụ xử lý thực hiện các lời gọi "`message.setContent(content)`", "`action.setStatus(ChatRoles.ACTION_CONFIRMED)`" để cập nhật phần giải thích kết quả và trạng thái CONFIRMED của thẻ.
-24. Dịch vụ xử lý gọi các hàm "`ChatMessageRepository.save(message)`", "`ChatConversationRepository.save(conversation)`" để lưu thẻ CONFIRMED, mã kịch bản và mã phiên đã tạo.
-25. Dịch vụ xử lý trả tin nhắn đã cập nhật cho bộ điều khiển.
-26. Bộ điều khiển trả kết quả xử lý xác nhận cho giao diện.
-27. Giao diện hiển thị kết quả mô phỏng và thẻ CONFIRMED cho người dùng.
+1. Người dùng thao tác trên Khung hội thoại trợ lý thời tiết trên web: Nhập yêu cầu mô phỏng.
+2. Khung hội thoại trợ lý thời tiết trên web gọi phương thức `sendMessage(...)` của ChatController.
+3. ChatController gọi phương thức `sendMessage(...)` của ChatService.
+4. ChatService gọi phương thức `findByIdAndUserId(conversationId, userId)` của ChatConversationRepository.
+5. ChatConversationRepository trả về cho ChatService: Hội thoại thuộc người dùng.
+6. ChatService gọi phương thức `save(userMessage)` của ChatMessageRepository.
+7. ChatMessageRepository trả về cho ChatService: Tin nhắn USER đã lưu.
+8. ChatService gọi phương thức `run(...)` của ChatAgent.
+9. ChatAgent gọi phương thức `chat(...)` của LlmClient.
+10. LlmClient trả về cho ChatAgent: Lời gọi công cụ đề xuất mô phỏng.
+11. ChatAgent gọi phương thức `execute(...)` của AgentToolExecutor.
+12. AgentToolExecutor gọi phương thức `propose(...)` của SimulationProposer.
+13. SimulationProposer gọi phương thức `getSimulationParams(bearerToken)` của WeatherPlatformClient.
+14. WeatherPlatformClient gửi yêu cầu HTTP `GET /api/v1/simulation/params` tới simulation-service.
+15. simulation-service trả về cho WeatherPlatformClient: Danh mục tham số.
+16. WeatherPlatformClient trả về cho SimulationProposer: Danh mục tham số.
+17. SimulationProposer gọi phương thức `getSimulationLimits(bearerToken)` của WeatherPlatformClient.
+18. WeatherPlatformClient gửi yêu cầu HTTP `GET /api/v1/simulation/limits` tới simulation-service.
+19. simulation-service trả về cho WeatherPlatformClient: Giới hạn mô phỏng.
+20. WeatherPlatformClient trả về cho SimulationProposer: Giới hạn mô phỏng.
+21. SimulationProposer trả về cho AgentToolExecutor: Thông số đã kiểm tra và trạng thái PENDING.
+22. AgentToolExecutor trả về cho ChatAgent: Thẻ đề xuất PENDING.
+23. ChatAgent trả về cho ChatService: Đề xuất mô phỏng chờ xác nhận.
+24. ChatService gọi phương thức `save(assistantMessage)` của ChatMessageRepository.
+25. ChatMessageRepository trả về cho ChatService: Tin nhắn ASSISTANT.
+26. ChatService gọi phương thức `save(conversation)` của ChatConversationRepository.
+27. ChatConversationRepository trả về cho ChatService: Hội thoại sau cập nhật.
+28. ChatService trả về cho ChatController: Tin nhắn chứa thẻ đề xuất PENDING.
+29. ChatController trả về cho Khung hội thoại trợ lý thời tiết trên web: Tin nhắn chứa thẻ đề xuất PENDING.
+30. Khung hội thoại trợ lý thời tiết trên web hiển thị cho người dùng: Thẻ đề xuất PENDING và nút Xác nhận.
+31. Người dùng thao tác trên Khung hội thoại trợ lý thời tiết trên web: Chọn Xác nhận.
+32. Khung hội thoại trợ lý thời tiết trên web gọi phương thức `confirmAction(...)` của ChatController.
+33. ChatController gọi phương thức `confirmAction(...)` của ChatService.
+34. ChatService gọi phương thức `findByIdAndUserId(conversationId, userId)` của ChatConversationRepository.
+35. ChatConversationRepository trả về cho ChatService: Hội thoại thuộc người dùng.
+36. ChatService gọi phương thức `findByIdAndConversationId(...)` của ChatMessageRepository.
+37. ChatMessageRepository trả về cho ChatService: Tin nhắn chứa đề xuất PENDING.
+38. ChatService gọi phương thức `run(action, message, bearerToken)` của SimulationActionRunner.
+39. SimulationActionRunner gọi phương thức `createScenario(payload, bearerToken)` của WeatherPlatformClient.
+40. WeatherPlatformClient gửi yêu cầu HTTP `POST /api/v1/simulation/scenarios` tới simulation-service.
+41. simulation-service trả về cho WeatherPlatformClient: Mã kịch bản.
+42. WeatherPlatformClient trả về cho SimulationActionRunner: Mã kịch bản.
+43. SimulationActionRunner gọi phương thức `runScenario(scenarioId, note, bearerToken)` của WeatherPlatformClient.
+44. WeatherPlatformClient gửi yêu cầu HTTP `POST /api/v1/simulation/scenarios/{id}/runs` tới simulation-service.
+45. simulation-service trả về cho WeatherPlatformClient: Mã phiên QUEUED.
+46. WeatherPlatformClient trả về cho SimulationActionRunner: Mã phiên QUEUED.
+47. SimulationActionRunner gọi phương thức `getSession(sessionId, bearerToken)` của WeatherPlatformClient.
+48. WeatherPlatformClient gửi yêu cầu HTTP `GET /api/v1/simulation/sessions/{id}` tới simulation-service.
+49. simulation-service trả về cho WeatherPlatformClient: Trạng thái phiên.
+50. WeatherPlatformClient trả về cho SimulationActionRunner: Trạng thái phiên.
+51. SimulationActionRunner gọi phương thức `getSessionRegionResults(sessionId, regionCode, bearerToken)` của WeatherPlatformClient.
+52. WeatherPlatformClient gửi yêu cầu HTTP `GET /api/v1/simulation/sessions/{id}/results/{regionCode}` tới simulation-service.
+53. simulation-service trả về cho WeatherPlatformClient: Kết quả và đường nền.
+54. WeatherPlatformClient trả về cho SimulationActionRunner: Kết quả và đường nền.
+55. SimulationActionRunner gọi phương thức `write(...)` của AnswerWriter.
+56. AnswerWriter trả về cho SimulationActionRunner: Giải thích kết quả từ dữ kiện.
+57. SimulationActionRunner trả về cho ChatService: Đã cập nhật nội dung và trạng thái thẻ.
+58. ChatService gọi phương thức `save(message)` của ChatMessageRepository.
+59. ChatMessageRepository trả về cho ChatService: Tin nhắn sau xác nhận.
+60. ChatService gọi phương thức `save(conversation)` của ChatConversationRepository.
+61. ChatConversationRepository trả về cho ChatService: Hội thoại sau cập nhật.
+62. ChatService trả về cho ChatController: Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng.
+63. ChatController trả về cho Khung hội thoại trợ lý thời tiết trên web: Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng.
+64. Khung hội thoại trợ lý thời tiết trên web hiển thị cho người dùng: Kết quả mô phỏng và thẻ CONFIRMED.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng có quyền mô phỏng
     participant UI as «boundary» Khung hội thoại trợ lý thời tiết trên web
-    participant C as «control» ChatController
-    participant S as «control» ChatService / SimulationProposer / SimulationActionRunner
-    participant D as Repository hội thoại / weather_db (Lifeline gộp)
-    participant SIM as «service» simulation-service
+    participant ChatController as «control» ChatController
+    participant ChatService as «control» ChatService
+    participant ChatConversationRepository as «repository» ChatConversationRepository
+    participant ChatMessageRepository as «repository» ChatMessageRepository
+    participant ChatAgent as «control» ChatAgent
+    participant LlmClient as «client» LlmClient
+    participant AgentToolExecutor as «control» AgentToolExecutor
+    participant SimulationProposer as «control» SimulationProposer
+    participant SimulationAPI as «service» simulation-service
+    participant WeatherPlatformClient as «client» WeatherPlatformClient
+    participant SimulationActionRunner as «control» SimulationActionRunner
+    participant AnswerWriter as «control» AnswerWriter
     U->>UI: Nhập yêu cầu mô phỏng
-    UI->>C: ChatController.sendMessage(...)
-    C->>S: ChatService.sendMessage(...)
-    S->>SIM: WeatherPlatformClient.getSimulationParams(bearerToken)#59; WeatherPlatformClient.getSimulationLimits(bearerToken)
-    SIM-->>S: Danh mục và giới hạn
-    S->>S: SimulationProposer.propose(...)
-    S->>D: ChatMessageRepository.save(assistantMessage)
-    S-->>C: Thẻ thông số chờ xác nhận
-    C-->>UI: Hiển thị thẻ
-    UI-->>U: Hiển thị thẻ đề xuất PENDING và nút Xác nhận
+    UI->>ChatController: sendMessage(...)
+    ChatController->>ChatService: sendMessage(...)
+    ChatService->>ChatConversationRepository: findByIdAndUserId(conversationId, userId)
+    ChatConversationRepository-->>ChatService: Hội thoại thuộc người dùng
+    ChatService->>ChatMessageRepository: save(userMessage)
+    ChatMessageRepository-->>ChatService: Tin nhắn USER đã lưu
+    ChatService->>ChatAgent: run(...)
+    ChatAgent->>LlmClient: chat(...)
+    LlmClient-->>ChatAgent: Lời gọi công cụ đề xuất mô phỏng
+    ChatAgent->>AgentToolExecutor: execute(...)
+    AgentToolExecutor->>SimulationProposer: propose(...)
+    SimulationProposer->>WeatherPlatformClient: getSimulationParams(bearerToken)
+    WeatherPlatformClient->>SimulationAPI: GET /api/v1/simulation/params
+    SimulationAPI-->>WeatherPlatformClient: Danh mục tham số
+    WeatherPlatformClient-->>SimulationProposer: Danh mục tham số
+    SimulationProposer->>WeatherPlatformClient: getSimulationLimits(bearerToken)
+    WeatherPlatformClient->>SimulationAPI: GET /api/v1/simulation/limits
+    SimulationAPI-->>WeatherPlatformClient: Giới hạn mô phỏng
+    WeatherPlatformClient-->>SimulationProposer: Giới hạn mô phỏng
+    Note over SimulationProposer: Kiểm tra vai trò, địa điểm, khoảng tham số và thời lượng, chưa khởi chạy mô phỏng.
+    SimulationProposer-->>AgentToolExecutor: Thông số đã kiểm tra và trạng thái PENDING
+    AgentToolExecutor-->>ChatAgent: Thẻ đề xuất PENDING
+    ChatAgent-->>ChatService: Đề xuất mô phỏng chờ xác nhận
+    ChatService->>ChatMessageRepository: save(assistantMessage)
+    ChatMessageRepository-->>ChatService: Tin nhắn ASSISTANT
+    ChatService->>ChatConversationRepository: save(conversation)
+    ChatConversationRepository-->>ChatService: Hội thoại sau cập nhật
+    ChatService-->>ChatController: Tin nhắn chứa thẻ đề xuất PENDING
+    ChatController-->>UI: Tin nhắn chứa thẻ đề xuất PENDING
+    UI-->>U: Thẻ đề xuất PENDING và nút Xác nhận
     U->>UI: Chọn Xác nhận
-    UI->>C: ChatController.confirmAction(...)
-    C->>S: ChatService.confirmAction(...)
-    S->>S: SimulationActionRunner.run(action, message, bearerToken)
-    S->>SIM: WeatherPlatformClient.createScenario(payload, bearerToken)
-    SIM-->>S: Mã kịch bản đã tạo
-    S->>SIM: WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)
-    SIM-->>S: Mã phiên đã tiếp nhận
-    S->>SIM: WeatherPlatformClient.getSession(sessionId, bearerToken)
-    SIM-->>S: Phiên COMPLETED
-    S->>SIM: WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)
-    SIM-->>S: Đường nền và chuỗi kết quả
-    S->>S: message.setContent(content)#59; action.setStatus(ChatRoles.ACTION_CONFIRMED)
-    S->>D: ChatMessageRepository.save(message)#59; ChatConversationRepository.save(conversation)
-    S-->>C: Tin nhắn đã cập nhật
-    C-->>UI: Kết quả xử lý xác nhận
-    UI-->>U: Hiển thị kết quả mô phỏng và thẻ CONFIRMED
-    Note over UI,C: Sơ đồ thể hiện lượt kiểm tra mà phiên đã COMPLETED trong thời gian chờ xử lý xác nhận.
+    UI->>ChatController: confirmAction(...)
+    ChatController->>ChatService: confirmAction(...)
+    ChatService->>ChatConversationRepository: findByIdAndUserId(conversationId, userId)
+    ChatConversationRepository-->>ChatService: Hội thoại thuộc người dùng
+    ChatService->>ChatMessageRepository: findByIdAndConversationId(...)
+    ChatMessageRepository-->>ChatService: Tin nhắn chứa đề xuất PENDING
+    Note over ChatService: Kiểm tra thẻ còn PENDING và người dùng có quyền mô phỏng.
+    ChatService->>SimulationActionRunner: run(action, message, bearerToken)
+    SimulationActionRunner->>WeatherPlatformClient: createScenario(payload, bearerToken)
+    WeatherPlatformClient->>SimulationAPI: POST /api/v1/simulation/scenarios
+    SimulationAPI-->>WeatherPlatformClient: Mã kịch bản
+    WeatherPlatformClient-->>SimulationActionRunner: Mã kịch bản
+    SimulationActionRunner->>WeatherPlatformClient: runScenario(scenarioId, note, bearerToken)
+    WeatherPlatformClient->>SimulationAPI: POST /api/v1/simulation/scenarios/{id}/runs
+    SimulationAPI-->>WeatherPlatformClient: Mã phiên QUEUED
+    WeatherPlatformClient-->>SimulationActionRunner: Mã phiên QUEUED
+    loop Kiểm tra đến khi COMPLETED, FAILED hoặc hết thời gian chờ
+    SimulationActionRunner->>WeatherPlatformClient: getSession(sessionId, bearerToken)
+    WeatherPlatformClient->>SimulationAPI: GET /api/v1/simulation/sessions/{id}
+    SimulationAPI-->>WeatherPlatformClient: Trạng thái phiên
+    WeatherPlatformClient-->>SimulationActionRunner: Trạng thái phiên
+    end
+    Note over SimulationActionRunner: Kịch bản đang xét nhận COMPLETED trong thời gian chờ.
+    SimulationActionRunner->>WeatherPlatformClient: getSessionRegionResults(sessionId, regionCode, bearerToken)
+    WeatherPlatformClient->>SimulationAPI: GET /api/v1/simulation/sessions/{id}/results/{regionCode}
+    SimulationAPI-->>WeatherPlatformClient: Kết quả và đường nền
+    WeatherPlatformClient-->>SimulationActionRunner: Kết quả và đường nền
+    SimulationActionRunner->>AnswerWriter: write(...)
+    AnswerWriter-->>SimulationActionRunner: Giải thích kết quả từ dữ kiện
+    Note over SimulationActionRunner: Cập nhật nội dung tin nhắn và trạng thái thẻ CONFIRMED.
+    SimulationActionRunner-->>ChatService: Đã cập nhật nội dung và trạng thái thẻ
+    ChatService->>ChatMessageRepository: save(message)
+    ChatMessageRepository-->>ChatService: Tin nhắn sau xác nhận
+    ChatService->>ChatConversationRepository: save(conversation)
+    ChatConversationRepository-->>ChatService: Hội thoại sau cập nhật
+    ChatService-->>ChatController: Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng
+    ChatController-->>UI: Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng
+    UI-->>U: Kết quả mô phỏng và thẻ CONFIRMED
 ```
 
 **Hình 33a: Biểu đồ tuần tự đề xuất và xác nhận mô phỏng trên web**
@@ -291,60 +430,92 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
-actor "Người dùng có quyền mô\nphỏng" as U
-participant "«boundary»\nKhung hội thoại trợ lý thời\ntiết trên web" as UI
-participant "«control»\nChatController" as C
-participant "«control»\nChatService /\nSimulationProposer /\nSimulationActionRunner" as S
-participant "Repository hội thoại /\nweather_db (Lifeline gộp)" as D
-participant "«service»\nsimulation-service" as SIM
+actor "Người dùng có quyền mô phỏng" as U
+participant "«boundary»\nKhung hội thoại trợ lý thời tiết trên web" as UI
+participant "«control»\nChatController" as ChatController
+participant "«control»\nChatService" as ChatService
+participant "«repository»\nChatConversationRepository" as ChatConversationRepository
+participant "«repository»\nChatMessageRepository" as ChatMessageRepository
+participant "«control»\nChatAgent" as ChatAgent
+participant "«client»\nLlmClient" as LlmClient
+participant "«control»\nAgentToolExecutor" as AgentToolExecutor
+participant "«control»\nSimulationProposer" as SimulationProposer
+participant "«service»\nsimulation-service" as SimulationAPI
+participant "«client»\nWeatherPlatformClient" as WeatherPlatformClient
+participant "«control»\nSimulationActionRunner" as SimulationActionRunner
+participant "«control»\nAnswerWriter" as AnswerWriter
 U -> UI : Nhập yêu cầu mô phỏng
-UI -> C : ChatController.sendMessage(...)
-C -> S : ChatService.sendMessage(...)
-S -> SIM : WeatherPlatformClient.getSimulationParams(bearerToken);\nWeatherPlatformClient.getSimulationLimits(bearerToken)
-activate SIM
-SIM --> S : Danh mục và giới hạn
-deactivate SIM
-activate S
-S -> S : SimulationProposer.propose(...)
-deactivate S
-S -> D : ChatMessageRepository.save(assistantMessage)
-S --> C : Thẻ thông số chờ xác nhận
-C --> UI : Hiển thị thẻ
-UI --> U : Hiển thị thẻ đề xuất PENDING và nút Xác\nnhận
+UI -> ChatController : sendMessage(...)
+ChatController -> ChatService : sendMessage(...)
+ChatService -> ChatConversationRepository : findByIdAndUserId(conversationId, userId)
+ChatConversationRepository --> ChatService : Hội thoại thuộc người dùng
+ChatService -> ChatMessageRepository : save(userMessage)
+ChatMessageRepository --> ChatService : Tin nhắn USER đã lưu
+ChatService -> ChatAgent : run(...)
+ChatAgent -> LlmClient : chat(...)
+LlmClient --> ChatAgent : Lời gọi công cụ đề xuất mô phỏng
+ChatAgent -> AgentToolExecutor : execute(...)
+AgentToolExecutor -> SimulationProposer : propose(...)
+SimulationProposer -> WeatherPlatformClient : getSimulationParams(bearerToken)
+WeatherPlatformClient -> SimulationAPI : GET /api/v1/simulation/params
+SimulationAPI --> WeatherPlatformClient : Danh mục tham số
+WeatherPlatformClient --> SimulationProposer : Danh mục tham số
+SimulationProposer -> WeatherPlatformClient : getSimulationLimits(bearerToken)
+WeatherPlatformClient -> SimulationAPI : GET /api/v1/simulation/limits
+SimulationAPI --> WeatherPlatformClient : Giới hạn mô phỏng
+WeatherPlatformClient --> SimulationProposer : Giới hạn mô phỏng
+note over SimulationProposer : Kiểm tra vai trò, địa điểm, khoảng tham số và thời lượng, chưa khởi chạy mô phỏng.
+SimulationProposer --> AgentToolExecutor : Thông số đã kiểm tra và trạng thái PENDING
+AgentToolExecutor --> ChatAgent : Thẻ đề xuất PENDING
+ChatAgent --> ChatService : Đề xuất mô phỏng chờ xác nhận
+ChatService -> ChatMessageRepository : save(assistantMessage)
+ChatMessageRepository --> ChatService : Tin nhắn ASSISTANT
+ChatService -> ChatConversationRepository : save(conversation)
+ChatConversationRepository --> ChatService : Hội thoại sau cập nhật
+ChatService --> ChatController : Tin nhắn chứa thẻ đề xuất PENDING
+ChatController --> UI : Tin nhắn chứa thẻ đề xuất PENDING
+UI --> U : Thẻ đề xuất PENDING và nút Xác nhận
 U -> UI : Chọn Xác nhận
-UI -> C : ChatController.confirmAction(...)
-C -> S : ChatService.confirmAction(...)
-activate S
-S -> S : SimulationActionRunner.run(action, message, bearerToken)
-deactivate S
-S -> SIM : WeatherPlatformClient.createScenario(payload, bearerToken)
-activate SIM
-SIM --> S : Mã kịch bản đã tạo
-deactivate SIM
-S -> SIM : WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)
-activate SIM
-SIM --> S : Mã phiên đã tiếp nhận
-deactivate SIM
-S -> SIM : WeatherPlatformClient.getSession(sessionId, bearerToken)
-activate SIM
-SIM --> S : Phiên COMPLETED
-deactivate SIM
-S -> SIM : WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)
-activate SIM
-SIM --> S : Đường nền và chuỗi kết quả
-deactivate SIM
-activate S
-S -> S : message.setContent(content);\naction.setStatus(ChatRoles.ACTION_CONFIRMED)
-deactivate S
-S -> D : ChatMessageRepository.save(message);\nChatConversationRepository.save(conversation)
-S --> C : Tin nhắn đã cập nhật
-C --> UI : Kết quả xử lý xác nhận
-UI --> U : Hiển thị kết quả mô phỏng và thẻ CONFIRMED
-note over UI,C : Sơ đồ thể hiện lượt kiểm tra mà phiên đã COMPLETED trong thời\ngian chờ xử lý xác nhận.
+UI -> ChatController : confirmAction(...)
+ChatController -> ChatService : confirmAction(...)
+ChatService -> ChatConversationRepository : findByIdAndUserId(conversationId, userId)
+ChatConversationRepository --> ChatService : Hội thoại thuộc người dùng
+ChatService -> ChatMessageRepository : findByIdAndConversationId(...)
+ChatMessageRepository --> ChatService : Tin nhắn chứa đề xuất PENDING
+note over ChatService : Kiểm tra thẻ còn PENDING và người dùng có quyền mô phỏng.
+ChatService -> SimulationActionRunner : run(action, message, bearerToken)
+SimulationActionRunner -> WeatherPlatformClient : createScenario(payload, bearerToken)
+WeatherPlatformClient -> SimulationAPI : POST /api/v1/simulation/scenarios
+SimulationAPI --> WeatherPlatformClient : Mã kịch bản
+WeatherPlatformClient --> SimulationActionRunner : Mã kịch bản
+SimulationActionRunner -> WeatherPlatformClient : runScenario(scenarioId, note, bearerToken)
+WeatherPlatformClient -> SimulationAPI : POST /api/v1/simulation/scenarios/{id}/runs
+SimulationAPI --> WeatherPlatformClient : Mã phiên QUEUED
+WeatherPlatformClient --> SimulationActionRunner : Mã phiên QUEUED
+loop Kiểm tra đến khi COMPLETED, FAILED hoặc hết thời gian chờ
+SimulationActionRunner -> WeatherPlatformClient : getSession(sessionId, bearerToken)
+WeatherPlatformClient -> SimulationAPI : GET /api/v1/simulation/sessions/{id}
+SimulationAPI --> WeatherPlatformClient : Trạng thái phiên
+WeatherPlatformClient --> SimulationActionRunner : Trạng thái phiên
+end
+note over SimulationActionRunner : Kịch bản đang xét nhận COMPLETED trong thời gian chờ.
+SimulationActionRunner -> WeatherPlatformClient : getSessionRegionResults(sessionId, regionCode, bearerToken)
+WeatherPlatformClient -> SimulationAPI : GET /api/v1/simulation/sessions/{id}/results/{regionCode}
+SimulationAPI --> WeatherPlatformClient : Kết quả và đường nền
+WeatherPlatformClient --> SimulationActionRunner : Kết quả và đường nền
+SimulationActionRunner -> AnswerWriter : write(...)
+AnswerWriter --> SimulationActionRunner : Giải thích kết quả từ dữ kiện
+note over SimulationActionRunner : Cập nhật nội dung tin nhắn và trạng thái thẻ CONFIRMED.
+SimulationActionRunner --> ChatService : Đã cập nhật nội dung và trạng thái thẻ
+ChatService -> ChatMessageRepository : save(message)
+ChatMessageRepository --> ChatService : Tin nhắn sau xác nhận
+ChatService -> ChatConversationRepository : save(conversation)
+ChatConversationRepository --> ChatService : Hội thoại sau cập nhật
+ChatService --> ChatController : Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng
+ChatController --> UI : Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng
+UI --> U : Kết quả mô phỏng và thẻ CONFIRMED
 @enduml
 ```
 
@@ -356,84 +527,156 @@ note over UI,C : Sơ đồ thể hiện lượt kiểm tra mà phiên đã COMPL
 
 | Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
-| UI | **Boundary** | Tầng trình bày Flutter | Trợ lý trên app / Thẻ đề xuất trong màn hình chat: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| M | **Control** | Xử lý và giao tiếp API phía app | `ChatRepositories / ChatService Flutter`: kiểm tra dữ liệu, giữ trạng thái và gọi các hàm xử lý phía app. |
-| C | **Control** | API chatbot-service | `ChatController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Nghiệp vụ chatbot-service | `ChatServiceImpl / ChatAgent / ChatService / SimulationActionRunner`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** | Repository và MongoDB weather_db | `ChatConversationRepository`, `ChatMessageRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
-| API | **Lifeline thường, «service»** | Dịch vụ phối hợp | `WeatherPlatformClient` lấy dữ liệu dự báo theo ngày và theo giờ từ service2. |
-| SIM | **Lifeline thường, «service»** | simulation-service | Tạo và chạy kịch bản, lấy trạng thái và kết quả; app gọi qua chatbot-service trong luồng chat. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện Flutter | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `ChatRepositories` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng ChatRepositories; tiếp nhận `init()`, `send(text)`. |
+| `ChatServiceApp` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng ChatService (Flutter); tiếp nhận `getConversations()`, `createConversation()`, `sendMessage(conversationId, text, locale)`. |
+| `ChatController` | **Control** | API backend — chatbot-service | Đối tượng ChatController; tiếp nhận `listConversations(authentication)`, `createConversation(...)`, `sendMessage(...)`. |
+| `ChatService` | **Control** | Xử lý backend — chatbot-service | Đối tượng ChatService; tiếp nhận `listConversations(userId)`, `createConversation(userId, request)`, `sendMessage(...)`. |
+| `ChatConversationRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — chatbot-service | Đối tượng ChatConversationRepository; tiếp nhận `findByUserIdOrderByUpdatedAtDesc(userId)`, `save(conversation)`, `findByIdAndUserId(conversationId, userId)`. |
+| `ChatMessageRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — chatbot-service | Đối tượng ChatMessageRepository; tiếp nhận `save(userMessage)`, `save(assistantMessage)`. |
+| `ChatAgent` | **Control** | Xử lý backend — chatbot-service | Đối tượng ChatAgent; tiếp nhận `run(user, bearerToken, history, question, locale)`, `finish(...)`. |
+| `LlmClient` | **Lifeline «client»** | Giao tiếp mô hình ngôn ngữ | Đối tượng LlmClient; tiếp nhận `chat(...)`, `complete(...)`. |
+| `AgentToolExecutor` | **Control** | Xử lý backend — chatbot-service | Đối tượng AgentToolExecutor; tiếp nhận `execute(...)`. |
+| `ForecastAPI` | **Lifeline «service»** | Dịch vụ backend phối hợp | Đối tượng service2 — API dự báo; tiếp nhận `GET /api/v1/forecast/daily`, `GET /api/v1/forecast/hourly`. |
+| `WeatherPlatformClient` | **Lifeline «client»** | Xử lý backend | Đối tượng WeatherPlatformClient; tiếp nhận `getDailyForecast(...)`, `getHourlyForecast(...)`. |
 
 **Mục tiêu và điều kiện trên app:** Người dùng đã đăng nhập vào trợ lý trên app. Kịch bản hỏi đáp xét người dùng chưa có hội thoại và có câu hỏi đủ địa điểm, thời gian; agent và dữ liệu dự báo sẵn sàng. Kịch bản xác nhận xét thẻ PENDING thuộc tài khoản có quyền mô phỏng, thông số hợp lệ và phiên hoàn tất trong thời gian chờ.
 
+**Giả thiết của hình:** Luồng hỏi đáp/đề xuất dùng agent đang khả dụng và đã xác định được địa điểm; không vẽ nhánh dự phòng. Luồng xác nhận minh họa phiên hoàn tất trong thời gian chờ.
+
 **Kịch bản A trên app — tạo hội thoại và hỏi dự báo**
 
-1. Người dùng mở trợ lý từ Tài khoản trên giao diện.
-2. Giao diện gọi hàm "`ChatRepositories.init()`" để tải hội thoại.
-3. Bộ xử lý trên app gọi hàm "`ChatController.listConversations(authentication)`" để lấy danh sách hội thoại.
-4. Bộ điều khiển gọi hàm "`ChatService.listConversations(userId)`" để liệt kê hội thoại của tài khoản.
-5. Dịch vụ xử lý gọi hàm "`ChatConversationRepository.findByUserIdOrderByUpdatedAtDesc(userId)`" để đọc hội thoại theo người dùng.
-6. Dịch vụ xử lý trả danh sách hội thoại rỗng cho bộ điều khiển.
-7. Bộ điều khiển trả chưa có hội thoại cho bộ xử lý trên app.
-8. Bộ xử lý trên app trả lời chào và khung nhập câu hỏi cho giao diện.
-9. Người dùng nhập câu hỏi dự báo đầy đủ địa điểm và thời gian trên giao diện.
-10. Giao diện gọi hàm "`ChatRepositories.send(text)`" để gửi nội dung không rỗng.
-11. Bộ xử lý trên app trả tin nhắn tạm và trạng thái đang trả lời cho giao diện.
-12. Bộ xử lý trên app gọi hàm "`ChatController.createConversation(...)`" để tạo hội thoại theo tài khoản.
-13. Bộ điều khiển gọi hàm "`ChatService.createConversation(userId, request)`" để tạo hội thoại theo tài khoản.
-14. Dịch vụ xử lý gọi hàm "`ChatConversationRepository.save(conversation)`" để lưu hội thoại mới.
-15. Dịch vụ xử lý trả hội thoại cho bộ điều khiển.
-16. Bộ điều khiển trả mã hội thoại mới cho bộ xử lý trên app.
-17. Bộ xử lý trên app gọi hàm "`ChatController.sendMessage(...)`" để gửi câu hỏi và ngôn ngữ.
-18. Bộ điều khiển gọi hàm "`ChatService.sendMessage(...)`" để xử lý tin nhắn.
-19. Dịch vụ xử lý gọi các hàm "`ChatConversationRepository.findByIdAndUserId(conversationId, userId)`", "`ChatMessageRepository.save(userMessage)`" để kiểm tra hội thoại thuộc tài khoản và lưu câu hỏi.
-20. Dịch vụ xử lý thực hiện lời gọi "`ChatServiceImpl.answer(...)`" để điều phối agent, dùng luồng luật khi agent không khả dụng.
-21. Dịch vụ xử lý gọi các hàm "`WeatherPlatformClient.getDailyForecast(...)`", "`WeatherPlatformClient.getHourlyForecast(...)`" để lấy dữ liệu dự báo ngày và giờ của địa điểm.
-22. Dịch vụ dự báo trả dữ liệu dự báo ngày và giờ cho dịch vụ xử lý.
-23. Dịch vụ xử lý gọi các hàm "`ChatMessageRepository.save(assistantMessage)`", "`ChatConversationRepository.save(conversation)`" để lưu phản hồi dự báo và cập nhật hội thoại.
-24. Dịch vụ xử lý trả cặp tin nhắn và hội thoại đã cập nhật cho bộ điều khiển.
-25. Bộ điều khiển trả kết quả gửi cho bộ xử lý trên app.
-26. Bộ xử lý trên app trả thay tin tạm bằng cặp tin nhắn đã lưu, cập nhật lịch sử cho giao diện.
-27. Giao diện hiển thị câu trả lời dự báo cho người dùng.
+1. Người dùng thao tác trên Trợ lý trên app: Mở trợ lý từ Tài khoản.
+2. Trợ lý trên app gọi phương thức `init()` của ChatRepositories.
+3. ChatRepositories gọi phương thức `getConversations()` của ChatService (Flutter).
+4. ChatService (Flutter) gọi phương thức `listConversations(authentication)` của ChatController.
+5. ChatController gọi phương thức `listConversations(userId)` của ChatService.
+6. ChatService gọi phương thức `findByUserIdOrderByUpdatedAtDesc(userId)` của ChatConversationRepository.
+7. ChatConversationRepository trả về cho ChatService: Chưa có hội thoại.
+8. ChatService trả về cho ChatController: Danh sách hội thoại rỗng.
+9. ChatController trả về cho ChatService (Flutter): Danh sách hội thoại rỗng.
+10. ChatService (Flutter) trả về cho ChatRepositories: Danh sách hội thoại rỗng.
+11. ChatRepositories trả về cho Trợ lý trên app: Danh sách hội thoại rỗng.
+12. Trợ lý trên app hiển thị cho người dùng: Lời chào và khung nhập câu hỏi.
+13. Người dùng thao tác trên Trợ lý trên app: Nhập câu hỏi dự báo đầy đủ địa điểm và thời gian.
+14. Trợ lý trên app gọi phương thức `send(text)` của ChatRepositories.
+15. ChatRepositories gọi phương thức `createConversation()` của ChatService (Flutter).
+16. ChatService (Flutter) gọi phương thức `createConversation(...)` của ChatController.
+17. ChatController gọi phương thức `createConversation(userId, request)` của ChatService.
+18. ChatService gọi phương thức `save(conversation)` của ChatConversationRepository.
+19. ChatConversationRepository trả về cho ChatService: Hội thoại mới.
+20. ChatService trả về cho ChatController: Mã hội thoại mới.
+21. ChatController trả về cho ChatService (Flutter): Mã hội thoại mới.
+22. ChatService (Flutter) trả về cho ChatRepositories: Mã hội thoại mới.
+23. ChatRepositories gọi phương thức `sendMessage(conversationId, text, locale)` của ChatService (Flutter).
+24. ChatService (Flutter) gọi phương thức `sendMessage(...)` của ChatController.
+25. ChatController gọi phương thức `sendMessage(...)` của ChatService.
+26. ChatService gọi phương thức `findByIdAndUserId(conversationId, userId)` của ChatConversationRepository.
+27. ChatConversationRepository trả về cho ChatService: Hội thoại thuộc người dùng.
+28. ChatService gọi phương thức `save(userMessage)` của ChatMessageRepository.
+29. ChatMessageRepository trả về cho ChatService: Tin nhắn USER đã lưu.
+30. ChatService gọi phương thức `run(user, bearerToken, history, question, locale)` của ChatAgent.
+31. ChatAgent gọi phương thức `chat(...)` của LlmClient.
+32. LlmClient trả về cho ChatAgent: Lời gọi công cụ dự báo.
+33. ChatAgent gọi phương thức `execute(...)` của AgentToolExecutor.
+34. AgentToolExecutor gọi phương thức `getDailyForecast(...)` của WeatherPlatformClient.
+35. WeatherPlatformClient gửi yêu cầu HTTP `GET /api/v1/forecast/daily` tới service2 — API dự báo.
+36. service2 — API dự báo trả về cho WeatherPlatformClient: Dữ liệu dự báo ngày.
+37. WeatherPlatformClient trả về cho AgentToolExecutor: Dữ liệu dự báo ngày.
+38. AgentToolExecutor gọi phương thức `getHourlyForecast(...)` của WeatherPlatformClient.
+39. WeatherPlatformClient gửi yêu cầu HTTP `GET /api/v1/forecast/hourly` tới service2 — API dự báo.
+40. service2 — API dự báo trả về cho WeatherPlatformClient: Dữ liệu dự báo giờ.
+41. WeatherPlatformClient trả về cho AgentToolExecutor: Dữ liệu dự báo giờ.
+42. AgentToolExecutor trả về cho ChatAgent: Dữ kiện dự báo.
+43. ChatAgent gọi phương thức `complete(...)` của LlmClient.
+44. LlmClient trả về cho ChatAgent: Câu trả lời dựa trên dữ kiện.
+45. ChatAgent gọi phương thức nội bộ `finish(...)`.
+46. ChatAgent trả về cho ChatAgent: Câu trả lời đã kiểm tra.
+47. ChatAgent trả về cho ChatService: Câu trả lời dự báo đã kiểm tra.
+48. ChatService gọi phương thức `save(assistantMessage)` của ChatMessageRepository.
+49. ChatMessageRepository trả về cho ChatService: Tin nhắn ASSISTANT.
+50. ChatService gọi phương thức `save(conversation)` của ChatConversationRepository.
+51. ChatConversationRepository trả về cho ChatService: Hội thoại sau cập nhật.
+52. ChatService trả về cho ChatController: Cặp tin nhắn và hội thoại mới nhất.
+53. ChatController trả về cho ChatService (Flutter): Cặp tin nhắn và hội thoại mới nhất.
+54. ChatService (Flutter) trả về cho ChatRepositories: Cặp tin nhắn và hội thoại mới nhất.
+55. ChatRepositories trả về cho Trợ lý trên app: Cặp tin nhắn và lịch sử đã cập nhật.
+56. Trợ lý trên app hiển thị cho người dùng: Thay tin tạm bằng câu trả lời dự báo đã lưu.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng trên app
     participant UI as «boundary» Trợ lý trên app
-    participant M as «control» ChatRepositories / ChatService Flutter
-    participant C as «control» ChatController
-    participant S as «control» ChatServiceImpl / ChatAgent
-    participant D as Repository hội thoại / weather_db
-    participant API as «service» Dịch vụ dự báo service2
+    participant ChatRepositories as «control» ChatRepositories
+    participant ChatServiceApp as «control» ChatService (Flutter)
+    participant ChatController as «control» ChatController
+    participant ChatService as «control» ChatService
+    participant ChatConversationRepository as «repository» ChatConversationRepository
+    participant ChatMessageRepository as «repository» ChatMessageRepository
+    participant ChatAgent as «control» ChatAgent
+    participant LlmClient as «client» LlmClient
+    participant AgentToolExecutor as «control» AgentToolExecutor
+    participant ForecastAPI as «service» service2 — API dự báo
+    participant WeatherPlatformClient as «client» WeatherPlatformClient
     U->>UI: Mở trợ lý từ Tài khoản
-    UI->>M: ChatRepositories.init()
-    M->>C: ChatController.listConversations(authentication)
-    C->>S: ChatService.listConversations(userId)
-    S->>D: ChatConversationRepository.findByUserIdOrderByUpdatedAtDesc(userId)
-    S-->>C: Danh sách hội thoại rỗng
-    C-->>M: Chưa có hội thoại
-    M-->>UI: Lời chào và khung nhập câu hỏi
+    UI->>ChatRepositories: init()
+    ChatRepositories->>ChatServiceApp: getConversations()
+    ChatServiceApp->>ChatController: listConversations(authentication)
+    ChatController->>ChatService: listConversations(userId)
+    ChatService->>ChatConversationRepository: findByUserIdOrderByUpdatedAtDesc(userId)
+    ChatConversationRepository-->>ChatService: Chưa có hội thoại
+    ChatService-->>ChatController: Danh sách hội thoại rỗng
+    ChatController-->>ChatServiceApp: Danh sách hội thoại rỗng
+    ChatServiceApp-->>ChatRepositories: Danh sách hội thoại rỗng
+    ChatRepositories-->>UI: Danh sách hội thoại rỗng
+    UI-->>U: Lời chào và khung nhập câu hỏi
     U->>UI: Nhập câu hỏi dự báo đầy đủ địa điểm và thời gian
-    UI->>M: ChatRepositories.send(text)
-    M-->>UI: Tin nhắn tạm và trạng thái đang trả lời
-    M->>C: ChatController.createConversation(...)
-    C->>S: ChatService.createConversation(userId, request)
-    S->>D: ChatConversationRepository.save(conversation)
-    S-->>C: Hội thoại
-    C-->>M: Mã hội thoại mới
-    M->>C: ChatController.sendMessage(...)
-    C->>S: ChatService.sendMessage(...)
-    S->>D: ChatConversationRepository.findByIdAndUserId(conversationId, userId)#59; ChatMessageRepository.save(userMessage)
-    S->>S: ChatServiceImpl.answer(...)
-    S->>API: WeatherPlatformClient.getDailyForecast(...)#59; WeatherPlatformClient.getHourlyForecast(...)
-    API-->>S: Dữ liệu dự báo ngày và giờ
-    S->>D: ChatMessageRepository.save(assistantMessage)#59; ChatConversationRepository.save(conversation)
-    S-->>C: Cặp tin nhắn và hội thoại đã cập nhật
-    C-->>M: Kết quả gửi
-    M-->>UI: Thay tin tạm bằng cặp tin nhắn đã lưu, cập nhật lịch sử
-    UI-->>U: Hiển thị câu trả lời dự báo
+    UI->>ChatRepositories: send(text)
+    Note over ChatRepositories,UI: Hiển thị tin nhắn tạm và trạng thái đang trả lời.
+    ChatRepositories->>ChatServiceApp: createConversation()
+    ChatServiceApp->>ChatController: createConversation(...)
+    ChatController->>ChatService: createConversation(userId, request)
+    ChatService->>ChatConversationRepository: save(conversation)
+    ChatConversationRepository-->>ChatService: Hội thoại mới
+    ChatService-->>ChatController: Mã hội thoại mới
+    ChatController-->>ChatServiceApp: Mã hội thoại mới
+    ChatServiceApp-->>ChatRepositories: Mã hội thoại mới
+    ChatRepositories->>ChatServiceApp: sendMessage(conversationId, text, locale)
+    ChatServiceApp->>ChatController: sendMessage(...)
+    ChatController->>ChatService: sendMessage(...)
+    ChatService->>ChatConversationRepository: findByIdAndUserId(conversationId, userId)
+    ChatConversationRepository-->>ChatService: Hội thoại thuộc người dùng
+    ChatService->>ChatMessageRepository: save(userMessage)
+    ChatMessageRepository-->>ChatService: Tin nhắn USER đã lưu
+    ChatService->>ChatAgent: run(user, bearerToken, history, question, locale)
+    ChatAgent->>LlmClient: chat(...)
+    LlmClient-->>ChatAgent: Lời gọi công cụ dự báo
+    ChatAgent->>AgentToolExecutor: execute(...)
+    AgentToolExecutor->>WeatherPlatformClient: getDailyForecast(...)
+    WeatherPlatformClient->>ForecastAPI: GET /api/v1/forecast/daily
+    ForecastAPI-->>WeatherPlatformClient: Dữ liệu dự báo ngày
+    WeatherPlatformClient-->>AgentToolExecutor: Dữ liệu dự báo ngày
+    AgentToolExecutor->>WeatherPlatformClient: getHourlyForecast(...)
+    WeatherPlatformClient->>ForecastAPI: GET /api/v1/forecast/hourly
+    ForecastAPI-->>WeatherPlatformClient: Dữ liệu dự báo giờ
+    WeatherPlatformClient-->>AgentToolExecutor: Dữ liệu dự báo giờ
+    AgentToolExecutor-->>ChatAgent: Dữ kiện dự báo
+    ChatAgent->>LlmClient: complete(...)
+    LlmClient-->>ChatAgent: Câu trả lời dựa trên dữ kiện
+    ChatAgent->>ChatAgent: finish(...)
+    ChatAgent-->>ChatAgent: Câu trả lời đã kiểm tra
+    ChatAgent-->>ChatService: Câu trả lời dự báo đã kiểm tra
+    ChatService->>ChatMessageRepository: save(assistantMessage)
+    ChatMessageRepository-->>ChatService: Tin nhắn ASSISTANT
+    ChatService->>ChatConversationRepository: save(conversation)
+    ChatConversationRepository-->>ChatService: Hội thoại sau cập nhật
+    ChatService-->>ChatController: Cặp tin nhắn và hội thoại mới nhất
+    ChatController-->>ChatServiceApp: Cặp tin nhắn và hội thoại mới nhất
+    ChatServiceApp-->>ChatRepositories: Cặp tin nhắn và hội thoại mới nhất
+    ChatRepositories-->>UI: Cặp tin nhắn và lịch sử đã cập nhật
+    UI-->>U: Thay tin tạm bằng câu trả lời dự báo đã lưu
 ```
 
 **Hình 32b: Biểu đồ tuần tự tạo hội thoại và hỏi dự báo trên ứng dụng di động**
@@ -479,105 +722,198 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng trên app" as U
 participant "«boundary»\nTrợ lý trên app" as UI
-participant "«control»\nChatRepositories /\nChatService Flutter" as M
-participant "«control»\nChatController" as C
-participant "«control»\nChatServiceImpl / ChatAgent" as S
-participant "Repository hội thoại /\nweather_db" as D
-participant "«service»\nDịch vụ dự báo service2" as API
+participant "«control»\nChatRepositories" as ChatRepositories
+participant "«control»\nChatService (Flutter)" as ChatServiceApp
+participant "«control»\nChatController" as ChatController
+participant "«control»\nChatService" as ChatService
+participant "«repository»\nChatConversationRepository" as ChatConversationRepository
+participant "«repository»\nChatMessageRepository" as ChatMessageRepository
+participant "«control»\nChatAgent" as ChatAgent
+participant "«client»\nLlmClient" as LlmClient
+participant "«control»\nAgentToolExecutor" as AgentToolExecutor
+participant "«service»\nservice2 — API dự báo" as ForecastAPI
+participant "«client»\nWeatherPlatformClient" as WeatherPlatformClient
 U -> UI : Mở trợ lý từ Tài khoản
-UI -> M : ChatRepositories.init()
-M -> C : ChatController.listConversations(authentication)
-C -> S : ChatService.listConversations(userId)
-S -> D : ChatConversationRepository.findByUserIdOrderByUpdatedAtDesc(userId)
-S --> C : Danh sách hội thoại rỗng
-C --> M : Chưa có hội thoại
-M --> UI : Lời chào và khung nhập câu hỏi
-U -> UI : Nhập câu hỏi dự báo đầy đủ địa điểm và thời\ngian
-UI -> M : ChatRepositories.send(text)
-activate M
-M --> UI : Tin nhắn tạm và trạng thái đang trả lời
-deactivate M
-M -> C : ChatController.createConversation(...)
-C -> S : ChatService.createConversation(userId, request)
-S -> D : ChatConversationRepository.save(conversation)
-S --> C : Hội thoại
-C --> M : Mã hội thoại mới
-M -> C : ChatController.sendMessage(...)
-C -> S : ChatService.sendMessage(...)
-S -> D : ChatConversationRepository.findByIdAndUserId(conversationId, userId);\nChatMessageRepository.save(userMessage)
-activate S
-S -> S : ChatServiceImpl.answer(...)
-deactivate S
-S -> API : WeatherPlatformClient.getDailyForecast(...);\nWeatherPlatformClient.getHourlyForecast(...)
-activate API
-API --> S : Dữ liệu dự báo ngày và giờ
-deactivate API
-S -> D : ChatMessageRepository.save(assistantMessage);\nChatConversationRepository.save(conversation)
-S --> C : Cặp tin nhắn và hội thoại đã cập nhật
-C --> M : Kết quả gửi
-M --> UI : Thay tin tạm bằng cặp tin nhắn đã lưu, cập\nnhật lịch sử
-UI --> U : Hiển thị câu trả lời dự báo
+UI -> ChatRepositories : init()
+ChatRepositories -> ChatServiceApp : getConversations()
+ChatServiceApp -> ChatController : listConversations(authentication)
+ChatController -> ChatService : listConversations(userId)
+ChatService -> ChatConversationRepository : findByUserIdOrderByUpdatedAtDesc(userId)
+ChatConversationRepository --> ChatService : Chưa có hội thoại
+ChatService --> ChatController : Danh sách hội thoại rỗng
+ChatController --> ChatServiceApp : Danh sách hội thoại rỗng
+ChatServiceApp --> ChatRepositories : Danh sách hội thoại rỗng
+ChatRepositories --> UI : Danh sách hội thoại rỗng
+UI --> U : Lời chào và khung nhập câu hỏi
+U -> UI : Nhập câu hỏi dự báo đầy đủ địa điểm và thời gian
+UI -> ChatRepositories : send(text)
+note over ChatRepositories,UI : Hiển thị tin nhắn tạm và trạng thái đang trả lời.
+ChatRepositories -> ChatServiceApp : createConversation()
+ChatServiceApp -> ChatController : createConversation(...)
+ChatController -> ChatService : createConversation(userId, request)
+ChatService -> ChatConversationRepository : save(conversation)
+ChatConversationRepository --> ChatService : Hội thoại mới
+ChatService --> ChatController : Mã hội thoại mới
+ChatController --> ChatServiceApp : Mã hội thoại mới
+ChatServiceApp --> ChatRepositories : Mã hội thoại mới
+ChatRepositories -> ChatServiceApp : sendMessage(conversationId, text, locale)
+ChatServiceApp -> ChatController : sendMessage(...)
+ChatController -> ChatService : sendMessage(...)
+ChatService -> ChatConversationRepository : findByIdAndUserId(conversationId, userId)
+ChatConversationRepository --> ChatService : Hội thoại thuộc người dùng
+ChatService -> ChatMessageRepository : save(userMessage)
+ChatMessageRepository --> ChatService : Tin nhắn USER đã lưu
+ChatService -> ChatAgent : run(user, bearerToken, history, question, locale)
+ChatAgent -> LlmClient : chat(...)
+LlmClient --> ChatAgent : Lời gọi công cụ dự báo
+ChatAgent -> AgentToolExecutor : execute(...)
+AgentToolExecutor -> WeatherPlatformClient : getDailyForecast(...)
+WeatherPlatformClient -> ForecastAPI : GET /api/v1/forecast/daily
+ForecastAPI --> WeatherPlatformClient : Dữ liệu dự báo ngày
+WeatherPlatformClient --> AgentToolExecutor : Dữ liệu dự báo ngày
+AgentToolExecutor -> WeatherPlatformClient : getHourlyForecast(...)
+WeatherPlatformClient -> ForecastAPI : GET /api/v1/forecast/hourly
+ForecastAPI --> WeatherPlatformClient : Dữ liệu dự báo giờ
+WeatherPlatformClient --> AgentToolExecutor : Dữ liệu dự báo giờ
+AgentToolExecutor --> ChatAgent : Dữ kiện dự báo
+ChatAgent -> LlmClient : complete(...)
+LlmClient --> ChatAgent : Câu trả lời dựa trên dữ kiện
+ChatAgent -> ChatAgent : finish(...)
+ChatAgent --> ChatAgent : Câu trả lời đã kiểm tra
+ChatAgent --> ChatService : Câu trả lời dự báo đã kiểm tra
+ChatService -> ChatMessageRepository : save(assistantMessage)
+ChatMessageRepository --> ChatService : Tin nhắn ASSISTANT
+ChatService -> ChatConversationRepository : save(conversation)
+ChatConversationRepository --> ChatService : Hội thoại sau cập nhật
+ChatService --> ChatController : Cặp tin nhắn và hội thoại mới nhất
+ChatController --> ChatServiceApp : Cặp tin nhắn và hội thoại mới nhất
+ChatServiceApp --> ChatRepositories : Cặp tin nhắn và hội thoại mới nhất
+ChatRepositories --> UI : Cặp tin nhắn và lịch sử đã cập nhật
+UI --> U : Thay tin tạm bằng câu trả lời dự báo đã lưu
 @enduml
 ```
 
 **Kịch bản B trên app — xác nhận mô phỏng thành công**
 
-1. Người dùng chọn Xác nhận trên thẻ mô phỏng trên giao diện.
-2. Giao diện gọi hàm "`ChatRepositories.confirm(messageId)`" để gửi xác nhận cho thẻ mô phỏng được chọn.
-3. Bộ xử lý trên app trả khóa thao tác của thẻ khi đang gửi cho giao diện.
-4. Bộ xử lý trên app gọi hàm "`ChatController.confirmAction(...)`" để yêu cầu xác nhận đề xuất.
-5. Bộ điều khiển gọi hàm "`ChatService.confirmAction(...)`" để kiểm tra chủ sở hữu, trạng thái và quyền.
-6. Dịch vụ xử lý thực hiện lời gọi "`SimulationActionRunner.run(action, message, bearerToken)`" để thực thi đề xuất mô phỏng đã được xác nhận.
-7. Dịch vụ xử lý gọi hàm "`WeatherPlatformClient.createScenario(payload, bearerToken)`" để tạo kịch bản bằng token người dùng.
-8. Dịch vụ mô phỏng trả mã kịch bản đã tạo cho dịch vụ xử lý.
-9. Dịch vụ xử lý gọi hàm "`WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)`" để yêu cầu chạy.
-10. Dịch vụ mô phỏng trả mã phiên đã tiếp nhận cho dịch vụ xử lý.
-11. Dịch vụ xử lý gọi hàm "`WeatherPlatformClient.getSession(sessionId, bearerToken)`" để lấy trạng thái phiên.
-12. Dịch vụ mô phỏng trả phiên COMPLETED cho dịch vụ xử lý.
-13. Dịch vụ xử lý gọi hàm "`WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)`" để lấy kết quả theo tỉnh.
-14. Dịch vụ mô phỏng trả kết quả và dữ liệu nền cho dịch vụ xử lý.
-15. Dịch vụ xử lý gọi các hàm "`ChatMessageRepository.save(message)`", "`ChatConversationRepository.save(conversation)`" để lưu tin nhắn chứa kết quả mô phỏng và thẻ CONFIRMED.
-16. Dịch vụ xử lý trả tin nhắn chứa thẻ đã cập nhật cho bộ điều khiển.
-17. Bộ điều khiển trả kết quả xác nhận cho bộ xử lý trên app.
-18. Bộ xử lý trên app trả thay tin nhắn cũ và mở khóa trạng thái gửi cho giao diện.
-19. Giao diện hiển thị kết quả mô phỏng và thẻ CONFIRMED cho người dùng.
+**Các đối tượng của kịch bản:**
+
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
+|---|---|---|---|
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện Flutter | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `ChatRepositories` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng ChatRepositories; tiếp nhận `confirm(messageId)`. |
+| `ChatServiceApp` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng ChatService (Flutter); tiếp nhận `confirmAction(conversationId, messageId)`. |
+| `ChatController` | **Control** | API backend — chatbot-service | Đối tượng ChatController; tiếp nhận `confirmAction(...)`. |
+| `ChatService` | **Control** | Xử lý backend — chatbot-service | Đối tượng ChatService; tiếp nhận `confirmAction(...)`. |
+| `ChatConversationRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — chatbot-service | Đối tượng ChatConversationRepository; tiếp nhận `findByIdAndUserId(conversationId, userId)`, `save(conversation)`. |
+| `ChatMessageRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — chatbot-service | Đối tượng ChatMessageRepository; tiếp nhận `findByIdAndConversationId(...)`, `save(message)`. |
+| `SimulationActionRunner` | **Control** | Xử lý backend — chatbot-service | Đối tượng SimulationActionRunner; tiếp nhận `run(action, message, bearerToken)`. |
+| `SimulationAPI` | **Lifeline «service»** | Dịch vụ backend phối hợp | Đối tượng simulation-service; tiếp nhận `POST /api/v1/simulation/scenarios`, `POST /api/v1/simulation/scenarios/{id}/runs`, `GET /api/v1/simulation/sessions/{id}`, `GET /api/v1/simulation/sessions/{id}/results/{regionCode}`. |
+| `WeatherPlatformClient` | **Lifeline «client»** | Xử lý backend | Đối tượng WeatherPlatformClient; tiếp nhận `createScenario(payload, bearerToken)`, `runScenario(scenarioId, note, bearerToken)`, `getSession(sessionId, bearerToken)`, `getSessionRegionResults(sessionId, regionCode, bearerToken)`. |
+| `AnswerWriter` | **Control** | Xử lý backend — chatbot-service | Đối tượng AnswerWriter; tiếp nhận `write(...)`. |
+
+1. Người dùng thao tác trên Thẻ đề xuất trong màn hình chat: Chọn Xác nhận trên thẻ mô phỏng.
+2. Thẻ đề xuất trong màn hình chat gọi phương thức `confirm(messageId)` của ChatRepositories.
+3. ChatRepositories gọi phương thức `confirmAction(conversationId, messageId)` của ChatService (Flutter).
+4. ChatService (Flutter) gọi phương thức `confirmAction(...)` của ChatController.
+5. ChatController gọi phương thức `confirmAction(...)` của ChatService.
+6. ChatService gọi phương thức `findByIdAndUserId(conversationId, userId)` của ChatConversationRepository.
+7. ChatConversationRepository trả về cho ChatService: Hội thoại thuộc người dùng.
+8. ChatService gọi phương thức `findByIdAndConversationId(...)` của ChatMessageRepository.
+9. ChatMessageRepository trả về cho ChatService: Tin nhắn chứa đề xuất PENDING.
+10. ChatService gọi phương thức `run(action, message, bearerToken)` của SimulationActionRunner.
+11. SimulationActionRunner gọi phương thức `createScenario(payload, bearerToken)` của WeatherPlatformClient.
+12. WeatherPlatformClient gửi yêu cầu HTTP `POST /api/v1/simulation/scenarios` tới simulation-service.
+13. simulation-service trả về cho WeatherPlatformClient: Mã kịch bản.
+14. WeatherPlatformClient trả về cho SimulationActionRunner: Mã kịch bản.
+15. SimulationActionRunner gọi phương thức `runScenario(scenarioId, note, bearerToken)` của WeatherPlatformClient.
+16. WeatherPlatformClient gửi yêu cầu HTTP `POST /api/v1/simulation/scenarios/{id}/runs` tới simulation-service.
+17. simulation-service trả về cho WeatherPlatformClient: Mã phiên QUEUED.
+18. WeatherPlatformClient trả về cho SimulationActionRunner: Mã phiên QUEUED.
+19. SimulationActionRunner gọi phương thức `getSession(sessionId, bearerToken)` của WeatherPlatformClient.
+20. WeatherPlatformClient gửi yêu cầu HTTP `GET /api/v1/simulation/sessions/{id}` tới simulation-service.
+21. simulation-service trả về cho WeatherPlatformClient: Trạng thái phiên.
+22. WeatherPlatformClient trả về cho SimulationActionRunner: Trạng thái phiên.
+23. SimulationActionRunner gọi phương thức `getSessionRegionResults(sessionId, regionCode, bearerToken)` của WeatherPlatformClient.
+24. WeatherPlatformClient gửi yêu cầu HTTP `GET /api/v1/simulation/sessions/{id}/results/{regionCode}` tới simulation-service.
+25. simulation-service trả về cho WeatherPlatformClient: Kết quả và đường nền.
+26. WeatherPlatformClient trả về cho SimulationActionRunner: Kết quả và đường nền.
+27. SimulationActionRunner gọi phương thức `write(...)` của AnswerWriter.
+28. AnswerWriter trả về cho SimulationActionRunner: Giải thích kết quả từ dữ kiện.
+29. SimulationActionRunner trả về cho ChatService: Đã cập nhật nội dung và trạng thái thẻ.
+30. ChatService gọi phương thức `save(message)` của ChatMessageRepository.
+31. ChatMessageRepository trả về cho ChatService: Tin nhắn sau xác nhận.
+32. ChatService gọi phương thức `save(conversation)` của ChatConversationRepository.
+33. ChatConversationRepository trả về cho ChatService: Hội thoại sau cập nhật.
+34. ChatService trả về cho ChatController: Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng.
+35. ChatController trả về cho ChatService (Flutter): Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng.
+36. ChatService (Flutter) trả về cho ChatRepositories: Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng.
+37. ChatRepositories trả về cho Thẻ đề xuất trong màn hình chat: Tin nhắn sau xác nhận.
+38. Thẻ đề xuất trong màn hình chat hiển thị cho người dùng: Kết quả mô phỏng và thẻ CONFIRMED.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng có quyền mô phỏng trên app
     participant UI as «boundary» Thẻ đề xuất trong màn hình chat
-    participant M as «control» ChatRepositories / ChatService Flutter
-    participant C as «control» ChatController
-    participant S as «control» ChatService / SimulationActionRunner
-    participant D as Repository hội thoại / weather_db
-    participant SIM as «service» simulation-service
+    participant ChatRepositories as «control» ChatRepositories
+    participant ChatServiceApp as «control» ChatService (Flutter)
+    participant ChatController as «control» ChatController
+    participant ChatService as «control» ChatService
+    participant ChatConversationRepository as «repository» ChatConversationRepository
+    participant ChatMessageRepository as «repository» ChatMessageRepository
+    participant SimulationActionRunner as «control» SimulationActionRunner
+    participant SimulationAPI as «service» simulation-service
+    participant WeatherPlatformClient as «client» WeatherPlatformClient
+    participant AnswerWriter as «control» AnswerWriter
     U->>UI: Chọn Xác nhận trên thẻ mô phỏng
-    UI->>M: ChatRepositories.confirm(messageId)
-    M-->>UI: Khóa thao tác của thẻ khi đang gửi
-    M->>C: ChatController.confirmAction(...)
-    C->>S: ChatService.confirmAction(...)
-    S->>S: SimulationActionRunner.run(action, message, bearerToken)
-    S->>SIM: WeatherPlatformClient.createScenario(payload, bearerToken)
-    SIM-->>S: Mã kịch bản đã tạo
-    S->>SIM: WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)
-    SIM-->>S: Mã phiên đã tiếp nhận
-    S->>SIM: WeatherPlatformClient.getSession(sessionId, bearerToken)
-    SIM-->>S: Phiên COMPLETED
-    S->>SIM: WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)
-    SIM-->>S: Kết quả và dữ liệu nền
-    S->>D: ChatMessageRepository.save(message)#59; ChatConversationRepository.save(conversation)
-    S-->>C: Tin nhắn chứa thẻ đã cập nhật
-    C-->>M: Kết quả xác nhận
-    M-->>UI: Thay tin nhắn cũ và mở khóa trạng thái gửi
-    UI-->>U: Hiển thị kết quả mô phỏng và thẻ CONFIRMED
-    Note over M,C: Sơ đồ thể hiện lượt kiểm tra mà phiên đã COMPLETED trong thời gian chờ xử lý xác nhận.
+    UI->>ChatRepositories: confirm(messageId)
+    Note over ChatRepositories,UI: Khóa thao tác của thẻ khi đang gửi yêu cầu.
+    ChatRepositories->>ChatServiceApp: confirmAction(conversationId, messageId)
+    ChatServiceApp->>ChatController: confirmAction(...)
+    ChatController->>ChatService: confirmAction(...)
+    ChatService->>ChatConversationRepository: findByIdAndUserId(conversationId, userId)
+    ChatConversationRepository-->>ChatService: Hội thoại thuộc người dùng
+    ChatService->>ChatMessageRepository: findByIdAndConversationId(...)
+    ChatMessageRepository-->>ChatService: Tin nhắn chứa đề xuất PENDING
+    Note over ChatService: Kiểm tra thẻ còn PENDING và người dùng có quyền mô phỏng.
+    ChatService->>SimulationActionRunner: run(action, message, bearerToken)
+    SimulationActionRunner->>WeatherPlatformClient: createScenario(payload, bearerToken)
+    WeatherPlatformClient->>SimulationAPI: POST /api/v1/simulation/scenarios
+    SimulationAPI-->>WeatherPlatformClient: Mã kịch bản
+    WeatherPlatformClient-->>SimulationActionRunner: Mã kịch bản
+    SimulationActionRunner->>WeatherPlatformClient: runScenario(scenarioId, note, bearerToken)
+    WeatherPlatformClient->>SimulationAPI: POST /api/v1/simulation/scenarios/{id}/runs
+    SimulationAPI-->>WeatherPlatformClient: Mã phiên QUEUED
+    WeatherPlatformClient-->>SimulationActionRunner: Mã phiên QUEUED
+    loop Kiểm tra đến khi COMPLETED, FAILED hoặc hết thời gian chờ
+    SimulationActionRunner->>WeatherPlatformClient: getSession(sessionId, bearerToken)
+    WeatherPlatformClient->>SimulationAPI: GET /api/v1/simulation/sessions/{id}
+    SimulationAPI-->>WeatherPlatformClient: Trạng thái phiên
+    WeatherPlatformClient-->>SimulationActionRunner: Trạng thái phiên
+    end
+    Note over SimulationActionRunner: Kịch bản đang xét nhận COMPLETED trong thời gian chờ.
+    SimulationActionRunner->>WeatherPlatformClient: getSessionRegionResults(sessionId, regionCode, bearerToken)
+    WeatherPlatformClient->>SimulationAPI: GET /api/v1/simulation/sessions/{id}/results/{regionCode}
+    SimulationAPI-->>WeatherPlatformClient: Kết quả và đường nền
+    WeatherPlatformClient-->>SimulationActionRunner: Kết quả và đường nền
+    SimulationActionRunner->>AnswerWriter: write(...)
+    AnswerWriter-->>SimulationActionRunner: Giải thích kết quả từ dữ kiện
+    Note over SimulationActionRunner: Cập nhật nội dung tin nhắn và trạng thái thẻ CONFIRMED.
+    SimulationActionRunner-->>ChatService: Đã cập nhật nội dung và trạng thái thẻ
+    ChatService->>ChatMessageRepository: save(message)
+    ChatMessageRepository-->>ChatService: Tin nhắn sau xác nhận
+    ChatService->>ChatConversationRepository: save(conversation)
+    ChatConversationRepository-->>ChatService: Hội thoại sau cập nhật
+    ChatService-->>ChatController: Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng
+    ChatController-->>ChatServiceApp: Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng
+    ChatServiceApp-->>ChatRepositories: Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng
+    ChatRepositories-->>UI: Tin nhắn sau xác nhận
+    UI-->>U: Kết quả mô phỏng và thẻ CONFIRMED
 ```
 
 **Hình 33b: Biểu đồ tuần tự xác nhận mô phỏng thành công trên ứng dụng di động**
@@ -623,49 +959,64 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
-actor "Người dùng có quyền mô\nphỏng trên app" as U
-participant "«boundary»\nThẻ đề xuất trong màn hình\nchat" as UI
-participant "«control»\nChatRepositories /\nChatService Flutter" as M
-participant "«control»\nChatController" as C
-participant "«control»\nChatService /\nSimulationActionRunner" as S
-participant "Repository hội thoại /\nweather_db" as D
-participant "«service»\nsimulation-service" as SIM
+actor "Người dùng có quyền mô phỏng trên app" as U
+participant "«boundary»\nThẻ đề xuất trong màn hình chat" as UI
+participant "«control»\nChatRepositories" as ChatRepositories
+participant "«control»\nChatService (Flutter)" as ChatServiceApp
+participant "«control»\nChatController" as ChatController
+participant "«control»\nChatService" as ChatService
+participant "«repository»\nChatConversationRepository" as ChatConversationRepository
+participant "«repository»\nChatMessageRepository" as ChatMessageRepository
+participant "«control»\nSimulationActionRunner" as SimulationActionRunner
+participant "«service»\nsimulation-service" as SimulationAPI
+participant "«client»\nWeatherPlatformClient" as WeatherPlatformClient
+participant "«control»\nAnswerWriter" as AnswerWriter
 U -> UI : Chọn Xác nhận trên thẻ mô phỏng
-UI -> M : ChatRepositories.confirm(messageId)
-activate M
-M --> UI : Khóa thao tác của thẻ khi đang gửi
-deactivate M
-M -> C : ChatController.confirmAction(...)
-C -> S : ChatService.confirmAction(...)
-activate S
-S -> S : SimulationActionRunner.run(action, message, bearerToken)
-deactivate S
-S -> SIM : WeatherPlatformClient.createScenario(payload, bearerToken)
-activate SIM
-SIM --> S : Mã kịch bản đã tạo
-deactivate SIM
-S -> SIM : WeatherPlatformClient.runScenario(scenarioId, note, bearerToken)
-activate SIM
-SIM --> S : Mã phiên đã tiếp nhận
-deactivate SIM
-S -> SIM : WeatherPlatformClient.getSession(sessionId, bearerToken)
-activate SIM
-SIM --> S : Phiên COMPLETED
-deactivate SIM
-S -> SIM : WeatherPlatformClient.getSessionRegionResults(sessionId, regionCode, bearerToken)
-activate SIM
-SIM --> S : Kết quả và dữ liệu nền
-deactivate SIM
-S -> D : ChatMessageRepository.save(message);\nChatConversationRepository.save(conversation)
-S --> C : Tin nhắn chứa thẻ đã cập nhật
-C --> M : Kết quả xác nhận
-M --> UI : Thay tin nhắn cũ và mở khóa trạng thái gửi
-UI --> U : Hiển thị kết quả mô phỏng và thẻ CONFIRMED
-note over M,C : Sơ đồ thể hiện lượt kiểm tra mà phiên đã COMPLETED trong thời\ngian chờ xử lý xác nhận.
+UI -> ChatRepositories : confirm(messageId)
+note over ChatRepositories,UI : Khóa thao tác của thẻ khi đang gửi yêu cầu.
+ChatRepositories -> ChatServiceApp : confirmAction(conversationId, messageId)
+ChatServiceApp -> ChatController : confirmAction(...)
+ChatController -> ChatService : confirmAction(...)
+ChatService -> ChatConversationRepository : findByIdAndUserId(conversationId, userId)
+ChatConversationRepository --> ChatService : Hội thoại thuộc người dùng
+ChatService -> ChatMessageRepository : findByIdAndConversationId(...)
+ChatMessageRepository --> ChatService : Tin nhắn chứa đề xuất PENDING
+note over ChatService : Kiểm tra thẻ còn PENDING và người dùng có quyền mô phỏng.
+ChatService -> SimulationActionRunner : run(action, message, bearerToken)
+SimulationActionRunner -> WeatherPlatformClient : createScenario(payload, bearerToken)
+WeatherPlatformClient -> SimulationAPI : POST /api/v1/simulation/scenarios
+SimulationAPI --> WeatherPlatformClient : Mã kịch bản
+WeatherPlatformClient --> SimulationActionRunner : Mã kịch bản
+SimulationActionRunner -> WeatherPlatformClient : runScenario(scenarioId, note, bearerToken)
+WeatherPlatformClient -> SimulationAPI : POST /api/v1/simulation/scenarios/{id}/runs
+SimulationAPI --> WeatherPlatformClient : Mã phiên QUEUED
+WeatherPlatformClient --> SimulationActionRunner : Mã phiên QUEUED
+loop Kiểm tra đến khi COMPLETED, FAILED hoặc hết thời gian chờ
+SimulationActionRunner -> WeatherPlatformClient : getSession(sessionId, bearerToken)
+WeatherPlatformClient -> SimulationAPI : GET /api/v1/simulation/sessions/{id}
+SimulationAPI --> WeatherPlatformClient : Trạng thái phiên
+WeatherPlatformClient --> SimulationActionRunner : Trạng thái phiên
+end
+note over SimulationActionRunner : Kịch bản đang xét nhận COMPLETED trong thời gian chờ.
+SimulationActionRunner -> WeatherPlatformClient : getSessionRegionResults(sessionId, regionCode, bearerToken)
+WeatherPlatformClient -> SimulationAPI : GET /api/v1/simulation/sessions/{id}/results/{regionCode}
+SimulationAPI --> WeatherPlatformClient : Kết quả và đường nền
+WeatherPlatformClient --> SimulationActionRunner : Kết quả và đường nền
+SimulationActionRunner -> AnswerWriter : write(...)
+AnswerWriter --> SimulationActionRunner : Giải thích kết quả từ dữ kiện
+note over SimulationActionRunner : Cập nhật nội dung tin nhắn và trạng thái thẻ CONFIRMED.
+SimulationActionRunner --> ChatService : Đã cập nhật nội dung và trạng thái thẻ
+ChatService -> ChatMessageRepository : save(message)
+ChatMessageRepository --> ChatService : Tin nhắn sau xác nhận
+ChatService -> ChatConversationRepository : save(conversation)
+ChatConversationRepository --> ChatService : Hội thoại sau cập nhật
+ChatService --> ChatController : Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng
+ChatController --> ChatServiceApp : Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng
+ChatServiceApp --> ChatRepositories : Tin nhắn với thẻ CONFIRMED và kết quả mô phỏng
+ChatRepositories --> UI : Tin nhắn sau xác nhận
+UI --> U : Kết quả mô phỏng và thẻ CONFIRMED
 @enduml
 ```
 

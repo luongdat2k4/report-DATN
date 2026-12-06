@@ -10,45 +10,64 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.5.
 
 **Các đối tượng tham gia và loại UML khi vẽ:**
 
-| Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày web | Cảnh báo trên web: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| C | **Control** | Tầng API của `service1` | `AdvisoryController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Tầng nghiệp vụ của `service1` | `AdvisoryService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** — nhóm Repository/Database | Nhóm lưu trữ của `service1`: repository/MongoDB và bộ nhớ đệm Hazelcast | `GeoCache`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện web | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `GeoCache` | **Lifeline «cache»** | Bộ nhớ đệm service1 | Đối tượng GeoCache; tiếp nhận `getJson(...)`. |
+| `AdvisoryController` | **Control** | API backend — service1 | Đối tượng AdvisoryController; tiếp nhận `region(regionCode, commute, user)`. |
+| `AdvisoryService` | **Control** | Xử lý backend — service1 | Đối tượng AdvisoryService; tiếp nhận `region(regionCode, commute, userId)`. |
+| `MarineService` | **Control** | Xử lý backend — service1 | Đối tượng MarineService; tiếp nhận `coastalHours(from, to)`. |
+| `StormService` | **Control** | Xử lý backend — service1 | Đối tượng StormService; tiếp nhận `activeStorms()`. |
+| `FloodService` | **Control** | Xử lý backend — service1 | Đối tượng FloodService; tiếp nhận `outlook()`. |
 
-**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
+**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho người dùng, Boundary cho giao diện và Control cho controller/service điều phối. Mỗi repository, client và lớp truy cập cache có đường sống riêng như bảng đối tượng. Tên phương thức trên mũi tên thuộc đối tượng nhận; mũi tên tự gọi chỉ dùng cho phương thức của chính đối tượng. MongoDB và chi tiết thư viện được lược bỏ khi không cần thiết cho kịch bản.
 
-**Mục tiêu và điều kiện:** Người dùng chọn một tỉnh và xem các cảnh báo thời tiết hiện có của tỉnh đó. Chức năng xem cảnh báo là công khai; tỉnh hợp lệ và bộ nhớ đệm đã có dữ liệu cảnh báo cần hiển thị.
+**Mục tiêu và điều kiện:** Người dùng chọn một tỉnh và xem các cảnh báo thời tiết hiện có của tỉnh đó. Chức năng xem cảnh báo là công khai; tỉnh hợp lệ, chuỗi dự báo theo giờ đã có trong cache; kịch bản không sử dụng tùy chọn đi lại cá nhân. Các dịch vụ biển, bão và lũ cung cấp dữ liệu liên quan.
 
 **Kịch bản trên web:**
 
-1. Người dùng mở cảnh báo và chọn tỉnh trên giao diện.
-2. Giao diện gọi hàm "`AdvisoryController.region(regionCode, commute, user)`" để lấy cảnh báo theo khu vực.
-3. Bộ điều khiển gọi hàm "`AdvisoryService.region(regionCode, commute, userId)`" để đọc cảnh báo và thông tin liên quan.
-4. Dịch vụ xử lý gọi hàm "`GeoCache.getJson(...)`" để đọc snapshot/chuỗi dự báo trong cache và dữ liệu liên quan.
-5. Kho dữ liệu trả kết quả cảnh báo cho dịch vụ xử lý.
-6. Dịch vụ xử lý trả danh sách, mức độ và thời gian cho bộ điều khiển.
-7. Bộ điều khiển trả thông tin cảnh báo cho giao diện.
-8. Giao diện hiển thị chi tiết cho người dùng.
+1. Người dùng thao tác trên Cảnh báo trên web: Mở cảnh báo và chọn tỉnh.
+2. Cảnh báo trên web gọi phương thức `region(regionCode, commute, user)` của AdvisoryController.
+3. AdvisoryController gọi phương thức `region(regionCode, commute, userId)` của AdvisoryService.
+4. AdvisoryService gọi phương thức `getJson(...)` của GeoCache.
+5. GeoCache trả về cho AdvisoryService: Chuỗi dự báo theo giờ đã cache.
+6. AdvisoryService gọi phương thức `coastalHours(from, to)` của MarineService.
+7. MarineService trả về cho AdvisoryService: Dữ liệu biển liên quan.
+8. AdvisoryService gọi phương thức `activeStorms()` của StormService.
+9. StormService trả về cho AdvisoryService: Các cơn bão đang hoạt động.
+10. AdvisoryService gọi phương thức `outlook()` của FloodService.
+11. FloodService trả về cho AdvisoryService: Dữ liệu nguy cơ lũ.
+12. AdvisoryService trả về cho AdvisoryController: Danh sách cảnh báo và thời điểm.
+13. AdvisoryController trả về cho Cảnh báo trên web: Danh sách cảnh báo và thời điểm.
+14. Cảnh báo trên web hiển thị cho người dùng: Hiển thị cảnh báo và thời điểm cập nhật.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Cảnh báo trên web
-    participant C as «control» AdvisoryController
-    participant S as «control» AdvisoryService
-    participant D as Repository / MongoDB và Hazelcast (Lifeline gộp)
+    participant GeoCache as «cache» GeoCache
+    participant AdvisoryController as «control» AdvisoryController
+    participant AdvisoryService as «control» AdvisoryService
+    participant MarineService as «control» MarineService
+    participant StormService as «control» StormService
+    participant FloodService as «control» FloodService
     U->>UI: Mở cảnh báo và chọn tỉnh
-    UI->>C: AdvisoryController.region(regionCode, commute, user)
-    C->>S: AdvisoryService.region(regionCode, commute, userId)
-    S->>D: GeoCache.getJson(...)
-    D-->>S: Kết quả cảnh báo
-    S-->>C: Danh sách, mức độ và thời gian
-    C-->>UI: Thông tin cảnh báo
-    UI-->>U: Hiển thị chi tiết
+    UI->>AdvisoryController: region(regionCode, commute, user)
+    AdvisoryController->>AdvisoryService: region(regionCode, commute, userId)
+    AdvisoryService->>GeoCache: getJson(...)
+    GeoCache-->>AdvisoryService: Chuỗi dự báo theo giờ đã cache
+    AdvisoryService->>MarineService: coastalHours(from, to)
+    MarineService-->>AdvisoryService: Dữ liệu biển liên quan
+    AdvisoryService->>StormService: activeStorms()
+    StormService-->>AdvisoryService: Các cơn bão đang hoạt động
+    AdvisoryService->>FloodService: outlook()
+    FloodService-->>AdvisoryService: Dữ liệu nguy cơ lũ
+    Note over AdvisoryService: Đánh giá cảnh báo từ chuỗi dự báo và các nguy cơ liên quan, ánh xạ kết quả.
+    AdvisoryService-->>AdvisoryController: Danh sách cảnh báo và thời điểm
+    AdvisoryController-->>UI: Danh sách cảnh báo và thời điểm
+    UI-->>U: Hiển thị cảnh báo và thời điểm cập nhật
 ```
 
 **Hình 24a: Biểu đồ tuần tự xem cảnh báo thời tiết trên web**
@@ -94,25 +113,31 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
 participant "«boundary»\nCảnh báo trên web" as UI
-participant "«control»\nAdvisoryController" as C
-participant "«control»\nAdvisoryService" as S
-participant "Repository / MongoDB và\nHazelcast (Lifeline gộp)" as D
+participant "«cache»\nGeoCache" as GeoCache
+participant "«control»\nAdvisoryController" as AdvisoryController
+participant "«control»\nAdvisoryService" as AdvisoryService
+participant "«control»\nMarineService" as MarineService
+participant "«control»\nStormService" as StormService
+participant "«control»\nFloodService" as FloodService
 U -> UI : Mở cảnh báo và chọn tỉnh
-UI -> C : AdvisoryController.region(regionCode, commute, user)
-C -> S : AdvisoryService.region(regionCode, commute, userId)
-S -> D : GeoCache.getJson(...)
-activate D
-D --> S : Kết quả cảnh báo
-deactivate D
-S --> C : Danh sách, mức độ và thời gian
-C --> UI : Thông tin cảnh báo
-UI --> U : Hiển thị chi tiết
+UI -> AdvisoryController : region(regionCode, commute, user)
+AdvisoryController -> AdvisoryService : region(regionCode, commute, userId)
+AdvisoryService -> GeoCache : getJson(...)
+GeoCache --> AdvisoryService : Chuỗi dự báo theo giờ đã cache
+AdvisoryService -> MarineService : coastalHours(from, to)
+MarineService --> AdvisoryService : Dữ liệu biển liên quan
+AdvisoryService -> StormService : activeStorms()
+StormService --> AdvisoryService : Các cơn bão đang hoạt động
+AdvisoryService -> FloodService : outlook()
+FloodService --> AdvisoryService : Dữ liệu nguy cơ lũ
+note over AdvisoryService : Đánh giá cảnh báo từ chuỗi dự báo và các nguy cơ liên quan, ánh xạ kết quả.
+AdvisoryService --> AdvisoryController : Danh sách cảnh báo và thời điểm
+AdvisoryController --> UI : Danh sách cảnh báo và thời điểm
+UI --> U : Hiển thị cảnh báo và thời điểm cập nhật
 @enduml
 ```
 
@@ -124,43 +149,53 @@ UI --> U : Hiển thị chi tiết
 
 | Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
-| UI | **Boundary** | Tầng trình bày Flutter | Cảnh báo trên app: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| M | **Control** | Xử lý và giao tiếp API phía app | `WeatherMapRepositories / WeatherMapService`: kiểm tra dữ liệu, giữ trạng thái và gọi các hàm xử lý phía app. |
-| C | **Control** | Tầng API của `service1` | `AdvisoryController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Tầng nghiệp vụ của `service1` | `AdvisoryService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** — nhóm Repository/Database | Nhóm lưu trữ của `service1`: repository/MongoDB và bộ nhớ đệm Hazelcast | `GeoCache`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện Flutter | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `WeatherMapRepositories` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng WeatherMapRepositories; tiếp nhận `loadAdvisories()`. |
+| `WeatherMapService` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng WeatherMapService; tiếp nhận `getAdvisories()`. |
+| `GeoCache` | **Lifeline «cache»** | Bộ nhớ đệm service1 | Đối tượng GeoCache; tiếp nhận `getJson(...)`. |
+| `AdvisoryController` | **Control** | API backend — service1 | Đối tượng AdvisoryController; tiếp nhận `all()`. |
+| `AdvisoryService` | **Control** | Xử lý backend — service1 | Đối tượng AdvisoryService; tiếp nhận `all()`. |
 
 **Mục tiêu và điều kiện trên app:** Người dùng mở Cảnh báo từ Bản đồ và xem danh sách cảnh báo được nhóm theo tỉnh trên app. App truy cập được dịch vụ cảnh báo; hệ thống đã có danh sách cảnh báo của các tỉnh.
 
 **Kịch bản trên app:**
 
-1. Người dùng mở Cảnh báo từ Bản đồ trên giao diện.
-2. Giao diện gọi hàm "`WeatherMapRepositories.loadAdvisories()`" để tải danh sách cảnh báo.
-3. Bộ xử lý trên app gọi hàm "`AdvisoryController.all()`" để lấy danh sách cảnh báo.
-4. Bộ điều khiển gọi hàm "`AdvisoryService.all()`" để lấy cảnh báo.
-5. Dịch vụ xử lý gọi hàm "`GeoCache.getJson(...)`" để đọc snapshot cảnh báo và dữ liệu liên quan.
-6. Dịch vụ xử lý trả danh sách cảnh báo và thời điểm cập nhật cho bộ điều khiển.
-7. Bộ điều khiển trả kết quả cho bộ xử lý trên app.
-8. Bộ xử lý trên app trả các nhóm cảnh báo theo tỉnh cho giao diện.
+1. Người dùng thao tác trên Cảnh báo trên app: Mở Cảnh báo từ Bản đồ.
+2. Cảnh báo trên app gọi phương thức `loadAdvisories()` của WeatherMapRepositories.
+3. WeatherMapRepositories gọi phương thức `getAdvisories()` của WeatherMapService.
+4. WeatherMapService gọi phương thức `all()` của AdvisoryController.
+5. AdvisoryController gọi phương thức `all()` của AdvisoryService.
+6. AdvisoryService gọi phương thức `getJson(...)` của GeoCache.
+7. GeoCache trả về cho AdvisoryService: Snapshot cảnh báo toàn bộ tỉnh.
+8. AdvisoryService trả về cho AdvisoryController: Danh sách cảnh báo và thời điểm.
+9. AdvisoryController trả về cho WeatherMapService: Danh sách cảnh báo và thời điểm.
+10. WeatherMapService trả về cho WeatherMapRepositories: Danh sách cảnh báo và thời điểm.
+11. WeatherMapRepositories trả về cho Cảnh báo trên app: Các nhóm cảnh báo theo tỉnh.
+12. Cảnh báo trên app hiển thị cho người dùng: Hiển thị cảnh báo và thời điểm cập nhật.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng trên app
     participant UI as «boundary» Cảnh báo trên app
-    participant M as «control» WeatherMapRepositories / WeatherMapService
-    participant C as «control» AdvisoryController
-    participant S as «control» AdvisoryService
-    participant D as Repository / MongoDB và Hazelcast
+    participant WeatherMapRepositories as «control» WeatherMapRepositories
+    participant WeatherMapService as «control» WeatherMapService
+    participant GeoCache as «cache» GeoCache
+    participant AdvisoryController as «control» AdvisoryController
+    participant AdvisoryService as «control» AdvisoryService
     U->>UI: Mở Cảnh báo từ Bản đồ
-    UI->>M: WeatherMapRepositories.loadAdvisories()
-    M->>C: AdvisoryController.all()
-    C->>S: AdvisoryService.all()
-    S->>D: GeoCache.getJson(...)
-    S-->>C: Danh sách cảnh báo và thời điểm cập nhật
-    C-->>M: Kết quả
-    M-->>UI: Các nhóm cảnh báo theo tỉnh
+    UI->>WeatherMapRepositories: loadAdvisories()
+    WeatherMapRepositories->>WeatherMapService: getAdvisories()
+    WeatherMapService->>AdvisoryController: all()
+    AdvisoryController->>AdvisoryService: all()
+    AdvisoryService->>GeoCache: getJson(...)
+    GeoCache-->>AdvisoryService: Snapshot cảnh báo toàn bộ tỉnh
+    AdvisoryService-->>AdvisoryController: Danh sách cảnh báo và thời điểm
+    AdvisoryController-->>WeatherMapService: Danh sách cảnh báo và thời điểm
+    WeatherMapService-->>WeatherMapRepositories: Danh sách cảnh báo và thời điểm
+    WeatherMapRepositories-->>UI: Các nhóm cảnh báo theo tỉnh
+    UI-->>U: Hiển thị cảnh báo và thời điểm cập nhật
 ```
 
 **Hình 24b: Biểu đồ tuần tự xem danh sách cảnh báo thời tiết trên ứng dụng di động**
@@ -206,24 +241,27 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng trên app" as U
 participant "«boundary»\nCảnh báo trên app" as UI
-participant "«control»\nWeatherMapRepositories /\nWeatherMapService" as M
-participant "«control»\nAdvisoryController" as C
-participant "«control»\nAdvisoryService" as S
-participant "Repository / MongoDB và\nHazelcast" as D
+participant "«control»\nWeatherMapRepositories" as WeatherMapRepositories
+participant "«control»\nWeatherMapService" as WeatherMapService
+participant "«cache»\nGeoCache" as GeoCache
+participant "«control»\nAdvisoryController" as AdvisoryController
+participant "«control»\nAdvisoryService" as AdvisoryService
 U -> UI : Mở Cảnh báo từ Bản đồ
-UI -> M : WeatherMapRepositories.loadAdvisories()
-M -> C : AdvisoryController.all()
-C -> S : AdvisoryService.all()
-S -> D : GeoCache.getJson(...)
-S --> C : Danh sách cảnh báo và thời điểm cập nhật
-C --> M : Kết quả
-M --> UI : Các nhóm cảnh báo theo tỉnh
+UI -> WeatherMapRepositories : loadAdvisories()
+WeatherMapRepositories -> WeatherMapService : getAdvisories()
+WeatherMapService -> AdvisoryController : all()
+AdvisoryController -> AdvisoryService : all()
+AdvisoryService -> GeoCache : getJson(...)
+GeoCache --> AdvisoryService : Snapshot cảnh báo toàn bộ tỉnh
+AdvisoryService --> AdvisoryController : Danh sách cảnh báo và thời điểm
+AdvisoryController --> WeatherMapService : Danh sách cảnh báo và thời điểm
+WeatherMapService --> WeatherMapRepositories : Danh sách cảnh báo và thời điểm
+WeatherMapRepositories --> UI : Các nhóm cảnh báo theo tỉnh
+UI --> U : Hiển thị cảnh báo và thời điểm cập nhật
 @enduml
 ```
 

@@ -10,79 +10,114 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.9.
 
 **Các đối tượng tham gia và loại UML khi vẽ:**
 
-| Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày web | Quản lý mô hình AI trên web: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| C | **Control** | Tầng API của `simulation-service` | `ModelVersionController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Tầng nghiệp vụ của `simulation-service` | `ModelVersionService / EngineStatusService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `AiModelVersionRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
-| AI | **Lifeline thường**, ghi `«service»` | Dịch vụ `ai-engine` của hệ thống | Nhận yêu cầu nạp lại mô hình và cung cấp trạng thái suy luận qua HTTP. Nhãn trạng thái trong MongoDB và mô hình đang nạp ở tiến trình này là hai thông tin cần đối chiếu. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện web | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `ModelVersionController` | **Control** | API backend — simulation-service | Đối tượng ModelVersionController; tiếp nhận `list(purpose, status)`, `updateStatus(id, request)`, `engine()`. |
+| `ModelVersionService` | **Control** | Xử lý backend — simulation-service | Đối tượng ModelVersionService; tiếp nhận `list(purpose, status)`, `updateStatus(id, status)`, `engineStatus()`. |
+| `AiModelVersionRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — simulation-service | Đối tượng AiModelVersionRepository; tiếp nhận `search(purpose, status)`, `findById(id)`, `save(model)`, `retireDeployed(...)`. |
+| `AI` | **Lifeline «service»** | Dịch vụ Python FastAPI | Đối tượng ai-engine; tiếp nhận `POST /v1/models/reload`, `GET /health`. |
+| `AiEngineClient` | **Lifeline «client»** | Xử lý backend | Đối tượng AiEngineClient; tiếp nhận `reloadModels()`, `health()`. |
+| `EngineStatusService` | **Control** | Xử lý backend — simulation-service | Đối tượng EngineStatusService; tiếp nhận `invalidate()`, `current()`. |
 
-**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
+**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho người dùng, Boundary cho giao diện và Control cho controller/service điều phối. Mỗi repository, client và lớp truy cập cache có đường sống riêng như bảng đối tượng. Tên phương thức trên mũi tên thuộc đối tượng nhận; mũi tên tự gọi chỉ dùng cho phương thức của chính đối tượng. MongoDB và chi tiết thư viện được lược bỏ khi không cần thiết cho kịch bản.
 
 **Mục tiêu và điều kiện:** Quản trị viên triển khai một phiên bản mô hình SIMULATION và kiểm tra ai-engine đã nạp đúng phiên bản. Quản trị viên có phiên hợp lệ; phiên bản mô hình tồn tại, có artifact hợp lệ, được phép chuyển sang DEPLOYED và ai-engine nạp lại thành công.
 
 **Kịch bản trên web:**
 
-1. Người dùng mở danh sách mô hình AI trên giao diện.
-2. Giao diện gọi hàm "`ModelVersionController.list(purpose, status)`" để lấy danh sách phiên bản mô hình.
-3. Bộ điều khiển gọi hàm "`ModelVersionService.list(purpose, status)`" để tra cứu các phiên bản mô hình.
-4. Dịch vụ xử lý gọi hàm "`AiModelVersionRepository.search(purpose, status)`" để đọc danh sách phiên bản mô hình.
-5. Kho dữ liệu trả danh sách hiện tại cho dịch vụ xử lý.
-6. Dịch vụ xử lý trả dữ liệu danh mục cho bộ điều khiển.
-7. Bộ điều khiển trả hiển thị danh sách cho giao diện.
-8. Người dùng chọn phiên bản và xác nhận triển khai trên giao diện.
-9. Giao diện gọi hàm "`ModelVersionController.updateStatus(id, request)`" để chuyển phiên bản sang DEPLOYED.
-10. Bộ điều khiển gọi hàm "`ModelVersionService.updateStatus(id, status)`" để xử lý việc triển khai phiên bản mô hình.
-11. Dịch vụ xử lý gọi hàm "`AiModelVersionRepository.save(model)`" để lưu trạng thái DEPLOYED và thời điểm triển khai mô hình.
-12. Dịch vụ xử lý gọi hàm "`AiModelVersionRepository.retireDeployed(...)`" để chuyển bản DEPLOYED khác cùng mục đích sang RETIRED.
-13. Dịch vụ xử lý gọi hàm "`AiEngineClient.reloadModels()`" để yêu cầu nạp lại mô hình.
-14. Dịch vụ ai-engine trả kết quả nạp lại mô hình cho dịch vụ xử lý.
-15. Dịch vụ xử lý thực hiện lời gọi "`EngineStatusService.invalidate()`" để vô hiệu hóa trạng thái engine đã đệm.
-16. Dịch vụ xử lý trả thông tin phiên bản đã lưu cho bộ điều khiển.
-17. Bộ điều khiển trả cập nhật trạng thái quản lý cho giao diện.
-18. Giao diện gọi hàm "`ModelVersionController.engine()`" để kiểm tra trạng thái mô hình thực tế.
-19. Bộ điều khiển gọi hàm "`ModelVersionService.engineStatus()`" để lấy trạng thái engine.
-20. Dịch vụ xử lý gọi hàm "`AiEngineClient.health()`" để truy vấn khi cần làm mới.
-21. Dịch vụ ai-engine trả phiên bản mô hình đã được nạp cho dịch vụ xử lý.
-22. Dịch vụ xử lý trả trạng thái thực tế cho bộ điều khiển.
-23. Bộ điều khiển trả thông tin đối chiếu cho giao diện.
-24. Giao diện hiển thị phiên bản mô hình sẵn sàng cho người dùng.
+1. Người dùng thao tác trên Quản lý mô hình AI trên web: Mở danh sách mô hình AI.
+2. Quản lý mô hình AI trên web gọi phương thức `list(purpose, status)` của ModelVersionController.
+3. ModelVersionController gọi phương thức `list(purpose, status)` của ModelVersionService.
+4. ModelVersionService gọi phương thức `search(purpose, status)` của AiModelVersionRepository.
+5. AiModelVersionRepository trả về cho ModelVersionService: Các mô hình phù hợp.
+6. ModelVersionService trả về cho ModelVersionController: Danh sách phiên bản mô hình.
+7. ModelVersionController trả về cho Quản lý mô hình AI trên web: Danh sách phiên bản mô hình.
+8. Quản lý mô hình AI trên web hiển thị cho người dùng: Danh sách phiên bản mô hình.
+9. Người dùng thao tác trên Quản lý mô hình AI trên web: Chọn phiên bản và xác nhận triển khai.
+10. Quản lý mô hình AI trên web gọi phương thức `updateStatus(id, request)` của ModelVersionController.
+11. ModelVersionController gọi phương thức `updateStatus(id, status)` của ModelVersionService.
+12. ModelVersionService gọi phương thức `findById(id)` của AiModelVersionRepository.
+13. AiModelVersionRepository trả về cho ModelVersionService: Phiên bản được chọn.
+14. ModelVersionService gọi phương thức `save(model)` của AiModelVersionRepository.
+15. AiModelVersionRepository trả về cho ModelVersionService: Phiên bản sau cập nhật.
+16. ModelVersionService gọi phương thức `retireDeployed(...)` của AiModelVersionRepository.
+17. AiModelVersionRepository trả về cho ModelVersionService: Các bản DEPLOYED trước chuyển RETIRED.
+18. ModelVersionService gọi phương thức `reloadModels()` của AiEngineClient.
+19. AiEngineClient gửi yêu cầu HTTP `POST /v1/models/reload` tới ai-engine.
+20. ai-engine trả về cho AiEngineClient: Phản hồi yêu cầu nạp mô hình.
+21. AiEngineClient trả về cho ModelVersionService: Phản hồi yêu cầu nạp mô hình.
+22. ModelVersionService gọi phương thức `invalidate()` của EngineStatusService.
+23. EngineStatusService trả về cho ModelVersionService: Đã xóa cache trạng thái.
+24. ModelVersionService gọi phương thức `findById(id)` của AiModelVersionRepository.
+25. AiModelVersionRepository trả về cho ModelVersionService: Phiên bản mới nhất.
+26. ModelVersionService trả về cho ModelVersionController: Thông tin phiên bản đã lưu.
+27. ModelVersionController trả về cho Quản lý mô hình AI trên web: Thông tin phiên bản đã lưu.
+28. Quản lý mô hình AI trên web gọi phương thức `engine()` của ModelVersionController.
+29. ModelVersionController gọi phương thức `engineStatus()` của ModelVersionService.
+30. ModelVersionService gọi phương thức `current()` của EngineStatusService.
+31. EngineStatusService gọi phương thức `health()` của AiEngineClient.
+32. AiEngineClient gửi yêu cầu HTTP `GET /health` tới ai-engine.
+33. ai-engine trả về cho AiEngineClient: Phiên bản mô hình engine đã nạp.
+34. AiEngineClient trả về cho EngineStatusService: Phiên bản mô hình engine đã nạp.
+35. EngineStatusService trả về cho ModelVersionService: Trạng thái engine.
+36. ModelVersionService trả về cho ModelVersionController: Trạng thái engine thực tế.
+37. ModelVersionController trả về cho Quản lý mô hình AI trên web: Trạng thái engine thực tế.
+38. Quản lý mô hình AI trên web hiển thị cho người dùng: Trạng thái quản lý và phiên bản engine đã nạp.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Quản lý mô hình AI trên web
-    participant C as «control» ModelVersionController
-    participant S as «control» ModelVersionService / EngineStatusService
-    participant D as Repository / weather_db (Lifeline gộp)
+    participant ModelVersionController as «control» ModelVersionController
+    participant ModelVersionService as «control» ModelVersionService
+    participant AiModelVersionRepository as «repository» AiModelVersionRepository
     participant AI as «service» ai-engine
+    participant AiEngineClient as «client» AiEngineClient
+    participant EngineStatusService as «control» EngineStatusService
     U->>UI: Mở danh sách mô hình AI
-    UI->>C: ModelVersionController.list(purpose, status)
-    C->>S: ModelVersionService.list(purpose, status)
-    S->>D: AiModelVersionRepository.search(purpose, status)
-    D-->>S: Danh sách hiện tại
-    S-->>C: Dữ liệu danh mục
-    C-->>UI: Hiển thị danh sách
+    UI->>ModelVersionController: list(purpose, status)
+    ModelVersionController->>ModelVersionService: list(purpose, status)
+    ModelVersionService->>AiModelVersionRepository: search(purpose, status)
+    AiModelVersionRepository-->>ModelVersionService: Các mô hình phù hợp
+    ModelVersionService-->>ModelVersionController: Danh sách phiên bản mô hình
+    ModelVersionController-->>UI: Danh sách phiên bản mô hình
+    UI-->>U: Danh sách phiên bản mô hình
     U->>UI: Chọn phiên bản và xác nhận triển khai
-    UI->>C: ModelVersionController.updateStatus(id, request)
-    C->>S: ModelVersionService.updateStatus(id, status)
-    S->>D: AiModelVersionRepository.save(model)
-    S->>D: AiModelVersionRepository.retireDeployed(...)
-    S->>AI: AiEngineClient.reloadModels()
-    AI-->>S: Kết quả nạp lại mô hình
-    S->>S: EngineStatusService.invalidate()
-    S-->>C: Thông tin phiên bản đã lưu
-    C-->>UI: Cập nhật trạng thái quản lý
-    UI->>C: ModelVersionController.engine()
-    C->>S: ModelVersionService.engineStatus()
-    S->>AI: AiEngineClient.health()
-    AI-->>S: Phiên bản mô hình đã được nạp
-    S-->>C: Trạng thái thực tế
-    C-->>UI: Thông tin đối chiếu
-    UI-->>U: Hiển thị phiên bản mô hình sẵn sàng
+    UI->>ModelVersionController: updateStatus(id, request)
+    ModelVersionController->>ModelVersionService: updateStatus(id, status)
+    ModelVersionService->>AiModelVersionRepository: findById(id)
+    AiModelVersionRepository-->>ModelVersionService: Phiên bản được chọn
+    Note over ModelVersionService: Kiểm tra artifact và đặt trạng thái DEPLOYED.
+    ModelVersionService->>AiModelVersionRepository: save(model)
+    AiModelVersionRepository-->>ModelVersionService: Phiên bản sau cập nhật
+    ModelVersionService->>AiModelVersionRepository: retireDeployed(...)
+    AiModelVersionRepository-->>ModelVersionService: Các bản DEPLOYED trước chuyển RETIRED
+    ModelVersionService->>AiEngineClient: reloadModels()
+    AiEngineClient->>AI: POST /v1/models/reload
+    AI-->>AiEngineClient: Phản hồi yêu cầu nạp mô hình
+    AiEngineClient-->>ModelVersionService: Phản hồi yêu cầu nạp mô hình
+    ModelVersionService->>EngineStatusService: invalidate()
+    EngineStatusService-->>ModelVersionService: Đã xóa cache trạng thái
+    ModelVersionService->>AiModelVersionRepository: findById(id)
+    AiModelVersionRepository-->>ModelVersionService: Phiên bản mới nhất
+    ModelVersionService-->>ModelVersionController: Thông tin phiên bản đã lưu
+    ModelVersionController-->>UI: Thông tin phiên bản đã lưu
+    UI->>ModelVersionController: engine()
+    ModelVersionController->>ModelVersionService: engineStatus()
+    ModelVersionService->>EngineStatusService: current()
+    opt Cache trạng thái chưa có hoặc đã hết hạn
+    EngineStatusService->>AiEngineClient: health()
+    AiEngineClient->>AI: GET /health
+    AI-->>AiEngineClient: Phiên bản mô hình engine đã nạp
+    AiEngineClient-->>EngineStatusService: Phiên bản mô hình engine đã nạp
+    end
+    EngineStatusService-->>ModelVersionService: Trạng thái engine
+    ModelVersionService-->>ModelVersionController: Trạng thái engine thực tế
+    ModelVersionController-->>UI: Trạng thái engine thực tế
+    UI-->>U: Trạng thái quản lý và phiên bản engine đã nạp
 ```
 
 **Hình 28a: Biểu đồ tuần tự triển khai phiên bản mô hình AI trên web**
@@ -128,48 +163,57 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
 participant "«boundary»\nQuản lý mô hình AI trên web" as UI
-participant "«control»\nModelVersionController" as C
-participant "«control»\nModelVersionService /\nEngineStatusService" as S
-participant "Repository / weather_db\n(Lifeline gộp)" as D
+participant "«control»\nModelVersionController" as ModelVersionController
+participant "«control»\nModelVersionService" as ModelVersionService
+participant "«repository»\nAiModelVersionRepository" as AiModelVersionRepository
 participant "«service»\nai-engine" as AI
+participant "«client»\nAiEngineClient" as AiEngineClient
+participant "«control»\nEngineStatusService" as EngineStatusService
 U -> UI : Mở danh sách mô hình AI
-UI -> C : ModelVersionController.list(purpose, status)
-C -> S : ModelVersionService.list(purpose, status)
-S -> D : AiModelVersionRepository.search(purpose, status)
-activate D
-D --> S : Danh sách hiện tại
-deactivate D
-S --> C : Dữ liệu danh mục
-C --> UI : Hiển thị danh sách
+UI -> ModelVersionController : list(purpose, status)
+ModelVersionController -> ModelVersionService : list(purpose, status)
+ModelVersionService -> AiModelVersionRepository : search(purpose, status)
+AiModelVersionRepository --> ModelVersionService : Các mô hình phù hợp
+ModelVersionService --> ModelVersionController : Danh sách phiên bản mô hình
+ModelVersionController --> UI : Danh sách phiên bản mô hình
+UI --> U : Danh sách phiên bản mô hình
 U -> UI : Chọn phiên bản và xác nhận triển khai
-UI -> C : ModelVersionController.updateStatus(id, request)
-C -> S : ModelVersionService.updateStatus(id, status)
-S -> D : AiModelVersionRepository.save(model)
-S -> D : AiModelVersionRepository.retireDeployed(...)
-S -> AI : AiEngineClient.reloadModels()
-activate AI
-AI --> S : Kết quả nạp lại mô hình
-deactivate AI
-activate S
-S -> S : EngineStatusService.invalidate()
-deactivate S
-S --> C : Thông tin phiên bản đã lưu
-C --> UI : Cập nhật trạng thái quản lý
-UI -> C : ModelVersionController.engine()
-C -> S : ModelVersionService.engineStatus()
-S -> AI : AiEngineClient.health()
-activate AI
-AI --> S : Phiên bản mô hình đã được nạp
-deactivate AI
-S --> C : Trạng thái thực tế
-C --> UI : Thông tin đối chiếu
-UI --> U : Hiển thị phiên bản mô hình sẵn sàng
+UI -> ModelVersionController : updateStatus(id, request)
+ModelVersionController -> ModelVersionService : updateStatus(id, status)
+ModelVersionService -> AiModelVersionRepository : findById(id)
+AiModelVersionRepository --> ModelVersionService : Phiên bản được chọn
+note over ModelVersionService : Kiểm tra artifact và đặt trạng thái DEPLOYED.
+ModelVersionService -> AiModelVersionRepository : save(model)
+AiModelVersionRepository --> ModelVersionService : Phiên bản sau cập nhật
+ModelVersionService -> AiModelVersionRepository : retireDeployed(...)
+AiModelVersionRepository --> ModelVersionService : Các bản DEPLOYED trước chuyển RETIRED
+ModelVersionService -> AiEngineClient : reloadModels()
+AiEngineClient -> AI : POST /v1/models/reload
+AI --> AiEngineClient : Phản hồi yêu cầu nạp mô hình
+AiEngineClient --> ModelVersionService : Phản hồi yêu cầu nạp mô hình
+ModelVersionService -> EngineStatusService : invalidate()
+EngineStatusService --> ModelVersionService : Đã xóa cache trạng thái
+ModelVersionService -> AiModelVersionRepository : findById(id)
+AiModelVersionRepository --> ModelVersionService : Phiên bản mới nhất
+ModelVersionService --> ModelVersionController : Thông tin phiên bản đã lưu
+ModelVersionController --> UI : Thông tin phiên bản đã lưu
+UI -> ModelVersionController : engine()
+ModelVersionController -> ModelVersionService : engineStatus()
+ModelVersionService -> EngineStatusService : current()
+opt Cache trạng thái chưa có hoặc đã hết hạn
+EngineStatusService -> AiEngineClient : health()
+AiEngineClient -> AI : GET /health
+AI --> AiEngineClient : Phiên bản mô hình engine đã nạp
+AiEngineClient --> EngineStatusService : Phiên bản mô hình engine đã nạp
+end
+EngineStatusService --> ModelVersionService : Trạng thái engine
+ModelVersionService --> ModelVersionController : Trạng thái engine thực tế
+ModelVersionController --> UI : Trạng thái engine thực tế
+UI --> U : Trạng thái quản lý và phiên bản engine đã nạp
 @enduml
 ```
 
@@ -181,91 +225,176 @@ UI --> U : Hiển thị phiên bản mô hình sẵn sàng
 
 | Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
-| UI | **Boundary** | Tầng trình bày Flutter | Model AI trên app: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| M | **Control** | Xử lý và giao tiếp API phía app | `Trạng thái thẻ / DataAiService`: kiểm tra dữ liệu, giữ trạng thái và gọi các hàm xử lý phía app. |
-| C | **Control** | Tầng API của `simulation-service` | `ModelVersionController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Tầng nghiệp vụ của `simulation-service` | `ModelVersionService / EngineStatusService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `AiModelVersionRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
-| AI | **Lifeline thường**, ghi `«service»` | Dịch vụ `ai-engine` của hệ thống | Nhận yêu cầu nạp lại mô hình và cung cấp trạng thái suy luận qua HTTP. Nhãn trạng thái trong MongoDB và mô hình đang nạp ở tiến trình này là hai thông tin cần đối chiếu. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện Flutter | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `ModelsState` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng _ModelsTabState; tiếp nhận `_load()`, `_changeStatus(...)`. |
+| `DataAiService` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng DataAiService; tiếp nhận `models(status: status)`, `engine()`, `updateModelStatus(id, status)`. |
+| `ModelVersionController` | **Control** | API backend — simulation-service | Đối tượng ModelVersionController; tiếp nhận `list(purpose, status)`, `engine()`, `updateStatus(id, request)`. |
+| `ModelVersionService` | **Control** | Xử lý backend — simulation-service | Đối tượng ModelVersionService; tiếp nhận `list(purpose, status)`, `engineStatus()`, `updateStatus(id, status)`. |
+| `AiModelVersionRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — simulation-service | Đối tượng AiModelVersionRepository; tiếp nhận `search(purpose, status)`, `findById(id)`, `save(model)`, `retireDeployed(...)`. |
+| `EngineStatusService` | **Control** | Xử lý backend — simulation-service | Đối tượng EngineStatusService; tiếp nhận `current()`, `invalidate()`. |
+| `AI` | **Lifeline «service»** | Dịch vụ Python FastAPI | Đối tượng ai-engine; tiếp nhận `GET /health`, `POST /v1/models/reload`. |
+| `AiEngineClient` | **Lifeline «client»** | Xử lý backend | Đối tượng AiEngineClient; tiếp nhận `health()`, `reloadModels()`. |
 
 **Mục tiêu và điều kiện trên app:** Quản trị viên mở Model AI trên app, triển khai một phiên bản và tải lại danh sách cùng trạng thái engine. Tài khoản có vai trò ADMIN; phiên bản cần triển khai có artifact hợp lệ, việc chuyển trạng thái được phép và ai-engine hoạt động bình thường.
 
 **Kịch bản trên app:**
 
-1. Người dùng mở Model AI trên giao diện.
-2. Giao diện gọi hàm "`_ModelsTabState._load()`" để tải danh sách mô hình và trạng thái engine.
-3. Bộ xử lý trên app gọi hàm "`ModelVersionController.list(purpose, status)`" để lấy danh sách phiên bản mô hình.
-4. Bộ điều khiển gọi hàm "`ModelVersionService.list(purpose, status)`" để tra cứu các phiên bản mô hình.
-5. Dịch vụ xử lý gọi hàm "`AiModelVersionRepository.search(purpose, status)`" để đọc các phiên bản mô hình.
-6. Dịch vụ xử lý trả danh sách phiên bản mô hình cho bộ điều khiển.
-7. Bộ điều khiển trả kết quả cho bộ xử lý trên app.
-8. Bộ xử lý trên app trả danh sách mô hình và thao tác triển khai cho giao diện.
-9. Bộ xử lý trên app gọi hàm "`ModelVersionController.engine()`" để lấy trạng thái engine.
-10. Bộ điều khiển gọi hàm "`ModelVersionService.engineStatus()`" để đối chiếu trạng thái mô hình thực tế.
-11. Dịch vụ xử lý gọi hàm "`AiEngineClient.health()`" để lấy trạng thái.
-12. Dịch vụ ai-engine trả trạng thái engine cho dịch vụ xử lý.
-13. Dịch vụ xử lý trả kết quả cho bộ điều khiển.
-14. Bộ điều khiển trả kết quả engine riêng cho bộ xử lý trên app.
-15. Bộ xử lý trên app trả trạng thái engine đang hoạt động cho giao diện.
-16. Người dùng chọn phiên bản và thao tác triển khai trên giao diện.
-17. Giao diện hiển thị yêu cầu xác nhận triển khai cho người dùng.
-18. Giao diện gọi hàm "`_ModelsTabState._changeStatus(...)`" để xác nhận chuyển phiên bản sang DEPLOYED.
-19. Bộ xử lý trên app gọi hàm "`ModelVersionController.updateStatus(id, request)`" để cập nhật trạng thái phiên bản mô hình.
-20. Bộ điều khiển gọi hàm "`ModelVersionService.updateStatus(id, status)`" để xử lý triển khai phiên bản mô hình.
-21. Dịch vụ xử lý gọi các hàm "`AiModelVersionRepository.save(model)`", "`AiModelVersionRepository.retireDeployed(...)`" để lưu DEPLOYED và chuyển các bản triển khai khác cùng mục đích sang RETIRED.
-22. Dịch vụ xử lý gọi hàm "`AiEngineClient.reloadModels()`" để yêu cầu nạp lại.
-23. Dịch vụ ai-engine trả kết quả yêu cầu cho dịch vụ xử lý.
-24. Dịch vụ xử lý thực hiện lời gọi "`EngineStatusService.invalidate()`" để vô hiệu hóa trạng thái engine đã đệm sau khi nạp lại mô hình.
-25. Dịch vụ xử lý trả kết quả xử lý cho bộ điều khiển.
-26. Bộ điều khiển trả triển khai thành công cho bộ xử lý trên app.
-27. Bộ xử lý trên app gọi hàm "`ModelVersionController.list(purpose, status)`" để tải lại danh sách phiên bản mô hình.
-28. Bộ điều khiển trả danh sách mới cho bộ xử lý trên app.
-29. Bộ xử lý trên app gọi hàm "`ModelVersionController.engine()`" để lấy lại trạng thái engine.
-30. Bộ điều khiển trả engine đã nạp phiên bản mô hình vừa triển khai cho bộ xử lý trên app.
-31. Bộ xử lý trên app trả cập nhật hiển thị cho giao diện.
+1. Người dùng thao tác trên Model AI trên app: Mở danh sách mô hình AI.
+2. Model AI trên app gọi phương thức `_load()` của _ModelsTabState.
+3. _ModelsTabState gọi phương thức `models(status: status)` của DataAiService.
+4. DataAiService gọi phương thức `list(purpose, status)` của ModelVersionController.
+5. ModelVersionController gọi phương thức `list(purpose, status)` của ModelVersionService.
+6. ModelVersionService gọi phương thức `search(purpose, status)` của AiModelVersionRepository.
+7. AiModelVersionRepository trả về cho ModelVersionService: Các mô hình phù hợp.
+8. ModelVersionService trả về cho ModelVersionController: Danh sách phiên bản mô hình.
+9. ModelVersionController trả về cho DataAiService: Danh sách phiên bản mô hình.
+10. DataAiService trả về cho _ModelsTabState: Danh sách phiên bản mô hình.
+11. _ModelsTabState gọi phương thức `engine()` của DataAiService.
+12. DataAiService gọi phương thức `engine()` của ModelVersionController.
+13. ModelVersionController gọi phương thức `engineStatus()` của ModelVersionService.
+14. ModelVersionService gọi phương thức `current()` của EngineStatusService.
+15. EngineStatusService gọi phương thức `health()` của AiEngineClient.
+16. AiEngineClient gửi yêu cầu HTTP `GET /health` tới ai-engine.
+17. ai-engine trả về cho AiEngineClient: Phiên bản mô hình engine đã nạp.
+18. AiEngineClient trả về cho EngineStatusService: Phiên bản mô hình engine đã nạp.
+19. EngineStatusService trả về cho ModelVersionService: Trạng thái engine.
+20. ModelVersionService trả về cho ModelVersionController: Trạng thái engine thực tế.
+21. ModelVersionController trả về cho DataAiService: Trạng thái engine thực tế.
+22. DataAiService trả về cho _ModelsTabState: Trạng thái engine thực tế.
+23. _ModelsTabState trả về cho Model AI trên app: Danh sách và trạng thái engine.
+24. Model AI trên app hiển thị cho người dùng: Danh sách phiên bản mô hình.
+25. Người dùng thao tác trên Model AI trên app: Chọn phiên bản và xác nhận triển khai.
+26. Model AI trên app gọi phương thức `_changeStatus(...)` của _ModelsTabState.
+27. _ModelsTabState gọi phương thức `updateModelStatus(id, status)` của DataAiService.
+28. DataAiService gọi phương thức `updateStatus(id, request)` của ModelVersionController.
+29. ModelVersionController gọi phương thức `updateStatus(id, status)` của ModelVersionService.
+30. ModelVersionService gọi phương thức `findById(id)` của AiModelVersionRepository.
+31. AiModelVersionRepository trả về cho ModelVersionService: Phiên bản được chọn.
+32. ModelVersionService gọi phương thức `save(model)` của AiModelVersionRepository.
+33. AiModelVersionRepository trả về cho ModelVersionService: Phiên bản sau cập nhật.
+34. ModelVersionService gọi phương thức `retireDeployed(...)` của AiModelVersionRepository.
+35. AiModelVersionRepository trả về cho ModelVersionService: Các bản DEPLOYED trước chuyển RETIRED.
+36. ModelVersionService gọi phương thức `reloadModels()` của AiEngineClient.
+37. AiEngineClient gửi yêu cầu HTTP `POST /v1/models/reload` tới ai-engine.
+38. ai-engine trả về cho AiEngineClient: Phản hồi yêu cầu nạp mô hình.
+39. AiEngineClient trả về cho ModelVersionService: Phản hồi yêu cầu nạp mô hình.
+40. ModelVersionService gọi phương thức `invalidate()` của EngineStatusService.
+41. EngineStatusService trả về cho ModelVersionService: Đã xóa cache trạng thái.
+42. ModelVersionService gọi phương thức `findById(id)` của AiModelVersionRepository.
+43. AiModelVersionRepository trả về cho ModelVersionService: Phiên bản mới nhất.
+44. ModelVersionService trả về cho ModelVersionController: Thông tin phiên bản đã lưu.
+45. ModelVersionController trả về cho DataAiService: Thông tin phiên bản đã lưu.
+46. DataAiService trả về cho _ModelsTabState: Thông tin phiên bản đã lưu.
+47. _ModelsTabState gọi phương thức `models(status: status)` của DataAiService.
+48. DataAiService gọi phương thức `list(purpose, status)` của ModelVersionController.
+49. ModelVersionController gọi phương thức `list(purpose, status)` của ModelVersionService.
+50. ModelVersionService gọi phương thức `search(purpose, status)` của AiModelVersionRepository.
+51. AiModelVersionRepository trả về cho ModelVersionService: Các mô hình phù hợp.
+52. ModelVersionService trả về cho ModelVersionController: Danh sách phiên bản mô hình.
+53. ModelVersionController trả về cho DataAiService: Danh sách phiên bản mô hình.
+54. DataAiService trả về cho _ModelsTabState: Danh sách phiên bản mô hình.
+55. _ModelsTabState gọi phương thức `engine()` của DataAiService.
+56. DataAiService gọi phương thức `engine()` của ModelVersionController.
+57. ModelVersionController gọi phương thức `engineStatus()` của ModelVersionService.
+58. ModelVersionService gọi phương thức `current()` của EngineStatusService.
+59. EngineStatusService gọi phương thức `health()` của AiEngineClient.
+60. AiEngineClient gửi yêu cầu HTTP `GET /health` tới ai-engine.
+61. ai-engine trả về cho AiEngineClient: Phiên bản mô hình engine đã nạp.
+62. AiEngineClient trả về cho EngineStatusService: Phiên bản mô hình engine đã nạp.
+63. EngineStatusService trả về cho ModelVersionService: Trạng thái engine.
+64. ModelVersionService trả về cho ModelVersionController: Trạng thái engine thực tế.
+65. ModelVersionController trả về cho DataAiService: Trạng thái engine thực tế.
+66. DataAiService trả về cho _ModelsTabState: Trạng thái engine thực tế.
+67. _ModelsTabState trả về cho Model AI trên app: Hiển thị đã cập nhật.
+68. Model AI trên app hiển thị cho người dùng: Trạng thái quản lý và phiên bản engine đã nạp.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng trên app
     participant UI as «boundary» Model AI trên app
-    participant M as «control» Trạng thái thẻ / DataAiService
-    participant C as «control» ModelVersionController
-    participant S as «control» ModelVersionService / EngineStatusService
-    participant D as Repository / weather_db
+    participant ModelsState as «control» _ModelsTabState
+    participant DataAiService as «control» DataAiService
+    participant ModelVersionController as «control» ModelVersionController
+    participant ModelVersionService as «control» ModelVersionService
+    participant AiModelVersionRepository as «repository» AiModelVersionRepository
+    participant EngineStatusService as «control» EngineStatusService
     participant AI as «service» ai-engine
-    U->>UI: Mở Model AI
-    UI->>M: _ModelsTabState._load()
-    M->>C: ModelVersionController.list(purpose, status)
-    C->>S: ModelVersionService.list(purpose, status)
-    S->>D: AiModelVersionRepository.search(purpose, status)
-    S-->>C: Danh sách phiên bản mô hình
-    C-->>M: Kết quả
-    M-->>UI: Danh sách mô hình và thao tác triển khai
-    M->>C: ModelVersionController.engine()
-    C->>S: ModelVersionService.engineStatus()
-    S->>AI: AiEngineClient.health()
-    AI-->>S: Trạng thái engine
-    S-->>C: Kết quả
-    C-->>M: Kết quả engine riêng
-    M-->>UI: Trạng thái engine đang hoạt động
-    U->>UI: Chọn phiên bản và thao tác triển khai
-    UI-->>U: Yêu cầu xác nhận triển khai
-    UI->>M: _ModelsTabState._changeStatus(...)
-    M->>C: ModelVersionController.updateStatus(id, request)
-    C->>S: ModelVersionService.updateStatus(id, status)
-    S->>D: AiModelVersionRepository.save(model)#59; AiModelVersionRepository.retireDeployed(...)
-    S->>AI: AiEngineClient.reloadModels()
-    AI-->>S: Kết quả yêu cầu
-    S->>S: EngineStatusService.invalidate()
-    S-->>C: Kết quả xử lý
-    C-->>M: Triển khai thành công
-    M->>C: ModelVersionController.list(purpose, status)
-    C-->>M: Danh sách mới
-    M->>C: ModelVersionController.engine()
-    C-->>M: Engine đã nạp phiên bản mô hình vừa triển khai
-    M-->>UI: Cập nhật hiển thị
+    participant AiEngineClient as «client» AiEngineClient
+    U->>UI: Mở danh sách mô hình AI
+    UI->>ModelsState: _load()
+    ModelsState->>DataAiService: models(status: status)
+    DataAiService->>ModelVersionController: list(purpose, status)
+    ModelVersionController->>ModelVersionService: list(purpose, status)
+    ModelVersionService->>AiModelVersionRepository: search(purpose, status)
+    AiModelVersionRepository-->>ModelVersionService: Các mô hình phù hợp
+    ModelVersionService-->>ModelVersionController: Danh sách phiên bản mô hình
+    ModelVersionController-->>DataAiService: Danh sách phiên bản mô hình
+    DataAiService-->>ModelsState: Danh sách phiên bản mô hình
+    ModelsState->>DataAiService: engine()
+    DataAiService->>ModelVersionController: engine()
+    ModelVersionController->>ModelVersionService: engineStatus()
+    ModelVersionService->>EngineStatusService: current()
+    opt Cache trạng thái chưa có hoặc đã hết hạn
+    EngineStatusService->>AiEngineClient: health()
+    AiEngineClient->>AI: GET /health
+    AI-->>AiEngineClient: Phiên bản mô hình engine đã nạp
+    AiEngineClient-->>EngineStatusService: Phiên bản mô hình engine đã nạp
+    end
+    EngineStatusService-->>ModelVersionService: Trạng thái engine
+    ModelVersionService-->>ModelVersionController: Trạng thái engine thực tế
+    ModelVersionController-->>DataAiService: Trạng thái engine thực tế
+    DataAiService-->>ModelsState: Trạng thái engine thực tế
+    ModelsState-->>UI: Danh sách và trạng thái engine
+    UI-->>U: Danh sách phiên bản mô hình
+    U->>UI: Chọn phiên bản và xác nhận triển khai
+    UI->>ModelsState: _changeStatus(...)
+    ModelsState->>DataAiService: updateModelStatus(id, status)
+    DataAiService->>ModelVersionController: updateStatus(id, request)
+    ModelVersionController->>ModelVersionService: updateStatus(id, status)
+    ModelVersionService->>AiModelVersionRepository: findById(id)
+    AiModelVersionRepository-->>ModelVersionService: Phiên bản được chọn
+    Note over ModelVersionService: Kiểm tra artifact và đặt trạng thái DEPLOYED.
+    ModelVersionService->>AiModelVersionRepository: save(model)
+    AiModelVersionRepository-->>ModelVersionService: Phiên bản sau cập nhật
+    ModelVersionService->>AiModelVersionRepository: retireDeployed(...)
+    AiModelVersionRepository-->>ModelVersionService: Các bản DEPLOYED trước chuyển RETIRED
+    ModelVersionService->>AiEngineClient: reloadModels()
+    AiEngineClient->>AI: POST /v1/models/reload
+    AI-->>AiEngineClient: Phản hồi yêu cầu nạp mô hình
+    AiEngineClient-->>ModelVersionService: Phản hồi yêu cầu nạp mô hình
+    ModelVersionService->>EngineStatusService: invalidate()
+    EngineStatusService-->>ModelVersionService: Đã xóa cache trạng thái
+    ModelVersionService->>AiModelVersionRepository: findById(id)
+    AiModelVersionRepository-->>ModelVersionService: Phiên bản mới nhất
+    ModelVersionService-->>ModelVersionController: Thông tin phiên bản đã lưu
+    ModelVersionController-->>DataAiService: Thông tin phiên bản đã lưu
+    DataAiService-->>ModelsState: Thông tin phiên bản đã lưu
+    ModelsState->>DataAiService: models(status: status)
+    DataAiService->>ModelVersionController: list(purpose, status)
+    ModelVersionController->>ModelVersionService: list(purpose, status)
+    ModelVersionService->>AiModelVersionRepository: search(purpose, status)
+    AiModelVersionRepository-->>ModelVersionService: Các mô hình phù hợp
+    ModelVersionService-->>ModelVersionController: Danh sách phiên bản mô hình
+    ModelVersionController-->>DataAiService: Danh sách phiên bản mô hình
+    DataAiService-->>ModelsState: Danh sách phiên bản mô hình
+    ModelsState->>DataAiService: engine()
+    DataAiService->>ModelVersionController: engine()
+    ModelVersionController->>ModelVersionService: engineStatus()
+    ModelVersionService->>EngineStatusService: current()
+    opt Cache trạng thái chưa có hoặc đã hết hạn
+    EngineStatusService->>AiEngineClient: health()
+    AiEngineClient->>AI: GET /health
+    AI-->>AiEngineClient: Phiên bản mô hình engine đã nạp
+    AiEngineClient-->>EngineStatusService: Phiên bản mô hình engine đã nạp
+    end
+    EngineStatusService-->>ModelVersionService: Trạng thái engine
+    ModelVersionService-->>ModelVersionController: Trạng thái engine thực tế
+    ModelVersionController-->>DataAiService: Trạng thái engine thực tế
+    DataAiService-->>ModelsState: Trạng thái engine thực tế
+    ModelsState-->>UI: Hiển thị đã cập nhật
+    UI-->>U: Trạng thái quản lý và phiên bản engine đã nạp
 ```
 
 **Hình 28b: Biểu đồ tuần tự triển khai phiên bản mô hình AI trên ứng dụng di động**
@@ -311,60 +440,91 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng trên app" as U
 participant "«boundary»\nModel AI trên app" as UI
-participant "«control»\nTrạng thái thẻ /\nDataAiService" as M
-participant "«control»\nModelVersionController" as C
-participant "«control»\nModelVersionService /\nEngineStatusService" as S
-participant "Repository / weather_db" as D
+participant "«control»\n_ModelsTabState" as ModelsState
+participant "«control»\nDataAiService" as DataAiService
+participant "«control»\nModelVersionController" as ModelVersionController
+participant "«control»\nModelVersionService" as ModelVersionService
+participant "«repository»\nAiModelVersionRepository" as AiModelVersionRepository
+participant "«control»\nEngineStatusService" as EngineStatusService
 participant "«service»\nai-engine" as AI
-U -> UI : Mở Model AI
-UI -> M : _ModelsTabState._load()
-M -> C : ModelVersionController.list(purpose, status)
-C -> S : ModelVersionService.list(purpose, status)
-S -> D : AiModelVersionRepository.search(purpose, status)
-S --> C : Danh sách phiên bản mô hình
-C --> M : Kết quả
-M --> UI : Danh sách mô hình và thao tác triển khai
-M -> C : ModelVersionController.engine()
-C -> S : ModelVersionService.engineStatus()
-S -> AI : AiEngineClient.health()
-activate AI
-AI --> S : Trạng thái engine
-deactivate AI
-S --> C : Kết quả
-C --> M : Kết quả engine riêng
-M --> UI : Trạng thái engine đang hoạt động
-U -> UI : Chọn phiên bản và thao tác triển khai
-activate UI
-UI --> U : Yêu cầu xác nhận triển khai
-deactivate UI
-UI -> M : _ModelsTabState._changeStatus(...)
-M -> C : ModelVersionController.updateStatus(id, request)
-C -> S : ModelVersionService.updateStatus(id, status)
-S -> D : AiModelVersionRepository.save(model);\nAiModelVersionRepository.retireDeployed(...)
-S -> AI : AiEngineClient.reloadModels()
-activate AI
-AI --> S : Kết quả yêu cầu
-deactivate AI
-activate S
-S -> S : EngineStatusService.invalidate()
-deactivate S
-S --> C : Kết quả xử lý
-C --> M : Triển khai thành công
-M -> C : ModelVersionController.list(purpose, status)
-activate C
-C --> M : Danh sách mới
-deactivate C
-M -> C : ModelVersionController.engine()
-activate C
-C --> M : Engine đã nạp phiên bản mô hình vừa triển\nkhai
-deactivate C
-M --> UI : Cập nhật hiển thị
+participant "«client»\nAiEngineClient" as AiEngineClient
+U -> UI : Mở danh sách mô hình AI
+UI -> ModelsState : _load()
+ModelsState -> DataAiService : models(status: status)
+DataAiService -> ModelVersionController : list(purpose, status)
+ModelVersionController -> ModelVersionService : list(purpose, status)
+ModelVersionService -> AiModelVersionRepository : search(purpose, status)
+AiModelVersionRepository --> ModelVersionService : Các mô hình phù hợp
+ModelVersionService --> ModelVersionController : Danh sách phiên bản mô hình
+ModelVersionController --> DataAiService : Danh sách phiên bản mô hình
+DataAiService --> ModelsState : Danh sách phiên bản mô hình
+ModelsState -> DataAiService : engine()
+DataAiService -> ModelVersionController : engine()
+ModelVersionController -> ModelVersionService : engineStatus()
+ModelVersionService -> EngineStatusService : current()
+opt Cache trạng thái chưa có hoặc đã hết hạn
+EngineStatusService -> AiEngineClient : health()
+AiEngineClient -> AI : GET /health
+AI --> AiEngineClient : Phiên bản mô hình engine đã nạp
+AiEngineClient --> EngineStatusService : Phiên bản mô hình engine đã nạp
+end
+EngineStatusService --> ModelVersionService : Trạng thái engine
+ModelVersionService --> ModelVersionController : Trạng thái engine thực tế
+ModelVersionController --> DataAiService : Trạng thái engine thực tế
+DataAiService --> ModelsState : Trạng thái engine thực tế
+ModelsState --> UI : Danh sách và trạng thái engine
+UI --> U : Danh sách phiên bản mô hình
+U -> UI : Chọn phiên bản và xác nhận triển khai
+UI -> ModelsState : _changeStatus(...)
+ModelsState -> DataAiService : updateModelStatus(id, status)
+DataAiService -> ModelVersionController : updateStatus(id, request)
+ModelVersionController -> ModelVersionService : updateStatus(id, status)
+ModelVersionService -> AiModelVersionRepository : findById(id)
+AiModelVersionRepository --> ModelVersionService : Phiên bản được chọn
+note over ModelVersionService : Kiểm tra artifact và đặt trạng thái DEPLOYED.
+ModelVersionService -> AiModelVersionRepository : save(model)
+AiModelVersionRepository --> ModelVersionService : Phiên bản sau cập nhật
+ModelVersionService -> AiModelVersionRepository : retireDeployed(...)
+AiModelVersionRepository --> ModelVersionService : Các bản DEPLOYED trước chuyển RETIRED
+ModelVersionService -> AiEngineClient : reloadModels()
+AiEngineClient -> AI : POST /v1/models/reload
+AI --> AiEngineClient : Phản hồi yêu cầu nạp mô hình
+AiEngineClient --> ModelVersionService : Phản hồi yêu cầu nạp mô hình
+ModelVersionService -> EngineStatusService : invalidate()
+EngineStatusService --> ModelVersionService : Đã xóa cache trạng thái
+ModelVersionService -> AiModelVersionRepository : findById(id)
+AiModelVersionRepository --> ModelVersionService : Phiên bản mới nhất
+ModelVersionService --> ModelVersionController : Thông tin phiên bản đã lưu
+ModelVersionController --> DataAiService : Thông tin phiên bản đã lưu
+DataAiService --> ModelsState : Thông tin phiên bản đã lưu
+ModelsState -> DataAiService : models(status: status)
+DataAiService -> ModelVersionController : list(purpose, status)
+ModelVersionController -> ModelVersionService : list(purpose, status)
+ModelVersionService -> AiModelVersionRepository : search(purpose, status)
+AiModelVersionRepository --> ModelVersionService : Các mô hình phù hợp
+ModelVersionService --> ModelVersionController : Danh sách phiên bản mô hình
+ModelVersionController --> DataAiService : Danh sách phiên bản mô hình
+DataAiService --> ModelsState : Danh sách phiên bản mô hình
+ModelsState -> DataAiService : engine()
+DataAiService -> ModelVersionController : engine()
+ModelVersionController -> ModelVersionService : engineStatus()
+ModelVersionService -> EngineStatusService : current()
+opt Cache trạng thái chưa có hoặc đã hết hạn
+EngineStatusService -> AiEngineClient : health()
+AiEngineClient -> AI : GET /health
+AI --> AiEngineClient : Phiên bản mô hình engine đã nạp
+AiEngineClient --> EngineStatusService : Phiên bản mô hình engine đã nạp
+end
+EngineStatusService --> ModelVersionService : Trạng thái engine
+ModelVersionService --> ModelVersionController : Trạng thái engine thực tế
+ModelVersionController --> DataAiService : Trạng thái engine thực tế
+DataAiService --> ModelsState : Trạng thái engine thực tế
+ModelsState --> UI : Hiển thị đã cập nhật
+UI --> U : Trạng thái quản lý và phiên bản engine đã nạp
 @enduml
 ```
 

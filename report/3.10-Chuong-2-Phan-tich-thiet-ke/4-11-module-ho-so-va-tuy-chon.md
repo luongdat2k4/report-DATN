@@ -10,60 +10,92 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.11.
 
 **Các đối tượng tham gia và loại UML khi vẽ:**
 
-| Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày web | Giao diện tài khoản cá nhân trên web: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| C | **Control** | Tầng API thuộc hai dịch vụ backend | `AuthController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Tầng nghiệp vụ của `authen-service` và `service1` | `AuthService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** — nhóm Repository/Database | Repository của `authen-service` và MongoDB `weather_auth_db` | `UserRepository`, `AuditLogRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện web | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `AuthController` | **Control** | API backend — authen-service | Đối tượng AuthController; tiếp nhận `me(principal)`, `updateProfile(principal, request)`. |
+| `AuthService` | **Control** | Xử lý backend — authen-service | Đối tượng AuthService; tiếp nhận `getProfile(userId)`, `updateProfile(userId, request)`. |
+| `UserRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng UserRepository; tiếp nhận `findById(userId)`, `findByPhone(phone)`, `updateProfile(...)`. |
+| `UserProfileService` | **Control** | Xử lý backend — authen-service | Đối tượng UserProfileService; tiếp nhận `buildResponse(user)`, `buildResponse(updated)`. |
+| `AuditLogService` | **Control** | Xử lý backend — authen-service | Đối tượng AuditLogService; tiếp nhận `record(profileChangedEvent)`. |
+| `AuditLogRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng AuditLogRepository; tiếp nhận `insert(log)`. |
 
-**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
+**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho người dùng, Boundary cho giao diện và Control cho controller/service điều phối. Mỗi repository, client và lớp truy cập cache có đường sống riêng như bảng đối tượng. Tên phương thức trên mũi tên thuộc đối tượng nhận; mũi tên tự gọi chỉ dùng cho phương thức của chính đối tượng. MongoDB và chi tiết thư viện được lược bỏ khi không cần thiết cho kịch bản.
 
 **Mục tiêu và điều kiện:** Người dùng mở hồ sơ, chỉnh sửa họ tên hoặc thông tin liên hệ được phép và lưu thay đổi trên web. Người dùng có phiên hợp lệ; các trường cập nhật hợp lệ và số điện thoại mới, nếu có, đáp ứng điều kiện sử dụng của hệ thống.
 
 **Kịch bản trên web:**
 
-1. Người dùng mở hồ sơ cá nhân trên giao diện.
-2. Giao diện gọi hàm "`AuthController.me(principal)`" để lấy hồ sơ của tài khoản hiện tại.
-3. Bộ điều khiển gọi hàm "`AuthService.getProfile(userId)`" để đọc hồ sơ theo định danh người dùng.
-4. Dịch vụ xử lý gọi hàm "`UserRepository.findById(userId)`" để tra cứu hồ sơ tài khoản.
-5. Kho dữ liệu trả hồ sơ đã lưu cho dịch vụ xử lý.
-6. Dịch vụ xử lý trả dữ liệu hiển thị cho bộ điều khiển.
-7. Bộ điều khiển trả thông tin tài khoản cho giao diện.
-8. Người dùng chỉnh sửa và chọn Lưu trên giao diện.
-9. Giao diện gọi hàm "`AuthController.updateProfile(principal, request)`" để gửi các trường hồ sơ được chỉnh sửa.
-10. Bộ điều khiển gọi hàm "`AuthService.updateProfile(userId, request)`" để kiểm tra và cập nhật hồ sơ.
-11. Dịch vụ xử lý gọi hàm "`UserRepository.updateProfile(...)`" để lưu các trường hồ sơ được phép thay đổi.
-12. Kho dữ liệu trả giá trị sau cập nhật cho dịch vụ xử lý.
-13. Dịch vụ xử lý gọi hàm "`AuditLogRepository.insert(log)`" để ghi nhật ký thay đổi hồ sơ.
-14. Dịch vụ xử lý trả dữ liệu đã lưu cho bộ điều khiển.
-15. Bộ điều khiển trả kết quả cập nhật cho giao diện.
-16. Giao diện hiển thị hồ sơ đã cập nhật cho người dùng.
+1. Người dùng thao tác trên Giao diện tài khoản cá nhân trên web: Mở hồ sơ cá nhân.
+2. Giao diện tài khoản cá nhân trên web gọi phương thức `me(principal)` của AuthController.
+3. AuthController gọi phương thức `getProfile(userId)` của AuthService.
+4. AuthService gọi phương thức `findById(userId)` của UserRepository.
+5. UserRepository trả về cho AuthService: Tài khoản hiện tại.
+6. AuthService gọi phương thức `buildResponse(user)` của UserProfileService.
+7. UserProfileService trả về cho AuthService: DTO hồ sơ.
+8. AuthService trả về cho AuthController: Hồ sơ cá nhân.
+9. AuthController trả về cho Giao diện tài khoản cá nhân trên web: Hồ sơ cá nhân.
+10. Giao diện tài khoản cá nhân trên web hiển thị cho người dùng: Hồ sơ hiện tại.
+11. Người dùng thao tác trên Giao diện tài khoản cá nhân trên web: Chỉnh trường được phép và chọn Lưu.
+12. Giao diện tài khoản cá nhân trên web gọi phương thức `updateProfile(principal, request)` của AuthController.
+13. AuthController gọi phương thức `updateProfile(userId, request)` của AuthService.
+14. AuthService gọi phương thức `findById(userId)` của UserRepository.
+15. UserRepository trả về cho AuthService: Tài khoản đang hoạt động.
+16. AuthService gọi phương thức `findByPhone(phone)` của UserRepository.
+17. UserRepository trả về cho AuthService: Không có tài khoản khác sử dụng.
+18. AuthService gọi phương thức `updateProfile(...)` của UserRepository.
+19. UserRepository trả về cho AuthService: Tài khoản đã cập nhật.
+20. AuthService gọi phương thức `record(profileChangedEvent)` của AuditLogService.
+21. AuditLogService gọi phương thức `insert(log)` của AuditLogRepository.
+22. AuditLogRepository trả về cho AuditLogService: Bản ghi nhật ký.
+23. AuditLogService trả về cho AuthService: Hoàn tất ghi nhật ký.
+24. AuthService gọi phương thức `buildResponse(updated)` của UserProfileService.
+25. UserProfileService trả về cho AuthService: DTO hồ sơ mới.
+26. AuthService trả về cho AuthController: Hồ sơ sau cập nhật.
+27. AuthController trả về cho Giao diện tài khoản cá nhân trên web: Hồ sơ sau cập nhật.
+28. Giao diện tài khoản cá nhân trên web hiển thị cho người dùng: Hiển thị hồ sơ đã cập nhật.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Giao diện tài khoản cá nhân trên web
-    participant C as «control» AuthController
-    participant S as «control» AuthService
-    participant D as Repository / weather_auth_db (Lifeline gộp)
+    participant AuthController as «control» AuthController
+    participant AuthService as «control» AuthService
+    participant UserRepository as «repository» UserRepository
+    participant UserProfileService as «control» UserProfileService
+    participant AuditLogService as «control» AuditLogService
+    participant AuditLogRepository as «repository» AuditLogRepository
     U->>UI: Mở hồ sơ cá nhân
-    UI->>C: AuthController.me(principal)
-    C->>S: AuthService.getProfile(userId)
-    S->>D: UserRepository.findById(userId)
-    D-->>S: Hồ sơ đã lưu
-    S-->>C: Dữ liệu hiển thị
-    C-->>UI: Thông tin tài khoản
-    U->>UI: Chỉnh sửa và chọn Lưu
-    UI->>C: AuthController.updateProfile(principal, request)
-    C->>S: AuthService.updateProfile(userId, request)
-    S->>D: UserRepository.updateProfile(...)
-    D-->>S: Giá trị sau cập nhật
-    S->>D: AuditLogRepository.insert(log)
-    S-->>C: Dữ liệu đã lưu
-    C-->>UI: Kết quả cập nhật
+    UI->>AuthController: me(principal)
+    AuthController->>AuthService: getProfile(userId)
+    AuthService->>UserRepository: findById(userId)
+    UserRepository-->>AuthService: Tài khoản hiện tại
+    AuthService->>UserProfileService: buildResponse(user)
+    UserProfileService-->>AuthService: DTO hồ sơ
+    AuthService-->>AuthController: Hồ sơ cá nhân
+    AuthController-->>UI: Hồ sơ cá nhân
+    UI-->>U: Hồ sơ hiện tại
+    U->>UI: Chỉnh trường được phép và chọn Lưu
+    UI->>AuthController: updateProfile(principal, request)
+    AuthController->>AuthService: updateProfile(userId, request)
+    AuthService->>UserRepository: findById(userId)
+    UserRepository-->>AuthService: Tài khoản đang hoạt động
+    opt Số điện thoại mới khác số hiện tại
+    AuthService->>UserRepository: findByPhone(phone)
+    UserRepository-->>AuthService: Không có tài khoản khác sử dụng
+    end
+    AuthService->>UserRepository: updateProfile(...)
+    UserRepository-->>AuthService: Tài khoản đã cập nhật
+    AuthService->>AuditLogService: record(profileChangedEvent)
+    AuditLogService->>AuditLogRepository: insert(log)
+    AuditLogRepository-->>AuditLogService: Bản ghi nhật ký
+    AuditLogService-->>AuthService: Hoàn tất ghi nhật ký
+    AuthService->>UserProfileService: buildResponse(updated)
+    UserProfileService-->>AuthService: DTO hồ sơ mới
+    AuthService-->>AuthController: Hồ sơ sau cập nhật
+    AuthController-->>UI: Hồ sơ sau cập nhật
     UI-->>U: Hiển thị hồ sơ đã cập nhật
 ```
 
@@ -110,34 +142,45 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
-participant "«boundary»\nGiao diện tài khoản cá nhân\ntrên web" as UI
-participant "«control»\nAuthController" as C
-participant "«control»\nAuthService" as S
-participant "Repository /\nweather_auth_db (Lifeline\ngộp)" as D
+participant "«boundary»\nGiao diện tài khoản cá nhân trên web" as UI
+participant "«control»\nAuthController" as AuthController
+participant "«control»\nAuthService" as AuthService
+participant "«repository»\nUserRepository" as UserRepository
+participant "«control»\nUserProfileService" as UserProfileService
+participant "«control»\nAuditLogService" as AuditLogService
+participant "«repository»\nAuditLogRepository" as AuditLogRepository
 U -> UI : Mở hồ sơ cá nhân
-UI -> C : AuthController.me(principal)
-C -> S : AuthService.getProfile(userId)
-S -> D : UserRepository.findById(userId)
-activate D
-D --> S : Hồ sơ đã lưu
-deactivate D
-S --> C : Dữ liệu hiển thị
-C --> UI : Thông tin tài khoản
-U -> UI : Chỉnh sửa và chọn Lưu
-UI -> C : AuthController.updateProfile(principal, request)
-C -> S : AuthService.updateProfile(userId, request)
-S -> D : UserRepository.updateProfile(...)
-activate D
-D --> S : Giá trị sau cập nhật
-deactivate D
-S -> D : AuditLogRepository.insert(log)
-S --> C : Dữ liệu đã lưu
-C --> UI : Kết quả cập nhật
+UI -> AuthController : me(principal)
+AuthController -> AuthService : getProfile(userId)
+AuthService -> UserRepository : findById(userId)
+UserRepository --> AuthService : Tài khoản hiện tại
+AuthService -> UserProfileService : buildResponse(user)
+UserProfileService --> AuthService : DTO hồ sơ
+AuthService --> AuthController : Hồ sơ cá nhân
+AuthController --> UI : Hồ sơ cá nhân
+UI --> U : Hồ sơ hiện tại
+U -> UI : Chỉnh trường được phép và chọn Lưu
+UI -> AuthController : updateProfile(principal, request)
+AuthController -> AuthService : updateProfile(userId, request)
+AuthService -> UserRepository : findById(userId)
+UserRepository --> AuthService : Tài khoản đang hoạt động
+opt Số điện thoại mới khác số hiện tại
+AuthService -> UserRepository : findByPhone(phone)
+UserRepository --> AuthService : Không có tài khoản khác sử dụng
+end
+AuthService -> UserRepository : updateProfile(...)
+UserRepository --> AuthService : Tài khoản đã cập nhật
+AuthService -> AuditLogService : record(profileChangedEvent)
+AuditLogService -> AuditLogRepository : insert(log)
+AuditLogRepository --> AuditLogService : Bản ghi nhật ký
+AuditLogService --> AuthService : Hoàn tất ghi nhật ký
+AuthService -> UserProfileService : buildResponse(updated)
+UserProfileService --> AuthService : DTO hồ sơ mới
+AuthService --> AuthController : Hồ sơ sau cập nhật
+AuthController --> UI : Hồ sơ sau cập nhật
 UI --> U : Hiển thị hồ sơ đã cập nhật
 @enduml
 ```
@@ -150,59 +193,111 @@ UI --> U : Hiển thị hồ sơ đã cập nhật
 
 | Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
-| UI | **Boundary** | Tầng trình bày Flutter | Hồ sơ cá nhân trên app: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| M | **Control** | Xử lý và giao tiếp API phía app | `AccountRepositories / AccountProfileRepositories / AccountService`: kiểm tra dữ liệu, giữ trạng thái và gọi các hàm xử lý phía app. |
-| C | **Control** | API authen-service | `AuthController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Nghiệp vụ authen-service | `AuthService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** | Repository của `authen-service` và MongoDB `weather_auth_db` | `UserRepository`, `AuditLogRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện Flutter | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `AccountRepositories` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng AccountRepositories; tiếp nhận `loadAccount()`. |
+| `AccountService` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng AccountService; tiếp nhận `getMe()`, `updateProfile(request)`. |
+| `AccountProfileRepositories` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng AccountProfileRepositories; tiếp nhận `save(...)`. |
+| `AuthController` | **Control** | API backend — authen-service | Đối tượng AuthController; tiếp nhận `me(principal)`, `updateProfile(principal, request)`. |
+| `AuthService` | **Control** | Xử lý backend — authen-service | Đối tượng AuthService; tiếp nhận `getProfile(userId)`, `updateProfile(userId, request)`. |
+| `UserRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng UserRepository; tiếp nhận `findById(userId)`, `findByPhone(phone)`, `updateProfile(...)`. |
+| `UserProfileService` | **Control** | Xử lý backend — authen-service | Đối tượng UserProfileService; tiếp nhận `buildResponse(user)`, `buildResponse(updated)`. |
+| `AuditLogService` | **Control** | Xử lý backend — authen-service | Đối tượng AuditLogService; tiếp nhận `record(profileChangedEvent)`. |
+| `AuditLogRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — authen-service | Đối tượng AuditLogRepository; tiếp nhận `insert(log)`. |
 
 **Mục tiêu và điều kiện trên app:** Người dùng mở Tài khoản trên app, chỉnh sửa hồ sơ và lưu thành công để quay lại màn hình Tài khoản. Người dùng đã đăng nhập; họ tên, số điện thoại và đơn vị nhập vào đáp ứng quy tắc kiểm tra của app và backend.
 
 **Kịch bản trên app:**
 
-1. Người dùng mở Tài khoản trên giao diện.
-2. Giao diện gọi hàm "`AccountRepositories.loadAccount()`" để tải hồ sơ.
-3. Bộ xử lý trên app gọi hàm "`AuthController.me(principal)`" để lấy hồ sơ tài khoản hiện tại.
-4. Bộ điều khiển gọi hàm "`AuthService.getProfile(userId)`" để lấy hồ sơ tài khoản hiện tại.
-5. Dịch vụ xử lý gọi hàm "`UserRepository.findById(userId)`" để đọc tài khoản.
-6. Dịch vụ xử lý trả hồ sơ cho bộ điều khiển.
-7. Bộ điều khiển trả kết quả cho bộ xử lý trên app.
-8. Bộ xử lý trên app trả hồ sơ hiện tại cho giao diện.
-9. Người dùng chỉnh trường được phép rồi lưu trên giao diện.
-10. Giao diện gọi hàm "`AccountProfileRepositories.save(...)`" để kiểm tra dữ liệu.
-11. Bộ xử lý trên app gọi hàm "`AuthController.updateProfile(principal, request)`" để cập nhật hồ sơ tài khoản.
-12. Bộ điều khiển gọi hàm "`AuthService.updateProfile(userId, request)`" để kiểm tra và cập nhật hồ sơ.
-13. Dịch vụ xử lý gọi các hàm "`UserRepository.updateProfile(...)`", "`AuditLogRepository.insert(log)`" để lưu hồ sơ mới và nhật ký thay đổi.
-14. Dịch vụ xử lý trả hồ sơ đã cập nhật cho bộ điều khiển.
-15. Bộ điều khiển trả kết quả cho bộ xử lý trên app.
-16. Bộ xử lý trên app trả cập nhật hồ sơ mới trên màn hình Tài khoản cho giao diện.
+1. Người dùng thao tác trên Hồ sơ cá nhân trên app: Mở hồ sơ cá nhân.
+2. Hồ sơ cá nhân trên app gọi phương thức `loadAccount()` của AccountRepositories.
+3. AccountRepositories gọi phương thức `getMe()` của AccountService.
+4. AccountService gọi phương thức `me(principal)` của AuthController.
+5. AuthController gọi phương thức `getProfile(userId)` của AuthService.
+6. AuthService gọi phương thức `findById(userId)` của UserRepository.
+7. UserRepository trả về cho AuthService: Tài khoản hiện tại.
+8. AuthService gọi phương thức `buildResponse(user)` của UserProfileService.
+9. UserProfileService trả về cho AuthService: DTO hồ sơ.
+10. AuthService trả về cho AuthController: Hồ sơ cá nhân.
+11. AuthController trả về cho AccountService: Hồ sơ cá nhân.
+12. AccountService trả về cho AccountRepositories: Hồ sơ cá nhân.
+13. AccountRepositories trả về cho Hồ sơ cá nhân trên app: Hồ sơ hiện tại.
+14. Hồ sơ cá nhân trên app hiển thị cho người dùng: Hồ sơ hiện tại.
+15. Người dùng thao tác trên Hồ sơ cá nhân trên app: Chỉnh trường được phép và chọn Lưu.
+16. Hồ sơ cá nhân trên app gọi phương thức `save(...)` của AccountProfileRepositories.
+17. AccountProfileRepositories gọi phương thức `updateProfile(request)` của AccountService.
+18. AccountService gọi phương thức `updateProfile(principal, request)` của AuthController.
+19. AuthController gọi phương thức `updateProfile(userId, request)` của AuthService.
+20. AuthService gọi phương thức `findById(userId)` của UserRepository.
+21. UserRepository trả về cho AuthService: Tài khoản đang hoạt động.
+22. AuthService gọi phương thức `findByPhone(phone)` của UserRepository.
+23. UserRepository trả về cho AuthService: Không có tài khoản khác sử dụng.
+24. AuthService gọi phương thức `updateProfile(...)` của UserRepository.
+25. UserRepository trả về cho AuthService: Tài khoản đã cập nhật.
+26. AuthService gọi phương thức `record(profileChangedEvent)` của AuditLogService.
+27. AuditLogService gọi phương thức `insert(log)` của AuditLogRepository.
+28. AuditLogRepository trả về cho AuditLogService: Bản ghi nhật ký.
+29. AuditLogService trả về cho AuthService: Hoàn tất ghi nhật ký.
+30. AuthService gọi phương thức `buildResponse(updated)` của UserProfileService.
+31. UserProfileService trả về cho AuthService: DTO hồ sơ mới.
+32. AuthService trả về cho AuthController: Hồ sơ sau cập nhật.
+33. AuthController trả về cho AccountService: Hồ sơ sau cập nhật.
+34. AccountService trả về cho AccountProfileRepositories: Hồ sơ sau cập nhật.
+35. AccountProfileRepositories trả về cho Hồ sơ cá nhân trên app: Hồ sơ đã cập nhật.
+36. Hồ sơ cá nhân trên app hiển thị cho người dùng: Hiển thị hồ sơ đã cập nhật.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng trên app
     participant UI as «boundary» Hồ sơ cá nhân trên app
-    participant M as «control» AccountRepositories / AccountProfileRepositories / AccountService
-    participant C as «control» AuthController
-    participant S as «control» AuthService
-    participant D as Repository / weather_auth_db
-    U->>UI: Mở Tài khoản
-    UI->>M: AccountRepositories.loadAccount()
-    M->>C: AuthController.me(principal)
-    C->>S: AuthService.getProfile(userId)
-    S->>D: UserRepository.findById(userId)
-    S-->>C: Hồ sơ
-    C-->>M: Kết quả
-    M-->>UI: Hồ sơ hiện tại
-    U->>UI: Chỉnh trường được phép rồi lưu
-    UI->>M: AccountProfileRepositories.save(...)
-    M->>C: AuthController.updateProfile(principal, request)
-    C->>S: AuthService.updateProfile(userId, request)
-    S->>D: UserRepository.updateProfile(...)#59; AuditLogRepository.insert(log)
-    S-->>C: Hồ sơ đã cập nhật
-    C-->>M: Kết quả
-    M-->>UI: Cập nhật hồ sơ mới trên màn hình Tài khoản
+    participant AccountRepositories as «control» AccountRepositories
+    participant AccountService as «control» AccountService
+    participant AccountProfileRepositories as «control» AccountProfileRepositories
+    participant AuthController as «control» AuthController
+    participant AuthService as «control» AuthService
+    participant UserRepository as «repository» UserRepository
+    participant UserProfileService as «control» UserProfileService
+    participant AuditLogService as «control» AuditLogService
+    participant AuditLogRepository as «repository» AuditLogRepository
+    U->>UI: Mở hồ sơ cá nhân
+    UI->>AccountRepositories: loadAccount()
+    AccountRepositories->>AccountService: getMe()
+    AccountService->>AuthController: me(principal)
+    AuthController->>AuthService: getProfile(userId)
+    AuthService->>UserRepository: findById(userId)
+    UserRepository-->>AuthService: Tài khoản hiện tại
+    AuthService->>UserProfileService: buildResponse(user)
+    UserProfileService-->>AuthService: DTO hồ sơ
+    AuthService-->>AuthController: Hồ sơ cá nhân
+    AuthController-->>AccountService: Hồ sơ cá nhân
+    AccountService-->>AccountRepositories: Hồ sơ cá nhân
+    AccountRepositories-->>UI: Hồ sơ hiện tại
+    UI-->>U: Hồ sơ hiện tại
+    U->>UI: Chỉnh trường được phép và chọn Lưu
+    UI->>AccountProfileRepositories: save(...)
+    AccountProfileRepositories->>AccountService: updateProfile(request)
+    AccountService->>AuthController: updateProfile(principal, request)
+    AuthController->>AuthService: updateProfile(userId, request)
+    AuthService->>UserRepository: findById(userId)
+    UserRepository-->>AuthService: Tài khoản đang hoạt động
+    opt Số điện thoại mới khác số hiện tại
+    AuthService->>UserRepository: findByPhone(phone)
+    UserRepository-->>AuthService: Không có tài khoản khác sử dụng
+    end
+    AuthService->>UserRepository: updateProfile(...)
+    UserRepository-->>AuthService: Tài khoản đã cập nhật
+    AuthService->>AuditLogService: record(profileChangedEvent)
+    AuditLogService->>AuditLogRepository: insert(log)
+    AuditLogRepository-->>AuditLogService: Bản ghi nhật ký
+    AuditLogService-->>AuthService: Hoàn tất ghi nhật ký
+    AuthService->>UserProfileService: buildResponse(updated)
+    UserProfileService-->>AuthService: DTO hồ sơ mới
+    AuthService-->>AuthController: Hồ sơ sau cập nhật
+    AuthController-->>AccountService: Hồ sơ sau cập nhật
+    AccountService-->>AccountProfileRepositories: Hồ sơ sau cập nhật
+    AccountProfileRepositories-->>UI: Hồ sơ đã cập nhật
+    UI-->>U: Hiển thị hồ sơ đã cập nhật
 ```
 
 **Hình 30b: Biểu đồ tuần tự cập nhật hồ sơ cá nhân trên ứng dụng di động**
@@ -248,32 +343,57 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng trên app" as U
 participant "«boundary»\nHồ sơ cá nhân trên app" as UI
-participant "«control»\nAccountRepositories /\nAccountProfileRepositories\n/ AccountService" as M
-participant "«control»\nAuthController" as C
-participant "«control»\nAuthService" as S
-participant "Repository /\nweather_auth_db" as D
-U -> UI : Mở Tài khoản
-UI -> M : AccountRepositories.loadAccount()
-M -> C : AuthController.me(principal)
-C -> S : AuthService.getProfile(userId)
-S -> D : UserRepository.findById(userId)
-S --> C : Hồ sơ
-C --> M : Kết quả
-M --> UI : Hồ sơ hiện tại
-U -> UI : Chỉnh trường được phép rồi lưu
-UI -> M : AccountProfileRepositories.save(...)
-M -> C : AuthController.updateProfile(principal, request)
-C -> S : AuthService.updateProfile(userId, request)
-S -> D : UserRepository.updateProfile(...);\nAuditLogRepository.insert(log)
-S --> C : Hồ sơ đã cập nhật
-C --> M : Kết quả
-M --> UI : Cập nhật hồ sơ mới trên màn hình Tài khoản
+participant "«control»\nAccountRepositories" as AccountRepositories
+participant "«control»\nAccountService" as AccountService
+participant "«control»\nAccountProfileRepositories" as AccountProfileRepositories
+participant "«control»\nAuthController" as AuthController
+participant "«control»\nAuthService" as AuthService
+participant "«repository»\nUserRepository" as UserRepository
+participant "«control»\nUserProfileService" as UserProfileService
+participant "«control»\nAuditLogService" as AuditLogService
+participant "«repository»\nAuditLogRepository" as AuditLogRepository
+U -> UI : Mở hồ sơ cá nhân
+UI -> AccountRepositories : loadAccount()
+AccountRepositories -> AccountService : getMe()
+AccountService -> AuthController : me(principal)
+AuthController -> AuthService : getProfile(userId)
+AuthService -> UserRepository : findById(userId)
+UserRepository --> AuthService : Tài khoản hiện tại
+AuthService -> UserProfileService : buildResponse(user)
+UserProfileService --> AuthService : DTO hồ sơ
+AuthService --> AuthController : Hồ sơ cá nhân
+AuthController --> AccountService : Hồ sơ cá nhân
+AccountService --> AccountRepositories : Hồ sơ cá nhân
+AccountRepositories --> UI : Hồ sơ hiện tại
+UI --> U : Hồ sơ hiện tại
+U -> UI : Chỉnh trường được phép và chọn Lưu
+UI -> AccountProfileRepositories : save(...)
+AccountProfileRepositories -> AccountService : updateProfile(request)
+AccountService -> AuthController : updateProfile(principal, request)
+AuthController -> AuthService : updateProfile(userId, request)
+AuthService -> UserRepository : findById(userId)
+UserRepository --> AuthService : Tài khoản đang hoạt động
+opt Số điện thoại mới khác số hiện tại
+AuthService -> UserRepository : findByPhone(phone)
+UserRepository --> AuthService : Không có tài khoản khác sử dụng
+end
+AuthService -> UserRepository : updateProfile(...)
+UserRepository --> AuthService : Tài khoản đã cập nhật
+AuthService -> AuditLogService : record(profileChangedEvent)
+AuditLogService -> AuditLogRepository : insert(log)
+AuditLogRepository --> AuditLogService : Bản ghi nhật ký
+AuditLogService --> AuthService : Hoàn tất ghi nhật ký
+AuthService -> UserProfileService : buildResponse(updated)
+UserProfileService --> AuthService : DTO hồ sơ mới
+AuthService --> AuthController : Hồ sơ sau cập nhật
+AuthController --> AccountService : Hồ sơ sau cập nhật
+AccountService --> AccountProfileRepositories : Hồ sơ sau cập nhật
+AccountProfileRepositories --> UI : Hồ sơ đã cập nhật
+UI --> U : Hiển thị hồ sơ đã cập nhật
 @enduml
 ```
 

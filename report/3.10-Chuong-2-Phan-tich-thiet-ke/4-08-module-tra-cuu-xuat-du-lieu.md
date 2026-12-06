@@ -10,104 +10,125 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 
 **Các đối tượng tham gia và loại UML khi vẽ:**
 
-| Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày web | Giao diện tra cứu và xuất dữ liệu trên web: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| C | **Control** | Tầng API của `simulation-service` | `ObservationController / ExportController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Tầng nghiệp vụ của `simulation-service` | `ObservationService / ExportService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `ObservedWeatherHistoryRepository`, `ExportJobRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
-| W | **Control** | Tác vụ nghiệp vụ bất đồng bộ trong `simulation-service` | `ExportGenerationServiceImpl`: đọc dữ liệu, dùng bộ ghi Excel để sinh tệp và cập nhật ExportJob qua repository. |
-| F | **Lifeline thường** — kho tệp | Hệ thống tệp của môi trường chạy `simulation-service` | Thư mục cấu hình bởi `app.exports.dir` lưu tệp `.xlsx`; `export_jobs` trong MongoDB chỉ lưu metadata như đường dẫn, số dòng, trạng thái và thời hạn. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện web | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `ObservationController` | **Control** | API backend — simulation-service | Đối tượng ObservationController; tiếp nhận `list(...)`. |
+| `ObservationService` | **Control** | Xử lý backend — simulation-service | Đối tượng ObservationService; tiếp nhận `list(...)`. |
+| `ObservedWeatherHistoryRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — simulation-service | Đối tượng ObservedWeatherHistoryRepository; tiếp nhận `count(...)`, `findPage(...)`, `stream(...)`. |
+| `ExportController` | **Control** | API backend — simulation-service | Đối tượng ExportController; tiếp nhận `create(user, request, locale)`, `get(user, id)`, `download(user, id)`. |
+| `ExportService` | **Control** | Xử lý backend — simulation-service | Đối tượng ExportService; tiếp nhận `create(user, request, locale)`, `get(user, id)`, `download(user, id)`. |
+| `ExportJobRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — simulation-service | Đối tượng ExportJobRepository; tiếp nhận `insert(job)`, `findById(jobId)`, `markRunning(...)`, `markCompleted(...)`, `findById(id)`. |
+| `ExportGenerationService` | **Control** | Xử lý backend — simulation-service | Đối tượng ExportGenerationService; tiếp nhận `generate(jobId)`. |
+| `XlsxExportWriter` | **Lifeline «component»** | Sinh tệp Excel | Đối tượng XlsxExportWriter; tiếp nhận `write(file, sheetName, headers, rows, ...)`. |
 
-**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
+**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho người dùng, Boundary cho giao diện và Control cho controller/service điều phối. Mỗi repository, client và lớp truy cập cache có đường sống riêng như bảng đối tượng. Tên phương thức trên mũi tên thuộc đối tượng nhận; mũi tên tự gọi chỉ dùng cho phương thức của chính đối tượng. MongoDB và chi tiết thư viện được lược bỏ khi không cần thiết cho kịch bản.
 
 **Mục tiêu và điều kiện:** Người dùng tra cứu dữ liệu quan trắc, yêu cầu xuất Excel và tải tệp sau khi công việc hoàn tất. Người dùng có quyền RESEARCHER hoặc ADMIN; bộ lọc hợp lệ và có dữ liệu quan trắc, hàng đợi tiếp nhận công việc, tệp được sinh thành công và còn tồn tại khi tải.
 
 **Kịch bản trên web:**
 
-1. Người dùng chọn bộ lọc và Áp dụng trên giao diện.
-2. Giao diện gọi hàm "`ObservationController.list(...)`" để tra cứu dữ liệu kèm JWT.
-3. Bộ điều khiển gọi hàm "`ObservationService.list(...)`" để kiểm tra quyền và bộ lọc.
-4. Dịch vụ xử lý gọi các hàm "`ObservedWeatherHistoryRepository.count(...)`", "`ObservedWeatherHistoryRepository.findPage(...)`" để truy vấn dữ liệu có phân trang.
-5. Kho dữ liệu trả các bản ghi và tổng số cho dịch vụ xử lý.
-6. Dịch vụ xử lý trả kết quả tra cứu cho bộ điều khiển.
-7. Bộ điều khiển trả bảng dữ liệu cho giao diện.
-8. Giao diện hiển thị kết quả cho người dùng.
-9. Người dùng chọn Xuất Excel trên giao diện.
-10. Giao diện gọi hàm "`ExportController.create(user, request, locale)`" để gửi yêu cầu xuất theo bộ lọc.
-11. Bộ điều khiển gọi hàm "`ExportService.create(user, request, locale)`" để kiểm tra và tạo yêu cầu xuất.
-12. Dịch vụ xử lý gọi hàm "`ExportJobRepository.insert(job)`" để lưu ExportJob PENDING.
-13. Kho dữ liệu trả mã công việc cho dịch vụ xử lý.
-14. Dịch vụ xử lý gọi hàm "`ExportGenerationService.generate(jobId)`" để giao tạo tệp trong nền.
-15. Dịch vụ xử lý trả mã công việc và trạng thái ban đầu cho bộ điều khiển.
-16. Bộ điều khiển trả theo dõi yêu cầu xuất cho giao diện.
-17. Tác vụ nền gọi các hàm "`ExportJobRepository.markRunning(...)`", "`ObservedWeatherHistoryRepository.stream(...)`" để cập nhật RUNNING và đọc dữ liệu.
-18. Kho dữ liệu trả dữ liệu xuất cho tác vụ nền.
-19. Tác vụ nền gọi các hàm "`Files.createDirectories(...)`", "`Files.newOutputStream(file)`" để tạo tệp Excel.
-20. undefined trả đường dẫn và thông tin tệp cho tác vụ nền.
-21. Tác vụ nền gọi hàm "`ExportJobRepository.markCompleted(...)`" để cập nhật COMPLETED, số dòng và thời hạn.
-22. Giao diện gọi hàm "`ExportController.get(user, id)`" để lấy trạng thái yêu cầu xuất.
-23. Bộ điều khiển gọi hàm "`ExportService.get(user, id)`" để đọc công việc được phép truy cập.
-24. Dịch vụ xử lý gọi hàm "`ExportJobRepository.findById(id)`" để đọc ExportJob.
-25. Kho dữ liệu trả công việc COMPLETED và thông tin tệp cho dịch vụ xử lý.
-26. Dịch vụ xử lý trả trạng thái COMPLETED cho bộ điều khiển.
-27. Bộ điều khiển trả công việc xuất đã hoàn tất cho giao diện.
-28. Người dùng tải tệp trên giao diện.
-29. Giao diện gọi hàm "`ExportController.download(user, id)`" để yêu cầu tải theo mã công việc.
-30. Bộ điều khiển gọi hàm "`ExportService.download(user, id)`" để kiểm tra quyền, trạng thái COMPLETED và tệp.
-31. Dịch vụ xử lý gọi các hàm "`Files.isRegularFile(path)`", "`Files.size(path)`" để đọc tệp của công việc đã hoàn tất.
-32. undefined trả tệp Excel và thông tin tệp cho dịch vụ xử lý.
-33. Dịch vụ xử lý trả tệp Excel được phép tải cho bộ điều khiển.
-34. Bộ điều khiển trả kết quả tải tệp cho giao diện.
-35. Giao diện hoàn tất bước tải tệp Excel cho người dùng.
+1. Người dùng thao tác trên Giao diện tra cứu và xuất dữ liệu trên web: Đặt bộ lọc và tra cứu quan trắc.
+2. Giao diện tra cứu và xuất dữ liệu trên web gọi phương thức `list(...)` của ObservationController.
+3. ObservationController gọi phương thức `list(...)` của ObservationService.
+4. ObservationService gọi phương thức `count(...)` của ObservedWeatherHistoryRepository.
+5. ObservedWeatherHistoryRepository trả về cho ObservationService: Tổng số bản ghi.
+6. ObservationService gọi phương thức `findPage(...)` của ObservedWeatherHistoryRepository.
+7. ObservedWeatherHistoryRepository trả về cho ObservationService: Các bản ghi của trang.
+8. ObservationService trả về cho ObservationController: Trang dữ liệu quan trắc.
+9. ObservationController trả về cho Giao diện tra cứu và xuất dữ liệu trên web: Trang dữ liệu quan trắc.
+10. Giao diện tra cứu và xuất dữ liệu trên web hiển thị cho người dùng: Dữ liệu quan trắc.
+11. Người dùng thao tác trên Giao diện tra cứu và xuất dữ liệu trên web: Chọn Xuất Excel.
+12. Giao diện tra cứu và xuất dữ liệu trên web gọi phương thức `create(user, request, locale)` của ExportController.
+13. ExportController gọi phương thức `create(user, request, locale)` của ExportService.
+14. ExportService gọi phương thức `insert(job)` của ExportJobRepository.
+15. ExportJobRepository trả về cho ExportService: Công việc xuất mới.
+16. ExportService giao tác vụ bất đồng bộ bằng phương thức `generate(jobId)` của ExportGenerationService.
+17. ExportService trả về cho ExportController: Mã công việc và trạng thái QUEUED.
+18. ExportController trả về cho Giao diện tra cứu và xuất dữ liệu trên web: Mã công việc và trạng thái QUEUED.
+19. ExportGenerationService gọi phương thức `findById(jobId)` của ExportJobRepository.
+20. ExportJobRepository trả về cho ExportGenerationService: Thông tin yêu cầu xuất.
+21. ExportGenerationService gọi phương thức `markRunning(...)` của ExportJobRepository.
+22. ExportJobRepository trả về cho ExportGenerationService: Đã chuyển sang RUNNING.
+23. ExportGenerationService gọi phương thức `stream(...)` của ObservedWeatherHistoryRepository.
+24. ObservedWeatherHistoryRepository trả về cho ExportGenerationService: Luồng dữ liệu quan trắc.
+25. ExportGenerationService gọi phương thức `write(file, sheetName, headers, rows, ...)` của XlsxExportWriter.
+26. XlsxExportWriter trả về cho ExportGenerationService: Số dòng và thông tin tệp.
+27. ExportGenerationService gọi phương thức `markCompleted(...)` của ExportJobRepository.
+28. ExportJobRepository trả về cho ExportGenerationService: Đã lưu đường dẫn và trạng thái COMPLETED.
+29. Giao diện tra cứu và xuất dữ liệu trên web gọi phương thức `get(user, id)` của ExportController.
+30. ExportController gọi phương thức `get(user, id)` của ExportService.
+31. ExportService gọi phương thức `findById(id)` của ExportJobRepository.
+32. ExportJobRepository trả về cho ExportService: Công việc đã hoàn tất.
+33. ExportService trả về cho ExportController: Công việc COMPLETED và thông tin tệp.
+34. ExportController trả về cho Giao diện tra cứu và xuất dữ liệu trên web: Công việc COMPLETED và thông tin tệp.
+35. Người dùng thao tác trên Giao diện tra cứu và xuất dữ liệu trên web: Chọn tải tệp Excel.
+36. Giao diện tra cứu và xuất dữ liệu trên web gọi phương thức `download(user, id)` của ExportController.
+37. ExportController gọi phương thức `download(user, id)` của ExportService.
+38. ExportService gọi phương thức `findById(id)` của ExportJobRepository.
+39. ExportJobRepository trả về cho ExportService: Công việc xuất thuộc người dùng.
+40. ExportService trả về cho ExportController: Nội dung tệp Excel.
+41. ExportController trả về cho Giao diện tra cứu và xuất dữ liệu trên web: Nội dung tệp Excel.
+42. Giao diện tra cứu và xuất dữ liệu trên web hiển thị cho người dùng: Nhận tệp Excel tải xuống.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Giao diện tra cứu và xuất dữ liệu trên web
-    participant C as «control» ObservationController / ExportController
-    participant S as «control» ObservationService / ExportService
-    participant D as Repository / weather_db (Lifeline gộp)
-    participant W as «control» ExportGenerationService
-    participant F as Kho tệp Excel (Lifeline kho tệp)
-    U->>UI: Chọn bộ lọc và Áp dụng
-    UI->>C: ObservationController.list(...)
-    C->>S: ObservationService.list(...)
-    S->>D: ObservedWeatherHistoryRepository.count(...)#59; ObservedWeatherHistoryRepository.findPage(...)
-    D-->>S: Các bản ghi và tổng số
-    S-->>C: Kết quả tra cứu
-    C-->>UI: Bảng dữ liệu
-    UI-->>U: Hiển thị kết quả
+    participant ObservationController as «control» ObservationController
+    participant ObservationService as «control» ObservationService
+    participant ObservedWeatherHistoryRepository as «repository» ObservedWeatherHistoryRepository
+    participant ExportController as «control» ExportController
+    participant ExportService as «control» ExportService
+    participant ExportJobRepository as «repository» ExportJobRepository
+    participant ExportGenerationService as «control» ExportGenerationService
+    participant XlsxExportWriter as «component» XlsxExportWriter
+    U->>UI: Đặt bộ lọc và tra cứu quan trắc
+    UI->>ObservationController: list(...)
+    ObservationController->>ObservationService: list(...)
+    ObservationService->>ObservedWeatherHistoryRepository: count(...)
+    ObservedWeatherHistoryRepository-->>ObservationService: Tổng số bản ghi
+    ObservationService->>ObservedWeatherHistoryRepository: findPage(...)
+    ObservedWeatherHistoryRepository-->>ObservationService: Các bản ghi của trang
+    ObservationService-->>ObservationController: Trang dữ liệu quan trắc
+    ObservationController-->>UI: Trang dữ liệu quan trắc
+    UI-->>U: Dữ liệu quan trắc
     U->>UI: Chọn Xuất Excel
-    UI->>C: ExportController.create(user, request, locale)
-    C->>S: ExportService.create(user, request, locale)
-    S->>D: ExportJobRepository.insert(job)
-    D-->>S: Mã công việc
-    S-)W: ExportGenerationService.generate(jobId)
-    S-->>C: Mã công việc và trạng thái ban đầu
-    C-->>UI: Theo dõi yêu cầu xuất
-    W->>D: ExportJobRepository.markRunning(...)#59; ObservedWeatherHistoryRepository.stream(...)
-    D-->>W: Dữ liệu xuất
-    W->>F: Files.createDirectories(...)#59; Files.newOutputStream(file)
-    F-->>W: Đường dẫn và thông tin tệp
-    W->>D: ExportJobRepository.markCompleted(...)
-    UI->>C: ExportController.get(user, id)
-    C->>S: ExportService.get(user, id)
-    S->>D: ExportJobRepository.findById(id)
-    D-->>S: Công việc COMPLETED và thông tin tệp
-    S-->>C: Trạng thái COMPLETED
-    C-->>UI: Công việc xuất đã hoàn tất
-    U->>UI: Tải tệp
-    UI->>C: ExportController.download(user, id)
-    C->>S: ExportService.download(user, id)
-    S->>F: Files.isRegularFile(path)#59; Files.size(path)
-    F-->>S: Tệp Excel và thông tin tệp
-    S-->>C: Tệp Excel được phép tải
-    C-->>UI: Kết quả tải tệp
+    UI->>ExportController: create(user, request, locale)
+    ExportController->>ExportService: create(user, request, locale)
+    ExportService->>ExportJobRepository: insert(job)
+    ExportJobRepository-->>ExportService: Công việc xuất mới
+    ExportService-)ExportGenerationService: generate(jobId)
+    ExportService-->>ExportController: Mã công việc và trạng thái QUEUED
+    ExportController-->>UI: Mã công việc và trạng thái QUEUED
+    ExportGenerationService->>ExportJobRepository: findById(jobId)
+    ExportJobRepository-->>ExportGenerationService: Thông tin yêu cầu xuất
+    ExportGenerationService->>ExportJobRepository: markRunning(...)
+    ExportJobRepository-->>ExportGenerationService: Đã chuyển sang RUNNING
+    ExportGenerationService->>ObservedWeatherHistoryRepository: stream(...)
+    ObservedWeatherHistoryRepository-->>ExportGenerationService: Luồng dữ liệu quan trắc
+    ExportGenerationService->>XlsxExportWriter: write(file, sheetName, headers, rows, ...)
+    XlsxExportWriter-->>ExportGenerationService: Số dòng và thông tin tệp
+    ExportGenerationService->>ExportJobRepository: markCompleted(...)
+    ExportJobRepository-->>ExportGenerationService: Đã lưu đường dẫn và trạng thái COMPLETED
+    UI->>ExportController: get(user, id)
+    ExportController->>ExportService: get(user, id)
+    ExportService->>ExportJobRepository: findById(id)
+    ExportJobRepository-->>ExportService: Công việc đã hoàn tất
+    ExportService-->>ExportController: Công việc COMPLETED và thông tin tệp
+    ExportController-->>UI: Công việc COMPLETED và thông tin tệp
+    Note over UI,ExportGenerationService: Tệp được sinh trong nền, minh họa lượt theo dõi nhận công việc đã COMPLETED.
+    U->>UI: Chọn tải tệp Excel
+    UI->>ExportController: download(user, id)
+    ExportController->>ExportService: download(user, id)
+    ExportService->>ExportJobRepository: findById(id)
+    ExportJobRepository-->>ExportService: Công việc xuất thuộc người dùng
+    Note over ExportService: Kiểm tra quyền, trạng thái, hạn lưu và sự tồn tại của tệp trước khi trả tài nguyên tải xuống.
+    ExportService-->>ExportController: Nội dung tệp Excel
+    ExportController-->>UI: Nội dung tệp Excel
     UI-->>U: Nhận tệp Excel tải xuống
-    Note over UI,C: Tệp được sinh trong nền; sơ đồ thể hiện lượt kiểm tra công việc đã COMPLETED trước khi tải xuống.
 ```
 
 **Hình 27a: Biểu đồ tuần tự tra cứu quan trắc và xuất Excel trên web**
@@ -153,65 +174,62 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
-participant "«boundary»\nGiao diện tra cứu và xuất\ndữ liệu trên web" as UI
-participant "«control»\nObservationController /\nExportController" as C
-participant "«control»\nObservationService /\nExportService" as S
-participant "Repository / weather_db\n(Lifeline gộp)" as D
-participant "«control»\nExportGenerationService" as W
-participant "Kho tệp Excel (Lifeline kho\ntệp)" as F
-U -> UI : Chọn bộ lọc và Áp dụng
-UI -> C : ObservationController.list(...)
-C -> S : ObservationService.list(...)
-S -> D : ObservedWeatherHistoryRepository.count(...);\nObservedWeatherHistoryRepository.findPage(...)
-activate D
-D --> S : Các bản ghi và tổng số
-deactivate D
-S --> C : Kết quả tra cứu
-C --> UI : Bảng dữ liệu
-UI --> U : Hiển thị kết quả
+participant "«boundary»\nGiao diện tra cứu và xuất dữ liệu trên web" as UI
+participant "«control»\nObservationController" as ObservationController
+participant "«control»\nObservationService" as ObservationService
+participant "«repository»\nObservedWeatherHistoryRepository" as ObservedWeatherHistoryRepository
+participant "«control»\nExportController" as ExportController
+participant "«control»\nExportService" as ExportService
+participant "«repository»\nExportJobRepository" as ExportJobRepository
+participant "«control»\nExportGenerationService" as ExportGenerationService
+participant "«component»\nXlsxExportWriter" as XlsxExportWriter
+U -> UI : Đặt bộ lọc và tra cứu quan trắc
+UI -> ObservationController : list(...)
+ObservationController -> ObservationService : list(...)
+ObservationService -> ObservedWeatherHistoryRepository : count(...)
+ObservedWeatherHistoryRepository --> ObservationService : Tổng số bản ghi
+ObservationService -> ObservedWeatherHistoryRepository : findPage(...)
+ObservedWeatherHistoryRepository --> ObservationService : Các bản ghi của trang
+ObservationService --> ObservationController : Trang dữ liệu quan trắc
+ObservationController --> UI : Trang dữ liệu quan trắc
+UI --> U : Dữ liệu quan trắc
 U -> UI : Chọn Xuất Excel
-UI -> C : ExportController.create(user, request, locale)
-C -> S : ExportService.create(user, request, locale)
-S -> D : ExportJobRepository.insert(job)
-activate D
-D --> S : Mã công việc
-deactivate D
-S ->> W : ExportGenerationService.generate(jobId)
-S --> C : Mã công việc và trạng thái ban đầu
-C --> UI : Theo dõi yêu cầu xuất
-W -> D : ExportJobRepository.markRunning(...);\nObservedWeatherHistoryRepository.stream(...)
-activate D
-D --> W : Dữ liệu xuất
-deactivate D
-W -> F : Files.createDirectories(...);\nFiles.newOutputStream(file)
-activate F
-F --> W : Đường dẫn và thông tin tệp
-deactivate F
-W -> D : ExportJobRepository.markCompleted(...)
-UI -> C : ExportController.get(user, id)
-C -> S : ExportService.get(user, id)
-S -> D : ExportJobRepository.findById(id)
-activate D
-D --> S : Công việc COMPLETED và thông tin tệp
-deactivate D
-S --> C : Trạng thái COMPLETED
-C --> UI : Công việc xuất đã hoàn tất
-U -> UI : Tải tệp
-UI -> C : ExportController.download(user, id)
-C -> S : ExportService.download(user, id)
-S -> F : Files.isRegularFile(path);\nFiles.size(path)
-activate F
-F --> S : Tệp Excel và thông tin tệp
-deactivate F
-S --> C : Tệp Excel được phép tải
-C --> UI : Kết quả tải tệp
+UI -> ExportController : create(user, request, locale)
+ExportController -> ExportService : create(user, request, locale)
+ExportService -> ExportJobRepository : insert(job)
+ExportJobRepository --> ExportService : Công việc xuất mới
+ExportService ->> ExportGenerationService : generate(jobId)
+ExportService --> ExportController : Mã công việc và trạng thái QUEUED
+ExportController --> UI : Mã công việc và trạng thái QUEUED
+ExportGenerationService -> ExportJobRepository : findById(jobId)
+ExportJobRepository --> ExportGenerationService : Thông tin yêu cầu xuất
+ExportGenerationService -> ExportJobRepository : markRunning(...)
+ExportJobRepository --> ExportGenerationService : Đã chuyển sang RUNNING
+ExportGenerationService -> ObservedWeatherHistoryRepository : stream(...)
+ObservedWeatherHistoryRepository --> ExportGenerationService : Luồng dữ liệu quan trắc
+ExportGenerationService -> XlsxExportWriter : write(file, sheetName, headers, rows, ...)
+XlsxExportWriter --> ExportGenerationService : Số dòng và thông tin tệp
+ExportGenerationService -> ExportJobRepository : markCompleted(...)
+ExportJobRepository --> ExportGenerationService : Đã lưu đường dẫn và trạng thái COMPLETED
+UI -> ExportController : get(user, id)
+ExportController -> ExportService : get(user, id)
+ExportService -> ExportJobRepository : findById(id)
+ExportJobRepository --> ExportService : Công việc đã hoàn tất
+ExportService --> ExportController : Công việc COMPLETED và thông tin tệp
+ExportController --> UI : Công việc COMPLETED và thông tin tệp
+note over UI,ExportGenerationService : Tệp được sinh trong nền, minh họa lượt theo dõi nhận công việc đã COMPLETED.
+U -> UI : Chọn tải tệp Excel
+UI -> ExportController : download(user, id)
+ExportController -> ExportService : download(user, id)
+ExportService -> ExportJobRepository : findById(id)
+ExportJobRepository --> ExportService : Công việc xuất thuộc người dùng
+note over ExportService : Kiểm tra quyền, trạng thái, hạn lưu và sự tồn tại của tệp trước khi trả tài nguyên tải xuống.
+ExportService --> ExportController : Nội dung tệp Excel
+ExportController --> UI : Nội dung tệp Excel
 UI --> U : Nhận tệp Excel tải xuống
-note over UI,C : Tệp được sinh trong nền; sơ đồ thể hiện lượt kiểm tra công việc\nđã COMPLETED trước khi tải xuống.
 @enduml
 ```
 
@@ -223,110 +241,167 @@ note over UI,C : Tệp được sinh trong nền; sơ đồ thể hiện lượt
 
 | Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
-| UI | **Boundary** | Tầng trình bày Flutter | Dữ liệu & AI / Xuất file: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| M | **Control** | Xử lý và giao tiếp API phía app | `Trạng thái thẻ / DataAiService`: kiểm tra dữ liệu, giữ trạng thái và gọi các hàm xử lý phía app. |
-| C | **Control** | Tầng API của `simulation-service` | `ObservationController / ExportController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Tầng nghiệp vụ của `simulation-service` | `ObservationService / ExportService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** — nhóm Repository/Database | Repository của `simulation-service` và MongoDB `weather_db` | `ObservedWeatherHistoryRepository`, `ExportJobRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
-| W | **Control** | Tác vụ nghiệp vụ bất đồng bộ trong `simulation-service` | `ExportGenerationServiceImpl`: đọc dữ liệu, dùng bộ ghi Excel để sinh tệp và cập nhật ExportJob qua repository. |
-| F | **Lifeline thường** — kho tệp | Hệ thống tệp của môi trường chạy `simulation-service` | Thư mục cấu hình bởi `app.exports.dir` lưu tệp `.xlsx`; `export_jobs` trong MongoDB chỉ lưu metadata như đường dẫn, số dòng, trạng thái và thời hạn. |
-| L | **Lifeline thường** | Hệ thống tệp trên thiết bị | Thư mục tạm do `getTemporaryDirectory` cung cấp, khác kho Excel trên backend. |
-| H | **Boundary** | Bảng chia sẻ hệ điều hành | `SharePlus`: cho người dùng chọn lưu hoặc chuyển tệp sang ứng dụng khác. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện Flutter | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `ObservationsState` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng _ObservationsTabState; tiếp nhận `_search()`, `_export()`. |
+| `DataAiService` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng DataAiService; tiếp nhận `observations(query)`, `createExport(payload)`, `exports(query)`, `downloadExport(id)`. |
+| `ExportsState` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng _ExportsTabState; tiếp nhận `_download(job)`. |
+| `ObservationController` | **Control** | API backend — simulation-service | Đối tượng ObservationController; tiếp nhận `list(...)`. |
+| `ObservationService` | **Control** | Xử lý backend — simulation-service | Đối tượng ObservationService; tiếp nhận `list(...)`. |
+| `ObservedWeatherHistoryRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — simulation-service | Đối tượng ObservedWeatherHistoryRepository; tiếp nhận `count(...)`, `findPage(...)`, `stream(...)`. |
+| `ExportController` | **Control** | API backend — simulation-service | Đối tượng ExportController; tiếp nhận `create(user, request, locale)`, `list(user, all, page, size)`, `download(user, id)`. |
+| `ExportService` | **Control** | Xử lý backend — simulation-service | Đối tượng ExportService; tiếp nhận `create(user, request, locale)`, `list(user, all, page, size)`, `download(user, id)`. |
+| `ExportJobRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — simulation-service | Đối tượng ExportJobRepository; tiếp nhận `insert(job)`, `findById(jobId)`, `markRunning(...)`, `markCompleted(...)`, `findByRequestedBy(userId, pageable)`, `findById(id)`. |
+| `ExportGenerationService` | **Control** | Xử lý backend — simulation-service | Đối tượng ExportGenerationService; tiếp nhận `generate(jobId)`. |
+| `XlsxExportWriter` | **Lifeline «component»** | Sinh tệp Excel | Đối tượng XlsxExportWriter; tiếp nhận `write(file, sheetName, headers, rows, ...)`. |
+| `DownloadedFile` | **Lifeline** | Thiết bị / nền tảng | Đối tượng file:File; tiếp nhận `writeAsBytes(bytes)`. |
+| `SharePlus` | **Lifeline** | Thiết bị / nền tảng | Đối tượng SharePlus; tiếp nhận `share(params)`. |
 
 **Mục tiêu và điều kiện trên app:** Người dùng tra cứu quan trắc trên app, xuất Excel và mở bảng chia sẻ với tệp đã tải về thiết bị. Tài khoản có quyền dữ liệu; bộ lọc hợp lệ và có quan trắc, công việc xuất được tiếp nhận, sinh tệp thành công và tệp còn tồn tại khi tải.
 
 **Kịch bản trên app:**
 
-1. Người dùng mở Dữ liệu và đặt bộ lọc trên giao diện.
-2. Giao diện gọi hàm "`_ObservationsTabState._search()`" để tra cứu dữ liệu quan trắc theo bộ lọc.
-3. Bộ xử lý trên app gọi hàm "`ObservationController.list(...)`" để lấy dữ liệu quan trắc theo bộ lọc và trang.
-4. Bộ điều khiển gọi hàm "`ObservationService.list(...)`" để xử lý yêu cầu tra cứu quan trắc.
-5. Dịch vụ xử lý gọi hàm "`ObservedWeatherHistoryRepository.findPage(...)`" để đọc các bản ghi quan trắc phù hợp.
-6. Dịch vụ xử lý trả dữ liệu quan trắc cho bộ điều khiển.
-7. Bộ điều khiển trả kết quả cho bộ xử lý trên app.
-8. Bộ xử lý trên app trả danh sách và biểu đồ quan trắc cho giao diện.
-9. Người dùng chọn Xuất Excel khi có dữ liệu trên giao diện.
-10. Giao diện gọi hàm "`_ObservationsTabState._export()`" để tạo yêu cầu xuất Excel theo bộ lọc quan trắc.
-11. Bộ xử lý trên app gọi hàm "`ExportController.create(user, request, locale)`" để tạo công việc xuất dữ liệu.
-12. Bộ điều khiển gọi hàm "`ExportService.create(user, request, locale)`" để kiểm tra và tạo công việc xuất.
-13. Dịch vụ xử lý gọi hàm "`ExportJobRepository.insert(job)`" để ghi công việc xuất dữ liệu ở trạng thái PENDING.
-14. Dịch vụ xử lý gọi hàm "`ExportGenerationService.generate(jobId)`" để giao sinh Excel trong nền.
-15. Dịch vụ xử lý trả công việc đã tiếp nhận cho bộ điều khiển.
-16. Bộ điều khiển trả kết quả cho bộ xử lý trên app.
-17. Bộ xử lý trên app trả chuyển sang Xuất file cho giao diện.
-18. Tác vụ nền gọi các hàm "`ExportJobRepository.markRunning(...)`", "`ObservedWeatherHistoryRepository.stream(...)`" để cập nhật RUNNING và đọc dữ liệu quan trắc để xuất.
-19. Tác vụ nền gọi các hàm "`Files.createDirectories(...)`", "`Files.newOutputStream(file)`" để ghi tệp Excel được sinh từ dữ liệu quan trắc.
-20. Tác vụ nền gọi hàm "`ExportJobRepository.markCompleted(...)`" để lưu đường dẫn, thời hạn và trạng thái COMPLETED của công việc.
-21. Bộ xử lý trên app gọi hàm "`ExportController.list(user, all, page, size)`" để lấy danh sách yêu cầu xuất.
-22. Bộ điều khiển gọi hàm "`ExportService.list(user, all, page, size)`" để tra cứu theo quyền người dùng.
-23. Dịch vụ xử lý gọi hàm "`ExportJobRepository.findByRequestedBy(userId, pageable)`" để đọc công việc.
-24. Dịch vụ xử lý trả danh sách công việc và trạng thái COMPLETED cho bộ điều khiển.
-25. Bộ điều khiển trả kết quả cho bộ xử lý trên app.
-26. Bộ xử lý trên app trả công việc xuất đã hoàn tất cho giao diện.
-27. Người dùng chọn tải tệp trên giao diện.
-28. Giao diện gọi hàm "`_ExportsTabState._download(job)`" để tải công việc đã chọn.
-29. Bộ xử lý trên app gọi hàm "`ExportController.download(user, id)`" để tải tệp Excel theo mã công việc.
-30. Bộ điều khiển gọi hàm "`ExportService.download(user, id)`" để kiểm tra quyền, trạng thái COMPLETED và tệp.
-31. Dịch vụ xử lý gọi các hàm "`Files.isRegularFile(path)`", "`Files.size(path)`" để đọc nội dung tệp của công việc đã hoàn tất.
-32. undefined trả tệp Excel và thông tin tệp cho dịch vụ xử lý.
-33. Dịch vụ xử lý trả tệp Excel được phép tải cho bộ điều khiển.
-34. Bộ điều khiển trả kết quả tải cho bộ xử lý trên app.
-35. Bộ xử lý trên app gọi hàm "`File.writeAsBytes(bytes)`" để ghi vào thư mục tạm.
-36. Bộ xử lý trên app gọi hàm "`SharePlus.instance.share(params)`" để mở chia sẻ với tệp vừa tải.
-37. Bảng chia sẻ của hệ điều hành hiển thị tệp Excel để người dùng chọn nơi lưu hoặc ứng dụng nhận.
+1. Người dùng thao tác trên Dữ liệu & AI / Xuất file: Đặt bộ lọc và tra cứu quan trắc.
+2. Dữ liệu & AI / Xuất file gọi phương thức `_search()` của _ObservationsTabState.
+3. _ObservationsTabState gọi phương thức `observations(query)` của DataAiService.
+4. DataAiService gọi phương thức `list(...)` của ObservationController.
+5. ObservationController gọi phương thức `list(...)` của ObservationService.
+6. ObservationService gọi phương thức `count(...)` của ObservedWeatherHistoryRepository.
+7. ObservedWeatherHistoryRepository trả về cho ObservationService: Tổng số bản ghi.
+8. ObservationService gọi phương thức `findPage(...)` của ObservedWeatherHistoryRepository.
+9. ObservedWeatherHistoryRepository trả về cho ObservationService: Các bản ghi của trang.
+10. ObservationService trả về cho ObservationController: Trang dữ liệu quan trắc.
+11. ObservationController trả về cho DataAiService: Trang dữ liệu quan trắc.
+12. DataAiService trả về cho _ObservationsTabState: Trang dữ liệu quan trắc.
+13. _ObservationsTabState trả về cho Dữ liệu & AI / Xuất file: Danh sách và biểu đồ quan trắc.
+14. Dữ liệu & AI / Xuất file hiển thị cho người dùng: Dữ liệu quan trắc.
+15. Người dùng thao tác trên Dữ liệu & AI / Xuất file: Chọn Xuất Excel.
+16. Dữ liệu & AI / Xuất file gọi phương thức `_export()` của _ObservationsTabState.
+17. _ObservationsTabState gọi phương thức `createExport(payload)` của DataAiService.
+18. DataAiService gọi phương thức `create(user, request, locale)` của ExportController.
+19. ExportController gọi phương thức `create(user, request, locale)` của ExportService.
+20. ExportService gọi phương thức `insert(job)` của ExportJobRepository.
+21. ExportJobRepository trả về cho ExportService: Công việc xuất mới.
+22. ExportService giao tác vụ bất đồng bộ bằng phương thức `generate(jobId)` của ExportGenerationService.
+23. ExportService trả về cho ExportController: Mã công việc và trạng thái QUEUED.
+24. ExportController trả về cho DataAiService: Mã công việc và trạng thái QUEUED.
+25. DataAiService trả về cho _ObservationsTabState: Mã công việc và trạng thái QUEUED.
+26. _ObservationsTabState trả về cho Dữ liệu & AI / Xuất file: Chuyển sang thẻ Xuất file.
+27. ExportGenerationService gọi phương thức `findById(jobId)` của ExportJobRepository.
+28. ExportJobRepository trả về cho ExportGenerationService: Thông tin yêu cầu xuất.
+29. ExportGenerationService gọi phương thức `markRunning(...)` của ExportJobRepository.
+30. ExportJobRepository trả về cho ExportGenerationService: Đã chuyển sang RUNNING.
+31. ExportGenerationService gọi phương thức `stream(...)` của ObservedWeatherHistoryRepository.
+32. ObservedWeatherHistoryRepository trả về cho ExportGenerationService: Luồng dữ liệu quan trắc.
+33. ExportGenerationService gọi phương thức `write(file, sheetName, headers, rows, ...)` của XlsxExportWriter.
+34. XlsxExportWriter trả về cho ExportGenerationService: Số dòng và thông tin tệp.
+35. ExportGenerationService gọi phương thức `markCompleted(...)` của ExportJobRepository.
+36. ExportJobRepository trả về cho ExportGenerationService: Đã lưu đường dẫn và trạng thái COMPLETED.
+37. _ExportsTabState gọi phương thức `exports(query)` của DataAiService.
+38. DataAiService gọi phương thức `list(user, all, page, size)` của ExportController.
+39. ExportController gọi phương thức `list(user, all, page, size)` của ExportService.
+40. ExportService gọi phương thức `findByRequestedBy(userId, pageable)` của ExportJobRepository.
+41. ExportJobRepository trả về cho ExportService: Công việc đã hoàn tất.
+42. ExportService trả về cho ExportController: Công việc COMPLETED và thông tin tệp.
+43. ExportController trả về cho DataAiService: Công việc COMPLETED và thông tin tệp.
+44. DataAiService trả về cho _ExportsTabState: Công việc COMPLETED và thông tin tệp.
+45. Người dùng thao tác trên Dữ liệu & AI / Xuất file: Chọn tải tệp Excel.
+46. Dữ liệu & AI / Xuất file gọi phương thức `_download(job)` của _ExportsTabState.
+47. _ExportsTabState gọi phương thức `downloadExport(id)` của DataAiService.
+48. DataAiService gọi phương thức `download(user, id)` của ExportController.
+49. ExportController gọi phương thức `download(user, id)` của ExportService.
+50. ExportService gọi phương thức `findById(id)` của ExportJobRepository.
+51. ExportJobRepository trả về cho ExportService: Công việc xuất thuộc người dùng.
+52. ExportService trả về cho ExportController: Nội dung tệp Excel.
+53. ExportController trả về cho DataAiService: Nội dung tệp Excel.
+54. DataAiService gọi phương thức `writeAsBytes(bytes)` của file:File.
+55. file:File trả về cho DataAiService: Tệp đã lưu trên thiết bị.
+56. DataAiService trả về cho _ExportsTabState: Đối tượng File của tệp Excel trên thiết bị.
+57. _ExportsTabState gọi phương thức `share(params)` của SharePlus.
+58. SharePlus trả về cho _ExportsTabState: Bảng chia sẻ hệ điều hành.
+59. _ExportsTabState trả về cho Dữ liệu & AI / Xuất file: Hoàn tất thao tác chia sẻ.
+60. Dữ liệu & AI / Xuất file hiển thị cho người dùng: Bảng chia sẻ với tệp Excel vừa tải.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng có quyền dữ liệu trên app
     participant UI as «boundary» Dữ liệu & AI / Xuất file
-    participant M as «control» Trạng thái thẻ / DataAiService
-    participant C as «control» ObservationController / ExportController
-    participant S as «control» ObservationService / ExportService
-    participant D as Repository / weather_db
-    participant W as «control» ExportGenerationService
-    participant F as Kho Excel trên backend
-    participant L as Thư mục tạm trên thiết bị
-    participant H as «boundary» Bảng chia sẻ hệ điều hành
-    U->>UI: Mở Dữ liệu và đặt bộ lọc
-    UI->>M: _ObservationsTabState._search()
-    M->>C: ObservationController.list(...)
-    C->>S: ObservationService.list(...)
-    S->>D: ObservedWeatherHistoryRepository.findPage(...)
-    S-->>C: Dữ liệu quan trắc
-    C-->>M: Kết quả
-    M-->>UI: Danh sách và biểu đồ quan trắc
-    U->>UI: Chọn Xuất Excel khi có dữ liệu
-    UI->>M: _ObservationsTabState._export()
-    M->>C: ExportController.create(user, request, locale)
-    C->>S: ExportService.create(user, request, locale)
-    S->>D: ExportJobRepository.insert(job)
-    S-)W: ExportGenerationService.generate(jobId)
-    S-->>C: Công việc đã tiếp nhận
-    C-->>M: Kết quả
-    M-->>UI: Chuyển sang Xuất file
-    W->>D: ExportJobRepository.markRunning(...)#59; ObservedWeatherHistoryRepository.stream(...)
-    W->>F: Files.createDirectories(...)#59; Files.newOutputStream(file)
-    W->>D: ExportJobRepository.markCompleted(...)
-    M->>C: ExportController.list(user, all, page, size)
-    C->>S: ExportService.list(user, all, page, size)
-    S->>D: ExportJobRepository.findByRequestedBy(userId, pageable)
-    S-->>C: Danh sách công việc và trạng thái COMPLETED
-    C-->>M: Kết quả
-    M-->>UI: Công việc xuất đã hoàn tất
-    U->>UI: Chọn tải tệp
-    UI->>M: _ExportsTabState._download(job)
-    M->>C: ExportController.download(user, id)
-    C->>S: ExportService.download(user, id)
-    S->>F: Files.isRegularFile(path)#59; Files.size(path)
-    F-->>S: Tệp Excel và thông tin tệp
-    S-->>C: Tệp Excel được phép tải
-    C-->>M: Kết quả tải
-    M->>L: File.writeAsBytes(bytes)
-    M->>H: SharePlus.instance.share(params)
-    H-->>U: Bảng chia sẻ với tệp Excel vừa tải
-    Note over M,C: Tệp được sinh trong nền; sơ đồ thể hiện lượt tải danh sách có công việc đã COMPLETED.
+    participant ObservationsState as «control» _ObservationsTabState
+    participant DataAiService as «control» DataAiService
+    participant ExportsState as «control» _ExportsTabState
+    participant ObservationController as «control» ObservationController
+    participant ObservationService as «control» ObservationService
+    participant ObservedWeatherHistoryRepository as «repository» ObservedWeatherHistoryRepository
+    participant ExportController as «control» ExportController
+    participant ExportService as «control» ExportService
+    participant ExportJobRepository as «repository» ExportJobRepository
+    participant ExportGenerationService as «control» ExportGenerationService
+    participant XlsxExportWriter as «component» XlsxExportWriter
+    participant DownloadedFile as file:File
+    participant SharePlus as SharePlus
+    U->>UI: Đặt bộ lọc và tra cứu quan trắc
+    UI->>ObservationsState: _search()
+    ObservationsState->>DataAiService: observations(query)
+    DataAiService->>ObservationController: list(...)
+    ObservationController->>ObservationService: list(...)
+    ObservationService->>ObservedWeatherHistoryRepository: count(...)
+    ObservedWeatherHistoryRepository-->>ObservationService: Tổng số bản ghi
+    ObservationService->>ObservedWeatherHistoryRepository: findPage(...)
+    ObservedWeatherHistoryRepository-->>ObservationService: Các bản ghi của trang
+    ObservationService-->>ObservationController: Trang dữ liệu quan trắc
+    ObservationController-->>DataAiService: Trang dữ liệu quan trắc
+    DataAiService-->>ObservationsState: Trang dữ liệu quan trắc
+    ObservationsState-->>UI: Danh sách và biểu đồ quan trắc
+    UI-->>U: Dữ liệu quan trắc
+    U->>UI: Chọn Xuất Excel
+    UI->>ObservationsState: _export()
+    ObservationsState->>DataAiService: createExport(payload)
+    DataAiService->>ExportController: create(user, request, locale)
+    ExportController->>ExportService: create(user, request, locale)
+    ExportService->>ExportJobRepository: insert(job)
+    ExportJobRepository-->>ExportService: Công việc xuất mới
+    ExportService-)ExportGenerationService: generate(jobId)
+    ExportService-->>ExportController: Mã công việc và trạng thái QUEUED
+    ExportController-->>DataAiService: Mã công việc và trạng thái QUEUED
+    DataAiService-->>ObservationsState: Mã công việc và trạng thái QUEUED
+    ObservationsState-->>UI: Chuyển sang thẻ Xuất file
+    ExportGenerationService->>ExportJobRepository: findById(jobId)
+    ExportJobRepository-->>ExportGenerationService: Thông tin yêu cầu xuất
+    ExportGenerationService->>ExportJobRepository: markRunning(...)
+    ExportJobRepository-->>ExportGenerationService: Đã chuyển sang RUNNING
+    ExportGenerationService->>ObservedWeatherHistoryRepository: stream(...)
+    ObservedWeatherHistoryRepository-->>ExportGenerationService: Luồng dữ liệu quan trắc
+    ExportGenerationService->>XlsxExportWriter: write(file, sheetName, headers, rows, ...)
+    XlsxExportWriter-->>ExportGenerationService: Số dòng và thông tin tệp
+    ExportGenerationService->>ExportJobRepository: markCompleted(...)
+    ExportJobRepository-->>ExportGenerationService: Đã lưu đường dẫn và trạng thái COMPLETED
+    ExportsState->>DataAiService: exports(query)
+    DataAiService->>ExportController: list(user, all, page, size)
+    ExportController->>ExportService: list(user, all, page, size)
+    ExportService->>ExportJobRepository: findByRequestedBy(userId, pageable)
+    ExportJobRepository-->>ExportService: Công việc đã hoàn tất
+    ExportService-->>ExportController: Công việc COMPLETED và thông tin tệp
+    ExportController-->>DataAiService: Công việc COMPLETED và thông tin tệp
+    DataAiService-->>ExportsState: Công việc COMPLETED và thông tin tệp
+    Note over ExportsState,ExportGenerationService: Tệp được sinh trong nền, minh họa lượt theo dõi nhận công việc đã COMPLETED.
+    U->>UI: Chọn tải tệp Excel
+    UI->>ExportsState: _download(job)
+    ExportsState->>DataAiService: downloadExport(id)
+    DataAiService->>ExportController: download(user, id)
+    ExportController->>ExportService: download(user, id)
+    ExportService->>ExportJobRepository: findById(id)
+    ExportJobRepository-->>ExportService: Công việc xuất thuộc người dùng
+    Note over ExportService: Kiểm tra quyền, trạng thái, hạn lưu và sự tồn tại của tệp trước khi trả tài nguyên tải xuống.
+    ExportService-->>ExportController: Nội dung tệp Excel
+    ExportController-->>DataAiService: Nội dung tệp Excel
+    DataAiService->>DownloadedFile: writeAsBytes(bytes)
+    DownloadedFile-->>DataAiService: Tệp đã lưu trên thiết bị
+    DataAiService-->>ExportsState: Đối tượng File của tệp Excel trên thiết bị
+    ExportsState->>SharePlus: share(params)
+    SharePlus-->>ExportsState: Bảng chia sẻ hệ điều hành
+    ExportsState-->>UI: Hoàn tất thao tác chia sẻ
+    UI-->>U: Bảng chia sẻ với tệp Excel vừa tải
 ```
 
 **Hình 27b: Biểu đồ tuần tự tra cứu quan trắc, xuất Excel và chia sẻ tệp trên ứng dụng di động**
@@ -372,60 +447,85 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
-actor "Người dùng có quyền dữ liệu\ntrên app" as U
+actor "Người dùng có quyền dữ liệu trên app" as U
 participant "«boundary»\nDữ liệu & AI / Xuất file" as UI
-participant "«control»\nTrạng thái thẻ /\nDataAiService" as M
-participant "«control»\nObservationController /\nExportController" as C
-participant "«control»\nObservationService /\nExportService" as S
-participant "Repository / weather_db" as D
-participant "«control»\nExportGenerationService" as W
-participant "Kho Excel trên backend" as F
-participant "Thư mục tạm trên thiết bị" as L
-participant "«boundary»\nBảng chia sẻ hệ điều hành" as H
-U -> UI : Mở Dữ liệu và đặt bộ lọc
-UI -> M : _ObservationsTabState._search()
-M -> C : ObservationController.list(...)
-C -> S : ObservationService.list(...)
-S -> D : ObservedWeatherHistoryRepository.findPage(...)
-S --> C : Dữ liệu quan trắc
-C --> M : Kết quả
-M --> UI : Danh sách và biểu đồ quan trắc
-U -> UI : Chọn Xuất Excel khi có dữ liệu
-UI -> M : _ObservationsTabState._export()
-M -> C : ExportController.create(user, request, locale)
-C -> S : ExportService.create(user, request, locale)
-S -> D : ExportJobRepository.insert(job)
-S ->> W : ExportGenerationService.generate(jobId)
-S --> C : Công việc đã tiếp nhận
-C --> M : Kết quả
-M --> UI : Chuyển sang Xuất file
-W -> D : ExportJobRepository.markRunning(...);\nObservedWeatherHistoryRepository.stream(...)
-W -> F : Files.createDirectories(...);\nFiles.newOutputStream(file)
-W -> D : ExportJobRepository.markCompleted(...)
-M -> C : ExportController.list(user, all, page, size)
-C -> S : ExportService.list(user, all, page, size)
-S -> D : ExportJobRepository.findByRequestedBy(userId, pageable)
-S --> C : Danh sách công việc và trạng thái COMPLETED
-C --> M : Kết quả
-M --> UI : Công việc xuất đã hoàn tất
-U -> UI : Chọn tải tệp
-UI -> M : _ExportsTabState._download(job)
-M -> C : ExportController.download(user, id)
-C -> S : ExportService.download(user, id)
-S -> F : Files.isRegularFile(path);\nFiles.size(path)
-activate F
-F --> S : Tệp Excel và thông tin tệp
-deactivate F
-S --> C : Tệp Excel được phép tải
-C --> M : Kết quả tải
-M -> L : File.writeAsBytes(bytes)
-M -> H : SharePlus.instance.share(params)
-H --> U : Bảng chia sẻ với tệp Excel vừa tải
-note over M,C : Tệp được sinh trong nền; sơ đồ thể hiện lượt tải danh sách có\ncông việc đã COMPLETED.
+participant "«control»\n_ObservationsTabState" as ObservationsState
+participant "«control»\nDataAiService" as DataAiService
+participant "«control»\n_ExportsTabState" as ExportsState
+participant "«control»\nObservationController" as ObservationController
+participant "«control»\nObservationService" as ObservationService
+participant "«repository»\nObservedWeatherHistoryRepository" as ObservedWeatherHistoryRepository
+participant "«control»\nExportController" as ExportController
+participant "«control»\nExportService" as ExportService
+participant "«repository»\nExportJobRepository" as ExportJobRepository
+participant "«control»\nExportGenerationService" as ExportGenerationService
+participant "«component»\nXlsxExportWriter" as XlsxExportWriter
+participant "file:File" as DownloadedFile
+participant "SharePlus" as SharePlus
+U -> UI : Đặt bộ lọc và tra cứu quan trắc
+UI -> ObservationsState : _search()
+ObservationsState -> DataAiService : observations(query)
+DataAiService -> ObservationController : list(...)
+ObservationController -> ObservationService : list(...)
+ObservationService -> ObservedWeatherHistoryRepository : count(...)
+ObservedWeatherHistoryRepository --> ObservationService : Tổng số bản ghi
+ObservationService -> ObservedWeatherHistoryRepository : findPage(...)
+ObservedWeatherHistoryRepository --> ObservationService : Các bản ghi của trang
+ObservationService --> ObservationController : Trang dữ liệu quan trắc
+ObservationController --> DataAiService : Trang dữ liệu quan trắc
+DataAiService --> ObservationsState : Trang dữ liệu quan trắc
+ObservationsState --> UI : Danh sách và biểu đồ quan trắc
+UI --> U : Dữ liệu quan trắc
+U -> UI : Chọn Xuất Excel
+UI -> ObservationsState : _export()
+ObservationsState -> DataAiService : createExport(payload)
+DataAiService -> ExportController : create(user, request, locale)
+ExportController -> ExportService : create(user, request, locale)
+ExportService -> ExportJobRepository : insert(job)
+ExportJobRepository --> ExportService : Công việc xuất mới
+ExportService ->> ExportGenerationService : generate(jobId)
+ExportService --> ExportController : Mã công việc và trạng thái QUEUED
+ExportController --> DataAiService : Mã công việc và trạng thái QUEUED
+DataAiService --> ObservationsState : Mã công việc và trạng thái QUEUED
+ObservationsState --> UI : Chuyển sang thẻ Xuất file
+ExportGenerationService -> ExportJobRepository : findById(jobId)
+ExportJobRepository --> ExportGenerationService : Thông tin yêu cầu xuất
+ExportGenerationService -> ExportJobRepository : markRunning(...)
+ExportJobRepository --> ExportGenerationService : Đã chuyển sang RUNNING
+ExportGenerationService -> ObservedWeatherHistoryRepository : stream(...)
+ObservedWeatherHistoryRepository --> ExportGenerationService : Luồng dữ liệu quan trắc
+ExportGenerationService -> XlsxExportWriter : write(file, sheetName, headers, rows, ...)
+XlsxExportWriter --> ExportGenerationService : Số dòng và thông tin tệp
+ExportGenerationService -> ExportJobRepository : markCompleted(...)
+ExportJobRepository --> ExportGenerationService : Đã lưu đường dẫn và trạng thái COMPLETED
+ExportsState -> DataAiService : exports(query)
+DataAiService -> ExportController : list(user, all, page, size)
+ExportController -> ExportService : list(user, all, page, size)
+ExportService -> ExportJobRepository : findByRequestedBy(userId, pageable)
+ExportJobRepository --> ExportService : Công việc đã hoàn tất
+ExportService --> ExportController : Công việc COMPLETED và thông tin tệp
+ExportController --> DataAiService : Công việc COMPLETED và thông tin tệp
+DataAiService --> ExportsState : Công việc COMPLETED và thông tin tệp
+note over ExportsState,ExportGenerationService : Tệp được sinh trong nền, minh họa lượt theo dõi nhận công việc đã COMPLETED.
+U -> UI : Chọn tải tệp Excel
+UI -> ExportsState : _download(job)
+ExportsState -> DataAiService : downloadExport(id)
+DataAiService -> ExportController : download(user, id)
+ExportController -> ExportService : download(user, id)
+ExportService -> ExportJobRepository : findById(id)
+ExportJobRepository --> ExportService : Công việc xuất thuộc người dùng
+note over ExportService : Kiểm tra quyền, trạng thái, hạn lưu và sự tồn tại của tệp trước khi trả tài nguyên tải xuống.
+ExportService --> ExportController : Nội dung tệp Excel
+ExportController --> DataAiService : Nội dung tệp Excel
+DataAiService -> DownloadedFile : writeAsBytes(bytes)
+DownloadedFile --> DataAiService : Tệp đã lưu trên thiết bị
+DataAiService --> ExportsState : Đối tượng File của tệp Excel trên thiết bị
+ExportsState -> SharePlus : share(params)
+SharePlus --> ExportsState : Bảng chia sẻ hệ điều hành
+ExportsState --> UI : Hoàn tất thao tác chia sẻ
+UI --> U : Bảng chia sẻ với tệp Excel vừa tải
 @enduml
 ```
 

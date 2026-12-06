@@ -10,61 +10,99 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.12.
 
 **Các đối tượng tham gia và loại UML khi vẽ:**
 
-| Ký hiệu | Loại UML cần chọn | Thuộc thành phần / tầng | Đối tượng hoặc dữ liệu tương ứng trong backend |
+| Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài hệ thống | Người sử dụng chức năng, với trạng thái đăng nhập/vai trò theo điều kiện của kịch bản. |
-| UI | **Boundary** | Tầng trình bày web | Giao diện thông báo trên web: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| C | **Control** | Tầng API của `service1` | `NotificationController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Nghiệp vụ service1 | `Dịch vụ thông báo`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** | Repository và MongoDB weather_db | `UserNotificationRepository`, `NotificationEventRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện web | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `NotificationController` | **Control** | API backend — service1 | Đối tượng NotificationController; tiếp nhận `list(...)`, `unreadCount(user)`, `markRead(id, user)`. |
+| `NotificationService` | **Control** | Xử lý backend — service1 | Đối tượng NotificationService; tiếp nhận `list(...)`, `syncBroadcasts(uid)`, `unreadCount(userId)`, `markRead(userId, id)`. |
+| `UserNotificationRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — service1 | Đối tượng UserNotificationRepository; tiếp nhận `findPage(...)`, `count(uid, unreadOnly, type)`, `count(uid, true, null)`, `markRead(...)`. |
+| `NotificationEventRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — service1 | Đối tượng NotificationEventRepository; tiếp nhận `findAllById(ids)`, `findById(eventId)`. |
 
-**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
+**Cách chọn ký hiệu khi vẽ:** Chọn Actor cho người dùng, Boundary cho giao diện và Control cho controller/service điều phối. Mỗi repository, client và lớp truy cập cache có đường sống riêng như bảng đối tượng. Tên phương thức trên mũi tên thuộc đối tượng nhận; mũi tên tự gọi chỉ dùng cho phương thức của chính đối tượng. MongoDB và chi tiết thư viện được lược bỏ khi không cần thiết cho kịch bản.
 
 **Mục tiêu và điều kiện:** Người dùng mở danh sách và đọc một thông báo chưa đọc thuộc tài khoản trên web. Người dùng có phiên hợp lệ; danh sách có một thông báo chưa đọc thuộc tài khoản và sự kiện thông báo còn tồn tại.
 
 **Kịch bản trên web:**
 
-1. Người dùng mở Thông báo trên giao diện.
-2. Giao diện gọi các hàm "`NotificationController.list(...)`", "`NotificationController.unreadCount(user)`" để lấy danh sách và số chưa đọc kèm JWT.
-3. Bộ điều khiển gọi các hàm "`NotificationService.list(...)`", "`NotificationService.unreadCount(userId)`" để tra cứu thông báo theo người dùng.
-4. Dịch vụ xử lý gọi các hàm "`UserNotificationRepository.findPage(...)`", "`NotificationEventRepository.findAllById(ids)`", "`UserNotificationRepository.count(...)`" để đọc thông báo và trạng thái người nhận.
-5. Kho dữ liệu trả danh sách và số chưa đọc cho dịch vụ xử lý.
-6. Dịch vụ xử lý trả kết quả thông báo cho bộ điều khiển.
-7. Bộ điều khiển trả dữ liệu hiển thị cho giao diện.
-8. Giao diện hiển thị danh sách thông báo cho người dùng.
-9. Người dùng mở một thông báo chưa đọc trên giao diện.
-10. Giao diện gọi hàm "`NotificationController.markRead(id, user)`" để đánh dấu thông báo được chọn là đã đọc.
-11. Bộ điều khiển gọi hàm "`NotificationService.markRead(userId, id)`" để cập nhật trạng thái đọc theo người nhận.
-12. Dịch vụ xử lý gọi hàm "`UserNotificationRepository.markRead(...)`" để lưu trạng thái đã đọc của người nhận.
-13. Kho dữ liệu trả trạng thái mới cho dịch vụ xử lý.
-14. Dịch vụ xử lý trả kết quả cập nhật cho bộ điều khiển.
-15. Bộ điều khiển trả cập nhật danh sách và số chưa đọc cho giao diện.
-16. Giao diện hiển thị nội dung thông báo đã chọn cho người dùng.
+1. Người dùng thao tác trên Giao diện thông báo trên web: Mở Thông báo.
+2. Giao diện thông báo trên web gọi phương thức `list(...)` của NotificationController.
+3. NotificationController gọi phương thức `list(...)` của NotificationService.
+4. NotificationService gọi phương thức nội bộ `syncBroadcasts(uid)`.
+5. NotificationService trả về cho NotificationService: Đã kiểm tra thông báo hệ thống.
+6. NotificationService gọi phương thức `findPage(...)` của UserNotificationRepository.
+7. UserNotificationRepository trả về cho NotificationService: Các trạng thái thông báo của trang.
+8. NotificationService gọi phương thức `count(uid, unreadOnly, type)` của UserNotificationRepository.
+9. UserNotificationRepository trả về cho NotificationService: Tổng số thông báo phù hợp.
+10. NotificationService gọi phương thức `count(uid, true, null)` của UserNotificationRepository.
+11. UserNotificationRepository trả về cho NotificationService: Số thông báo chưa đọc.
+12. NotificationService gọi phương thức `findAllById(ids)` của NotificationEventRepository.
+13. NotificationEventRepository trả về cho NotificationService: Nội dung các sự kiện thông báo.
+14. NotificationService trả về cho NotificationController: Danh sách, tổng số và số chưa đọc.
+15. NotificationController trả về cho Giao diện thông báo trên web: Danh sách, tổng số và số chưa đọc.
+16. Giao diện thông báo trên web gọi phương thức `unreadCount(user)` của NotificationController.
+17. NotificationController gọi phương thức `unreadCount(userId)` của NotificationService.
+18. NotificationService gọi phương thức nội bộ `syncBroadcasts(uid)`.
+19. NotificationService trả về cho NotificationService: Đã kiểm tra thông báo hệ thống.
+20. NotificationService gọi phương thức `count(uid, true, null)` của UserNotificationRepository.
+21. UserNotificationRepository trả về cho NotificationService: Số thông báo chưa đọc.
+22. NotificationService trả về cho NotificationController: Số thông báo chưa đọc.
+23. NotificationController trả về cho Giao diện thông báo trên web: Số thông báo chưa đọc.
+24. Giao diện thông báo trên web hiển thị cho người dùng: Danh sách và số thông báo chưa đọc.
+25. Người dùng thao tác trên Giao diện thông báo trên web: Mở một thông báo chưa đọc.
+26. Giao diện thông báo trên web gọi phương thức `markRead(id, user)` của NotificationController.
+27. NotificationController gọi phương thức `markRead(userId, id)` của NotificationService.
+28. NotificationService gọi phương thức `markRead(...)` của UserNotificationRepository.
+29. UserNotificationRepository trả về cho NotificationService: Trạng thái người nhận đã cập nhật.
+30. NotificationService gọi phương thức `findById(eventId)` của NotificationEventRepository.
+31. NotificationEventRepository trả về cho NotificationService: Nội dung sự kiện thông báo.
+32. NotificationService trả về cho NotificationController: Thông báo đã đọc.
+33. NotificationController trả về cho Giao diện thông báo trên web: Thông báo đã đọc.
+34. Giao diện thông báo trên web hiển thị cho người dùng: Nội dung thông báo đã chọn.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng
     participant UI as «boundary» Giao diện thông báo trên web
-    participant C as «control» NotificationController
-    participant S as «control» Dịch vụ thông báo
-    participant D as Repository / weather_db (Lifeline gộp)
+    participant NotificationController as «control» NotificationController
+    participant NotificationService as «control» NotificationService
+    participant UserNotificationRepository as «repository» UserNotificationRepository
+    participant NotificationEventRepository as «repository» NotificationEventRepository
     U->>UI: Mở Thông báo
-    UI->>C: NotificationController.list(...)#59; NotificationController.unreadCount(user)
-    C->>S: NotificationService.list(...)#59; NotificationService.unreadCount(userId)
-    S->>D: UserNotificationRepository.findPage(...)#59; NotificationEventRepository.findAllById(ids)#59; UserNotificationRepository.count(...)
-    D-->>S: Danh sách và số chưa đọc
-    S-->>C: Kết quả thông báo
-    C-->>UI: Dữ liệu hiển thị
-    UI-->>U: Danh sách thông báo
+    UI->>NotificationController: list(...)
+    NotificationController->>NotificationService: list(...)
+    NotificationService->>NotificationService: syncBroadcasts(uid)
+    NotificationService-->>NotificationService: Đã kiểm tra thông báo hệ thống
+    NotificationService->>UserNotificationRepository: findPage(...)
+    UserNotificationRepository-->>NotificationService: Các trạng thái thông báo của trang
+    NotificationService->>UserNotificationRepository: count(uid, unreadOnly, type)
+    UserNotificationRepository-->>NotificationService: Tổng số thông báo phù hợp
+    NotificationService->>UserNotificationRepository: count(uid, true, null)
+    UserNotificationRepository-->>NotificationService: Số thông báo chưa đọc
+    NotificationService->>NotificationEventRepository: findAllById(ids)
+    NotificationEventRepository-->>NotificationService: Nội dung các sự kiện thông báo
+    NotificationService-->>NotificationController: Danh sách, tổng số và số chưa đọc
+    NotificationController-->>UI: Danh sách, tổng số và số chưa đọc
+    UI->>NotificationController: unreadCount(user)
+    NotificationController->>NotificationService: unreadCount(userId)
+    NotificationService->>NotificationService: syncBroadcasts(uid)
+    NotificationService-->>NotificationService: Đã kiểm tra thông báo hệ thống
+    NotificationService->>UserNotificationRepository: count(uid, true, null)
+    UserNotificationRepository-->>NotificationService: Số thông báo chưa đọc
+    NotificationService-->>NotificationController: Số thông báo chưa đọc
+    NotificationController-->>UI: Số thông báo chưa đọc
+    UI-->>U: Danh sách và số thông báo chưa đọc
     U->>UI: Mở một thông báo chưa đọc
-    UI->>C: NotificationController.markRead(id, user)
-    C->>S: NotificationService.markRead(userId, id)
-    S->>D: UserNotificationRepository.markRead(...)
-    D-->>S: Trạng thái mới
-    S-->>C: Kết quả cập nhật
-    C-->>UI: Cập nhật danh sách và số chưa đọc
-    UI-->>U: Hiển thị nội dung thông báo đã chọn
+    UI->>NotificationController: markRead(id, user)
+    NotificationController->>NotificationService: markRead(userId, id)
+    NotificationService->>UserNotificationRepository: markRead(...)
+    UserNotificationRepository-->>NotificationService: Trạng thái người nhận đã cập nhật
+    NotificationService->>NotificationEventRepository: findById(eventId)
+    NotificationEventRepository-->>NotificationService: Nội dung sự kiện thông báo
+    NotificationService-->>NotificationController: Thông báo đã đọc
+    NotificationController-->>UI: Thông báo đã đọc
+    UI-->>U: Nội dung thông báo đã chọn
 ```
 
 **Hình 31a: Biểu đồ tuần tự đọc một thông báo trên web**
@@ -110,35 +148,48 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng" as U
-participant "«boundary»\nGiao diện thông báo trên\nweb" as UI
-participant "«control»\nNotificationController" as C
-participant "«control»\nDịch vụ thông báo" as S
-participant "Repository / weather_db\n(Lifeline gộp)" as D
+participant "«boundary»\nGiao diện thông báo trên web" as UI
+participant "«control»\nNotificationController" as NotificationController
+participant "«control»\nNotificationService" as NotificationService
+participant "«repository»\nUserNotificationRepository" as UserNotificationRepository
+participant "«repository»\nNotificationEventRepository" as NotificationEventRepository
 U -> UI : Mở Thông báo
-UI -> C : NotificationController.list(...);\nNotificationController.unreadCount(user)
-C -> S : NotificationService.list(...);\nNotificationService.unreadCount(userId)
-S -> D : UserNotificationRepository.findPage(...);\nNotificationEventRepository.findAllById(ids);\nUserNotificationRepository.count(...)
-activate D
-D --> S : Danh sách và số chưa đọc
-deactivate D
-S --> C : Kết quả thông báo
-C --> UI : Dữ liệu hiển thị
-UI --> U : Danh sách thông báo
+UI -> NotificationController : list(...)
+NotificationController -> NotificationService : list(...)
+NotificationService -> NotificationService : syncBroadcasts(uid)
+NotificationService --> NotificationService : Đã kiểm tra thông báo hệ thống
+NotificationService -> UserNotificationRepository : findPage(...)
+UserNotificationRepository --> NotificationService : Các trạng thái thông báo của trang
+NotificationService -> UserNotificationRepository : count(uid, unreadOnly, type)
+UserNotificationRepository --> NotificationService : Tổng số thông báo phù hợp
+NotificationService -> UserNotificationRepository : count(uid, true, null)
+UserNotificationRepository --> NotificationService : Số thông báo chưa đọc
+NotificationService -> NotificationEventRepository : findAllById(ids)
+NotificationEventRepository --> NotificationService : Nội dung các sự kiện thông báo
+NotificationService --> NotificationController : Danh sách, tổng số và số chưa đọc
+NotificationController --> UI : Danh sách, tổng số và số chưa đọc
+UI -> NotificationController : unreadCount(user)
+NotificationController -> NotificationService : unreadCount(userId)
+NotificationService -> NotificationService : syncBroadcasts(uid)
+NotificationService --> NotificationService : Đã kiểm tra thông báo hệ thống
+NotificationService -> UserNotificationRepository : count(uid, true, null)
+UserNotificationRepository --> NotificationService : Số thông báo chưa đọc
+NotificationService --> NotificationController : Số thông báo chưa đọc
+NotificationController --> UI : Số thông báo chưa đọc
+UI --> U : Danh sách và số thông báo chưa đọc
 U -> UI : Mở một thông báo chưa đọc
-UI -> C : NotificationController.markRead(id, user)
-C -> S : NotificationService.markRead(userId, id)
-S -> D : UserNotificationRepository.markRead(...)
-activate D
-D --> S : Trạng thái mới
-deactivate D
-S --> C : Kết quả cập nhật
-C --> UI : Cập nhật danh sách và số chưa đọc
-UI --> U : Hiển thị nội dung thông báo đã chọn
+UI -> NotificationController : markRead(id, user)
+NotificationController -> NotificationService : markRead(userId, id)
+NotificationService -> UserNotificationRepository : markRead(...)
+UserNotificationRepository --> NotificationService : Trạng thái người nhận đã cập nhật
+NotificationService -> NotificationEventRepository : findById(eventId)
+NotificationEventRepository --> NotificationService : Nội dung sự kiện thông báo
+NotificationService --> NotificationController : Thông báo đã đọc
+NotificationController --> UI : Thông báo đã đọc
+UI --> U : Nội dung thông báo đã chọn
 @enduml
 ```
 
@@ -150,65 +201,131 @@ UI --> U : Hiển thị nội dung thông báo đã chọn
 
 | Ký hiệu | Loại UML | Thành phần / tầng | Ánh xạ và trách nhiệm |
 |---|---|---|---|
-| U | **Actor** | Tác nhân bên ngoài | Người dùng trên ứng dụng di động; điều kiện tài khoản theo kịch bản. |
-| UI | **Boundary** | Tầng trình bày Flutter | Thông báo trên app: nhận thao tác và hiển thị kết quả của kịch bản chính. |
-| M | **Control** | Xử lý và giao tiếp API phía app | `Trạng thái màn hình / AccountSettingsService`: kiểm tra dữ liệu, giữ trạng thái và gọi các hàm xử lý phía app. |
-| C | **Control** | API service1 | `NotificationController`: tiếp nhận lời gọi và chuyển yêu cầu đến dịch vụ xử lý. |
-| S | **Control** | Nghiệp vụ service1 | `NotificationService`: kiểm tra các điều kiện hợp lệ và điều phối nghiệp vụ của kịch bản. |
-| D | **Lifeline thường** | Repository và MongoDB weather_db | `UserNotificationRepository`; biểu diễn gộp các thao tác đọc, ghi của kịch bản. |
+| `U` | **Actor** | Tác nhân bên ngoài | Khởi tạo thao tác của kịch bản. |
+| `UI` | **Boundary** | Giao diện Flutter | Nhận thao tác, hiển thị trạng thái và kết quả. |
+| `NotificationsState` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng _AccountNotificationsScreenState; tiếp nhận `load()`, `action(...)`. |
+| `AccountSettingsService` | **Control** | Xử lý phía ứng dụng Flutter | Đối tượng AccountSettingsService; tiếp nhận `request('/notifications', query: ...)`, `request('/notifications/{id}/read', method: 'POST')`. |
+| `NotificationController` | **Control** | API backend — service1 | Đối tượng NotificationController; tiếp nhận `list(...)`, `markRead(id, user)`. |
+| `NotificationService` | **Control** | Xử lý backend — service1 | Đối tượng NotificationService; tiếp nhận `list(...)`, `syncBroadcasts(uid)`, `markRead(userId, id)`. |
+| `UserNotificationRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — service1 | Đối tượng UserNotificationRepository; tiếp nhận `findPage(...)`, `count(uid, unreadOnly, type)`, `count(uid, true, null)`, `markRead(...)`. |
+| `NotificationEventRepository` | **Lifeline «repository»** | Truy cập dữ liệu backend — service1 | Đối tượng NotificationEventRepository; tiếp nhận `findAllById(ids)`, `findById(eventId)`. |
 
 **Mục tiêu và điều kiện trên app:** Người dùng mở chuông thông báo trên app và đọc một thông báo chưa đọc trong danh sách. Người dùng đã đăng nhập; thông báo được chọn thuộc tài khoản, đang chưa đọc và có đầy đủ nội dung.
 
 **Kịch bản trên app:**
 
-1. Người dùng mở chuông từ Tài khoản trên giao diện.
-2. Giao diện gọi hàm "`_AccountNotificationsScreenState.load()`" để tải thông báo.
-3. Bộ xử lý trên app gọi hàm "`NotificationController.list(...)`" để lấy thông báo theo trạng thái, loại và trang.
-4. Bộ điều khiển gọi hàm "`NotificationService.list(...)`" để lấy thông báo của người dùng từ JWT.
-5. Dịch vụ xử lý gọi các hàm "`UserNotificationRepository.findPage(...)`", "`UserNotificationRepository.count(...)`" để đọc thông báo người nhận và số chưa đọc.
-6. Dịch vụ xử lý trả kết quả cho bộ điều khiển.
-7. Bộ điều khiển trả trang thông báo của tài khoản cho bộ xử lý trên app.
-8. Bộ xử lý trên app trả danh sách thông báo và số chưa đọc cho giao diện.
-9. Người dùng chạm thông báo trên giao diện.
-10. Giao diện gọi hàm "`_AccountNotificationsScreenState.action(...)`" để yêu cầu đánh dấu đã đọc.
-11. Bộ xử lý trên app gọi hàm "`NotificationController.markRead(id, user)`" để đánh dấu thông báo đã đọc.
-12. Bộ điều khiển gọi hàm "`NotificationService.markRead(userId, id)`" để kiểm tra người nhận và cập nhật.
-13. Dịch vụ xử lý gọi hàm "`UserNotificationRepository.markRead(...)`" để lưu trạng thái đã đọc của người nhận.
-14. Dịch vụ xử lý trả kết quả cho bộ điều khiển.
-15. Bộ điều khiển trả đánh dấu đã đọc thành công cho bộ xử lý trên app.
-16. Bộ xử lý trên app gọi hàm "`NotificationController.list(...)`" để tải lại danh sách và số chưa đọc.
-17. Bộ điều khiển trả kết quả cho bộ xử lý trên app.
-18. Bộ xử lý trên app trả cập nhật danh sách cho giao diện.
-19. Giao diện mở hộp thoại nội dung từ mục đã chọn cho người dùng.
+1. Người dùng thao tác trên Thông báo trên app: Mở Thông báo.
+2. Thông báo trên app gọi phương thức `load()` của _AccountNotificationsScreenState.
+3. _AccountNotificationsScreenState gọi phương thức `request('/notifications', query: ...)` của AccountSettingsService.
+4. AccountSettingsService gọi phương thức `list(...)` của NotificationController.
+5. NotificationController gọi phương thức `list(...)` của NotificationService.
+6. NotificationService gọi phương thức nội bộ `syncBroadcasts(uid)`.
+7. NotificationService trả về cho NotificationService: Đã kiểm tra thông báo hệ thống.
+8. NotificationService gọi phương thức `findPage(...)` của UserNotificationRepository.
+9. UserNotificationRepository trả về cho NotificationService: Các trạng thái thông báo của trang.
+10. NotificationService gọi phương thức `count(uid, unreadOnly, type)` của UserNotificationRepository.
+11. UserNotificationRepository trả về cho NotificationService: Tổng số thông báo phù hợp.
+12. NotificationService gọi phương thức `count(uid, true, null)` của UserNotificationRepository.
+13. UserNotificationRepository trả về cho NotificationService: Số thông báo chưa đọc.
+14. NotificationService gọi phương thức `findAllById(ids)` của NotificationEventRepository.
+15. NotificationEventRepository trả về cho NotificationService: Nội dung các sự kiện thông báo.
+16. NotificationService trả về cho NotificationController: Danh sách, tổng số và số chưa đọc.
+17. NotificationController trả về cho AccountSettingsService: Danh sách, tổng số và số chưa đọc.
+18. AccountSettingsService trả về cho _AccountNotificationsScreenState: Danh sách, tổng số và số chưa đọc.
+19. _AccountNotificationsScreenState trả về cho Thông báo trên app: Danh sách thông báo.
+20. Thông báo trên app hiển thị cho người dùng: Danh sách và số thông báo chưa đọc.
+21. Người dùng thao tác trên Thông báo trên app: Mở một thông báo chưa đọc.
+22. Thông báo trên app gọi phương thức `action(...)` của _AccountNotificationsScreenState.
+23. _AccountNotificationsScreenState gọi phương thức `request('/notifications/{id}/read', method: 'POST')` của AccountSettingsService.
+24. AccountSettingsService gọi phương thức `markRead(id, user)` của NotificationController.
+25. NotificationController gọi phương thức `markRead(userId, id)` của NotificationService.
+26. NotificationService gọi phương thức `markRead(...)` của UserNotificationRepository.
+27. UserNotificationRepository trả về cho NotificationService: Trạng thái người nhận đã cập nhật.
+28. NotificationService gọi phương thức `findById(eventId)` của NotificationEventRepository.
+29. NotificationEventRepository trả về cho NotificationService: Nội dung sự kiện thông báo.
+30. NotificationService trả về cho NotificationController: Thông báo đã đọc.
+31. NotificationController trả về cho AccountSettingsService: Thông báo đã đọc.
+32. AccountSettingsService trả về cho _AccountNotificationsScreenState: Thông báo đã đọc.
+33. _AccountNotificationsScreenState gọi phương thức `request('/notifications', query: ...)` của AccountSettingsService.
+34. AccountSettingsService gọi phương thức `list(...)` của NotificationController.
+35. NotificationController gọi phương thức `list(...)` của NotificationService.
+36. NotificationService gọi phương thức nội bộ `syncBroadcasts(uid)`.
+37. NotificationService trả về cho NotificationService: Đã kiểm tra thông báo hệ thống.
+38. NotificationService gọi phương thức `findPage(...)` của UserNotificationRepository.
+39. UserNotificationRepository trả về cho NotificationService: Các trạng thái thông báo của trang.
+40. NotificationService gọi phương thức `count(uid, unreadOnly, type)` của UserNotificationRepository.
+41. UserNotificationRepository trả về cho NotificationService: Tổng số thông báo phù hợp.
+42. NotificationService gọi phương thức `count(uid, true, null)` của UserNotificationRepository.
+43. UserNotificationRepository trả về cho NotificationService: Số thông báo chưa đọc.
+44. NotificationService gọi phương thức `findAllById(ids)` của NotificationEventRepository.
+45. NotificationEventRepository trả về cho NotificationService: Nội dung các sự kiện thông báo.
+46. NotificationService trả về cho NotificationController: Danh sách, tổng số và số chưa đọc.
+47. NotificationController trả về cho AccountSettingsService: Danh sách, tổng số và số chưa đọc.
+48. AccountSettingsService trả về cho _AccountNotificationsScreenState: Danh sách, tổng số và số chưa đọc.
+49. _AccountNotificationsScreenState trả về cho Thông báo trên app: Danh sách đã cập nhật.
+50. Thông báo trên app hiển thị cho người dùng: Nội dung thông báo đã chọn.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as Người dùng trên app
     participant UI as «boundary» Thông báo trên app
-    participant M as «control» Trạng thái màn hình / AccountSettingsService
-    participant C as «control» NotificationController
-    participant S as «control» NotificationService
-    participant D as Repository thông báo / weather_db
-    U->>UI: Mở chuông từ Tài khoản
-    UI->>M: _AccountNotificationsScreenState.load()
-    M->>C: NotificationController.list(...)
-    C->>S: NotificationService.list(...)
-    S->>D: UserNotificationRepository.findPage(...)#59; UserNotificationRepository.count(...)
-    S-->>C: Kết quả
-    C-->>M: Trang thông báo của tài khoản
-    M-->>UI: Danh sách thông báo và số chưa đọc
-    U->>UI: Chạm thông báo
-    UI->>M: _AccountNotificationsScreenState.action(...)
-    M->>C: NotificationController.markRead(id, user)
-    C->>S: NotificationService.markRead(userId, id)
-    S->>D: UserNotificationRepository.markRead(...)
-    S-->>C: Kết quả
-    C-->>M: Đánh dấu đã đọc thành công
-    M->>C: NotificationController.list(...)
-    C-->>M: Kết quả
-    M-->>UI: Cập nhật danh sách
-    UI-->>U: Mở hộp thoại nội dung từ mục đã chọn
+    participant NotificationsState as «control» _AccountNotificationsScreenState
+    participant AccountSettingsService as «control» AccountSettingsService
+    participant NotificationController as «control» NotificationController
+    participant NotificationService as «control» NotificationService
+    participant UserNotificationRepository as «repository» UserNotificationRepository
+    participant NotificationEventRepository as «repository» NotificationEventRepository
+    U->>UI: Mở Thông báo
+    UI->>NotificationsState: load()
+    NotificationsState->>AccountSettingsService: request('/notifications', query: ...)
+    AccountSettingsService->>NotificationController: list(...)
+    NotificationController->>NotificationService: list(...)
+    NotificationService->>NotificationService: syncBroadcasts(uid)
+    NotificationService-->>NotificationService: Đã kiểm tra thông báo hệ thống
+    NotificationService->>UserNotificationRepository: findPage(...)
+    UserNotificationRepository-->>NotificationService: Các trạng thái thông báo của trang
+    NotificationService->>UserNotificationRepository: count(uid, unreadOnly, type)
+    UserNotificationRepository-->>NotificationService: Tổng số thông báo phù hợp
+    NotificationService->>UserNotificationRepository: count(uid, true, null)
+    UserNotificationRepository-->>NotificationService: Số thông báo chưa đọc
+    NotificationService->>NotificationEventRepository: findAllById(ids)
+    NotificationEventRepository-->>NotificationService: Nội dung các sự kiện thông báo
+    NotificationService-->>NotificationController: Danh sách, tổng số và số chưa đọc
+    NotificationController-->>AccountSettingsService: Danh sách, tổng số và số chưa đọc
+    AccountSettingsService-->>NotificationsState: Danh sách, tổng số và số chưa đọc
+    NotificationsState-->>UI: Danh sách thông báo
+    UI-->>U: Danh sách và số thông báo chưa đọc
+    U->>UI: Mở một thông báo chưa đọc
+    UI->>NotificationsState: action(...)
+    NotificationsState->>AccountSettingsService: request('/notifications/{id}/read', method: 'POST')
+    AccountSettingsService->>NotificationController: markRead(id, user)
+    NotificationController->>NotificationService: markRead(userId, id)
+    NotificationService->>UserNotificationRepository: markRead(...)
+    UserNotificationRepository-->>NotificationService: Trạng thái người nhận đã cập nhật
+    NotificationService->>NotificationEventRepository: findById(eventId)
+    NotificationEventRepository-->>NotificationService: Nội dung sự kiện thông báo
+    NotificationService-->>NotificationController: Thông báo đã đọc
+    NotificationController-->>AccountSettingsService: Thông báo đã đọc
+    AccountSettingsService-->>NotificationsState: Thông báo đã đọc
+    NotificationsState->>AccountSettingsService: request('/notifications', query: ...)
+    AccountSettingsService->>NotificationController: list(...)
+    NotificationController->>NotificationService: list(...)
+    NotificationService->>NotificationService: syncBroadcasts(uid)
+    NotificationService-->>NotificationService: Đã kiểm tra thông báo hệ thống
+    NotificationService->>UserNotificationRepository: findPage(...)
+    UserNotificationRepository-->>NotificationService: Các trạng thái thông báo của trang
+    NotificationService->>UserNotificationRepository: count(uid, unreadOnly, type)
+    UserNotificationRepository-->>NotificationService: Tổng số thông báo phù hợp
+    NotificationService->>UserNotificationRepository: count(uid, true, null)
+    UserNotificationRepository-->>NotificationService: Số thông báo chưa đọc
+    NotificationService->>NotificationEventRepository: findAllById(ids)
+    NotificationEventRepository-->>NotificationService: Nội dung các sự kiện thông báo
+    NotificationService-->>NotificationController: Danh sách, tổng số và số chưa đọc
+    NotificationController-->>AccountSettingsService: Danh sách, tổng số và số chưa đọc
+    AccountSettingsService-->>NotificationsState: Danh sách, tổng số và số chưa đọc
+    NotificationsState-->>UI: Danh sách đã cập nhật
+    UI-->>U: Nội dung thông báo đã chọn
 ```
 
 **Hình 31b: Biểu đồ tuần tự đọc một thông báo trên ứng dụng di động**
@@ -254,37 +371,66 @@ skinparam sequence {
     DividerBorderColor Black
     MessageAlign center
 }
-
 hide footbox
 autonumber
-' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
 actor "Người dùng trên app" as U
 participant "«boundary»\nThông báo trên app" as UI
-participant "«control»\nTrạng thái màn hình /\nAccountSettingsService" as M
-participant "«control»\nNotificationController" as C
-participant "«control»\nNotificationService" as S
-participant "Repository thông báo /\nweather_db" as D
-U -> UI : Mở chuông từ Tài khoản
-UI -> M : _AccountNotificationsScreenState.load()
-M -> C : NotificationController.list(...)
-C -> S : NotificationService.list(...)
-S -> D : UserNotificationRepository.findPage(...);\nUserNotificationRepository.count(...)
-S --> C : Kết quả
-C --> M : Trang thông báo của tài khoản
-M --> UI : Danh sách thông báo và số chưa đọc
-U -> UI : Chạm thông báo
-UI -> M : _AccountNotificationsScreenState.action(...)
-M -> C : NotificationController.markRead(id, user)
-C -> S : NotificationService.markRead(userId, id)
-S -> D : UserNotificationRepository.markRead(...)
-S --> C : Kết quả
-C --> M : Đánh dấu đã đọc thành công
-M -> C : NotificationController.list(...)
-activate C
-C --> M : Kết quả
-deactivate C
-M --> UI : Cập nhật danh sách
-UI --> U : Mở hộp thoại nội dung từ mục đã chọn
+participant "«control»\n_AccountNotificationsScreenState" as NotificationsState
+participant "«control»\nAccountSettingsService" as AccountSettingsService
+participant "«control»\nNotificationController" as NotificationController
+participant "«control»\nNotificationService" as NotificationService
+participant "«repository»\nUserNotificationRepository" as UserNotificationRepository
+participant "«repository»\nNotificationEventRepository" as NotificationEventRepository
+U -> UI : Mở Thông báo
+UI -> NotificationsState : load()
+NotificationsState -> AccountSettingsService : request('/notifications', query: ...)
+AccountSettingsService -> NotificationController : list(...)
+NotificationController -> NotificationService : list(...)
+NotificationService -> NotificationService : syncBroadcasts(uid)
+NotificationService --> NotificationService : Đã kiểm tra thông báo hệ thống
+NotificationService -> UserNotificationRepository : findPage(...)
+UserNotificationRepository --> NotificationService : Các trạng thái thông báo của trang
+NotificationService -> UserNotificationRepository : count(uid, unreadOnly, type)
+UserNotificationRepository --> NotificationService : Tổng số thông báo phù hợp
+NotificationService -> UserNotificationRepository : count(uid, true, null)
+UserNotificationRepository --> NotificationService : Số thông báo chưa đọc
+NotificationService -> NotificationEventRepository : findAllById(ids)
+NotificationEventRepository --> NotificationService : Nội dung các sự kiện thông báo
+NotificationService --> NotificationController : Danh sách, tổng số và số chưa đọc
+NotificationController --> AccountSettingsService : Danh sách, tổng số và số chưa đọc
+AccountSettingsService --> NotificationsState : Danh sách, tổng số và số chưa đọc
+NotificationsState --> UI : Danh sách thông báo
+UI --> U : Danh sách và số thông báo chưa đọc
+U -> UI : Mở một thông báo chưa đọc
+UI -> NotificationsState : action(...)
+NotificationsState -> AccountSettingsService : request('/notifications/{id}/read', method: 'POST')
+AccountSettingsService -> NotificationController : markRead(id, user)
+NotificationController -> NotificationService : markRead(userId, id)
+NotificationService -> UserNotificationRepository : markRead(...)
+UserNotificationRepository --> NotificationService : Trạng thái người nhận đã cập nhật
+NotificationService -> NotificationEventRepository : findById(eventId)
+NotificationEventRepository --> NotificationService : Nội dung sự kiện thông báo
+NotificationService --> NotificationController : Thông báo đã đọc
+NotificationController --> AccountSettingsService : Thông báo đã đọc
+AccountSettingsService --> NotificationsState : Thông báo đã đọc
+NotificationsState -> AccountSettingsService : request('/notifications', query: ...)
+AccountSettingsService -> NotificationController : list(...)
+NotificationController -> NotificationService : list(...)
+NotificationService -> NotificationService : syncBroadcasts(uid)
+NotificationService --> NotificationService : Đã kiểm tra thông báo hệ thống
+NotificationService -> UserNotificationRepository : findPage(...)
+UserNotificationRepository --> NotificationService : Các trạng thái thông báo của trang
+NotificationService -> UserNotificationRepository : count(uid, unreadOnly, type)
+UserNotificationRepository --> NotificationService : Tổng số thông báo phù hợp
+NotificationService -> UserNotificationRepository : count(uid, true, null)
+UserNotificationRepository --> NotificationService : Số thông báo chưa đọc
+NotificationService -> NotificationEventRepository : findAllById(ids)
+NotificationEventRepository --> NotificationService : Nội dung các sự kiện thông báo
+NotificationService --> NotificationController : Danh sách, tổng số và số chưa đọc
+NotificationController --> AccountSettingsService : Danh sách, tổng số và số chưa đọc
+AccountSettingsService --> NotificationsState : Danh sách, tổng số và số chưa đọc
+NotificationsState --> UI : Danh sách đã cập nhật
+UI --> U : Nội dung thông báo đã chọn
 @enduml
 ```
 
