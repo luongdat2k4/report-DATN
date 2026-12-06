@@ -5,45 +5,52 @@ Luồng lưu kịch bản rồi chạy trên web được mô tả tại Hình 1
 **Luồng trên web**
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Người dùng trên web"]
       direction TB
-      U0((Bắt đầu))
-      U1["Mở Mô phỏng; tạo hoặc sửa kịch bản"]
-      U2["Chọn vùng, thời gian và tham số"]
-      U3["Xem dữ liệu nền; chọn Lưu"]
-      U4{"Chạy mô phỏng ngay?"}
-      U5["Chọn Chạy mô phỏng"]
-      U6{"Thử lại hay chỉnh kịch bản?"}
-      UZ(((Kết thúc)))
+      N0((Bắt đầu))
+      N1(((Kết thúc)))
+      N2["Mở Mô phỏng và tạo kịch bản"]
+      N3["Chọn vùng, thời gian và tham số"]
+      N5["Chọn Lưu kịch bản"]
+      N8{"Chạy ngay?"}
+      N9["Chọn Chạy mô phỏng"]
     end
-    subgraph S["Giao diện web và hệ thống"]
+    subgraph S["Hệ thống"]
       direction TB
-      S1["Hiển thị biểu mẫu và giới hạn"]
-      S2{"Kịch bản hợp lệ?"}
-      S3["Báo lỗi vùng hoặc tham số"]
-      S4["Lưu kịch bản vào danh sách"]
-      S5["Kiểm tra quyền, mô hình và tiếp nhận yêu cầu"]
-      S6{"Yêu cầu chạy được tiếp nhận?"}
-      S7["Thông báo chưa có mô hình hoặc hàng đợi đầy; giữ kịch bản"]
-      S8["Hiển thị tiến độ; cập nhật trạng thái phiên"]
-      S9{"Trạng thái phiên?"}
-      S10["Lưu và hiển thị lý do phiên thất bại"]
-      S11["Thông báo hoàn tất; cho mở kết quả"]
+      N4["Hiển thị dữ liệu nền để đối chiếu"]
+      N6["Kiểm tra và lưu kịch bản"]
+      N7{"Lưu thành công?"}
+      N10["Kiểm tra khả năng chạy và tiếp<br/>nhận mô phỏng"]
+      N11{"Có thể khởi chạy?"}
+      N12["Chạy mô phỏng và hiển thị tiến độ"]
+      N13{"Phiên hoàn tất thành công?"}
+      N14["Mở kết quả mô phỏng"]
+      N15["Hiển thị trạng thái thất bại và lý<br/>do"]
+      N16["Thông báo chưa thể chạy"]
+      N18["Thông báo lỗi và cho chỉnh lại<br/>kịch bản"]
     end
-    U0 --> U1 --> S1 --> U2 --> U3 --> S2
-    S2 -- Không --> S3 --> U2
-    S2 -- Có --> S4 --> U4
-    U4 -- Không --> UZ
-    U4 -- Có --> U5 --> S5 --> S6
-    S6 -- Không --> S7 --> U6
-    S6 -- Có --> S8 --> S9
-    S9 -- Đang chờ / đang chạy --> S8
-    S9 -- Thất bại --> S10 --> U6
-    S9 -- Hoàn tất --> S11 --> UZ
-    U6 -- Thử lại --> U5
-    U6 -- Chỉnh kịch bản --> U2
-    U6 -- Kết thúc --> UZ
+    N0 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
+    N6 --> N7
+    N7 -- Có --> N8
+    N8 -- Có --> N9
+    N9 --> N10
+    N10 --> N11
+    N11 -- Có --> N12
+    N12 --> N13
+    N13 -- Có --> N14
+    N13 -- Không --> N15
+    N11 -- Không --> N16
+    N8 -- Không --> N1
+    N7 -- Không --> N18
+    N14 --> N1
+    N15 --> N1
+    N16 --> N1
+    N18 --> N1
 ```
 
 **Mã PlantUML tương ứng:**
@@ -86,63 +93,44 @@ skinparam swimlane {
 |Người dùng|
 start
 |Người dùng|
-:Mở Mô phỏng, tạo hoặc sửa\nkịch bản;
-|Hệ thống|
-:Hiển thị biểu mẫu và giới\nhạn;
+:Mở Mô phỏng và tạo kịch bản;
 |Người dùng|
-repeat
+:Chọn vùng, thời gian và tham số;
 |Hệ thống|
-repeat
+:Hiển thị dữ liệu nền để đối chiếu;
 |Người dùng|
-:Chọn vùng, thời gian và\ntham số;
+:Chọn Lưu kịch bản;
+|Hệ thống|
+:Kiểm tra và lưu kịch bản;
+|Hệ thống|
+if (Lưu thành công?) then (Có)
 |Người dùng|
-:Xem dữ liệu nền, chọn Lưu;
-|Hệ thống|
-if (Kịch bản hợp lệ?) then (Có)
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-else (Không)
-|Hệ thống|
-:Báo lỗi vùng hoặc tham số;
-endif
-|Hệ thống|
-repeat while (Kịch bản chưa hợp lệ?) is (Có) not (Không)
-|Hệ thống|
-:Lưu kịch bản vào danh\nsách;
-|Người dùng|
-if (Chạy mô phỏng ngay?) then (Không)
-stop
-endif
-|Người dùng|
-repeat
+if (Chạy ngay?) then (Có)
 |Người dùng|
 :Chọn Chạy mô phỏng;
 |Hệ thống|
-:Kiểm tra quyền, mô hình\nvà tiếp nhận yêu cầu;
+:Kiểm tra khả năng chạy và tiếp\nnhận mô phỏng;
 |Hệ thống|
-if (Yêu cầu chạy được tiếp\nnhận?) then (Có)
+if (Có thể khởi chạy?) then (Có)
 |Hệ thống|
-repeat
+:Chạy mô phỏng và hiển thị tiến độ;
 |Hệ thống|
-:Hiển thị tiến độ, cập\nnhật trạng thái phiên;
+if (Phiên hoàn tất thành công?) then (Có)
 |Hệ thống|
-repeat while (Phiên đang chờ\nhoặc đang chạy?) is (Có) not (Không)
+:Mở kết quả mô phỏng;
+else (Không)
 |Hệ thống|
-if (Trạng thái phiên?) then (Hoàn tất)
-|Hệ thống|
-:Thông báo hoàn tất, cho\nmở kết quả;
-stop
-else (Thất bại)
-|Hệ thống|
-:Lưu và hiển thị lý do\nphiên thất bại;
+:Hiển thị trạng thái thất bại và lý\ndo;
 endif
 else (Không)
 |Hệ thống|
-:Thông báo chưa có mô hình\nhoặc hàng đợi đầy, giữ\nkịch bản;
+:Thông báo chưa thể chạy;
 endif
-|Người dùng|
-repeat while (Sau lỗi, người dùng\nchọn Thử lại?) is (Thử lại) not (Chỉnh / kết thúc)
-|Người dùng|
-repeat while (Sau lỗi, người dùng\nchọn Chỉnh kịch bản?) is (Chỉnh kịch bản) not (Kết thúc)
+endif
+else (Không)
+|Hệ thống|
+:Thông báo lỗi và cho chỉnh lại\nkịch bản;
+endif
 |Người dùng|
 stop
 @enduml
@@ -150,69 +138,45 @@ stop
 
 **Hình 12a: Biểu đồ hoạt động module tạo và chạy kịch bản mô phỏng thời tiết trên web**
 
-Người dùng có vai trò nghiên cứu hoặc quản trị lưu kịch bản trước khi chạy. Yêu cầu bị từ chối được phân biệt với phiên đã tiếp nhận nhưng thất bại; kịch bản đã lưu được giữ để sửa hoặc chạy lại. Mô phỏng qua trợ lý vẫn cần xác nhận thông số và mô hình sẵn sàng.
+Điều kiện: tài khoản nghiên cứu hoặc quản trị. Có thể chỉ lưu để chạy sau. Chưa có mô hình sẵn sàng hoặc yêu cầu không được tiếp nhận thì giữ kịch bản đã lưu; phiên đã tiếp nhận nhưng lỗi được ghi nhận thất bại. Luồng đề xuất qua trợ lý xem mục 3.13.
 
 **Luồng trên ứng dụng di động**
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Người dùng trên app"]
       direction TB
-      U0((Bắt đầu))
-      U1["Chọn tỉnh / xã và mở bảng thông tin trên Bản đồ"]
-      U2["Chọn Mô phỏng"]
-      U3["Chạm chỉ số để chỉnh tham số"]
-      U4{"Chọn thao tác với bản nháp?"}
-      U5{"Thao tác khi đang chờ?"}
-      U7{"Xử lý bản nháp chưa chạy được?"}
-      U6{"Thử lại hay chỉnh tham số?"}
-      UZ(((Kết thúc)))
+      N0((Bắt đầu))
+      N1(((Kết thúc)))
+      N2["Chọn khu vực trên Bản đồ và mở Mô<br/>phỏng"]
+      N4["Điều chỉnh tham số và chọn Bắt đầu"]
     end
-    subgraph S["Ứng dụng di động và hệ thống"]
+    subgraph S["Hệ thống"]
       direction TB
-      S1{"Đủ quyền và khu vực có dữ liệu?"}
-      S2["Không cung cấp thao tác mô phỏng khả dụng"]
-      S3["Tạm dừng dự báo; lấy gốc chỉnh sửa và tải giới hạn"]
-      S4{"Có điều chỉnh và mô hình sẵn sàng?"}
-      S5["Giữ bản nháp; hiển thị lý do chưa chạy được"]
-      S6["Tạo kịch bản tỉnh trong 24 giờ từ giờ hiện tại; yêu cầu chạy"]
-      S7{"Yêu cầu được tiếp nhận?"}
-      S8["Hiển thị tiến độ và định kỳ lấy trạng thái"]
-      S9{"Trạng thái phiên?"}
-      S10["Hiển thị lỗi"]
-      S11["Tải kết quả; mở chế độ xem trên bản đồ"]
-      S12["Dừng theo dõi và bỏ chế độ mô phỏng trên app"]
+      N3["Hiển thị dữ liệu nền và giới hạn<br/>tham số"]
+      N5["Kiểm tra tham số và khả năng chạy"]
+      N6{"Đủ điều kiện chạy?"}
+      N7["Tạo kịch bản và yêu cầu chạy"]
+      N8["Theo dõi trạng thái phiên"]
+      N9{"Phiên hoàn tất thành công?"}
+      N10["Hiển thị kết quả trên bản đồ"]
+      N11["Thông báo lỗi tạo, chạy hoặc thực<br/>thi"]
+      N12["Thông báo lý do và cho chỉnh lại"]
     end
-    U0 --> U1
-    U1 --> S1
-    S1 -- Không --> S2
-    S2 --> UZ
-    S1 -- Có --> U2
-    U2 --> S3
-    S3 --> U3
-    U3 --> U4
-    U4 -- Hủy --> S12
-    U4 -- Bắt đầu --> S4
-    S4 -- Không --> S5
-    S5 --> U7
-    U7 -- Chỉnh tham số --> U3
-    U7 -- Thử lại --> S4
-    U7 -- Hủy --> S12
-    S4 -- Có --> S6
-    S6 --> S7
-    S7 -- Không --> S10
-    S7 -- Có --> S8
-    S8 --> S9
-    S9 -- Thất bại --> S10
-    S9 -- Hoàn tất --> S11
-    S9 -- Đang chờ / đang chạy / lỗi mạng tạm thời --> U5
-    U5 -- Tiếp tục chờ --> S8
-    U5 -- Dừng mô phỏng --> S12
-    S10 --> U6
-    S11 --> UZ
-    S12 --> UZ
-    U6 -- Thử lại --> S4
-    U6 -- Chỉnh tham số --> U3
+    N0 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
+    N6 -- Có --> N7
+    N7 --> N8
+    N8 --> N9
+    N9 -- Có --> N10
+    N9 -- Không --> N11
+    N6 -- Không --> N12
+    N10 --> N1
+    N11 --> N1
+    N12 --> N1
 ```
 
 **Mã PlantUML tương ứng:**
@@ -255,77 +219,30 @@ skinparam swimlane {
 |Người dùng|
 start
 |Người dùng|
-:Chọn tỉnh / xã và mở bảng\nthông tin trên Bản đồ;
+:Chọn khu vực trên Bản đồ và mở Mô\nphỏng;
 |Hệ thống|
-if (Đủ quyền và khu vực có dữ\nliệu?) then (Có)
+:Hiển thị dữ liệu nền và giới hạn\ntham số;
 |Người dùng|
-:Chọn Mô phỏng;
+:Điều chỉnh tham số và chọn Bắt đầu;
 |Hệ thống|
-:Tạm dừng dự báo, lấy gốc\nchỉnh sửa và tải giới hạn;
-|Người dùng|
-repeat
-|Người dùng|
-:Chạm chỉ số để chỉnh tham\nsố;
-|Người dùng|
-if (Chọn thao tác với bản\nnháp?) then (Hủy)
+:Kiểm tra tham số và khả năng chạy;
 |Hệ thống|
-:Dừng theo dõi và bỏ chế\nđộ mô phỏng trên app;
-stop
-endif
-|Người dùng|
-repeat
+if (Đủ điều kiện chạy?) then (Có)
 |Hệ thống|
-if (Có điều chỉnh và mô hình\nsẵn sàng?) then (Có)
+:Tạo kịch bản và yêu cầu chạy;
 |Hệ thống|
-:Tạo kịch bản tỉnh trong\n24 giờ từ giờ hiện tại,\nyêu cầu chạy;
+:Theo dõi trạng thái phiên;
 |Hệ thống|
-if (Yêu cầu được tiếp nhận?) then (Có)
+if (Phiên hoàn tất thành công?) then (Có)
 |Hệ thống|
-repeat
-|Hệ thống|
-:Hiển thị tiến độ và định\nkỳ lấy trạng thái;
-|Hệ thống|
-if (Trạng thái phiên?) then (Hoàn tất)
-|Hệ thống|
-:Tải kết quả, mở chế độ\nxem trên bản đồ;
-stop
-elseif (Trạng thái phiên\nPhương án: Thất bại?) then (Thất bại)
-|Hệ thống|
-:Hiển thị lỗi;
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-else (Đang chờ / đang chạy /\nlỗi mạng tạm thời)
-|Người dùng|
-if (Thao tác khi đang chờ?) then (Dừng mô phỏng)
-|Hệ thống|
-:Dừng theo dõi và bỏ chế\nđộ mô phỏng trên app;
-stop
-endif
-endif
-|Hệ thống|
-repeat while (Phiên đang chờ, đang chạy\nhoặc gặp lỗi mạng tạm thời?) is (Có) not (Không)
-|Người dùng|
+:Hiển thị kết quả trên bản đồ;
 else (Không)
 |Hệ thống|
-:Hiển thị lỗi;
+:Thông báo lỗi tạo, chạy hoặc thực\nthi;
 endif
-' U6: Thử lại quay về kiểm tra mô hình, chỉnh tham số quay về U3.
 else (Không)
 |Hệ thống|
-:Giữ bản nháp, hiển thị lý\ndo chưa chạy được;
-|Người dùng|
-if (Xử lý bản nháp chưa chạy\nđược?) then (Hủy)
-|Hệ thống|
-:Dừng theo dõi và bỏ chế\nđộ mô phỏng trên app;
-stop
-endif
-endif
-|Người dùng|
-repeat while (Sau lỗi, người dùng\nchọn Thử lại?) is (Thử lại) not (Chỉnh tham số)
-|Người dùng|
-repeat while (Sau lỗi, người dùng\nchọn Chỉnh tham số?) is (Chỉnh tham số) not (Không)
-else (Không)
-|Hệ thống|
-:Không cung cấp thao tác\nmô phỏng khả dụng;
+:Thông báo lý do và cho chỉnh lại;
 endif
 |Người dùng|
 stop
@@ -334,4 +251,4 @@ stop
 
 **Hình 12b: Biểu đồ hoạt động tạo và chạy kịch bản mô phỏng thời tiết trên ứng dụng di động**
 
-Người dùng có vai trò nghiên cứu hoặc quản trị chỉnh tham số trên bản đồ; app tạo kịch bản cho toàn tỉnh trong 24 giờ từ giờ hiện tại. Bản nháp chưa chạy được vẫn cho chỉnh hoặc thử lại. Dừng mô phỏng trên app chỉ dừng theo dõi và thoát chế độ hiển thị, không hủy tác vụ backend.
+Điều kiện: tài khoản nghiên cứu hoặc quản trị và khu vực có dữ liệu. App tự tạo kịch bản toàn tỉnh trong 24 giờ từ giờ hiện tại, không có bước lưu riêng. Hủy bản nháp bỏ các điều chỉnh; Dừng mô phỏng chỉ dừng theo dõi/hiển thị, không hủy tác vụ trên máy chủ.

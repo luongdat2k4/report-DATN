@@ -5,36 +5,40 @@ Luồng quản trị người dùng trên web được mô tả tại Hình 16a.
 **Luồng trên web**
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Người dùng trên web"]
       direction TB
-      U0((Bắt đầu))
-      U1["Mở Quản trị với vai trò quản trị"]
-      U2{"Chọn chức năng?"}
-      U3["Nhập thông tin tài khoản mới"]
-      U4["Tìm và chọn tài khoản; đổi vai trò hoặc trạng thái"]
-      U5["Đặt bộ lọc nhật ký"]
-      UZ(((Kết thúc)))
+      N0((Bắt đầu))
+      N1(((Kết thúc)))
+      N2["Mở Quản trị"]
+      N3{"Quản lý tài khoản?"}
+      N5["Tìm tài khoản và chỉnh quyền hoặc<br/>trạng thái"]
+      N11["Chọn Nhật ký và đặt bộ lọc"]
     end
-    subgraph S["Giao diện web và hệ thống"]
+    subgraph S["Hệ thống"]
       direction TB
-      S1["Hiển thị chức năng quản lý người dùng và nhật ký"]
-      S2{"Thông tin và thao tác được chấp nhận?"}
-      S3["Thông báo lỗi; giữ dữ liệu hiện tại"]
-      S4["Tạo hoặc cập nhật tài khoản; ghi nhật ký"]
-      S5{"Bộ lọc nhật ký hợp lệ?"}
-      S6["Yêu cầu chỉnh bộ lọc"]
-      S7["Hiển thị nhật ký và dữ liệu trước / sau"]
+      N4["Hiển thị danh sách người dùng"]
+      N6["Kiểm tra quyền và ràng buộc quản<br/>trị"]
+      N7{"Thay đổi hợp lệ?"}
+      N8["Cập nhật tài khoản và ghi nhật ký"]
+      N9["Thông báo kết quả cập nhật"]
+      N10["Từ chối thay đổi và nêu lý do"]
+      N12["Hiển thị nhật ký và chi tiết thay<br/>đổi"]
     end
-    U0 --> U1 --> S1 --> U2
-    U2 -- Tạo tài khoản --> U3 --> S2
-    U2 -- Sửa quyền / trạng thái --> U4 --> S2
-    S2 -- Không --> S3 --> U2
-    S2 -- Có --> S4 --> U2
-    U2 -- Xem nhật ký --> U5 --> S5
-    S5 -- Không --> S6 --> U5
-    S5 -- Có --> S7 --> U2
-    U2 -- Kết thúc --> UZ
+    N0 --> N2
+    N2 --> N3
+    N3 -- Có --> N4
+    N4 --> N5
+    N5 --> N6
+    N6 --> N7
+    N7 -- Có --> N8
+    N8 --> N9
+    N7 -- Không --> N10
+    N3 -- Không --> N11
+    N11 --> N12
+    N9 --> N1
+    N10 --> N1
+    N12 --> N1
 ```
 
 **Mã PlantUML tương ứng:**
@@ -77,55 +81,31 @@ skinparam swimlane {
 |Người dùng|
 start
 |Người dùng|
-:Mở Quản trị với vai trò\nquản trị;
-|Hệ thống|
-:Hiển thị chức năng quản\nlý người dùng và nhật ký;
+:Mở Quản trị;
 |Người dùng|
-repeat
-|Người dùng|
-if (Chọn chức năng?) then (Tạo tài khoản)
-|Người dùng|
-:Nhập thông tin tài khoản\nmới;
+if (Quản lý tài khoản?) then (Có)
 |Hệ thống|
-if (Thông tin và thao tác\nđược chấp nhận?) then (Có)
+:Hiển thị danh sách người dùng;
+|Người dùng|
+:Tìm tài khoản và chỉnh quyền hoặc\ntrạng thái;
 |Hệ thống|
-:Tạo hoặc cập nhật tài\nkhoản, ghi nhật ký;
+:Kiểm tra quyền và ràng buộc quản\ntrị;
+|Hệ thống|
+if (Thay đổi hợp lệ?) then (Có)
+|Hệ thống|
+:Cập nhật tài khoản và ghi nhật ký;
+|Hệ thống|
+:Thông báo kết quả cập nhật;
 else (Không)
 |Hệ thống|
-:Thông báo lỗi, giữ dữ\nliệu hiện tại;
+:Từ chối thay đổi và nêu lý do;
 endif
-elseif (Chọn chức năng\nPhương án: Sửa quyền / trạng thái?) then (Sửa quyền / trạng thái)
-|Người dùng|
-:Tìm và chọn tài khoản,\nđổi vai trò hoặc trạng\nthái;
-|Hệ thống|
-if (Thông tin và thao tác\nđược chấp nhận?) then (Có)
-|Hệ thống|
-:Tạo hoặc cập nhật tài\nkhoản, ghi nhật ký;
 else (Không)
-|Hệ thống|
-:Thông báo lỗi, giữ dữ\nliệu hiện tại;
-endif
-elseif (Chọn chức năng\nPhương án: Xem nhật ký?) then (Xem nhật ký)
-|Hệ thống|
-repeat
 |Người dùng|
-:Đặt bộ lọc nhật ký;
+:Chọn Nhật ký và đặt bộ lọc;
 |Hệ thống|
-if (Bộ lọc nhật ký hợp lệ?) then (Có)
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-else (Không)
-|Hệ thống|
-:Yêu cầu chỉnh bộ lọc;
+:Hiển thị nhật ký và chi tiết thay\nđổi;
 endif
-|Hệ thống|
-repeat while (Bộ lọc nhật ký\nchưa hợp lệ?) is (Có) not (Không)
-|Hệ thống|
-:Hiển thị nhật ký và dữ\nliệu trước / sau;
-else (Kết thúc)
-stop
-endif
-|Người dùng|
-repeat while (Chưa chọn Kết thúc?) is (Có) not (Không)
 |Người dùng|
 stop
 @enduml
@@ -133,52 +113,38 @@ stop
 
 **Hình 16a: Biểu đồ hoạt động module quản lý người dùng và nhật ký thao tác trên web**
 
-Người dùng có vai trò quản trị chọn tạo tài khoản, cập nhật quyền hoặc trạng thái, hoặc xem nhật ký độc lập. Hệ thống chặn tự khóa, tự gỡ quyền quản trị và thay đổi làm mất tài khoản quản trị hoạt động cuối cùng.
+Điều kiện: tài khoản quản trị. Không cho tự khóa, tự gỡ quyền quản trị hoặc làm mất quản trị viên hoạt động cuối cùng. Nhật ký có thể xem độc lập với việc chỉnh tài khoản; người dùng thường chỉ xem lịch sử cá nhân tại Tài khoản.
 
 **Luồng trên ứng dụng di động**
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Người dùng trên app"]
       direction TB
-      U0((Bắt đầu))
-      U1["Mở Tài khoản → Lịch sử hoạt động"]
-      U2{"Chọn thao tác với lịch sử?"}
-      U3["Đổi hành động hoặc khoảng thời gian"]
-      U4["Cuộn tới cuối danh sách"]
-      U5["Chạm một hoạt động"]
-      U6["Chọn Thử lại"]
-      UZ(((Kết thúc)))
+      N0((Bắt đầu))
+      N1(((Kết thúc)))
+      N2["Mở Tài khoản → Lịch sử hoạt động"]
+      N3["Chọn bộ lọc hành động và thời gian"]
+      N7["Chọn một hoạt động"]
     end
-    subgraph S["Ứng dụng di động và hệ thống"]
+    subgraph S["Hệ thống"]
       direction TB
-      S1["Tải nhật ký của tài khoản hiện tại"]
-      S2{"Kết quả tải?"}
-      S3["Hiển thị lỗi và nút Thử lại"]
-      S4["Hiển thị danh sách theo ngày hoặc trạng thái trống"]
-      S5{"Còn dữ liệu và chưa tải thêm?"}
-      S6["Lấy trang tiếp; giữ danh sách cũ nếu tải lỗi"]
-      S7["Mở bảng chi tiết hoạt động và dữ liệu thay đổi"]
+      N4["Lấy lịch sử của tài khoản hiện tại"]
+      N5{"Tải thành công?"}
+      N6["Hiển thị danh sách hoặc trạng thái<br/>trống"]
+      N8["Hiển thị chi tiết hoạt động"]
+      N9["Thông báo lỗi và cho thử lại"]
     end
-    U0 --> U1
-    U1 --> S1
-    S1 --> S2
-    S2 -- Lỗi --> S3
-    S3 --> U6
-    U6 --> S1
-    S2 -- Thành công --> S4
-    S4 --> U2
-    U2 -- Lọc --> U3
-    U3 --> S1
-    U2 -- Tải thêm --> U4
-    U4 --> S5
-    S5 -- Có --> S6
-    S6 --> U2
-    S5 -- Không --> U2
-    U2 -- Xem chi tiết --> U5
-    U5 --> S7
-    S7 --> U2
-    U2 -- Quay lại --> UZ
+    N0 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 -- Có --> N6
+    N6 --> N7
+    N7 --> N8
+    N5 -- Không --> N9
+    N8 --> N1
+    N9 --> N1
 ```
 
 **Mã PlantUML tương ứng:**
@@ -221,53 +187,23 @@ skinparam swimlane {
 |Người dùng|
 start
 |Người dùng|
-:Mở Tài khoản → Lịch sử\nhoạt động;
+:Mở Tài khoản → Lịch sử hoạt động;
 |Người dùng|
-repeat
+:Chọn bộ lọc hành động và thời gian;
 |Hệ thống|
-repeat
+:Lấy lịch sử của tài khoản hiện tại;
 |Hệ thống|
-:Tải nhật ký của tài khoản\nhiện tại;
+if (Tải thành công?) then (Có)
 |Hệ thống|
-if (Kết quả tải?) then (Thành công)
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-else (Lỗi)
-|Hệ thống|
-:Hiển thị lỗi và nút Thử\nlại;
+:Hiển thị danh sách hoặc trạng thái\ntrống;
 |Người dùng|
-:Chọn Thử lại;
+:Chọn một hoạt động;
+|Hệ thống|
+:Hiển thị chi tiết hoạt động;
+else (Không)
+|Hệ thống|
+:Thông báo lỗi và cho thử lại;
 endif
-|Hệ thống|
-repeat while (Tải nhật ký cá nhân\nchưa thành công?) is (Có) not (Không)
-|Hệ thống|
-:Hiển thị danh sách theo\nngày hoặc trạng thái\ntrống;
-|Người dùng|
-repeat
-|Người dùng|
-if (Chọn thao tác với lịch\nsử?) then (Lọc)
-|Người dùng|
-:Đổi hành động hoặc khoảng\nthời gian;
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-elseif (Chọn thao tác với lịch\nsử\nPhương án: Tải thêm?) then (Tải thêm)
-|Người dùng|
-:Cuộn tới cuối danh sách;
-|Hệ thống|
-if (Còn dữ liệu và chưa tải\nthêm?) then (Có)
-|Hệ thống|
-:Lấy trang tiếp, giữ danh\nsách cũ nếu tải lỗi;
-endif
-elseif (Chọn thao tác với lịch\nsử\nPhương án: Xem chi tiết?) then (Xem chi tiết)
-|Người dùng|
-:Chạm một hoạt động;
-|Hệ thống|
-:Mở bảng chi tiết hoạt\nđộng và dữ liệu thay đổi;
-else (Quay lại)
-stop
-endif
-|Người dùng|
-repeat while (Chưa chọn đổi bộ lọc\nvà chưa chọn Quay lại?) is (Có) not (Không)
-|Người dùng|
-repeat while (Người dùng vừa đổi\nbộ lọc nhật ký?) is (Có) not (Không)
 |Người dùng|
 stop
 @enduml
@@ -275,4 +211,4 @@ stop
 
 **Hình 16b: Biểu đồ hoạt động xem lịch sử hoạt động cá nhân trên ứng dụng di động**
 
-Người dùng xem lịch sử của tài khoản hiện tại, đổi bộ lọc, tải thêm và mở chi tiết hoạt động. App chưa có luồng quản trị tài khoản khác hoặc xem nhật ký toàn hệ thống.
+App chỉ xem lịch sử hoạt động cá nhân, có thể đổi bộ lọc hoặc tải thêm; không có quản trị tài khoản khác hoặc nhật ký toàn hệ thống.

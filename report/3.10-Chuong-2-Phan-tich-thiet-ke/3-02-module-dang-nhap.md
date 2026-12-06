@@ -5,35 +5,31 @@ Luồng đăng nhập trên web được mô tả tại Hình 8a; luồng khởi
 **Luồng trên web**
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Người dùng trên web"]
       direction TB
-      U0((Bắt đầu))
-      U1["Mở trang Đăng nhập"]
-      U2["Chọn phương thức và gửi thông tin xác thực"]
-      U3["Nhập lại hoặc đổi phương thức"]
-      U4["Tiếp tục sử dụng website"]
-      UZ(((Kết thúc)))
+      N0((Bắt đầu))
+      N1(((Kết thúc)))
+      N2["Mở Đăng nhập"]
+      N4["Chọn phương thức và cung cấp thông<br/>tin xác thực"]
     end
-    subgraph S["Giao diện web và hệ thống"]
+    subgraph S["Hệ thống"]
       direction TB
-      S1["Hiển thị các phương thức khả dụng"]
-      S2{"Xác thực thành công?"}
-      S3["Thông báo lỗi; giữ trang đăng nhập"]
-      S4["Lưu phiên và mở trang chính"]
-      S5{"Mã truy cập hết hạn?"}
-      S6["Yêu cầu làm mới phiên"]
-      S7{"Làm mới thành công?"}
-      S8["Cập nhật cặp mã và gửi lại yêu cầu"]
-      S9["Xóa phiên không hợp lệ; yêu cầu đăng nhập lại"]
+      N3["Hiển thị phương thức khả dụng"]
+      N5["Kiểm tra thông tin và trạng thái<br/>tài khoản"]
+      N6{"Xác thực thành công?"}
+      N7["Thiết lập phiên và mở trang chính"]
+      N8["Thông báo lỗi và cho đăng nhập lại"]
     end
-    U0 --> U1 --> S1 --> U2 --> S2
-    S2 -- Không --> S3 --> U3 --> U2
-    S2 -- Có --> S4 --> U4 --> S5
-    S5 -- Không --> UZ
-    S5 -- Có --> S6 --> S7
-    S7 -- Có --> S8 --> UZ
-    S7 -- Không --> S9 --> U1
+    N0 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
+    N6 -- Có --> N7
+    N6 -- Không --> N8
+    N7 --> N1
+    N8 --> N1
 ```
 
 **Mã PlantUML tương ứng:**
@@ -75,49 +71,22 @@ skinparam swimlane {
 
 |Người dùng|
 start
-|Hệ thống|
-repeat
 |Người dùng|
-:Mở trang Đăng nhập;
+:Mở Đăng nhập;
 |Hệ thống|
-:Hiển thị các phương thức\nkhả dụng;
-|Hệ thống|
-repeat
+:Hiển thị phương thức khả dụng;
 |Người dùng|
-:Chọn phương thức và gửi\nthông tin xác thực;
+:Chọn phương thức và cung cấp thông\ntin xác thực;
+|Hệ thống|
+:Kiểm tra thông tin và trạng thái\ntài khoản;
 |Hệ thống|
 if (Xác thực thành công?) then (Có)
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+|Hệ thống|
+:Thiết lập phiên và mở trang chính;
 else (Không)
 |Hệ thống|
-:Thông báo lỗi, giữ trang\nđăng nhập;
-|Người dùng|
-:Nhập lại hoặc đổi phương\nthức;
+:Thông báo lỗi và cho đăng nhập lại;
 endif
-|Hệ thống|
-repeat while (Xác thực chưa thành công?) is (Có) not (Không)
-|Hệ thống|
-:Lưu phiên và mở trang\nchính;
-|Người dùng|
-:Tiếp tục sử dụng website;
-|Hệ thống|
-if (Mã truy cập hết hạn?) then (Có)
-|Hệ thống|
-:Yêu cầu làm mới phiên;
-|Hệ thống|
-if (Làm mới thành công?) then (Có)
-|Hệ thống|
-:Cập nhật cặp mã và gửi\nlại yêu cầu;
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-else (Không)
-|Hệ thống|
-:Xóa phiên không hợp lệ,\nyêu cầu đăng nhập lại;
-endif
-else (Không)
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-endif
-|Hệ thống|
-repeat while (Mã truy cập đã hết hạn\nvà phiên không thể làm mới?) is (Có) not (Không)
 |Người dùng|
 stop
 @enduml
@@ -125,69 +94,43 @@ stop
 
 **Hình 8a: Biểu đồ hoạt động module đăng nhập và cấp lại phiên đăng nhập trên web**
 
-Người dùng đăng nhập bằng phương thức đang khả dụng trên website. Khi mã truy cập hết hạn, website yêu cầu làm mới và gửi lại yêu cầu nếu thành công; phiên không còn hợp lệ thì người dùng phải đăng nhập lại.
+Mật khẩu, OTP và Google/Microsoft được gộp ở bước xác thực. Khi phiên hết hạn, hệ thống làm mới để tiếp tục; nếu không thể duy trì phiên thì yêu cầu đăng nhập lại.
 
 **Luồng trên ứng dụng di động**
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Người dùng trên app"]
       direction TB
-      U0((Bắt đầu))
-      U1["Mở ứng dụng"]
-      U2["Chọn Thử lại"]
-      U3{"Chọn phương thức đăng nhập?"}
-      U4["Nhập định danh, mật khẩu và chọn ghi nhớ"]
-      U5["Chọn tài khoản Google"]
-      U6["Sửa thông tin hoặc thử lại"]
-      UZ(((Kết thúc)))
+      N0((Bắt đầu))
+      N1(((Kết thúc)))
+      N2["Mở ứng dụng"]
+      N7["Nhập thông tin hoặc chọn Google"]
     end
-    subgraph S["Ứng dụng di động và hệ thống"]
+    subgraph S["Hệ thống"]
       direction TB
-      S0{"Có phiên đã lưu?"}
-      S1["Kiểm tra phiên; tự làm mới mã khi có thể"]
-      S2{"Kết quả kiểm tra phiên?"}
-      S3["Hiển thị lỗi kết nối tại màn hình khởi động"]
-      S4["Kết thúc phiên không hợp lệ"]
-      S5["Hiển thị màn hình Đăng nhập"]
-      S6{"Định danh và mật khẩu hợp lệ?"}
-      S7["Hiển thị lỗi đăng nhập"]
-      S8["Lấy Google ID token từ giao diện Google"]
-      S9{"Kết quả lấy ID token?"}
-      S10["Gửi yêu cầu xác thực tới backend"]
-      S11{"Xác thực thành công?"}
-      S12["Lưu cặp mã theo lựa chọn ghi nhớ"]
-      S13["Mở Dự báo; xóa các màn hình xác thực"]
+      N3["Kiểm tra phiên đã lưu"]
+      N4{"Có phiên hợp lệ?"}
+      N6["Hiển thị Đăng nhập"]
+      N8["Xác thực tài khoản"]
+      N9{"Xác thực thành công?"}
+      N10["Thiết lập phiên đăng nhập"]
+      N11["Thông báo lỗi và giữ Đăng nhập"]
+      N12["Mở Dự báo"]
     end
-    U0 --> U1
-    U1 --> S0
-    S0 -- Có --> S1
-    S0 -- Không --> S5
-    S1 --> S2
-    S2 -- Hợp lệ --> S13
-    S2 -- Lỗi mạng / máy chủ --> S3
-    S3 --> U2
-    U2 --> S1
-    S2 -- Phiên không hợp lệ --> S4
-    S4 --> S5
-    S5 --> U3
-    U3 -- Mật khẩu --> U4
-    U4 --> S6
-    S6 -- Không --> S7
-    S6 -- Có --> S10
-    U3 -- Google --> U5
-    U5 --> S8
-    S8 --> S9
-    S9 -- Người dùng hủy --> S5
-    S9 -- Lỗi --> S7
-    S9 -- Có ID token --> S10
-    S10 --> S11
-    S11 -- Không --> S7
-    S7 --> U6
-    U6 --> U3
-    S11 -- Có --> S12
-    S12 --> S13
-    S13 --> UZ
+    N0 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 -- Có --> N12
+    N4 -- Không --> N6
+    N6 --> N7
+    N7 --> N8
+    N8 --> N9
+    N9 -- Có --> N10
+    N9 -- Không --> N11
+    N11 --> N1
+    N10 --> N12
+    N12 --> N1
 ```
 
 **Mã PlantUML tương ứng:**
@@ -232,90 +175,28 @@ start
 |Người dùng|
 :Mở ứng dụng;
 |Hệ thống|
-if (Có phiên đã lưu?) then (Có)
+:Kiểm tra phiên đã lưu;
 |Hệ thống|
-repeat
+if (Có phiên hợp lệ?) then (Có)
+else (Không)
 |Hệ thống|
-:Kiểm tra phiên, tự làm\nmới mã khi có thể;
+:Hiển thị Đăng nhập;
+|Người dùng|
+:Nhập thông tin hoặc chọn Google;
 |Hệ thống|
-if (Kết quả kiểm tra phiên?) then (Hợp lệ)
+:Xác thực tài khoản;
 |Hệ thống|
-:Mở Dự báo, xóa các màn\nhình xác thực;
+if (Xác thực thành công?) then (Có)
+|Hệ thống|
+:Thiết lập phiên đăng nhập;
+else (Không)
+|Hệ thống|
+:Thông báo lỗi và giữ Đăng nhập;
 stop
-elseif (Kết quả kiểm tra phiên\nPhương án: Phiên không hợp lệ?) then (Phiên không hợp lệ)
-|Hệ thống|
-:Kết thúc phiên không hợp\nlệ;
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-else (Lỗi mạng / máy chủ)
-|Hệ thống|
-:Hiển thị lỗi kết nối tại\nmàn hình khởi động;
-|Người dùng|
-:Chọn Thử lại;
-endif
-|Hệ thống|
-repeat while (Kiểm tra phiên gặp lỗi\nmạng hoặc máy chủ?) is (Có) not (Không)
-endif
-|Hệ thống|
-:Hiển thị màn hình Đăng\nnhập;
-|Hệ thống|
-repeat
-|Người dùng|
-if (Chọn phương thức đăng\nnhập?) then (Mật khẩu)
-|Người dùng|
-:Nhập định danh, mật khẩu\nvà chọn ghi nhớ;
-|Hệ thống|
-if (Định danh và mật khẩu hợp\nlệ?) then (Có)
-|Hệ thống|
-:Gửi yêu cầu xác thực tới\nbackend;
-|Hệ thống|
-if (Xác thực thành công?) then (Có)
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-else (Không)
-|Hệ thống|
-:Hiển thị lỗi đăng nhập;
-|Người dùng|
-:Sửa thông tin hoặc thử\nlại;
-endif
-else (Không)
-|Hệ thống|
-:Hiển thị lỗi đăng nhập;
-|Người dùng|
-:Sửa thông tin hoặc thử\nlại;
-endif
-else (Google)
-|Người dùng|
-:Chọn tài khoản Google;
-|Hệ thống|
-:Lấy Google ID token từ\ngiao diện Google;
-|Hệ thống|
-if (Kết quả lấy ID token?) then (Có ID token)
-|Hệ thống|
-:Gửi yêu cầu xác thực tới\nbackend;
-|Hệ thống|
-if (Xác thực thành công?) then (Có)
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-else (Không)
-|Hệ thống|
-:Hiển thị lỗi đăng nhập;
-|Người dùng|
-:Sửa thông tin hoặc thử\nlại;
-endif
-elseif (Kết quả lấy ID token\nPhương án: Người dùng hủy?) then (Người dùng hủy)
-|Hệ thống|
-:Hiển thị màn hình Đăng\nnhập;
-else (Lỗi)
-|Hệ thống|
-:Hiển thị lỗi đăng nhập;
-|Người dùng|
-:Sửa thông tin hoặc thử\nlại;
 endif
 endif
 |Hệ thống|
-repeat while (Chưa xác thực thành công?) is (Có) not (Không)
-|Hệ thống|
-:Lưu cặp mã theo lựa chọn\nghi nhớ;
-|Hệ thống|
-:Mở Dự báo, xóa các màn\nhình xác thực;
+:Mở Dự báo;
 |Người dùng|
 stop
 @enduml
@@ -323,4 +204,4 @@ stop
 
 **Hình 8b: Biểu đồ hoạt động đăng nhập và cấp lại phiên đăng nhập trên ứng dụng di động**
 
-App kiểm tra phiên đã lưu trước khi mở Dự báo; phiên không hợp lệ dẫn về Đăng nhập, còn lỗi kết nối cho phép thử lại. Người dùng đăng nhập bằng mật khẩu hoặc Google; trong quá trình sử dụng, app tự làm mới mã và gửi lại yêu cầu khi có thể.
+App lưu phiên theo lựa chọn ghi nhớ. Trong quá trình sử dụng, phiên được làm mới khi cần; nếu không thể làm mới thì trở về Đăng nhập. Lỗi mạng khi kiểm tra phiên cho phép thử lại.

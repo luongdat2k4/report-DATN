@@ -5,49 +5,38 @@ Luồng quản lý tài nguyên trên web được mô tả tại Hình 15a; lu�
 **Luồng trên web**
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Người dùng trên web"]
       direction TB
-      U0((Bắt đầu))
-      U1["Mở Dữ liệu với vai trò quản trị"]
-      U2{"Chọn thao tác?"}
-      U3["Thêm, sửa, đổi trạng thái hoặc đồng bộ nguồn"]
-      U4["Xác nhận xóa nguồn"]
-      U5["Thêm hoặc cập nhật phiên bản mô hình"]
-      UZ(((Kết thúc)))
+      N0((Bắt đầu))
+      N1(((Kết thúc)))
+      N2["Mở Nguồn dữ liệu hoặc Mô hình AI"]
+      N4["Chọn thao tác và xác nhận thay đổi"]
     end
-    subgraph S["Giao diện web và hệ thống"]
+    subgraph S["Hệ thống"]
       direction TB
-      S1["Hiển thị nguồn, phiên bản và trạng thái engine"]
-      S2{"Thao tác nguồn được chấp nhận?"}
-      S3["Thông báo lỗi; giữ dữ liệu hiện tại"]
-      S4["Cập nhật danh sách và kết quả thao tác nguồn"]
-      S5{"Nguồn đủ điều kiện xóa?"}
-      S6["Xóa nguồn; cập nhật danh sách"]
-      S7["Báo nguồn còn ràng buộc; gợi ý tạm ngừng"]
-      S8{"Thao tác mô hình hợp lệ?"}
-      S9["Lưu thông tin và trạng thái quản lý phiên bản"]
-      S10{"Cần cập nhật mô hình đang phục vụ?"}
-      S11["Yêu cầu engine nạp lại mô hình"]
-      S12{"Engine phản hồi và nạp thành công?"}
-      S13["Hiển thị mô hình đã nạp thực tế"]
-      S14["Giữ trạng thái đã lưu; hiển thị lỗi nạp hoặc lỗi kết nối"]
+      N3["Hiển thị danh sách và trạng thái<br/>tài nguyên"]
+      N5["Kiểm tra dữ liệu, quyền và ràng<br/>buộc"]
+      N6{"Thao tác hợp lệ?"}
+      N7["Thực hiện thao tác quản lý"]
+      N8{"Thực hiện thành công?"}
+      N9["Cập nhật danh sách và trạng thái<br/>tài nguyên"]
+      N10["Thông báo lỗi thao tác"]
+      N11["Từ chối thao tác và nêu lý do"]
     end
-    U0 --> U1 --> S1 --> U2
-    U2 -- Quản lý nguồn --> U3 --> S2
-    S2 -- Không --> S3 --> U2
-    S2 -- Có --> S4 --> U2
-    U2 -- Xóa nguồn --> U4 --> S5
-    S5 -- Có --> S6 --> U2
-    S5 -- Không --> S7 --> U2
-    U2 -- Quản lý mô hình --> U5 --> S8
-    S8 -- Không --> S3
-    S8 -- Có --> S9 --> S10
-    S10 -- Không --> U2
-    S10 -- Có --> S11 --> S12
-    S12 -- Có --> S13 --> U2
-    S12 -- Không --> S14 --> U2
-    U2 -- Kết thúc --> UZ
+    N0 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
+    N6 -- Có --> N7
+    N7 --> N8
+    N8 -- Có --> N9
+    N8 -- Không --> N10
+    N6 -- Không --> N11
+    N9 --> N1
+    N10 --> N1
+    N11 --> N1
 ```
 
 **Mã PlantUML tương ứng:**
@@ -90,63 +79,29 @@ skinparam swimlane {
 |Người dùng|
 start
 |Người dùng|
-:Mở Dữ liệu với vai trò\nquản trị;
+:Mở Nguồn dữ liệu hoặc Mô hình AI;
 |Hệ thống|
-:Hiển thị nguồn, phiên bản\nvà trạng thái engine;
+:Hiển thị danh sách và trạng thái\ntài nguyên;
 |Người dùng|
-repeat
-|Người dùng|
-if (Chọn thao tác?) then (Quản lý nguồn)
-|Người dùng|
-:Thêm, sửa, đổi trạng thái\nhoặc đồng bộ nguồn;
+:Chọn thao tác và xác nhận thay đổi;
 |Hệ thống|
-if (Thao tác nguồn được chấp\nnhận?) then (Có)
+:Kiểm tra dữ liệu, quyền và ràng\nbuộc;
 |Hệ thống|
-:Cập nhật danh sách và kết\nquả thao tác nguồn;
+if (Thao tác hợp lệ?) then (Có)
+|Hệ thống|
+:Thực hiện thao tác quản lý;
+|Hệ thống|
+if (Thực hiện thành công?) then (Có)
+|Hệ thống|
+:Cập nhật danh sách và trạng thái\ntài nguyên;
 else (Không)
 |Hệ thống|
-:Thông báo lỗi, giữ dữ\nliệu hiện tại;
-endif
-elseif (Chọn thao tác\nPhương án: Xóa nguồn?) then (Xóa nguồn)
-|Người dùng|
-:Xác nhận xóa nguồn;
-|Hệ thống|
-if (Nguồn đủ điều kiện xóa?) then (Có)
-|Hệ thống|
-:Xóa nguồn, cập nhật danh\nsách;
-else (Không)
-|Hệ thống|
-:Báo nguồn còn ràng buộc,\ngợi ý tạm ngừng;
-endif
-elseif (Chọn thao tác\nPhương án: Quản lý mô hình?) then (Quản lý mô hình)
-|Người dùng|
-:Thêm hoặc cập nhật phiên\nbản mô hình;
-|Hệ thống|
-if (Thao tác mô hình hợp lệ?) then (Có)
-|Hệ thống|
-:Lưu thông tin và trạng\nthái quản lý phiên bản;
-|Hệ thống|
-if (Cần cập nhật mô hình đang\nphục vụ?) then (Có)
-|Hệ thống|
-:Yêu cầu engine nạp lại mô\nhình;
-|Hệ thống|
-if (Engine phản hồi và nạp\nthành công?) then (Có)
-|Hệ thống|
-:Hiển thị mô hình đã nạp\nthực tế;
-else (Không)
-|Hệ thống|
-:Giữ trạng thái đã lưu,\nhiển thị lỗi nạp hoặc lỗi\nkết nối;
-endif
+:Thông báo lỗi thao tác;
 endif
 else (Không)
 |Hệ thống|
-:Thông báo lỗi, giữ dữ\nliệu hiện tại;
+:Từ chối thao tác và nêu lý do;
 endif
-else (Kết thúc)
-stop
-endif
-|Người dùng|
-repeat while (Chưa chọn Kết thúc?) is (Có) not (Không)
 |Người dùng|
 stop
 @enduml
@@ -154,59 +109,46 @@ stop
 
 **Hình 15a: Biểu đồ hoạt động module quản lý nguồn dữ liệu và phiên bản mô hình AI trên web**
 
-Người dùng có vai trò quản trị quản lý nguồn dữ liệu và phiên bản mô hình. Hệ thống kiểm tra ràng buộc trước khi xóa nguồn. Trạng thái phiên bản đã lưu và trạng thái nạp thực tế của engine được hiển thị riêng; lỗi nạp không tự hoàn tác trạng thái quản lý.
+Điều kiện: tài khoản quản trị. ,Các thao tác quản lý được gộp theo cùng luồng kiểm tra và cập nhật. Với mô hình AI, cần đối chiếu trạng thái quản lý với trạng thái nạp thực tế; nhãn triển khai không đồng nghĩa đã sẵn sàng, lỗi nạp không tự hoàn tác trạng thái đã lưu.
 
 **Luồng trên ứng dụng di động**
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Người dùng trên app"]
       direction TB
-      U0((Bắt đầu))
-      U1["Mở Dữ liệu & AI; chọn Nguồn hoặc Model AI"]
-      U2["Xem danh sách hoặc mở chi tiết"]
-      U3{"Chọn thao tác quản trị?"}
-      U4["Nhập biểu mẫu nguồn hoặc xác nhận thao tác nguồn"]
-      U5["Nhập biểu mẫu model hoặc xác nhận đổi trạng thái / xóa"]
-      UZ(((Kết thúc)))
+      N0((Bắt đầu))
+      N1(((Kết thúc)))
+      N2["Mở Nguồn dữ liệu hoặc Mô hình AI"]
+      N5["Chọn thao tác và xác nhận thay đổi"]
     end
-    subgraph S["Ứng dụng di động và hệ thống"]
+    subgraph S["Hệ thống"]
       direction TB
-      S1{"Có quyền mở Dữ liệu & AI?"}
-      S2["Thông báo không có quyền"]
-      S3["Tải tài nguyên; tải thêm trạng thái engine ở Model AI"]
-      S4{"Có quyền quản trị?"}
-      S5["Chỉ hiển thị chức năng xem"]
-      S6["Gửi yêu cầu theo thao tác đã chọn"]
-      S7{"Backend chấp nhận?"}
-      S8["Hiển thị lỗi; giữ dữ liệu hiện tại"]
-      S9["Thông báo kết quả và tải lại danh sách"]
-      S10{"Đang ở Model AI?"}
-      S11["Tải lại trạng thái engine; hiển thị riêng nếu lỗi"]
+      N3["Hiển thị danh sách và trạng thái<br/>tài nguyên"]
+      N4{"Có quyền quản trị?"}
+      N6["Kiểm tra dữ liệu, quyền và ràng<br/>buộc"]
+      N7{"Thao tác hợp lệ?"}
+      N8["Thực hiện thao tác quản lý"]
+      N9{"Thực hiện thành công?"}
+      N10["Cập nhật danh sách và trạng thái<br/>tài nguyên"]
+      N11["Thông báo lỗi thao tác"]
+      N12["Từ chối thao tác và nêu lý do"]
     end
-    U0 --> U1
-    U1 --> S1
-    S1 -- Không --> S2
-    S2 --> UZ
-    S1 -- Có --> S3
-    S3 --> U2
-    U2 --> S4
-    S4 -- Không --> S5
-    S5 --> UZ
-    S4 -- Có --> U3
-    U3 -- Nguồn --> U4
-    U3 -- Model AI --> U5
-    U3 -- Kết thúc xem --> UZ
-    U4 --> S6
-    U5 --> S6
-    S6 --> S7
-    S7 -- Không --> S8
-    S8 --> U3
-    S7 -- Có --> S9
-    S9 --> S10
-    S10 -- Có --> S11
-    S11 --> U2
-    S10 -- Không --> U2
+    N0 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 -- Có --> N5
+    N5 --> N6
+    N6 --> N7
+    N7 -- Có --> N8
+    N8 --> N9
+    N9 -- Có --> N10
+    N9 -- Không --> N11
+    N7 -- Không --> N12
+    N4 -- Không --> N1
+    N10 --> N1
+    N11 --> N1
+    N12 --> N1
 ```
 
 **Mã PlantUML tương ứng:**
@@ -249,57 +191,31 @@ skinparam swimlane {
 |Người dùng|
 start
 |Người dùng|
-:Mở Dữ liệu & AI, chọn\nNguồn hoặc Model AI;
+:Mở Nguồn dữ liệu hoặc Mô hình AI;
 |Hệ thống|
-if (Có quyền mở Dữ liệu & AI?) then (Có)
-|Hệ thống|
-:Tải tài nguyên, tải thêm\ntrạng thái engine ở Model\nAI;
-|Hệ thống|
-repeat
-|Người dùng|
-:Xem danh sách hoặc mở chi\ntiết;
+:Hiển thị danh sách và trạng thái\ntài nguyên;
 |Hệ thống|
 if (Có quyền quản trị?) then (Có)
-|Hệ thống|
-repeat
 |Người dùng|
-if (Chọn thao tác quản trị?) then (Nguồn)
-|Người dùng|
-:Nhập biểu mẫu nguồn hoặc\nxác nhận thao tác nguồn;
-elseif (Chọn thao tác quản trị\nPhương án: Model AI?) then (Model AI)
-|Người dùng|
-:Nhập biểu mẫu model hoặc\nxác nhận đổi trạng thái /\nxóa;
-else (Kết thúc xem)
-stop
-endif
+:Chọn thao tác và xác nhận thay đổi;
 |Hệ thống|
-:Gửi yêu cầu theo thao tác\nđã chọn;
+:Kiểm tra dữ liệu, quyền và ràng\nbuộc;
 |Hệ thống|
-if (Backend chấp nhận?) then (Có)
+if (Thao tác hợp lệ?) then (Có)
 |Hệ thống|
-:Thông báo kết quả và tải\nlại danh sách;
+:Thực hiện thao tác quản lý;
 |Hệ thống|
-if (Đang ở Model AI?) then (Có)
+if (Thực hiện thành công?) then (Có)
 |Hệ thống|
-:Tải lại trạng thái\nengine, hiển thị riêng\nnếu lỗi;
-endif
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+:Cập nhật danh sách và trạng thái\ntài nguyên;
 else (Không)
 |Hệ thống|
-:Hiển thị lỗi, giữ dữ liệu\nhiện tại;
+:Thông báo lỗi thao tác;
 endif
-|Hệ thống|
-repeat while (Backend chưa chấp nhận\nthao tác quản trị?) is (Có) not (Không)
 else (Không)
 |Hệ thống|
-:Chỉ hiển thị chức năng\nxem;
-stop
+:Từ chối thao tác và nêu lý do;
 endif
-|Hệ thống|
-repeat while (Thao tác vừa thành công\nvà quay lại danh sách?) is (Có) not (Không)
-else (Không)
-|Hệ thống|
-:Thông báo không có quyền;
 endif
 |Người dùng|
 stop
@@ -308,4 +224,4 @@ stop
 
 **Hình 15b: Biểu đồ hoạt động quản lý nguồn dữ liệu và phiên bản mô hình AI trên ứng dụng di động**
 
-Người dùng có vai trò nghiên cứu được xem tài nguyên; các thao tác thay đổi cần vai trò quản trị. Sau khi lưu, app tải lại danh sách và kiểm tra riêng trạng thái engine đối với mô hình AI.
+Tài khoản nghiên cứu được xem; thêm, sửa, đồng bộ, đổi trạng thái và xóa cần quyền quản trị. ,Các thao tác quản lý được gộp theo cùng luồng kiểm tra và cập nhật. Với mô hình AI, cần đối chiếu trạng thái quản lý với trạng thái nạp thực tế; nhãn triển khai không đồng nghĩa đã sẵn sàng, lỗi nạp không tự hoàn tác trạng thái đã lưu.

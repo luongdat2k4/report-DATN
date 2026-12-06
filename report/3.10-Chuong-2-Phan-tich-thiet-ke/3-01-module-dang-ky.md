@@ -5,30 +5,38 @@ Luồng đăng ký trên web được mô tả tại Hình 7a; luồng đăng k�
 **Luồng trên web**
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Người dùng trên web"]
       direction TB
-      U0((Bắt đầu))
-      U1["Mở trang Đăng ký"]
-      U2["Nhập thông tin và chọn Đăng ký"]
-      U3["Sửa thông tin hoặc thử lại"]
-      UZ(((Kết thúc)))
+      N0((Bắt đầu))
+      N1(((Kết thúc)))
+      N2["Mở Đăng ký"]
+      N4["Nhập thông tin và xác nhận đăng ký"]
     end
-    subgraph S["Giao diện web và hệ thống"]
+    subgraph S["Hệ thống"]
       direction TB
-      S1["Hiển thị biểu mẫu đăng ký"]
-      S2{"Thông tin hợp lệ?"}
-      S3["Đánh dấu lỗi; giữ dữ liệu đã nhập"]
-      S4["Gửi yêu cầu tạo tài khoản"]
-      S5{"Tạo tài khoản thành công?"}
-      S6["Thông báo lỗi đăng ký hoặc kết nối"]
-      S7["Lưu phiên đăng nhập và mở trang chính"]
+      N3["Hiển thị biểu mẫu đăng ký"]
+      N5["Kiểm tra thông tin đăng ký"]
+      N6{"Thông tin hợp lệ và chưa được sử<br/>dụng?"}
+      N7["Tạo tài khoản người dùng"]
+      N8{"Tạo thành công?"}
+      N9["Đăng nhập và mở trang chính"]
+      N10["Thông báo lỗi và cho thử lại"]
+      N11["Thông báo thông tin cần sửa"]
     end
-    U0 --> U1 --> S1 --> U2 --> S2
-    S2 -- Không --> S3 --> U3 --> U2
-    S2 -- Có --> S4 --> S5
-    S5 -- Không --> S6 --> U3
-    S5 -- Có --> S7 --> UZ
+    N0 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
+    N6 -- Có --> N7
+    N7 --> N8
+    N8 -- Có --> N9
+    N8 -- Không --> N10
+    N6 -- Không --> N11
+    N9 --> N1
+    N10 --> N1
+    N11 --> N1
 ```
 
 **Mã PlantUML tương ứng:**
@@ -71,36 +79,29 @@ skinparam swimlane {
 |Người dùng|
 start
 |Người dùng|
-:Mở trang Đăng ký;
+:Mở Đăng ký;
 |Hệ thống|
 :Hiển thị biểu mẫu đăng ký;
-|Hệ thống|
-repeat
 |Người dùng|
-:Nhập thông tin và chọn\nĐăng ký;
+:Nhập thông tin và xác nhận đăng ký;
 |Hệ thống|
-if (Thông tin hợp lệ?) then (Có)
+:Kiểm tra thông tin đăng ký;
 |Hệ thống|
-:Gửi yêu cầu tạo tài khoản;
+if (Thông tin hợp lệ và chưa được sử\ndụng?) then (Có)
 |Hệ thống|
-if (Tạo tài khoản thành công?) then (Có)
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
+:Tạo tài khoản người dùng;
+|Hệ thống|
+if (Tạo thành công?) then (Có)
+|Hệ thống|
+:Đăng nhập và mở trang chính;
 else (Không)
 |Hệ thống|
-:Thông báo lỗi đăng ký\nhoặc kết nối;
-|Người dùng|
-:Sửa thông tin hoặc thử\nlại;
+:Thông báo lỗi và cho thử lại;
 endif
 else (Không)
 |Hệ thống|
-:Đánh dấu lỗi, giữ dữ liệu\nđã nhập;
-|Người dùng|
-:Sửa thông tin hoặc thử\nlại;
+:Thông báo thông tin cần sửa;
 endif
-|Hệ thống|
-repeat while (Thông tin chưa hợp lệ hoặc\ntạo tài khoản chưa thành công?) is (Có) not (Không)
-|Hệ thống|
-:Lưu phiên đăng nhập và mở\ntrang chính;
 |Người dùng|
 stop
 @enduml
@@ -108,43 +109,43 @@ stop
 
 **Hình 7a: Biểu đồ hoạt động module đăng ký tài khoản trên web**
 
-Người dùng nhập thông tin trên trang đăng ký. Website báo lỗi để sửa hoặc thử lại; khi tạo tài khoản thành công, website lưu phiên đăng nhập và mở trang chính. Đăng ký qua Google/Microsoft, khi khả dụng, sử dụng luồng xác thực của nhà cung cấp.
+Thông tin sai hoặc trùng định danh được trả về để sửa; lỗi tạo tài khoản cho phép thử lại. Đăng ký qua Google/Microsoft là luồng thay thế khi khả dụng.
 
 **Luồng trên ứng dụng di động**
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph U["Người dùng trên app"]
       direction TB
-      U0((Bắt đầu))
-      U1["Chọn Đăng ký ngay từ Đăng nhập"]
-      U2["Nhập thông tin, đồng ý điều khoản và chọn Đăng ký"]
-      U3["Sửa thông tin hoặc thử lại"]
-      UZ(((Kết thúc)))
+      N0((Bắt đầu))
+      N1(((Kết thúc)))
+      N2["Mở Đăng ký"]
+      N4["Nhập thông tin, đồng ý điều khoản<br/>và đăng ký"]
     end
-    subgraph S["Ứng dụng di động và hệ thống"]
+    subgraph S["Hệ thống"]
       direction TB
-      S1["Mở biểu mẫu Đăng ký trên app"]
-      S2{"Dữ liệu và đồng ý điều khoản hợp lệ?"}
-      S3["Hiển thị lỗi; giữ thông tin đã nhập"]
-      S4["Gửi yêu cầu tạo tài khoản"]
-      S5{"Backend tạo tài khoản thành công?"}
-      S6["Lưu mã truy cập và mã làm mới"]
-      S7["Đóng Đăng ký; mở Dự báo và xóa màn hình xác thực"]
+      N3["Hiển thị biểu mẫu đăng ký"]
+      N5["Kiểm tra thông tin đăng ký"]
+      N6{"Thông tin hợp lệ và chưa được sử<br/>dụng?"}
+      N7["Tạo tài khoản người dùng"]
+      N8{"Tạo thành công?"}
+      N9["Đăng nhập và mở Dự báo"]
+      N10["Thông báo lỗi và cho thử lại"]
+      N11["Thông báo thông tin cần sửa"]
     end
-    U0 --> U1
-    U1 --> S1
-    S1 --> U2
-    U2 --> S2
-    S2 -- Không --> S3
-    S2 -- Có --> S4
-    S4 --> S5
-    S5 -- Không / lỗi kết nối --> S3
-    S3 --> U3
-    U3 --> U2
-    S5 -- Có --> S6
-    S6 --> S7
-    S7 --> UZ
+    N0 --> N2
+    N2 --> N3
+    N3 --> N4
+    N4 --> N5
+    N5 --> N6
+    N6 -- Có --> N7
+    N7 --> N8
+    N8 -- Có --> N9
+    N8 -- Không --> N10
+    N6 -- Không --> N11
+    N9 --> N1
+    N10 --> N1
+    N11 --> N1
 ```
 
 **Mã PlantUML tương ứng:**
@@ -187,38 +188,29 @@ skinparam swimlane {
 |Người dùng|
 start
 |Người dùng|
-:Chọn Đăng ký ngay từ Đăng\nnhập;
+:Mở Đăng ký;
 |Hệ thống|
-:Mở biểu mẫu Đăng ký trên\napp;
-|Hệ thống|
-repeat
+:Hiển thị biểu mẫu đăng ký;
 |Người dùng|
-:Nhập thông tin, đồng ý\nđiều khoản và chọn Đăng\nký;
+:Nhập thông tin, đồng ý điều khoản\nvà đăng ký;
 |Hệ thống|
-if (Dữ liệu và đồng ý điều\nkhoản hợp lệ?) then (Có)
+:Kiểm tra thông tin đăng ký;
 |Hệ thống|
-:Gửi yêu cầu tạo tài khoản;
+if (Thông tin hợp lệ và chưa được sử\ndụng?) then (Có)
 |Hệ thống|
-if (Backend tạo tài khoản\nthành công?) then (Có)
-' Nhánh này đi tới điều kiện kết thúc vòng lặp.
-else (Không / lỗi kết nối)
+:Tạo tài khoản người dùng;
 |Hệ thống|
-:Hiển thị lỗi, giữ thông\ntin đã nhập;
-|Người dùng|
-:Sửa thông tin hoặc thử\nlại;
+if (Tạo thành công?) then (Có)
+|Hệ thống|
+:Đăng nhập và mở Dự báo;
+else (Không)
+|Hệ thống|
+:Thông báo lỗi và cho thử lại;
 endif
 else (Không)
 |Hệ thống|
-:Hiển thị lỗi, giữ thông\ntin đã nhập;
-|Người dùng|
-:Sửa thông tin hoặc thử\nlại;
+:Thông báo thông tin cần sửa;
 endif
-|Hệ thống|
-repeat while (Dữ liệu chưa hợp lệ hoặc\nbackend chưa tạo được tài khoản?) is (Có) not (Không)
-|Hệ thống|
-:Lưu mã truy cập và mã làm\nmới;
-|Hệ thống|
-:Đóng Đăng ký, mở Dự báo\nvà xóa màn hình xác thực;
 |Người dùng|
 stop
 @enduml
@@ -226,4 +218,4 @@ stop
 
 **Hình 7b: Biểu đồ hoạt động đăng ký tài khoản trên ứng dụng di động**
 
-Người dùng mở Đăng ký từ màn hình Đăng nhập, nhập thông tin và đồng ý điều khoản. App kiểm tra dữ liệu trước khi gửi; khi thành công, app lưu phiên và mở Dự báo, còn lỗi được hiển thị để sửa hoặc thử lại.
+Thông tin sai hoặc trùng định danh được trả về để sửa; lỗi tạo tài khoản cho phép thử lại. Người dùng có thể quay lại Đăng nhập mà không tạo tài khoản.
