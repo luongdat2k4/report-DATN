@@ -9,33 +9,51 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở mục Dữ liệu trên web"]
-      U2["Chọn bộ lọc và Áp dụng"]
-      U3["Điều chỉnh bộ lọc"]
+      U1["Mở phần tra cứu dữ liệu trên website"]
+      U2["Đặt bộ lọc và chọn Áp dụng"]
+      U3{"Chọn thao tác tiếp theo?"}
       U4["Chọn Xuất Excel"]
-      U5["Chọn Tải xuống khi tệp sẵn sàng"]
+      U5{"Tiếp tục theo dõi tác vụ?"}
+      U6["Chọn Tải xuống"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
-      S1["Hiển thị bộ lọc tra cứu"]
-      S2{"Bộ lọc hợp lệ?"}
-      S3["Yêu cầu sửa khoảng thời gian"]
-      S4["Hiển thị bảng số liệu hoặc trạng thái không có dữ liệu"]
-      S5["Hiển thị yêu cầu xuất và tiến độ tạo tệp"]
-      S6{"Tệp còn hiệu lực và đã hoàn tất?"}
-      S7["Thông báo chưa thể tải tệp"]
+      S1{"Bộ lọc hợp lệ?"}
+      S2["Yêu cầu sửa bộ lọc"]
+      S3["Hiển thị bảng số liệu hoặc trạng thái trống"]
+      S4["Gửi yêu cầu tạo tệp"]
+      S5{"Yêu cầu được tiếp nhận?"}
+      S6["Báo lỗi hoặc hàng đợi đầy; không ghi nhận đã tiếp nhận"]
+      S7["Tải trạng thái tác vụ xuất"]
+      S8{"Trạng thái tác vụ?"}
+      S9["Hiển thị đang chờ hoặc đang xử lý"]
+      S10["Hiển thị lý do tạo tệp thất bại"]
+      S11{"Tệp còn hiệu lực và được phép tải?"}
+      S12["Thông báo hết hạn, mất tệp hoặc không đủ quyền"]
+      S13["Hiển thị tệp sẵn sàng; ghi rõ nếu dữ liệu bị cắt bớt"]
+      S14["Trình duyệt tải tệp Excel về máy"]
     end
-    U0 --> U1 --> S1 --> U2 --> S2
-    S2 -- Không --> S3 --> U3 --> U2
-    S2 -- Có --> S4 --> U4 --> S5 --> S6
-    S6 -- Không --> S7 --> UZ
-    S6 -- Có --> U5 --> UZ
+    U0 --> U1 --> U2 --> S1
+    S1 -- Không --> S2 --> U2
+    S1 -- Có --> S3 --> U3
+    U3 -- Đổi bộ lọc --> U2
+    U3 -- Kết thúc tra cứu --> UZ
+    U3 -- Xuất dữ liệu --> U4 --> S4 --> S5
+    S5 -- Không --> S6 --> U3
+    S5 -- Có --> S7 --> S8
+    S8 -- Chờ / đang xử lý --> S9 --> U5
+    U5 -- Có --> S7
+    U5 -- Không --> UZ
+    S8 -- Thất bại --> S10 --> U3
+    S8 -- Hoàn tất --> S11
+    S11 -- Không --> S12 --> U3
+    S11 -- Có --> S13 --> U6 --> S14 --> U3
 ```
 
 **Hình 14a: Biểu đồ hoạt động module tra cứu và xuất dữ liệu khí tượng trên web**
 
-Người dùng có quyền nghiên cứu hoặc quản trị tra cứu dữ liệu trên web bằng bộ lọc và xem bảng kết quả. Khi xuất Excel, hệ thống hiển thị tiến độ tạo tệp trong danh sách yêu cầu xuất. Nút tải chỉ khả dụng khi tệp hoàn tất; giao diện ghi rõ trường hợp không có dữ liệu, bộ lọc không hợp lệ hoặc tệp hết hạn.
+Người dùng có vai trò nghiên cứu hoặc quản trị có thể chỉ tra cứu hoặc tạo yêu cầu xuất Excel. Tác vụ xuất có trạng thái chờ, đang xử lý, hoàn tất hoặc thất bại; tệp chỉ được tải khi còn hiệu lực và đúng quyền truy cập.
 
 **Luồng trên ứng dụng di động**
 
@@ -101,4 +119,4 @@ flowchart LR
 
 **Hình 14b: Biểu đồ hoạt động tra cứu và xuất dữ liệu khí tượng trên ứng dụng di động**
 
-App mở Dữ liệu & AI từ thanh điều hướng dưới sau khi kiểm tra quyền nghiên cứu hoặc quản trị. Người dùng lọc Lượt thu thập ở thẻ Đầu vào hoặc xem quan trắc theo tỉnh, khoảng ngày và độ chi tiết ở Thực đo. Yêu cầu xuất được theo dõi tại Xuất file; khi còn công việc chờ hoặc đang chạy, app định kỳ tải lại danh sách. Khác thao tác lưu tệp của trình duyệt, app tải Excel vào thư mục tạm rồi mở bảng chia sẻ hệ điều hành để người dùng chọn nơi lưu hoặc ứng dụng nhận tệp. App cũng cho tạo yêu cầu trực tiếp từ thẻ Xuất file cho dữ liệu thực đo hoặc lượt thu thập.
+Người dùng có vai trò nghiên cứu hoặc quản trị tra cứu dữ liệu và theo dõi tác vụ xuất tại Xuất file. Khi tệp sẵn sàng, app tải Excel vào thư mục tạm và mở bảng chia sẻ để chọn nơi lưu hoặc ứng dụng nhận tệp.

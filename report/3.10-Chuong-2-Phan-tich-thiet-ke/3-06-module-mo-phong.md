@@ -9,39 +9,46 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở Mô phỏng và tạo kịch bản trên web"]
-      U2["Chọn vùng, thời gian và điều chỉnh tham số"]
-      U3["Xem dữ liệu nền và chọn Lưu kịch bản"]
-      U4["Sửa kịch bản"]
-      U5{"Chạy mô phỏng ngay?"}
-      U6["Chọn Chạy mô phỏng"]
+      U1["Mở Mô phỏng; tạo hoặc sửa kịch bản"]
+      U2["Chọn vùng, thời gian và tham số"]
+      U3["Xem dữ liệu nền; chọn Lưu"]
+      U4{"Chạy mô phỏng ngay?"}
+      U5["Chọn Chạy mô phỏng"]
+      U6{"Thử lại hay chỉnh kịch bản?"}
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
-      S1["Hiển thị biểu mẫu và giới hạn tham số"]
+      S1["Hiển thị biểu mẫu và giới hạn"]
       S2{"Kịch bản hợp lệ?"}
-      S3["Đánh dấu vùng hoặc tham số cần sửa"]
+      S3["Báo lỗi vùng hoặc tham số"]
       S4["Lưu kịch bản vào danh sách"]
-      S5["Hiển thị tiến độ phiên chạy"]
-      S6{"Kết quả phiên chạy?"}
-      S7["Thông báo lỗi và cho phép thử lại"]
-      S8["Thông báo hoàn tất và mở kết quả"]
+      S5["Kiểm tra quyền, mô hình và tiếp nhận yêu cầu"]
+      S6{"Yêu cầu chạy được tiếp nhận?"}
+      S7["Thông báo chưa có mô hình hoặc hàng đợi đầy; giữ kịch bản"]
+      S8["Hiển thị tiến độ; cập nhật trạng thái phiên"]
+      S9{"Trạng thái phiên?"}
+      S10["Lưu và hiển thị lý do phiên thất bại"]
+      S11["Thông báo hoàn tất; cho mở kết quả"]
     end
     U0 --> U1 --> S1 --> U2 --> U3 --> S2
-    S2 -- Không --> S3 --> U4 --> U2
-    S2 -- Có --> S4 --> U5
-    U5 -- Không --> UZ
-    U5 -- Có --> U6 --> S5 --> S6
-    S6 -- Thất bại --> S7 --> U6
-    S6 -- Hoàn tất --> S8 --> UZ
+    S2 -- Không --> S3 --> U2
+    S2 -- Có --> S4 --> U4
+    U4 -- Không --> UZ
+    U4 -- Có --> U5 --> S5 --> S6
+    S6 -- Không --> S7 --> U6
+    S6 -- Có --> S8 --> S9
+    S9 -- Đang chờ / đang chạy --> S8
+    S9 -- Thất bại --> S10 --> U6
+    S9 -- Hoàn tất --> S11 --> UZ
+    U6 -- Thử lại --> U5
+    U6 -- Chỉnh kịch bản --> U2
+    U6 -- Kết thúc --> UZ
 ```
 
 **Hình 12a: Biểu đồ hoạt động module tạo và chạy kịch bản mô phỏng thời tiết trên web**
 
-Nhà nghiên cứu tạo kịch bản trên web bằng cách chọn vùng, thời gian và tham số, rồi xem dữ liệu nền trước khi lưu. Nếu biểu mẫu chưa hợp lệ, hệ thống chỉ rõ phần cần sửa. Kịch bản có thể được lưu để chạy sau; khi chạy, hệ thống hiển thị tiến độ và chuyển tới kết quả khi hoàn tất.
-
-Luồng thay thế qua trợ lý thời tiết được mô tả ở mục 3.13: người dùng có quyền nghiên cứu hoặc quản trị nhập yêu cầu mô phỏng theo tỉnh, xem thẻ thông số rồi xác nhận hoặc hủy. Nhánh xác nhận chuyển sang cùng nghiệp vụ tạo kịch bản và chạy mô phỏng; không bỏ qua kiểm tra giới hạn hay điều kiện mô hình sẵn sàng.
+Người dùng có vai trò nghiên cứu hoặc quản trị lưu kịch bản trước khi chạy. Yêu cầu bị từ chối được phân biệt với phiên đã tiếp nhận nhưng thất bại; kịch bản đã lưu được giữ để sửa hoặc chạy lại. Mô phỏng qua trợ lý vẫn cần xác nhận thông số và mô hình sẵn sàng.
 
 **Luồng trên ứng dụng di động**
 
@@ -55,6 +62,7 @@ flowchart LR
       U3["Chạm chỉ số để chỉnh tham số"]
       U4{"Chọn thao tác với bản nháp?"}
       U5{"Thao tác khi đang chờ?"}
+      U7{"Xử lý bản nháp chưa chạy được?"}
       U6{"Thử lại hay chỉnh tham số?"}
       UZ(((Kết thúc)))
     end
@@ -70,7 +78,7 @@ flowchart LR
       S8["Hiển thị tiến độ và định kỳ lấy trạng thái"]
       S9{"Trạng thái phiên?"}
       S10["Hiển thị lỗi"]
-      S11["Tải kết quả; chuyển sang luồng 3.7"]
+      S11["Tải kết quả; mở chế độ xem trên bản đồ"]
       S12["Dừng theo dõi và bỏ chế độ mô phỏng trên app"]
     end
     U0 --> U1
@@ -84,7 +92,10 @@ flowchart LR
     U4 -- Hủy --> S12
     U4 -- Bắt đầu --> S4
     S4 -- Không --> S5
-    S5 --> UZ
+    S5 --> U7
+    U7 -- Chỉnh tham số --> U3
+    U7 -- Thử lại --> S4
+    U7 -- Hủy --> S12
     S4 -- Có --> S6
     S6 --> S7
     S7 -- Không --> S10
@@ -104,4 +115,4 @@ flowchart LR
 
 **Hình 12b: Biểu đồ hoạt động tạo và chạy kịch bản mô phỏng thời tiết trên ứng dụng di động**
 
-Trên app, người dùng có quyền nghiên cứu hoặc quản trị mở mô phỏng từ bảng thông tin bản đồ. Nếu đang chọn xã, phạm vi thực thi là toàn tỉnh chứa xã đó. Người dùng chỉnh sáu tham số; app kiểm tra trạng thái mô hình, tự tạo kịch bản bắt đầu từ giờ hiện tại trong 24 giờ rồi gửi yêu cầu chạy. Không có bước Lưu kịch bản riêng như web. App theo dõi trạng thái cho đến hoàn tất hoặc thất bại. Dừng mô phỏng chỉ bỏ bản nháp, dừng theo dõi và thoát chế độ hiển thị trên app; không gửi lệnh hủy tác vụ tại backend.
+Người dùng có vai trò nghiên cứu hoặc quản trị chỉnh tham số trên bản đồ; app tạo kịch bản cho toàn tỉnh trong 24 giờ từ giờ hiện tại. Bản nháp chưa chạy được vẫn cho chỉnh hoặc thử lại. Dừng mô phỏng trên app chỉ dừng theo dõi và thoát chế độ hiển thị, không hủy tác vụ backend.

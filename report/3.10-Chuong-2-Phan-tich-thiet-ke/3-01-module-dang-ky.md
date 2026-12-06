@@ -9,26 +9,31 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở màn hình Đăng ký"]
+      U1["Mở trang Đăng ký"]
       U2["Nhập thông tin và chọn Đăng ký"]
-      U3["Sửa thông tin được báo lỗi"]
+      U3["Sửa thông tin hoặc thử lại"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
       S1["Hiển thị biểu mẫu đăng ký"]
-      S2{"Thông tin hợp lệ và chưa trùng?"}
-      S3["Đánh dấu trường lỗi và giữ dữ liệu đã nhập"]
-      S4["Tạo tài khoản, thông báo thành công và mở màn hình chính"]
+      S2{"Thông tin hợp lệ?"}
+      S3["Đánh dấu lỗi; giữ dữ liệu đã nhập"]
+      S4["Gửi yêu cầu tạo tài khoản"]
+      S5{"Tạo tài khoản thành công?"}
+      S6["Thông báo lỗi đăng ký hoặc kết nối"]
+      S7["Lưu phiên đăng nhập và mở trang chính"]
     end
     U0 --> U1 --> S1 --> U2 --> S2
     S2 -- Không --> S3 --> U3 --> U2
-    S2 -- Có --> S4 --> UZ
+    S2 -- Có --> S4 --> S5
+    S5 -- Không --> S6 --> U3
+    S5 -- Có --> S7 --> UZ
 ```
 
 **Hình 7a: Biểu đồ hoạt động module đăng ký tài khoản trên web**
 
-Người dùng thao tác trên màn hình đăng ký của web. Hệ thống hiển thị biểu mẫu và kiểm tra thông tin sau khi người dùng gửi. Nếu có lỗi hoặc định danh đã được sử dụng, giao diện chỉ rõ trường cần sửa và cho nhập lại. Khi hợp lệ, hệ thống tạo tài khoản, thông báo thành công và mở màn hình chính.
+Người dùng nhập thông tin trên trang đăng ký. Website báo lỗi để sửa hoặc thử lại; khi tạo tài khoản thành công, website lưu phiên đăng nhập và mở trang chính. Đăng ký qua Google/Microsoft, khi khả dụng, sử dụng luồng xác thực của nhà cung cấp.
 
 **Luồng trên ứng dụng di động**
 
@@ -69,4 +74,4 @@ flowchart LR
 
 **Hình 7b: Biểu đồ hoạt động đăng ký tài khoản trên ứng dụng di động**
 
-Trên app, khách mở Đăng ký từ màn hình Đăng nhập, nhập họ tên, thư điện tử và hai trường mật khẩu, đồng thời đồng ý điều khoản. App kiểm tra trước khi gửi; backend tiếp tục kiểm tra trùng định danh và tạo tài khoản. Khi thành công, app lưu phiên, đóng màn hình Đăng ký và mở Dự báo bằng cách thay thế các màn hình xác thực. Biểu mẫu này khác web ở các trường nhập và cách điều hướng; đăng nhập Google được xử lý ở mục 3.2.
+Người dùng mở Đăng ký từ màn hình Đăng nhập, nhập thông tin và đồng ý điều khoản. App kiểm tra dữ liệu trước khi gửi; khi thành công, app lưu phiên và mở Dự báo, còn lỗi được hiển thị để sửa hoặc thử lại.

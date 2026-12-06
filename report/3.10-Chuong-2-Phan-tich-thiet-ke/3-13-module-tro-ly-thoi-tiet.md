@@ -9,43 +9,56 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở khung chat web; chọn hoặc tạo hội thoại"]
-      U2["Nhập câu hỏi hoặc bổ sung thông tin"]
-      U3{"Xác nhận mô phỏng?"}
+      U1["Mở khung trợ lý trên website"]
+      U2{"Chọn thao tác hội thoại?"}
+      U3["Chọn hoặc tạo hội thoại"]
+      U4["Nhập câu hỏi hoặc bổ sung thông tin"]
+      U5{"Xử lý đề xuất mô phỏng?"}
+      U6["Xác nhận xóa hội thoại"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
-      S0{"Phiên đăng nhập và quyền sở hữu hợp lệ?"}
-      S1["Thông báo cần đăng nhập hoặc không tìm thấy hội thoại"]
-      S2["Nhận diện ý định, địa điểm và thời gian theo ngữ cảnh"]
-      S3{"Đủ thông tin cho yêu cầu?"}
-      S4["Hỏi lại hoặc hướng dẫn phạm vi hỗ trợ"]
-      S5{"Yêu cầu đề xuất mô phỏng?"}
-      S6["Lấy dữ liệu nghiệp vụ, trả lời và lưu hội thoại"]
-      S7{"Đủ quyền và tham số hợp lệ?"}
-      S8["Thông báo thiếu quyền hoặc thông số cần sửa"]
-      S9["Lưu đề xuất và hiển thị thẻ thông số"]
-      S10["Đánh dấu đã hủy"]
-      S11["Kiểm tra lại quyền và trạng thái thẻ; tạo kịch bản và yêu cầu chạy"]
-      S12["Cập nhật kết quả, mã phiên đang chạy hoặc lý do lỗi"]
+      S0{"Phiên đăng nhập hợp lệ?"}
+      S1["Yêu cầu đăng nhập lại"]
+      S2["Tải danh sách hội thoại của tài khoản"]
+      S3{"Hội thoại thuộc tài khoản và còn hiệu lực?"}
+      S4["Thông báo không tìm thấy hội thoại"]
+      S5{"Nội dung hợp lệ và đủ thông tin?"}
+      S6["Báo lỗi nội dung hoặc hỏi bổ sung"]
+      S7{"Yêu cầu đề xuất mô phỏng?"}
+      S8["Lấy dữ liệu, trả lời và lưu hội thoại; báo nếu thiếu số liệu"]
+      S9{"Đủ quyền và tham số hợp lệ?"}
+      S10["Thông báo thiếu quyền hoặc tham số cần sửa"]
+      S11["Lưu đề xuất; hiển thị thẻ thông số"]
+      S12["Đánh dấu đề xuất đã hủy"]
+      S13["Kiểm tra lại quyền, trạng thái thẻ và mô hình; yêu cầu chạy"]
+      S14["Hiển thị kết quả, mã phiên đang chạy hoặc lý do lỗi"]
+      S15["Xóa hội thoại được phép; cập nhật danh sách"]
     end
     U0 --> U1 --> S0
     S0 -- Không --> S1 --> UZ
-    S0 -- Có --> U2 --> S2 --> S3
+    S0 -- Có --> S2 --> U2
+    U2 -- Chọn / tạo hội thoại --> U3 --> S3
     S3 -- Không --> S4 --> U2
-    S3 -- Có --> S5
-    S5 -- Không --> S6 --> UZ
+    S3 -- Có --> U4 --> S5
+    S5 -- Không --> S6 --> U4
     S5 -- Có --> S7
     S7 -- Không --> S8 --> U2
-    S7 -- Có --> S9 --> U3
-    U3 -- Hủy --> S10 --> UZ
-    U3 -- Xác nhận --> S11 --> S12 --> UZ
+    S7 -- Có --> S9
+    S9 -- Không --> S10 --> U4
+    S9 -- Có --> S11 --> U5
+    U5 -- Hủy --> S12 --> U2
+    U5 -- Xác nhận --> S13 --> S14 --> U2
+    U5 -- Chưa xử lý --> U2
+    U2 -- Hỏi tiếp trong hội thoại hiện tại --> U4
+    U2 -- Xóa hội thoại --> U6 --> S15 --> U2
+    U2 -- Kết thúc --> UZ
 ```
 
 **Hình 19a: Biểu đồ hoạt động module trao đổi với trợ lý thời tiết trên web**
 
-Người dùng gửi câu hỏi trong hội thoại thuộc tài khoản của mình. Hệ thống kết hợp luật và mô hình ngôn ngữ để hiểu yêu cầu, kế thừa ngữ cảnh khi phù hợp, rồi lấy số liệu từ dịch vụ nghiệp vụ. Nhánh trả lời thông tin bao gồm tra cứu thời tiết, hiện tượng nguy hiểm và giải thích kết quả phiên mô phỏng được phép truy cập. Nếu thiếu dữ liệu, trợ lý thông báo rõ thay vì tự sinh số liệu. Với yêu cầu mô phỏng mới, hệ thống kiểm tra vai trò, địa điểm và giới hạn trước khi hiển thị thẻ đề xuất. Việc tạo kịch bản và chạy chỉ diễn ra sau xác nhận; kết quả có thể là hoàn tất, còn đang chạy hoặc thất bại. Người dùng có thể tiếp tục hội thoại bằng câu hỏi mới sau mỗi lượt xử lý.
+Người dùng có thể chọn, tạo, xóa hội thoại hoặc hỏi tiếp sau mỗi phản hồi. Trợ lý trả lời từ dữ liệu nghiệp vụ và yêu cầu bổ sung khi thiếu thông tin. Đề xuất mô phỏng chỉ được thực thi sau xác nhận và kiểm tra lại quyền, trạng thái thẻ cùng khả năng phục vụ của mô hình.
 
 **Luồng trên ứng dụng di động**
 
@@ -55,7 +68,9 @@ flowchart LR
       direction TB
       U0((Bắt đầu))
       U1["Mở Tài khoản → Trợ lý thời tiết"]
-      U2["Chọn hội thoại hoặc tạo hội thoại mới trên giao diện"]
+      U2{"Chọn thao tác hội thoại?"}
+      U7["Chọn hội thoại hoặc tạo hội thoại mới"]
+      U8["Xác nhận xóa hội thoại"]
       U3["Nhập câu hỏi / chọn gợi ý và gửi"]
       U4{"Chọn xử lý đề xuất mô phỏng?"}
       U5{"Tiếp tục hội thoại?"}
@@ -77,6 +92,9 @@ flowchart LR
       S12{"Thao tác thành công?"}
       S13["Thay thẻ bằng phản hồi cập nhật từ backend"]
       S14["Hiển thị lỗi thao tác"]
+      S15["Gửi yêu cầu xóa hội thoại"]
+      S16{"Xóa thành công?"}
+      S17["Cập nhật lịch sử; mở hội thoại còn lại hoặc trạng thái mới"]
     end
     U0 --> U1
     U1 --> S1
@@ -85,7 +103,14 @@ flowchart LR
     S3 -- Thử lại --> S1
     S2 -- Có --> S4
     S4 --> U2
-    U2 --> U3
+    U2 -- Chọn / tạo --> U7
+    U7 --> U3
+    U2 -- Hỏi tiếp --> U3
+    U2 -- Xóa --> U8
+    U8 --> S15 --> S16
+    S16 -- Có --> S17 --> U2
+    S16 -- Không --> S14
+    U2 -- Đóng trợ lý --> UZ
     U3 --> S5
     S5 --> S6
     S6 -- Không --> S7
@@ -109,4 +134,4 @@ flowchart LR
 
 **Hình 19b: Biểu đồ hoạt động trao đổi với trợ lý thời tiết trên ứng dụng di động**
 
-App mở trợ lý từ Tài khoản và tải hội thoại đầu tiên nếu có. Tạo hội thoại mới trên giao diện chỉ bỏ lựa chọn hiện tại; bản ghi mới được tạo khi gửi câu đầu tiên. Khi gửi, app hiển thị tin nhắn tạm và trạng thái chờ, sau đó thay bằng câu hỏi và phản hồi đã lưu. Nếu gửi lỗi, app bỏ tin tạm và phục hồi ô nhập khi chưa có nội dung khác. Thẻ mô phỏng gọi xác nhận hoặc hủy theo lựa chọn người dùng, rồi thay bằng phản hồi cập nhật từ backend; app không tự chạy đề xuất và không tự điều hướng tới danh sách phiên. Lịch sử cho phép chọn hoặc xóa hội thoại của tài khoản.
+Người dùng chọn, tạo, xóa hội thoại hoặc gửi câu hỏi trên màn hình trợ lý. App hiển thị tin tạm trong khi gửi và khôi phục nội dung khi gửi lỗi; thẻ mô phỏng chỉ được xử lý sau xác nhận hoặc hủy.

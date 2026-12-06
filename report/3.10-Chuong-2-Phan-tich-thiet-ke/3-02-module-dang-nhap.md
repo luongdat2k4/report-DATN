@@ -9,26 +9,36 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở màn hình Đăng nhập"]
-      U2["Chọn phương thức và nhập thông tin"]
-      U3["Nhập lại hoặc chọn phương thức khác"]
+      U1["Mở trang Đăng nhập"]
+      U2["Chọn phương thức và gửi thông tin xác thực"]
+      U3["Nhập lại hoặc đổi phương thức"]
+      U4["Tiếp tục sử dụng website"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
       S1["Hiển thị các phương thức khả dụng"]
       S2{"Xác thực thành công?"}
-      S3["Thông báo lỗi và giữ màn hình đăng nhập"]
-      S4["Thông báo thành công và mở màn hình chính"]
+      S3["Thông báo lỗi; giữ trang đăng nhập"]
+      S4["Lưu phiên và mở trang chính"]
+      S5{"Mã truy cập hết hạn?"}
+      S6["Yêu cầu làm mới phiên"]
+      S7{"Làm mới thành công?"}
+      S8["Cập nhật cặp mã và gửi lại yêu cầu"]
+      S9["Xóa phiên không hợp lệ; yêu cầu đăng nhập lại"]
     end
     U0 --> U1 --> S1 --> U2 --> S2
     S2 -- Không --> S3 --> U3 --> U2
-    S2 -- Có --> S4 --> UZ
+    S2 -- Có --> S4 --> U4 --> S5
+    S5 -- Không --> UZ
+    S5 -- Có --> S6 --> S7
+    S7 -- Có --> S8 --> UZ
+    S7 -- Không --> S9 --> U1
 ```
 
 **Hình 8a: Biểu đồ hoạt động module đăng nhập và cấp lại phiên đăng nhập trên web**
 
-Người dùng chọn mật khẩu, mã xác thực hoặc nhà cung cấp bên thứ ba trong các phương thức đang hiển thị. Hệ thống kiểm tra kết quả xác thực và trạng thái tài khoản. Khi thất bại, giao diện thông báo để người dùng nhập lại hoặc đổi phương thức; khi thành công, giao diện chuyển tới màn hình chính.
+Người dùng đăng nhập bằng phương thức đang khả dụng trên website. Khi mã truy cập hết hạn, website yêu cầu làm mới và gửi lại yêu cầu nếu thành công; phiên không còn hợp lệ thì người dùng phải đăng nhập lại.
 
 **Luồng trên ứng dụng di động**
 
@@ -95,4 +105,4 @@ flowchart LR
 
 **Hình 8b: Biểu đồ hoạt động đăng nhập và cấp lại phiên đăng nhập trên ứng dụng di động**
 
-App bắt đầu bằng kiểm tra phiên đã lưu. Phiên được xác minh thành công thì vào Dự báo; lỗi mạng ở bước kiểm tra được giữ tại màn hình khởi động để thử lại, còn phiên không còn hợp lệ dẫn về Đăng nhập. Khi đăng nhập mới, app cung cấp mật khẩu hoặc Google và lưu phiên theo lựa chọn ghi nhớ. Trong lúc sử dụng, bộ xử lý xác thực tự làm mới mã truy cập và gọi lại yêu cầu khi có thể; nếu phiên không thể làm mới do không còn hợp lệ thì kết thúc phiên và mở lại Đăng nhập. App không dùng giao diện chọn OTP hoặc Microsoft của web.
+App kiểm tra phiên đã lưu trước khi mở Dự báo; phiên không hợp lệ dẫn về Đăng nhập, còn lỗi kết nối cho phép thử lại. Người dùng đăng nhập bằng mật khẩu hoặc Google; trong quá trình sử dụng, app tự làm mới mã và gửi lại yêu cầu khi có thể.

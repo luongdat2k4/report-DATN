@@ -9,36 +9,45 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở danh sách phiên mô phỏng trên web"]
-      U2["Chọn một phiên"]
-      U3["Chọn giờ, tỉnh và xem biểu đồ"]
-      U4{"Chọn Đánh giá?"}
+      U1["Mở danh sách và chọn phiên mô phỏng"]
+      U2{"Chọn thao tác với kết quả?"}
+      U3["Chọn giờ, tỉnh hoặc biểu đồ"]
+      U4["Nhập ghi chú và chọn Lưu"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
-      S1["Hiển thị phiên, trạng thái và tiến độ"]
-      S2{"Phiên hoàn tất và được phép xem?"}
-      S3["Hiển thị trạng thái hoặc thông báo không đủ quyền"]
-      S4["Hiển thị bản đồ so sánh, bảng và đường nền"]
-      S5{"Có dữ liệu quan trắc để đánh giá?"}
-      S6["Thông báo chưa thể đánh giá"]
-      S7["Hiển thị sai số và mức độ phủ dữ liệu"]
+      S1{"Phiên hoàn tất và được phép xem?"}
+      S2["Hiển thị trạng thái hoặc lỗi truy cập"]
+      S3["Hiển thị bản đồ, bảng và dữ liệu nền"]
+      S4["Cập nhật kết quả theo lựa chọn"]
+      S5{"Lưu ghi chú thành công?"}
+      S6["Hiển thị ghi chú đã lưu"]
+      S7["Thông báo lỗi; giữ nội dung để sửa"]
+      S8{"Đã có đánh giá được lưu?"}
+      S9["Hiển thị đánh giá đã lưu"]
+      S10{"Có quan trắc phù hợp?"}
+      S11["Tính, lưu và hiển thị sai số cùng mức phủ dữ liệu"]
+      S12["Thông báo chưa thể đánh giá; giữ kết quả"]
     end
-    U0 --> U1 --> S1 --> U2 --> S2
-    S2 -- Không --> S3 --> UZ
-    S2 -- Có --> S4 --> U3 --> U4
-    U4 -- Không --> UZ
-    U4 -- Có --> S5
-    S5 -- Không --> S6 --> UZ
-    S5 -- Có --> S7 --> UZ
+    U0 --> U1 --> S1
+    S1 -- Không --> S2 --> UZ
+    S1 -- Có --> S3 --> U2
+    U2 -- Xem theo giờ / tỉnh --> U3 --> S4 --> U2
+    U2 -- Lưu ghi chú --> U4 --> S5
+    S5 -- Có --> S6 --> U2
+    S5 -- Không --> S7 --> U4
+    U2 -- Xem đánh giá --> S8
+    S8 -- Có --> S9 --> U2
+    S8 -- Không --> S10
+    S10 -- Có --> S11 --> U2
+    S10 -- Không --> S12 --> U2
+    U2 -- Kết thúc xem --> UZ
 ```
 
 **Hình 13a: Biểu đồ hoạt động module xem kết quả và đánh giá sai số của mô phỏng trên web**
 
-Nhà nghiên cứu chọn phiên đã hoàn tất để xem bản đồ so sánh, bảng số liệu và biểu đồ theo tỉnh, theo giờ. Giao diện chỉ cho xem phiên được phép truy cập. Khi yêu cầu đánh giá, hệ thống hiển thị các chỉ số sai số nếu đã có số liệu quan trắc; nếu chưa, giao diện nêu lý do và vẫn giữ kết quả mô phỏng.
-
-Ngoài màn hình kết quả, người dùng có thể yêu cầu trợ lý giải thích phiên được phép truy cập. Phần giải thích sử dụng số liệu kết quả và đường nền của phiên; không thay thế thao tác tính đánh giá sai số từ dữ liệu quan trắc.
+Người dùng có vai trò nghiên cứu hoặc quản trị xem phiên được phép truy cập, đổi giờ hoặc tỉnh và lưu ghi chú khi cần. Hệ thống hiển thị đánh giá đã lưu hoặc tính sai số khi có quan trắc phù hợp; thiếu quan trắc không ngăn xem kết quả. Trợ lý có thể giải thích kết quả nhưng không thay thế phép tính sai số.
 
 **Luồng trên ứng dụng di động**
 
@@ -87,6 +96,6 @@ flowchart LR
     S10 --> UZ
 ```
 
-**Hình 13b: Biểu đồ hoạt động xem kết quả và đánh giá sai số của mô phỏng trên ứng dụng di động**
+**Hình 13b: Biểu đồ hoạt động xem kết quả mô phỏng trên bản đồ ứng dụng di động**
 
-App tiếp nối phiên mô phỏng đang theo dõi ở mục 3.6, tự tải chuỗi kết quả của tỉnh và mở mốc giờ đầu tiên. Người dùng thay giờ, phát/dừng chuỗi kết quả và đổi lớp bản đồ. Các ô chỉ số đối chiếu kết quả với dữ liệu nền của cùng giờ. Đây là luồng xem kết quả, không có bước tính sai số với quan trắc, lưu ghi chú hoặc mở lại phiên từ danh sách như web. Người dùng có thể hỏi trợ lý về một phiên được phép truy cập theo mục 3.13.
+App tải kết quả phiên đang theo dõi và hiển thị trên bản đồ theo giờ, lớp dữ liệu. Người dùng có thể đổi giờ, phát/dừng chuỗi kết quả và đối chiếu với dữ liệu nền; app chưa có thao tác tính sai số với quan trắc.

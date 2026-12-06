@@ -9,28 +9,35 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở phần Cảnh báo trên web"]
-      U2["Chọn tỉnh để xem chi tiết"]
-      U3["Chọn Lưu địa điểm hoặc nhập khung giờ đi làm"]
-      U4["Đăng nhập hoặc chỉnh lại thông tin"]
+      U1["Mở phần Cảnh báo trên website"]
+      U2{"Chọn thao tác?"}
+      U3["Chọn tỉnh để xem chi tiết"]
+      U4["Chọn lưu địa điểm hoặc khung giờ"]
+      U5["Đăng nhập hoặc sửa thông tin"]
+      U6["Nhập khung giờ chỉ cho lần tra cứu"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
-      S1["Hiển thị danh sách cảnh báo và mức độ"]
-      S2["Hiển thị cảnh báo của tỉnh và thời gian hiệu lực"]
-      S3{"Đủ điều kiện lưu?"}
-      S4["Mời đăng nhập hoặc báo dữ liệu không hợp lệ"]
-      S5["Cập nhật địa điểm, khung giờ và thông báo thành công"]
+      S1["Hiển thị cảnh báo hoặc trạng thái trống"]
+      S2["Hiển thị chi tiết cảnh báo và mưa giờ đi làm"]
+      S3{"Đã đăng nhập và dữ liệu lưu hợp lệ?"}
+      S4["Mời đăng nhập hoặc báo lỗi dữ liệu"]
+      S5["Lưu lựa chọn theo tài khoản; cập nhật danh sách"]
+      S6["Cập nhật kết luận; không lưu vào tài khoản"]
     end
-    U0 --> U1 --> S1 --> U2 --> S2 --> U3 --> S3
-    S3 -- Không --> S4 --> U4 --> U3
-    S3 -- Có --> S5 --> UZ
+    U0 --> U1 --> S1 --> U2
+    U2 -- Xem chi tiết --> U3 --> S2 --> U2
+    U2 -- Lưu lựa chọn --> U4 --> S3
+    S3 -- Không --> S4 --> U5 --> U4
+    S3 -- Có --> S5 --> U2
+    U2 -- Tra cứu khung giờ tạm thời --> U6 --> S6 --> U2
+    U2 -- Kết thúc xem --> UZ
 ```
 
 **Hình 11a: Biểu đồ hoạt động module xem cảnh báo thời tiết và quản lý địa điểm yêu thích trên web**
 
-Trên web, người dùng xem cảnh báo theo tỉnh rồi có thể lưu địa điểm và khung giờ đi làm. Hệ thống hiển thị mức độ, thời gian hiệu lực và kết luận theo khu vực. Việc lưu yêu cầu đăng nhập và dữ liệu hợp lệ; nếu chưa đạt, giao diện hướng dẫn xử lý và giữ danh sách đã lưu.
+Người dùng có thể chỉ xem cảnh báo rồi kết thúc. Lưu địa điểm hoặc khung giờ là thao tác riêng, yêu cầu đăng nhập và dữ liệu hợp lệ; khung giờ tra cứu tạm thời không được lưu vào tài khoản.
 
 **Luồng trên ứng dụng di động**
 
@@ -101,4 +108,4 @@ flowchart LR
 
 **Hình 11b: Biểu đồ hoạt động xem cảnh báo và quản lý giờ đi làm trên ứng dụng di động**
 
-App cho xem cảnh báo theo nhóm tỉnh trong bảng phía dưới bản đồ; các bộ lọc hôm nay và nguy hiểm cập nhật cả danh sách lẫn ký hiệu cảnh báo. Người dùng xem kết luận mưa giờ đi làm từ bảng thông tin khu vực, còn thay đổi khung giờ tại Tài khoản → Giờ đi làm / tan làm. App kiểm tra danh sách khung giờ trước khi lưu theo tài khoản. Nhánh thêm hoặc xóa địa điểm yêu thích của web không được đưa vào biểu đồ app.
+Người dùng xem cảnh báo và kết luận mưa từ bản đồ, hoặc chỉnh khung giờ tại Tài khoản. App kiểm tra khung giờ trước khi lưu; lỗi tải hoặc lưu được hiển thị để thử lại.

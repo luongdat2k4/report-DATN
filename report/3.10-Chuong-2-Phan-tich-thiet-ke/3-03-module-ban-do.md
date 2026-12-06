@@ -9,30 +9,44 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở mục Bản đồ"]
-      U2["Chọn lớp thời tiết, địa điểm và thời điểm"]
-      U3["Chọn lại lớp hoặc thời điểm"]
+      U1["Mở trang Bản đồ"]
+      U2{"Chọn thao tác?"}
+      U3["Chọn lớp, khu vực và thời điểm"]
+      U4["Chọn lớp phủ biển, bão hoặc lũ"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
-      S1["Hiển thị bản đồ, chú giải và mốc khả dụng"]
-      S2{"Có dữ liệu cho lựa chọn?"}
-      S3["Thông báo chưa có dữ liệu hoặc mốc không hợp lệ"]
-      S4["Cập nhật bản đồ, chú giải và thời điểm"]
-      S5{"Dữ liệu đã cũ?"}
-      S6["Hiển thị cảnh báo độ mới"]
+      S1["Tải bản đồ, chú giải và các mốc khả dụng"]
+      S2{"Mốc thời gian hợp lệ?"}
+      S3["Chuyển về mốc khả dụng gần nhất"]
+      S4{"Có dữ liệu cho lựa chọn?"}
+      S5["Thông báo chưa có dữ liệu"]
+      S6["Cập nhật bản đồ và chú giải"]
+      S7{"Dữ liệu đã cũ?"}
+      S8["Hiển thị cảnh báo độ mới"]
+      S9["Tải lớp phủ được chọn"]
+      S10{"Tải lớp phủ thành công?"}
+      S11["Hiển thị lớp phủ"]
+      S12["Thông báo lỗi lớp phủ; giữ bản đồ chính"]
     end
-    U0 --> U1 --> S1 --> U2 --> S2
-    S2 -- Không --> S3 --> U3 --> U2
-    S2 -- Có --> S4 --> S5
-    S5 -- Có --> S6 --> UZ
-    S5 -- Không --> UZ
+    U0 --> U1 --> S1 --> U2
+    U2 -- Lớp / khu vực / thời gian --> U3 --> S2
+    S2 -- Không --> S3 --> S4
+    S2 -- Có --> S4
+    S4 -- Không --> S5 --> U2
+    S4 -- Có --> S6 --> S7
+    S7 -- Có --> S8 --> U2
+    S7 -- Không --> U2
+    U2 -- Lớp phủ --> U4 --> S9 --> S10
+    S10 -- Có --> S11 --> U2
+    S10 -- Không --> S12 --> U2
+    U2 -- Kết thúc xem --> UZ
 ```
 
 **Hình 9a: Biểu đồ hoạt động module xem bản đồ thời tiết thời gian thực trên web**
 
-Trên web, người dùng xem bản đồ rồi chọn lớp dữ liệu, khu vực và thời điểm. Hệ thống chỉ hiển thị dữ liệu có sẵn, đồng thời cập nhật chú giải theo lớp đang xem. Nếu thiếu dữ liệu, giao diện mời chọn lại; nếu dữ liệu cũ, giao diện vẫn hiển thị bản đồ nhưng kèm cảnh báo.
+Người dùng chọn lớp dữ liệu, khu vực, thời điểm hoặc lớp phủ trên website. Website điều chỉnh mốc không hợp lệ, thông báo khi thiếu dữ liệu và giữ bản đồ chính nếu lớp phủ tải lỗi.
 
 **Luồng trên ứng dụng di động**
 
@@ -59,7 +73,7 @@ flowchart LR
       S6["Mở bảng thông tin khu vực; báo nếu thiếu số liệu"]
       S7{"Lấy được vị trí thiết bị?"}
       S8["Thông báo lỗi quyền hoặc vị trí"]
-      S9["Mở danh sách cảnh báo theo mục 3.5"]
+      S9["Mở danh sách cảnh báo"]
     end
     U0 --> U1
     U1 --> S1
@@ -87,4 +101,4 @@ flowchart LR
 
 **Hình 9b: Biểu đồ hoạt động xem bản đồ thời tiết thời gian thực trên ứng dụng di động**
 
-Sau khi vào app, người dùng mở Bản đồ từ thanh điều hướng dưới. App tải cấu hình, ranh giới và dữ liệu, sau đó hỗ trợ chọn lớp, tìm địa danh, định vị, chạm tỉnh/xã và thay đổi thời điểm bằng thanh thời gian. Thông tin khu vực được mở trong bảng phía dưới. Nếu định vị thất bại, người dùng vẫn có thể chọn thủ công trên bản đồ hoặc qua tìm kiếm. Cảnh báo được tải riêng; lỗi cảnh báo không buộc đóng bản đồ. Từ bảng thông tin, người dùng có quyền phù hợp có thể chuyển sang luồng mô phỏng tại mục 3.6.
+Người dùng chọn lớp, khu vực, thời điểm hoặc định vị trên bản đồ app. Lỗi định vị vẫn cho phép chọn địa điểm thủ công; lỗi tải cảnh báo không làm mất bản đồ chính. Mô phỏng được mở từ bảng thông tin khu vực khi người dùng có quyền phù hợp.

@@ -9,30 +9,37 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Quản trị viên mở mục Quản trị trên web"]
-      U2["Tìm kiếm, lọc và chọn tài khoản"]
-      U3["Đổi vai trò hoặc trạng thái tài khoản"]
-      U4["Chỉnh lại thao tác"]
-      U5["Mở phần Nhật ký và chọn bộ lọc"]
+      U1["Mở Quản trị với vai trò quản trị"]
+      U2{"Chọn chức năng?"}
+      U3["Nhập thông tin tài khoản mới"]
+      U4["Tìm và chọn tài khoản; đổi vai trò hoặc trạng thái"]
+      U5["Đặt bộ lọc nhật ký"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
-      S1["Hiển thị danh sách người dùng"]
-      S2["Hiển thị chi tiết và vai trò hiện tại"]
-      S3{"Thay đổi được phép?"}
-      S4["Thông báo vi phạm quy tắc và giữ trạng thái cũ"]
-      S5["Cập nhật tài khoản và thông báo thành công"]
-      S6["Hiển thị nhật ký cùng dữ liệu trước và sau"]
+      S1["Hiển thị chức năng quản lý người dùng và nhật ký"]
+      S2{"Thông tin và thao tác được chấp nhận?"}
+      S3["Thông báo lỗi; giữ dữ liệu hiện tại"]
+      S4["Tạo hoặc cập nhật tài khoản; ghi nhật ký"]
+      S5{"Bộ lọc nhật ký hợp lệ?"}
+      S6["Yêu cầu chỉnh bộ lọc"]
+      S7["Hiển thị nhật ký và dữ liệu trước / sau"]
     end
-    U0 --> U1 --> S1 --> U2 --> S2 --> U3 --> S3
-    S3 -- Không --> S4 --> U4 --> U3
-    S3 -- Có --> S5 --> U5 --> S6 --> UZ
+    U0 --> U1 --> S1 --> U2
+    U2 -- Tạo tài khoản --> U3 --> S2
+    U2 -- Sửa quyền / trạng thái --> U4 --> S2
+    S2 -- Không --> S3 --> U2
+    S2 -- Có --> S4 --> U2
+    U2 -- Xem nhật ký --> U5 --> S5
+    S5 -- Không --> S6 --> U5
+    S5 -- Có --> S7 --> U2
+    U2 -- Kết thúc --> UZ
 ```
 
 **Hình 16a: Biểu đồ hoạt động module quản lý người dùng và nhật ký thao tác trên web**
 
-Trên web, quản trị viên lọc và mở tài khoản để đổi vai trò hoặc trạng thái. Hệ thống chặn thao tác tự gỡ quyền, tự khóa hoặc làm mất quản trị viên cuối cùng và giữ dữ liệu cũ. Sau khi cập nhật hợp lệ, quản trị viên có thể chuyển sang Nhật ký để xem các thay đổi kèm trạng thái trước và sau.
+Người dùng có vai trò quản trị chọn tạo tài khoản, cập nhật quyền hoặc trạng thái, hoặc xem nhật ký độc lập. Hệ thống chặn tự khóa, tự gỡ quyền quản trị và thay đổi làm mất tài khoản quản trị hoạt động cuối cùng.
 
 **Luồng trên ứng dụng di động**
 
@@ -82,4 +89,4 @@ flowchart LR
 
 **Hình 16b: Biểu đồ hoạt động xem lịch sử hoạt động cá nhân trên ứng dụng di động**
 
-App chỉ lấy nhật ký của tài khoản đang đăng nhập. Người dùng lọc theo hành động và khoảng thời gian, cuộn để tải thêm, sau đó chạm một mục để mở bảng chi tiết. Luồng quản trị tài khoản khác, gán vai trò, khóa/mở khóa và nhật ký toàn hệ thống vẫn thuộc biểu đồ web. Phần lịch sử cá nhân này cũng được gọi từ module hồ sơ tại mục 3.11.
+Người dùng xem lịch sử của tài khoản hiện tại, đổi bộ lọc, tải thêm và mở chi tiết hoạt động. App chưa có luồng quản trị tài khoản khác hoặc xem nhật ký toàn hệ thống.

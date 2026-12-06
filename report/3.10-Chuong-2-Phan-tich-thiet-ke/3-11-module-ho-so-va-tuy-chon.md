@@ -9,31 +9,38 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở Tài khoản trên web"]
-      U2["Chọn Hồ sơ, Mật khẩu, Tùy chọn hoặc Lịch sử"]
-      U3["Chỉnh sửa thông tin và chọn Lưu"]
-      U4["Sửa trường được báo lỗi"]
+      U1["Mở Tài khoản trên website"]
+      U2{"Chọn phần chức năng?"}
+      U3["Sửa hồ sơ hoặc tùy chọn; chọn Lưu"]
+      U4["Nhập thông tin đổi hoặc đặt mật khẩu"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
-      S1["Hiển thị thông tin tài khoản và các phần chức năng"]
-      S2{"Người dùng chọn lịch sử?"}
-      S3["Hiển thị hoạt động của tài khoản hiện tại"]
-      S4{"Dữ liệu chỉnh sửa hợp lệ?"}
-      S5["Đánh dấu lỗi và giữ thông tin đã lưu"]
-      S6["Lưu thay đổi và hiển thị giá trị mới"]
+      S1["Hiển thị tài khoản và các phần chức năng"]
+      S2{"Dữ liệu hợp lệ và lưu thành công?"}
+      S3["Thông báo lỗi; giữ thông tin đã lưu"]
+      S4["Hiển thị hồ sơ mới hoặc áp dụng tùy chọn"]
+      S5["Kiểm tra mật khẩu hiện tại nếu đã có; kiểm tra mật khẩu mới"]
+      S6{"Đổi hoặc đặt mật khẩu thành công?"}
+      S7["Cập nhật cặp mã phiên; thông báo thành công"]
+      S8["Hiển thị lịch sử của tài khoản hiện tại"]
+      S9["Báo lỗi mật khẩu; giữ biểu mẫu để sửa"]
     end
-    U0 --> U1 --> S1 --> U2 --> S2
-    S2 -- Có --> S3 --> UZ
-    S2 -- Không --> U3 --> S4
-    S4 -- Không --> S5 --> U4 --> U3
-    S4 -- Có --> S6 --> UZ
+    U0 --> U1 --> S1 --> U2
+    U2 -- Hồ sơ / tùy chọn --> U3 --> S2
+    S2 -- Không --> S3 --> U3
+    S2 -- Có --> S4 --> U2
+    U2 -- Mật khẩu --> U4 --> S5 --> S6
+    S6 -- Không --> S9 --> U4
+    S6 -- Có --> S7 --> U2
+    U2 -- Lịch sử --> S8 --> U2
+    U2 -- Kết thúc --> UZ
 ```
 
 **Hình 17a: Biểu đồ hoạt động module quản lý hồ sơ và tùy chọn cá nhân trên web**
 
-Người dùng quản lý hồ sơ và tùy chọn trên web. Giao diện hiển thị các phần hồ sơ, mật khẩu, tùy chọn và lịch sử hoạt động. Các thay đổi chỉ được lưu khi hợp lệ; trường sai được đánh dấu để sửa, còn lịch sử chỉ hiển thị thao tác của tài khoản hiện tại.
+Người dùng đã đăng nhập chọn cập nhật hồ sơ, tùy chọn, mật khẩu hoặc xem lịch sử cá nhân. Các thay đổi chỉ có hiệu lực khi lưu thành công; đổi hoặc đặt mật khẩu còn cập nhật cặp mã phiên trên website.
 
 **Luồng trên ứng dụng di động**
 
@@ -63,7 +70,7 @@ flowchart LR
       S11{"Lưu cục bộ thành công?"}
       S12["Áp dụng đơn vị và ngôn ngữ mới"]
       S13["Báo lỗi; giữ tùy chọn trước khi lưu"]
-      S14["Mở lịch sử cá nhân theo mục 3.10"]
+      S14["Mở lịch sử hoạt động cá nhân"]
     end
     U0 --> U1
     U1 --> S1
@@ -95,4 +102,4 @@ flowchart LR
 
 **Hình 17b: Biểu đồ hoạt động quản lý hồ sơ và tùy chọn cá nhân trên ứng dụng di động**
 
-App tách hồ sơ, mật khẩu, lịch sử và tùy chọn thành các màn hình con từ Tài khoản. Hồ sơ được gửi tới backend và trả về màn hình cha sau khi lưu; đổi hoặc đặt mật khẩu còn cập nhật cặp mã phiên. Riêng tùy chọn nhiệt độ, gió và ngôn ngữ được tự lưu theo tài khoản trên thiết bị mỗi khi thay đổi, không dùng nút Lưu chung và không đồng bộ qua dịch vụ tùy chọn như web. Lịch sử cá nhân đi theo luồng ở mục 3.10.
+App gửi cập nhật hồ sơ và mật khẩu tới backend; đổi hoặc đặt mật khẩu còn cập nhật cặp mã phiên. Tùy chọn đơn vị đo và ngôn ngữ được tự lưu theo tài khoản trên thiết bị, còn lịch sử chỉ hiển thị hoạt động cá nhân.

@@ -9,30 +9,49 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở Thông báo trên web"]
-      U2["Lọc và mở thông báo"]
-      U3["Đánh dấu đã đọc hoặc ẩn thông báo"]
-      U4["Mở Cài đặt thông báo và chọn Lưu"]
-      U5["Sửa cài đặt được báo lỗi"]
+      U1["Mở Thông báo trên website"]
+      U2{"Chọn thao tác?"}
+      U3["Lọc danh sách"]
+      U4["Mở một thông báo"]
+      U5["Chọn đọc tất cả hoặc ẩn một thông báo"]
+      U6["Chỉnh cài đặt và chọn Lưu"]
+      U7["Mở Thông báo hệ thống; nhập nội dung và gửi"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
-      S1["Hiển thị số chưa đọc và danh sách thông báo"]
-      S2["Hiển thị nội dung và cập nhật trạng thái đã đọc"]
-      S3["Cập nhật danh sách cá nhân"]
-      S4{"Cài đặt hợp lệ?"}
-      S5["Thông báo lỗi và giữ cài đặt cũ"]
-      S6["Lưu cài đặt và thông báo thành công"]
+      S1["Hiển thị danh sách và số chưa đọc"]
+      S2["Hiển thị nội dung; cập nhật đã đọc"]
+      S3{"Cập nhật thông báo thành công?"}
+      S4["Thông báo lỗi thao tác"]
+      S5{"Cài đặt hợp lệ và lưu thành công?"}
+      S6["Báo lỗi; giữ cài đặt cũ"]
+      S7["Áp dụng cài đặt; thông báo đã lưu"]
+      S8{"Có vai trò quản trị?"}
+      S9["Từ chối thao tác gửi thông báo"]
+      S10{"Thông báo hợp lệ và gửi thành công?"}
+      S11["Hiển thị thông báo trong danh sách đã gửi"]
     end
-    U0 --> U1 --> S1 --> U2 --> S2 --> U3 --> S3 --> U4 --> S4
-    S4 -- Không --> S5 --> U5 --> U4
-    S4 -- Có --> S6 --> UZ
+    U0 --> U1 --> S1 --> U2
+    U2 -- Lọc --> U3 --> S1
+    U2 -- Xem nội dung --> U4 --> S2 --> U2
+    U2 -- Đọc tất cả / ẩn --> U5 --> S3
+    S3 -- Có --> S1
+    S3 -- Không --> S4 --> U2
+    U2 -- Cài đặt --> U6 --> S5
+    S5 -- Không --> S6 --> U6
+    S5 -- Có --> S7 --> U2
+    U2 -- Gửi thông báo hệ thống --> S8
+    S8 -- Không --> S9 --> U2
+    S8 -- Có --> U7 --> S10
+    S10 -- Không --> S4
+    S10 -- Có --> S11 --> U2
+    U2 -- Kết thúc --> UZ
 ```
 
 **Hình 18a: Biểu đồ hoạt động module quản lý thông báo trên web**
 
-Người dùng đã đăng nhập xem, lọc và quản lý thông báo của mình trên web. Hệ thống cập nhật số chưa đọc, trạng thái đã đọc và danh sách sau mỗi thao tác. Khi lưu cài đặt, hệ thống kiểm tra lựa chọn; nếu sai, giao diện chỉ rõ phần cần sửa và giữ cài đặt cũ. Quản trị viên có thể dùng phần Thông báo hệ thống trong mục Quản trị để gửi thông báo chung.
+Người dùng đã đăng nhập chọn xem, lọc, cập nhật trạng thái hoặc cài đặt thông báo độc lập. Nhánh gửi thông báo hệ thống chỉ dành cho người dùng có vai trò quản trị và hiển thị kết quả trong danh sách đã gửi.
 
 **Luồng trên ứng dụng di động**
 
@@ -99,4 +118,4 @@ flowchart LR
 
 **Hình 18b: Biểu đồ hoạt động quản lý thông báo trên ứng dụng di động**
 
-Người dùng mở biểu tượng chuông tại Tài khoản để xem Thông báo trên app. Danh sách có lọc trạng thái, lọc loại, kéo để làm mới và nút tải thêm; nội dung chi tiết mở trong hộp thoại. Người dùng có thể đánh dấu tất cả đã đọc, xóa khỏi danh sách cá nhân hoặc vào màn hình cài đặt để lưu cách nhận thông báo. Biểu đồ app mô tả việc gọi API danh sách và cài đặt đã có trong mã; không gộp luồng tích hợp FCM hoặc chức năng gửi thông báo hệ thống của web vào luồng này.
+Người dùng xem, lọc, đánh dấu đã đọc, xóa khỏi danh sách cá nhân hoặc lưu cài đặt thông báo. Biểu đồ app thể hiện danh sách và cài đặt, chưa bao gồm tích hợp FCM hoặc gửi thông báo hệ thống.

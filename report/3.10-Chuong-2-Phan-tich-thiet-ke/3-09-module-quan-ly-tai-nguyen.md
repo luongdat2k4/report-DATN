@@ -9,33 +9,50 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Quản trị viên mở mục Dữ liệu trên web"]
-      U2["Chọn Nguồn dữ liệu hoặc Mô hình AI"]
+      U1["Mở Dữ liệu với vai trò quản trị"]
+      U2{"Chọn thao tác?"}
       U3["Thêm, sửa, đổi trạng thái hoặc đồng bộ nguồn"]
-      U4["Thêm phiên bản hoặc chọn trạng thái mô hình"]
-      U5["Sửa thông tin theo hướng dẫn"]
+      U4["Xác nhận xóa nguồn"]
+      U5["Thêm hoặc cập nhật phiên bản mô hình"]
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
-      S1["Hiển thị danh sách và trạng thái hiện tại"]
-      S2{"Nhóm được chọn?"}
-      S3{"Kết quả kiểm tra thao tác?"}
-      S4["Thông báo lỗi và giữ dữ liệu hiện tại"]
-      S5["Cập nhật nguồn và hiển thị kết quả"]
-      S6["Cập nhật phiên bản và trạng thái mô hình đã nạp"]
+      S1["Hiển thị nguồn, phiên bản và trạng thái engine"]
+      S2{"Thao tác nguồn được chấp nhận?"}
+      S3["Thông báo lỗi; giữ dữ liệu hiện tại"]
+      S4["Cập nhật danh sách và kết quả thao tác nguồn"]
+      S5{"Nguồn đủ điều kiện xóa?"}
+      S6["Xóa nguồn; cập nhật danh sách"]
+      S7["Báo nguồn còn ràng buộc; gợi ý tạm ngừng"]
+      S8{"Thao tác mô hình hợp lệ?"}
+      S9["Lưu thông tin và trạng thái quản lý phiên bản"]
+      S10{"Cần cập nhật mô hình đang phục vụ?"}
+      S11["Yêu cầu engine nạp lại mô hình"]
+      S12{"Engine phản hồi và nạp thành công?"}
+      S13["Hiển thị mô hình đã nạp thực tế"]
+      S14["Giữ trạng thái đã lưu; hiển thị lỗi nạp hoặc lỗi kết nối"]
     end
-    U0 --> U1 --> S1 --> U2 --> S2
-    S2 -- Nguồn dữ liệu --> U3 --> S3
-    S2 -- Mô hình AI --> U4 --> S3
-    S3 -- Không --> S4 --> U5 --> U2
-    S3 -- Nguồn hợp lệ --> S5 --> UZ
-    S3 -- Mô hình hợp lệ --> S6 --> UZ
+    U0 --> U1 --> S1 --> U2
+    U2 -- Quản lý nguồn --> U3 --> S2
+    S2 -- Không --> S3 --> U2
+    S2 -- Có --> S4 --> U2
+    U2 -- Xóa nguồn --> U4 --> S5
+    S5 -- Có --> S6 --> U2
+    S5 -- Không --> S7 --> U2
+    U2 -- Quản lý mô hình --> U5 --> S8
+    S8 -- Không --> S3
+    S8 -- Có --> S9 --> S10
+    S10 -- Không --> U2
+    S10 -- Có --> S11 --> S12
+    S12 -- Có --> S13 --> U2
+    S12 -- Không --> S14 --> U2
+    U2 -- Kết thúc --> UZ
 ```
 
 **Hình 15a: Biểu đồ hoạt động module quản lý nguồn dữ liệu và phiên bản mô hình AI trên web**
 
-Quản trị viên thao tác ở hai phần của mục Dữ liệu trên web. Với nguồn dữ liệu, giao diện hỗ trợ thêm, sửa, đổi trạng thái và đồng bộ khi khả dụng. Với mô hình AI, giao diện hỗ trợ đăng ký phiên bản và chuyển trạng thái. Hệ thống thông báo lỗi tại thao tác không hợp lệ và hiển thị trạng thái mô hình đã nạp để quản trị viên đối chiếu.
+Người dùng có vai trò quản trị quản lý nguồn dữ liệu và phiên bản mô hình. Hệ thống kiểm tra ràng buộc trước khi xóa nguồn. Trạng thái phiên bản đã lưu và trạng thái nạp thực tế của engine được hiển thị riêng; lỗi nạp không tự hoàn tác trạng thái quản lý.
 
 **Luồng trên ứng dụng di động**
 
@@ -92,4 +109,4 @@ flowchart LR
 
 **Hình 15b: Biểu đồ hoạt động quản lý nguồn dữ liệu và phiên bản mô hình AI trên ứng dụng di động**
 
-Trên app, tài khoản nghiên cứu hoặc quản trị mở Nguồn và Model AI trong Dữ liệu & AI. Tài khoản nghiên cứu xem danh sách và chi tiết; các nút thay đổi chỉ dành cho quản trị viên. Biểu mẫu thêm/sửa mở dưới dạng bảng trượt, thao tác cần xác nhận được xác nhận trước khi gửi. Sau khi lưu, app tải lại danh sách; ở Model AI còn lấy trạng thái engine riêng để đối chiếu mô hình đã nạp. Nhãn triển khai trong danh mục không thay thế kết quả kiểm tra engine.
+Người dùng có vai trò nghiên cứu được xem tài nguyên; các thao tác thay đổi cần vai trò quản trị. Sau khi lưu, app tải lại danh sách và kiểm tra riêng trạng thái engine đối với mô hình AI.

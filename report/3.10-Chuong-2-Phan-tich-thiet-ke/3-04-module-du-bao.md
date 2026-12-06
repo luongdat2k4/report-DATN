@@ -9,30 +9,37 @@ flowchart LR
     subgraph U["Người dùng trên web"]
       direction TB
       U0((Bắt đầu))
-      U1["Mở mục Dự báo"]
-      U2["Chọn vị trí bằng tìm kiếm, bản đồ hoặc định vị"]
-      U3["Chọn vị trí khác"]
-      U4["Chọn dự báo, đối chiếu trên web hoặc tra cứu lịch sử"]
+      U1["Mở trang Dự báo"]
+      U2["Chọn vị trí và chế độ xem"]
+      U3["Nhập khoảng ngày và độ chi tiết lịch sử"]
+      U4{"Tiếp tục xem?"}
       UZ(((Kết thúc)))
     end
     subgraph S["Giao diện web và hệ thống"]
       direction TB
       S1["Hiển thị vị trí và thời tiết hiện tại"]
-      S2{"Vị trí, thời gian và dữ liệu phù hợp chế độ?"}
-      S3["Thông báo không tìm thấy hoặc chưa có dữ liệu"]
-      S4["Hiển thị dự báo hoặc lịch sử theo chế độ đã chọn"]
-      S5["Ghi chú các chỉ số hoặc giờ còn thiếu"]
+      S2{"Chọn tra cứu lịch sử?"}
+      S3{"Vị trí và thời gian hợp lệ?"}
+      S4["Thông báo lỗi vị trí, định vị hoặc khoảng ngày"]
+      S5["Tải dữ liệu theo chế độ đã chọn"]
+      S6{"Có dữ liệu?"}
+      S7["Thông báo chưa có dữ liệu"]
+      S8["Hiển thị số liệu và ghi chú phần còn thiếu"]
     end
     U0 --> U1 --> S1 --> U2 --> S2
-    S2 -- Không --> S3 --> U3 --> U2
-    S2 -- Có --> U4 --> S4 --> S5 --> UZ
+    S2 -- Có --> U3 --> S3
+    S2 -- Không --> S3
+    S3 -- Không --> S4 --> U2
+    S3 -- Có --> S5 --> S6
+    S6 -- Không --> S7 --> U4
+    S6 -- Có --> S8 --> U4
+    U4 -- Có --> U2
+    U4 -- Không --> UZ
 ```
 
 **Hình 10a: Biểu đồ hoạt động module xem dự báo thời tiết theo vị trí trên web**
 
-Trên web, người dùng xác định địa điểm bằng các cách được cung cấp và chuyển giữa dự báo theo giờ, theo ngày hoặc đối chiếu chi tiết. Hệ thống trình bày biểu đồ, chỉ số và thời điểm phát hành; nếu vị trí chưa có dự báo hoặc một phần chỉ số còn thiếu, giao diện thông báo rõ thay vì hiển thị số liệu sai.
-
-Khi tra cứu thời tiết đã qua, người dùng chọn thêm khoảng ngày và độ chi tiết theo giờ hoặc theo ngày; hệ thống kiểm tra khoảng thời gian và trả dữ liệu lịch sử, kèm trạng thái thiếu dữ liệu nếu có. Tra cứu này không yêu cầu vai trò nghiên cứu hoặc quản trị.
+Người dùng chọn vị trí và chế độ trước khi website kiểm tra và tải dữ liệu. Tra cứu lịch sử cần thêm khoảng ngày và độ chi tiết; nếu thiếu dữ liệu hoặc định vị thất bại, website thông báo để người dùng chọn lại.
 
 **Luồng trên ứng dụng di động**
 
@@ -89,4 +96,4 @@ flowchart LR
 
 **Hình 10b: Biểu đồ hoạt động xem dự báo thời tiết theo vị trí trên ứng dụng di động**
 
-App mở Dự báo sau khi đăng nhập hoặc khi người dùng quay lại mục Dự báo. Vị trí được lấy từ thiết bị rồi ánh xạ sang địa điểm của hệ thống; dự báo giờ và ngày được tải đồng thời. Người dùng mở các màn hình chi tiết từ dữ liệu đã tải. Số liệu so sánh hôm qua/hôm nay được tải bổ sung và chỉ hiển thị khi có; lỗi phần này không làm mất dự báo. Khác web, màn hình Dự báo của app hiện không thay bước định vị bằng bộ chọn địa điểm hoặc bộ lọc lịch sử.
+App lấy vị trí thiết bị để tải dự báo giờ và ngày; các màn hình chi tiết sử dụng dữ liệu đã tải. Thẻ so sánh hôm qua/hôm nay chỉ hiển thị khi có số liệu; lỗi phần so sánh không làm mất dự báo.
