@@ -93,6 +93,99 @@ sequenceDiagram
 
 **Hình 21a: Biểu đồ tuần tự module đăng nhập và cấp lại phiên đăng nhập trên web**
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện đăng nhập / ứng\ndụng web trên web" as UI
+participant "«control»\nAuthController" as C
+participant "«control»\nAuthService / TokenService" as S
+participant "Repository /\nweather_auth_db (Lifeline\ngộp)" as D
+U -> UI : Nhập định danh và mật khẩu
+UI -> C : Yêu cầu đăng nhập
+C -> S : Xác thực thông tin
+S -> D : Đọc tài khoản và thông tin đăng nhập
+activate D
+D --> S : Tài khoản, trạng thái và passwordHash
+deactivate D
+activate S
+S -> S : Kiểm tra trạng thái và đối chiếu mật khẩu
+deactivate S
+alt Xác thực thất bại
+    S -> D : Ghi nhật ký đăng nhập thất bại
+    S --> C : Lỗi xác thực hoặc tài khoản bị khóa
+    C --> UI : Thông báo đăng nhập thất bại
+    UI --> U : Cho phép nhập lại
+else Xác thực thành công
+    activate S
+    S -> S : Sinh cặp token
+    deactivate S
+    S -> D : Cập nhật tài khoản, lưu băm token và nhật\nký
+    S --> C : Tài khoản và cặp token
+    C --> UI : Kết quả đăng nhập
+    UI --> U : Mở màn hình chính
+    opt Access token hết hạn khi tiếp tục sử dụng
+        UI -> C : Yêu cầu cấp lại bằng refresh token
+        C -> S : Kiểm tra và thay thế refresh token
+        S -> D : Đọc token và tài khoản, cập nhật token nếu\nhợp lệ
+        activate D
+        D --> S : Kết quả kiểm tra và cập nhật
+        deactivate D
+        alt Refresh token hợp lệ
+            S --> C : Cặp token mới
+            C --> UI : Phiên mới
+        else Refresh token không hợp lệ
+            S --> C : Từ chối cấp lại
+            C --> UI : Yêu cầu đăng nhập lại
+            UI --> U : Hiển thị màn hình đăng nhập
+        end
+    end
+end
+@enduml
+```
+
 **Kết quả:** Chỉ thông tin xác thực hợp lệ mới nhận được cặp token; mỗi lần cấp lại dùng cơ chế thay thế refresh token.
 
 **Luồng trên ứng dụng di động**
@@ -248,5 +341,141 @@ sequenceDiagram
 ```
 
 **Hình 21b: Biểu đồ tuần tự đăng nhập và cấp lại phiên đăng nhập trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng trên app" as U
+participant "«boundary»\nKhởi động / Đăng nhập" as UI
+participant "«control»\nRepository / Service /\nAuthInterceptor" as M
+participant "TokenStorage /\nSessionManager" as L
+participant "«service»\nGoogle trên thiết bị" as G
+participant "«control»\nAuthController" as C
+participant "«control»\nAuthService /\nGoogleTokenLoginService /\nTokenService" as S
+participant "Repository /\nweather_auth_db" as D
+U -> UI : Mở app
+UI -> M : Kiểm tra phiên khởi động
+M -> L : Đọc phiên đã lưu
+activate L
+L --> M : Phiên hoặc chưa có phiên
+deactivate L
+alt Có phiên để kiểm tra
+    M -> C : GET /auth/me kèm mã truy cập
+    C -> S : Xác minh và lấy tài khoản hiện tại
+    S -> D : Đọc tài khoản
+    activate D
+    D --> S : Tài khoản hoặc lỗi
+    deactivate D
+    S --> C : Kết quả
+    C --> M : Hồ sơ hoặc lỗi phiên / kết nối
+    note over M,L : Lỗi phiên có thể được làm mới theo nhánh cuối hình
+    alt Phiên hợp lệ
+        M --> UI : Mở Dự báo
+    else Phiên không còn hợp lệ
+        M -> L : Kết thúc phiên
+        M --> UI : Mở Đăng nhập
+    else Lỗi mạng hoặc máy chủ
+        M --> UI : Báo lỗi tại khởi động và cho Thử lại
+    end
+else Chưa có phiên
+    M --> UI : Mở Đăng nhập
+end
+opt Người dùng thực hiện đăng nhập mới
+    U -> UI : Chọn phương thức và lựa chọn ghi nhớ
+    alt Mật khẩu
+        U -> UI : Nhập định danh và mật khẩu
+        UI -> M : Kiểm tra dữ liệu
+        alt Dữ liệu không hợp lệ
+            M --> UI : Lỗi nhập liệu, chưa gọi API
+        else Dữ liệu đăng nhập hợp lệ
+            M -> C : POST /auth/login
+            C -> S : Xác thực và cấp phiên
+            S -> D : Đọc tài khoản, lưu phiên và nhật ký theo\nkết quả
+            S --> C : Phiên hoặc lỗi xác thực
+            C --> M : Kết quả
+        end
+    else Google
+        UI -> G : Mở chọn tài khoản
+        G --> M : ID token, hủy hoặc lỗi
+        opt Có ID token
+            M -> C : POST /auth/oauth2/google/token
+            C -> S : Kiểm tra ID token, tạo / liên kết tài khoản\nvà cấp phiên
+            S -> D : Đọc / ghi tài khoản, phiên và nhật ký
+            S --> C : Phiên hoặc lỗi
+            C --> M : Kết quả
+        end
+        note over UI,M : Hủy chọn Google thì giữ Đăng nhập, không báo lỗi
+    end
+    opt Nhận được phiên hợp lệ
+        M -> L : Lưu cặp mã theo lựa chọn ghi nhớ
+        M --> UI : Mở Dự báo và xóa các màn hình xác thực
+    end
+    opt Xác thực hoặc kết nối thất bại
+        M --> UI : Hiển thị lỗi để nhập lại
+    end
+end
+opt Yêu cầu có mã truy cập gặp lỗi phiên có thể làm mới
+    M -> L : Đọc refresh token
+    M -> C : POST /auth/refresh
+    C -> S : Kiểm tra và thay refresh token
+    S -> D : Đọc và cập nhật phiên hợp lệ
+    S --> C : Cặp mã mới hoặc lỗi
+    C --> M : Kết quả làm mới
+    alt Có cặp mã mới
+        M -> L : Lưu phiên mới
+        activate M
+        M -> M : Gọi lại yêu cầu ban đầu bằng mã mới
+        deactivate M
+    else Phiên không còn hợp lệ
+        M -> L : Xóa phiên và thông báo kết thúc
+        L --> UI : Mở Đăng nhập
+    else Lỗi mạng
+        M --> UI : Trả lỗi kết nối cho màn hình xử lý
+    end
+end
+@enduml
+```
 
 **Kết quả trên app:** Luồng Google trên app đổi ID token lấy phiên hệ thống; app tự quản lý việc lưu và làm mới phiên. Khác luồng web, app không chuyển hướng OAuth bằng trình duyệt trong kịch bản này.

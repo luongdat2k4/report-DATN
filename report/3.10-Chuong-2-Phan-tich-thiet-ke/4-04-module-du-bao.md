@@ -76,6 +76,86 @@ sequenceDiagram
 
 **Hình 23a: Biểu đồ tuần tự module xem dự báo thời tiết theo vị trí trên web**
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện dự báo và tra cứu\nthời tiết trên web" as UI
+participant "«control»\nForecastController\n(service2)" as C
+participant "«control»\nDịch vụ dự báo / lịch sử /\nđối chiếu" as S
+participant "Repository / weather_db\n(Lifeline gộp)" as D
+U -> UI : Chọn vị trí và chế độ xem
+UI -> C : Gửi vị trí, chế độ và tham số thời gian
+C -> S : Tra cứu thông tin thời tiết
+S -> D : Đọc thông tin vị trí
+activate D
+D --> S : Vị trí phù hợp
+deactivate D
+alt Vị trí hoặc khoảng thời gian không hợp lệ
+    S --> C : Lỗi kiểm tra đầu vào
+    C --> UI : Thông báo cần sửa
+    UI --> U : Cho chọn lại vị trí hoặc thời gian
+else Yêu cầu hợp lệ
+    alt Xem dự báo theo giờ hoặc theo ngày
+        S -> D : Đọc dự báo theo vị trí và thời gian
+    else Xem thời tiết đã qua
+        S -> D : Đọc quan trắc lịch sử theo khoảng ngày
+    else Đối chiếu hôm qua
+        S -> D : Đọc dự báo lưu trữ và quan trắc tương ứng
+    end
+    D --> S : Các bản ghi phù hợp
+    activate S
+    S -> S : Tổng hợp và ánh xạ dữ liệu phản hồi
+    deactivate S
+    S --> C : Chuỗi chỉ số và thông tin thời gian
+    C --> UI : Kết quả tra cứu
+    UI --> U : Biểu đồ, bảng và ghi chú phần thiếu
+end
+@enduml
+```
+
 **Kết quả:** Trả đúng loại dữ liệu và thời gian; dự báo thông thường dùng dữ liệu Open-Meteo, không gọi mô hình mô phỏng AI.
 
 **Luồng trên ứng dụng di động**
@@ -196,5 +276,116 @@ sequenceDiagram
 ```
 
 **Hình 23b: Biểu đồ tuần tự xem dự báo thời tiết theo vị trí trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng trên app" as U
+participant "«boundary»\nDự báo / chi tiết" as UI
+participant "«control»\nWeatherRepositories /\nWeatherService" as M
+participant "Định vị thiết bị" as G
+participant "«control»\nAPI vị trí / dự báo\nservice2" as C
+participant "«control»\nDịch vụ vị trí / dự báo /\nđối chiếu" as S
+participant "Repository / weather_db" as D
+U -> UI : Mở Dự báo
+UI -> M : Tải dự báo
+M -> G : Lấy vị trí thiết bị
+activate G
+G --> M : Tọa độ hoặc lỗi quyền / vị trí
+deactivate G
+alt Không có tọa độ
+    M --> UI : Lỗi vị trí và nút Thử lại
+else Có tọa độ
+    M -> C : Resolve địa điểm theo tọa độ
+    C -> S : Xác định địa điểm
+    S -> D : Đọc đơn vị hành chính
+    S --> C : Địa điểm hoặc lỗi
+    C --> M : Kết quả xác định
+    alt Xác định địa điểm thất bại
+        M --> UI : Báo lỗi và cho thử lại
+    else Có địa điểm
+        par Dự báo giờ
+            M -> C : Lấy dự báo 24 giờ
+            C -> S : Tra cứu dự báo giờ
+            S -> D : Đọc dự báo giờ
+            S --> C : Kết quả
+            C --> M : Dự báo giờ hoặc lỗi
+        else Dự báo ngày
+            M -> C : Lấy dự báo 7 ngày
+            C -> S : Tra cứu dự báo ngày
+            S -> D : Đọc dự báo ngày
+            S --> C : Kết quả
+            C --> M : Dự báo ngày hoặc lỗi
+        end
+        alt Tải dự báo lỗi
+            M --> UI : Lỗi và nút Thử lại
+        else Không có dữ liệu dự báo
+            M --> UI : Trạng thái chưa có dữ liệu
+        else Có dự báo
+            M --> UI : Thời tiết, danh sách giờ / ngày và biểu đồ
+            M -> C : Lấy so sánh hôm qua / hôm nay
+            C -> S : Đối chiếu dữ liệu
+            S -> D : Đọc số liệu tương ứng
+            S --> C : Kết quả đối chiếu
+            C --> M : Số liệu hoặc trạng thái thiếu / lỗi
+            alt Có số liệu so sánh
+                M --> UI : Hiển thị thêm thẻ so sánh
+            else Không có hoặc tải lỗi
+                M --> UI : Giữ dự báo, không hiển thị thẻ
+            end
+            opt Người dùng xem chi tiết
+                U -> UI : Chạm phần dự báo giờ hoặc ngày
+                activate UI
+                UI -> UI : Mở màn hình chi tiết bằng dữ liệu đã tải
+                deactivate UI
+                UI --> U : Hiển thị chi tiết
+            end
+        end
+    end
+end
+@enduml
+```
 
 **Kết quả trên app:** App dùng vị trí thiết bị và dữ liệu đã tải để mở chi tiết; không gộp luồng chọn vị trí thủ công hoặc tra cứu lịch sử của web.

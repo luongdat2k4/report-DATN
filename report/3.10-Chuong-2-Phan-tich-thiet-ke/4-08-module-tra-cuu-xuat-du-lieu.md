@@ -22,7 +22,7 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 
 **Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
 
-**Mục tiêu và điều kiện:** Tra cứu dữ liệu nghiệp vụ rồi tạo, theo dõi và tải tệp Excel theo bộ lọc. Có quyền nghiên cứu hoặc quản trị; bộ lọc trong giới hạn. Tệp tải xuống thuộc người yêu cầu hoặc ADMIN, đã hoàn tất và còn hiệu lực.
+**Mục tiêu và điều kiện:** Tra cứu dữ liệu nghiệp vụ rồi tạo, theo dõi và tải tệp Excel theo bộ lọc. Có quyền nghiên cứu hoặc quản trị; bộ lọc trong giới hạn. Tệp tải xuống thuộc người yêu cầu hoặc ADMIN; công việc ở trạng thái COMPLETED và tệp còn tồn tại trong kho. Thời hạn được lưu cùng thông tin công việc để tác vụ dọn dẹp xóa tệp và chuyển trạng thái EXPIRED.
 
 **Kịch bản trên web:**
 
@@ -59,8 +59,8 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.8.
 31. API trả tiến độ hoặc kết quả về giao diện tra cứu và xuất dữ liệu.
 32. Khi tệp đã hoàn tất và muốn tải xuống, người dùng chọn tải tệp trên giao diện tra cứu và xuất dữ liệu.
 33. Giao diện tra cứu và xuất dữ liệu gửi yêu cầu tải theo mã công việc đến API.
-34. API yêu cầu dịch vụ xử lý kiểm tra quyền, trạng thái và thời hạn.
-35. Dịch vụ xử lý yêu cầu kho tệp đọc tệp nếu còn hiệu lực.
+34. API yêu cầu dịch vụ xử lý kiểm tra quyền, trạng thái COMPLETED và sự tồn tại của tệp.
+35. Dịch vụ xử lý yêu cầu kho tệp đọc tệp của công việc đã hoàn tất.
 36. Kho tệp trả nội dung Excel hoặc lỗi tệp cho dịch vụ xử lý.
 37. Dịch vụ xử lý trả tệp tải xuống hoặc lý do từ chối cho API.
 38. API trả kết quả tải tệp về giao diện tra cứu và xuất dữ liệu.
@@ -98,30 +98,30 @@ sequenceDiagram
         S-->>C: Mã công việc và trạng thái ban đầu
         C-->>UI: Theo dõi yêu cầu xuất
         par Sinh tệp trong nền
-        W->>D: Cập nhật RUNNING và đọc dữ liệu
-        D-->>W: Dữ liệu xuất
-        W->>F: Tạo tệp Excel
-        alt Tạo tệp thành công
-            F-->>W: Đường dẫn và thông tin tệp
-            W->>D: Cập nhật COMPLETED, số dòng và thời hạn
-        else Tạo tệp thất bại
-            W->>D: Cập nhật FAILED và lý do
-        end
+            W->>D: Cập nhật RUNNING và đọc dữ liệu
+            D-->>W: Dữ liệu xuất
+            W->>F: Tạo tệp Excel
+            alt Tạo tệp thành công
+                F-->>W: Đường dẫn và thông tin tệp
+                W->>D: Cập nhật COMPLETED, số dòng và thời hạn
+            else Tạo tệp thất bại
+                W->>D: Cập nhật FAILED và lý do
+            end
         and Theo dõi trạng thái công việc
-        loop Trong khi chờ công việc kết thúc
-            UI->>C: Lấy trạng thái yêu cầu xuất
-            C->>S: Đọc công việc được phép truy cập
-            S->>D: Đọc ExportJob
-            D-->>S: Thông tin công việc
-            S-->>C: Trạng thái hiện tại
-            C-->>UI: Tiến độ hoặc kết quả
-        end
+            loop Trong khi chờ công việc kết thúc
+                UI->>C: Lấy trạng thái yêu cầu xuất
+                C->>S: Đọc công việc được phép truy cập
+                S->>D: Đọc ExportJob
+                D-->>S: Thông tin công việc
+                S-->>C: Trạng thái hiện tại
+                C-->>UI: Tiến độ hoặc kết quả
+            end
         end
         opt Tệp hoàn tất và người dùng chọn Tải xuống
             U->>UI: Tải tệp
             UI->>C: Yêu cầu tải theo mã công việc
-            C->>S: Kiểm tra quyền, trạng thái và thời hạn
-            S->>F: Đọc tệp nếu còn hiệu lực
+            C->>S: Kiểm tra quyền, trạng thái COMPLETED và tệp
+            S->>F: Đọc tệp của công việc đã hoàn tất
             F-->>S: Nội dung Excel hoặc lỗi tệp
             S-->>C: Tệp tải xuống hoặc lý do từ chối
             C-->>UI: Kết quả tải tệp
@@ -132,7 +132,124 @@ sequenceDiagram
 
 **Hình 27a: Biểu đồ tuần tự module tra cứu và xuất dữ liệu khí tượng trên web**
 
-**Kết quả:** Xuất tệp chạy trong nền; MongoDB lưu thông tin công việc, còn nội dung Excel được lưu ở kho tệp cấu hình.
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện tra cứu và xuất\ndữ liệu trên web" as UI
+participant "«control»\nAPI dữ liệu và xuất tệp" as C
+participant "«control»\nDịch vụ tra cứu /\nExportService" as S
+participant "Repository / weather_db\n(Lifeline gộp)" as D
+participant "«control»\nExportGenerationService" as W
+participant "Kho tệp Excel (Lifeline kho\ntệp)" as F
+U -> UI : Chọn bộ lọc và Áp dụng
+UI -> C : Tra cứu dữ liệu kèm JWT
+C -> S : Kiểm tra quyền và bộ lọc
+S -> D : Truy vấn dữ liệu có phân trang
+activate D
+D --> S : Các bản ghi và tổng số
+deactivate D
+S --> C : Kết quả tra cứu
+C --> UI : Bảng dữ liệu
+UI --> U : Hiển thị kết quả
+U -> UI : Chọn Xuất Excel
+UI -> C : Gửi yêu cầu xuất theo bộ lọc
+C -> S : Kiểm tra và tạo yêu cầu xuất
+S -> D : Lưu ExportJob PENDING
+activate D
+D --> S : Mã công việc
+deactivate D
+S ->> W : Giao tạo tệp trong nền
+alt Hàng đợi đầy
+    S -> D : Xóa yêu cầu vừa tạo
+    S --> C : Lỗi không tiếp nhận công việc
+    C --> UI : Thông báo thử lại
+else Tiếp nhận công việc
+    S --> C : Mã công việc và trạng thái ban đầu
+    C --> UI : Theo dõi yêu cầu xuất
+    par Sinh tệp trong nền
+        W -> D : Cập nhật RUNNING và đọc dữ liệu
+        activate D
+        D --> W : Dữ liệu xuất
+        deactivate D
+        W -> F : Tạo tệp Excel
+        alt Tạo tệp thành công
+            F --> W : Đường dẫn và thông tin tệp
+            W -> D : Cập nhật COMPLETED, số dòng và thời hạn
+        else Tạo tệp thất bại
+            W -> D : Cập nhật FAILED và lý do
+        end
+    else Theo dõi trạng thái công việc
+        loop Trong khi chờ công việc kết thúc
+            UI -> C : Lấy trạng thái yêu cầu xuất
+            C -> S : Đọc công việc được phép truy cập
+            S -> D : Đọc ExportJob
+            activate D
+            D --> S : Thông tin công việc
+            deactivate D
+            S --> C : Trạng thái hiện tại
+            C --> UI : Tiến độ hoặc kết quả
+        end
+    end
+    opt Tệp hoàn tất và người dùng chọn Tải xuống
+        U -> UI : Tải tệp
+        UI -> C : Yêu cầu tải theo mã công việc
+        C -> S : Kiểm tra quyền, trạng thái COMPLETED và tệp
+        S -> F : Đọc tệp của công việc đã hoàn tất
+        activate F
+        F --> S : Nội dung Excel hoặc lỗi tệp
+        deactivate F
+        S --> C : Tệp tải xuống hoặc lý do từ chối
+        C --> UI : Kết quả tải tệp
+        UI --> U : Lưu Excel hoặc hiển thị lỗi
+    end
+end
+@enduml
+```
+
+**Kết quả:** Xuất tệp chạy trong nền; MongoDB lưu thông tin công việc, còn nội dung Excel được lưu ở kho tệp cấu hình. Khi tải, dịch vụ kiểm tra quyền, trạng thái COMPLETED và sự tồn tại của tệp; thời hạn được xử lý qua tác vụ dọn dẹp định kỳ.
 
 **Luồng trên ứng dụng di động**
 
@@ -167,13 +284,13 @@ sequenceDiagram
 10. Giao diện Dữ liệu & AI trên app yêu cầu bộ xử lý dữ liệu trên app tạo yêu cầu xuất theo bộ lọc.
 11. Bộ xử lý dữ liệu trên app gửi yêu cầu POST /data/exports đến API dữ liệu và xuất tệp.
 12. API dữ liệu và xuất tệp yêu cầu dịch vụ tra cứu và xuất tệp kiểm tra và tạo công việc xuất.
-13. Dịch vụ tra cứu và xuất tệp yêu cầu kho dữ liệu ghi công việc.
-14. Nếu hàng đợi từ chối sau khi tạo công việc, dịch vụ tra cứu và xuất tệp yêu cầu kho dữ liệu xóa công việc vừa tạo.
-15. Nếu không tiếp nhận công việc, dịch vụ tra cứu và xuất tệp trả lỗi không tiếp nhận cho API dữ liệu và xuất tệp.
-16. API dữ liệu và xuất tệp trả lý do từ chối cho bộ xử lý dữ liệu trên app.
-17. Bộ xử lý dữ liệu trên app trả phản hồi để giao diện Dữ liệu & AI trên app thông báo lỗi.
-18. Nếu công việc được tiếp nhận, dịch vụ tra cứu và xuất tệp giao cho tác vụ tạo tệp Excel nhiệm vụ sinh Excel trong nền.
-19. Dịch vụ tra cứu và xuất tệp trả công việc đã tiếp nhận cho API dữ liệu và xuất tệp.
+13. Dịch vụ tra cứu và xuất tệp yêu cầu kho dữ liệu ghi công việc PENDING nếu yêu cầu hợp lệ.
+14. Nếu đã tạo công việc, dịch vụ tra cứu và xuất tệp giao nhiệm vụ sinh Excel trong nền cho tác vụ tạo tệp Excel.
+15. Nếu hàng đợi từ chối sau khi tạo công việc, dịch vụ tra cứu và xuất tệp yêu cầu kho dữ liệu xóa công việc vừa tạo.
+16. Nếu không tiếp nhận công việc, dịch vụ tra cứu và xuất tệp trả lỗi không tiếp nhận cho API dữ liệu và xuất tệp.
+17. API dữ liệu và xuất tệp trả lý do từ chối cho bộ xử lý dữ liệu trên app.
+18. Bộ xử lý dữ liệu trên app trả phản hồi để giao diện Dữ liệu & AI trên app thông báo lỗi.
+19. Nếu công việc được tiếp nhận, dịch vụ tra cứu và xuất tệp trả công việc đã tiếp nhận cho API dữ liệu và xuất tệp.
 20. API dữ liệu và xuất tệp trả kết quả cho bộ xử lý dữ liệu trên app.
 21. Bộ xử lý dữ liệu trên app trả phản hồi để giao diện Dữ liệu & AI trên app chuyển sang Xuất file.
 22. Trong luồng backend tạo tệp chạy song song, tác vụ tạo tệp Excel yêu cầu kho dữ liệu đọc dữ liệu và cập nhật RUNNING.
@@ -185,15 +302,15 @@ sequenceDiagram
 28. Dịch vụ tra cứu và xuất tệp trả danh sách và trạng thái cho API dữ liệu và xuất tệp.
 29. API dữ liệu và xuất tệp trả kết quả cho bộ xử lý dữ liệu trên app.
 30. Bộ xử lý dữ liệu trên app trả phản hồi để giao diện Dữ liệu & AI trên app cập nhật trạng thái.
-31. Nếu người dùng tải tệp hoàn tất và còn hiệu lực, người dùng chọn tải tệp trên giao diện Dữ liệu & AI trên app.
+31. Nếu người dùng tải tệp của công việc đã hoàn tất, người dùng chọn tải tệp trên giao diện Dữ liệu & AI trên app.
 32. Giao diện Dữ liệu & AI trên app yêu cầu bộ xử lý dữ liệu trên app tải công việc đã chọn.
 33. Bộ xử lý dữ liệu trên app gửi yêu cầu GET /data/exports theo mã /download đến API dữ liệu và xuất tệp.
-34. API dữ liệu và xuất tệp yêu cầu dịch vụ tra cứu và xuất tệp kiểm tra quyền, trạng thái và thời hạn.
-35. Dịch vụ tra cứu và xuất tệp yêu cầu kho tệp Excel trên backend đọc nội dung tệp hợp lệ.
+34. API dữ liệu và xuất tệp yêu cầu dịch vụ tra cứu và xuất tệp kiểm tra quyền, trạng thái COMPLETED và sự tồn tại của tệp.
+35. Dịch vụ tra cứu và xuất tệp yêu cầu kho tệp Excel trên backend đọc nội dung tệp của công việc đã hoàn tất.
 36. Kho tệp Excel trên backend trả nội dung Excel hoặc lỗi cho dịch vụ tra cứu và xuất tệp.
 37. Dịch vụ tra cứu và xuất tệp trả tệp hoặc lỗi cho API dữ liệu và xuất tệp.
 38. API dữ liệu và xuất tệp trả kết quả tải cho bộ xử lý dữ liệu trên app.
-39. Nếu có nội dung tệp, bộ xử lý dữ liệu trên app yêu cầu bộ lưu trữ phiên trên thiết bị ghi vào thư mục tạm.
+39. Nếu có nội dung tệp, bộ xử lý dữ liệu trên app yêu cầu kho lưu trữ tệp trên thiết bị ghi nội dung Excel vào thư mục tạm.
 40. Bộ xử lý dữ liệu trên app yêu cầu bảng chia sẻ của thiết bị mở chia sẻ với tệp vừa tải.
 41. Bảng chia sẻ của thiết bị chọn nơi lưu / ứng dụng nhận hoặc đóng.
 42. Nếu không tải được, bộ xử lý dữ liệu trên app trả phản hồi để giao diện Dữ liệu & AI trên app báo lỗi và tải lại danh sách công việc.
@@ -224,7 +341,10 @@ sequenceDiagram
     UI->>M: Tạo yêu cầu xuất theo bộ lọc
     M->>C: POST /data/exports
     C->>S: Kiểm tra và tạo công việc xuất
-    S->>D: Ghi công việc
+    S->>D: Ghi công việc PENDING nếu yêu cầu hợp lệ
+    opt Đã tạo công việc
+        S-)W: Giao sinh Excel trong nền
+    end
     alt Không tiếp nhận công việc
         opt Hàng đợi từ chối sau khi tạo công việc
             S->>D: Xóa công việc vừa tạo
@@ -233,7 +353,6 @@ sequenceDiagram
         C-->>M: Lý do từ chối
         M-->>UI: Thông báo lỗi
     else Công việc được tiếp nhận
-        S-)W: Giao sinh Excel trong nền
         S-->>C: Công việc đã tiếp nhận
         C-->>M: Kết quả
         M-->>UI: Chuyển sang Xuất file
@@ -251,12 +370,12 @@ sequenceDiagram
                 M-->>UI: Cập nhật trạng thái
             end
         end
-        opt Người dùng tải tệp hoàn tất và còn hiệu lực
+        opt Người dùng tải tệp của công việc đã hoàn tất
             U->>UI: Chọn tải tệp
             UI->>M: Tải công việc đã chọn
             M->>C: GET /data/exports theo mã /download
-            C->>S: Kiểm tra quyền, trạng thái và thời hạn
-            S->>F: Đọc nội dung tệp hợp lệ
+            C->>S: Kiểm tra quyền, trạng thái COMPLETED và tệp
+            S->>F: Đọc nội dung tệp của công việc đã hoàn tất
             F-->>S: Nội dung Excel hoặc lỗi
             S-->>C: Tệp hoặc lỗi
             C-->>M: Kết quả tải
@@ -272,5 +391,125 @@ sequenceDiagram
 ```
 
 **Hình 27b: Biểu đồ tuần tự tra cứu và xuất dữ liệu khí tượng trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng có quyền dữ liệu\ntrên app" as U
+participant "«boundary»\nDữ liệu & AI / Xuất file" as UI
+participant "«control»\nTrạng thái thẻ /\nDataAiService" as M
+participant "«control»\nAPI dữ liệu /\nExportController" as C
+participant "«control»\nDịch vụ tra cứu /\nExportService" as S
+participant "Repository / weather_db" as D
+participant "«control»\nExportGenerationService" as W
+participant "Kho Excel trên backend" as F
+participant "Thư mục tạm trên thiết bị" as L
+participant "«boundary»\nBảng chia sẻ hệ điều hành" as H
+U -> UI : Mở Dữ liệu và đặt bộ lọc
+UI -> M : Kiểm tra quyền, tra cứu khi được phép
+note over UI,M : Thiếu quyền thì thông báo và không mở dữ liệu
+M -> C : Lấy lượt thu thập hoặc thực đo theo bộ lọc\nvà trang
+C -> S : Kiểm tra quyền và điều kiện tra cứu
+S -> D : Đọc dữ liệu phù hợp
+S --> C : Dữ liệu hoặc lỗi
+C --> M : Kết quả
+M --> UI : Danh sách / biểu đồ, trạng thái trống hoặc\nlỗi
+U -> UI : Chọn Xuất Excel khi có dữ liệu
+UI -> M : Tạo yêu cầu xuất theo bộ lọc
+M -> C : POST /data/exports
+C -> S : Kiểm tra và tạo công việc xuất
+S -> D : Ghi công việc PENDING nếu yêu cầu hợp lệ
+opt Đã tạo công việc
+    S ->> W : Giao sinh Excel trong nền
+end
+alt Không tiếp nhận công việc
+    opt Hàng đợi từ chối sau khi tạo công việc
+        S -> D : Xóa công việc vừa tạo
+    end
+    S --> C : Lỗi không tiếp nhận
+    C --> M : Lý do từ chối
+    M --> UI : Thông báo lỗi
+else Công việc được tiếp nhận
+    S --> C : Công việc đã tiếp nhận
+    C --> M : Kết quả
+    M --> UI : Chuyển sang Xuất file
+    par Backend tạo tệp
+        W -> D : Đọc dữ liệu và cập nhật RUNNING
+        W -> F : Ghi tệp Excel nếu sinh thành công
+        W -> D : Lưu trạng thái, đường dẫn và thời hạn hoặc\nlý do lỗi
+    else App theo dõi
+        loop Có công việc PENDING / RUNNING trong danh sách
+            M -> C : Lấy danh sách yêu cầu xuất
+            C -> S : Tra cứu theo quyền người dùng
+            S -> D : Đọc công việc
+            S --> C : Danh sách và trạng thái
+            C --> M : Kết quả
+            M --> UI : Cập nhật trạng thái
+        end
+    end
+    opt Người dùng tải tệp của công việc đã hoàn tất
+        U -> UI : Chọn tải tệp
+        UI -> M : Tải công việc đã chọn
+        M -> C : GET /data/exports theo mã /download
+        C -> S : Kiểm tra quyền, trạng thái COMPLETED và tệp
+        S -> F : Đọc nội dung tệp của công việc đã hoàn tất
+        activate F
+        F --> S : Nội dung Excel hoặc lỗi
+        deactivate F
+        S --> C : Tệp hoặc lỗi
+        C --> M : Kết quả tải
+        alt Có nội dung tệp
+            M -> L : Ghi vào thư mục tạm
+            M -> H : Mở chia sẻ với tệp vừa tải
+            H --> U : Chọn nơi lưu / ứng dụng nhận hoặc đóng
+        else Không tải được
+            M --> UI : Báo lỗi và tải lại danh sách công việc
+        end
+    end
+end
+@enduml
+```
 
 **Kết quả trên app:** Kho tệp backend chứa Excel đã sinh; thư mục tạm của app chứa bản tải về. Bảng chia sẻ là bước riêng và không bảo đảm người dùng đã lưu ra nơi khác.

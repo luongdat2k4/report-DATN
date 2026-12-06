@@ -74,6 +74,83 @@ sequenceDiagram
 
 **Hình 31a: Biểu đồ tuần tự module quản lý thông báo trên web**
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện thông báo trên\nweb" as UI
+participant "«control»\nNotificationController" as C
+participant "«control»\nDịch vụ thông báo" as S
+participant "Repository / weather_db\n(Lifeline gộp)" as D
+U -> UI : Mở Thông báo
+UI -> C : Lấy danh sách và số chưa đọc kèm JWT
+C -> S : Tra cứu thông báo theo người dùng
+S -> D : Đọc thông báo và trạng thái người nhận
+activate D
+D --> S : Danh sách và số chưa đọc
+deactivate D
+S --> C : Kết quả thông báo
+C --> UI : Dữ liệu hiển thị
+UI --> U : Danh sách thông báo
+U -> UI : Đọc, đánh dấu hoặc ẩn thông báo
+UI -> C : Cập nhật trạng thái thông báo
+C -> S : Kiểm tra quyền và xử lý cập nhật
+alt Không thuộc tài khoản hoặc không tồn tại
+    S --> C : Từ chối cập nhật
+    C --> UI : Thông báo lỗi
+else Thông báo hợp lệ
+    S -> D : Cập nhật bản ghi người nhận
+    activate D
+    D --> S : Trạng thái mới
+    deactivate D
+    S --> C : Kết quả cập nhật
+    C --> UI : Cập nhật danh sách và số chưa đọc
+end
+@enduml
+```
+
 **Kết quả:** Trạng thái đọc và ẩn được lưu theo người nhận; biểu đồ này mô tả tương tác trên web.
 
 **Luồng trên ứng dụng di động**
@@ -213,5 +290,126 @@ sequenceDiagram
 ```
 
 **Hình 31b: Biểu đồ tuần tự quản lý thông báo trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng trên app" as U
+participant "«boundary»\nThông báo / cài đặt trên\napp" as UI
+participant "«control»\nTrạng thái màn hình /\nAccountSettingsService" as M
+participant "«control»\nNotificationController" as C
+participant "«control»\nNotificationService /\nNotificationSettingsService" as S
+participant "Repository thông báo /\nweather_db" as D
+U -> UI : Mở chuông từ Tài khoản
+UI -> M : Tải thông báo
+M -> C : GET /notifications với trạng thái, loại và\ntrang
+C -> S : Lấy thông báo của người dùng từ JWT
+S -> D : Đọc thông báo người nhận và số chưa đọc
+S --> C : Kết quả
+C --> M : Trang thông báo hoặc lỗi
+M --> UI : Danh sách, số chưa đọc, trạng thái trống\nhoặc lỗi
+opt Lọc, làm mới hoặc tải thêm
+    U -> UI : Đổi bộ lọc / kéo làm mới / tải thêm
+    UI -> M : Tải trang theo lựa chọn
+    M -> C : GET /notifications
+    activate C
+    C --> M : Kết quả mới
+    deactivate C
+    M --> UI : Thay hoặc nối danh sách khi tải thành công
+end
+opt Mở một thông báo
+    U -> UI : Chạm thông báo
+    opt Thông báo chưa đọc
+        UI -> M : Yêu cầu đánh dấu đã đọc
+        M -> C : POST đánh dấu thông báo đã đọc
+        C -> S : Kiểm tra người nhận và cập nhật
+        S -> D : Ghi trạng thái nếu hợp lệ
+        S --> C : Kết quả
+        C --> M : Thành công hoặc lỗi
+        opt Cập nhật thành công
+            M -> C : Tải lại danh sách và số chưa đọc
+            activate C
+            C --> M : Kết quả
+            deactivate C
+            M --> UI : Cập nhật danh sách
+        end
+    end
+    UI --> U : Mở hộp thoại nội dung từ mục đã chọn
+end
+opt Đọc tất cả hoặc xóa mục khỏi danh sách cá nhân
+    U -> UI : Chọn thao tác
+    UI -> M : Yêu cầu cập nhật
+    M -> C : POST /notifications/read-all hoặc DELETE\ntheo mã
+    C -> S : Kiểm tra và cập nhật theo tài khoản
+    S -> D : Lưu trạng thái người nhận nếu hợp lệ
+    S --> C : Kết quả
+    C --> M : Thành công hoặc lỗi
+    M --> UI : Thành công thì tải lại, lỗi thì báo thao\ntác thất bại
+end
+opt Chỉnh cài đặt
+    U -> UI : Mở Cài đặt thông báo
+    UI -> M : Tải cài đặt đang có
+    M -> C : GET /notifications/settings
+    activate C
+    C --> M : Cài đặt hoặc lỗi
+    deactivate C
+    M --> UI : Hiển thị cài đặt
+    U -> UI : Thay lựa chọn và Lưu
+    UI -> M : Kiểm tra cài đặt phía app
+    alt Giờ yên lặng không hợp lệ
+        M --> UI : Báo lỗi, không gửi cập nhật
+    else Đủ điều kiện gửi
+        M -> C : PUT /notifications/settings
+        C -> S : Kiểm tra và lưu cài đặt
+        S -> D : Cập nhật notification_settings nếu hợp lệ
+        S --> C : Thành công hoặc lỗi
+        C --> M : Kết quả
+        M --> UI : Thành công thì quay lại, lỗi thì giữ cài\nđặt để sửa
+    end
+end
+@enduml
+```
 
 **Kết quả trên app:** App quản lý thông báo qua API danh sách và cài đặt. Việc Firebase đã được khởi tạo không đồng nghĩa app đã có đường nhận FCM.

@@ -100,6 +100,101 @@ sequenceDiagram
 
 **Hình 29a: Biểu đồ tuần tự module quản lý người dùng và nhật ký thao tác trên web**
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện quản lý người\ndùng và nhật ký trên web" as UI
+participant "«control»\nAPI quản trị tài khoản" as C
+participant "«control»\nAdminUserService /\nAuditLogService" as S
+participant "Repository /\nweather_auth_db (Lifeline\ngộp)" as D
+U -> UI : Tìm kiếm và chọn tài khoản
+UI -> C : Yêu cầu danh sách hoặc chi tiết kèm JWT
+C -> S : Kiểm tra quyền quản trị hiện tại
+S -> D : Đọc tài khoản và danh sách phù hợp
+activate D
+D --> S : Thông tin người dùng
+deactivate D
+S --> C : Danh sách hoặc chi tiết
+C --> UI : Hiển thị tài khoản
+U -> UI : Đổi vai trò hoặc khóa, mở khóa
+UI -> C : Gửi thay đổi và lý do
+C -> S : Kiểm tra quy tắc cập nhật
+S -> D : Đọc trạng thái trước và điều kiện quản trị
+activate D
+D --> S : Dữ liệu kiểm tra
+deactivate D
+alt Vi phạm quy tắc bảo vệ quản trị
+    S --> C : Từ chối thay đổi
+    C --> UI : Thông báo quy tắc bị vi phạm
+    UI --> U : Giữ thông tin cũ
+else Thay đổi được phép
+    S -> D : Cập nhật tài khoản
+    activate D
+    D --> S : Trạng thái sau cập nhật
+    deactivate D
+    S -> D : Ghi nhật ký người thực hiện, trước và sau
+    S --> C : Kết quả cập nhật
+    C --> UI : Thông tin mới
+    UI --> U : Thông báo thành công
+end
+opt Quản trị viên xem nhật ký
+    U -> UI : Chọn bộ lọc nhật ký
+    UI -> C : Tra cứu nhật ký kèm JWT
+    C -> S : Kiểm tra quyền và bộ lọc
+    S -> D : Đọc nhật ký phù hợp
+    activate D
+    D --> S : Danh sách nhật ký
+    deactivate D
+    S --> C : Kết quả tra cứu
+    C --> UI : Nhật ký và trạng thái trước, sau
+    UI --> U : Hiển thị dữ liệu truy vết
+end
+@enduml
+```
+
 **Kết quả:** Cập nhật tài khoản có kiểm soát và truy vết được; nhật ký cá nhân trên app được trình bày riêng bên dưới.
 
 **Luồng trên ứng dụng di động**
@@ -192,5 +287,103 @@ sequenceDiagram
 ```
 
 **Hình 29b: Biểu đồ tuần tự xem lịch sử hoạt động cá nhân trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng trên app" as U
+participant "«boundary»\nLịch sử hoạt động cá nhân" as UI
+participant "«control»\nAccountActivityRepositories\n/ AccountService" as M
+participant "«control»\nAuthController" as C
+participant "«control»\nAuditLogService" as S
+participant "AuditLogRepository /\nweather_auth_db" as D
+U -> UI : Mở Lịch sử hoạt động từ Tài khoản
+UI -> M : Tải trang đầu theo bộ lọc
+M -> C : GET /auth/me/audit-logs kèm JWT
+C -> S : searchOwn với người dùng từ JWT
+S -> D : Đọc nhật ký của đúng tài khoản và bộ lọc
+activate D
+D --> S : Trang bản ghi
+deactivate D
+S --> C : Kết quả phân trang
+C --> M : Nhật ký hoặc lỗi
+alt Tải lỗi
+    M --> UI : Lỗi và nút Thử lại
+else Tải thành công
+    M --> UI : Nhóm hoạt động theo ngày hoặc trạng thái\ntrống
+    opt Người dùng đổi bộ lọc
+        U -> UI : Chọn hành động / khoảng thời gian
+        UI -> M : Đặt bộ lọc và tải lại từ trang đầu
+        M -> C : Yêu cầu nhật ký cá nhân với bộ lọc mới
+        activate C
+        C --> M : Trang dữ liệu hoặc lỗi
+        deactivate C
+        M --> UI : Cập nhật danh sách hoặc lỗi
+    end
+    opt Cuộn tới cuối và còn dữ liệu
+        U -> UI : Cuộn danh sách
+        UI -> M : Tải thêm khi chưa có yêu cầu đang xử lý
+        M -> C : Yêu cầu trang tiếp theo
+        activate C
+        C --> M : Trang dữ liệu hoặc lỗi
+        deactivate C
+        alt Tải thêm thành công
+            M --> UI : Nối các bản ghi vào danh sách
+        else Tải thêm lỗi
+            M --> UI : Giữ danh sách hiện có
+        end
+    end
+    opt Người dùng xem chi tiết
+        U -> UI : Chạm một hoạt động
+        activate UI
+        UI -> UI : Mở bảng chi tiết từ dữ liệu đã tải
+        deactivate UI
+        UI --> U : Kết quả và thông tin thay đổi
+    end
+end
+@enduml
+```
 
 **Kết quả trên app:** App chỉ xem nhật ký cá nhân. Các tương tác gán vai trò, khóa/mở khóa và nhật ký toàn hệ thống vẫn thuộc kịch bản web.

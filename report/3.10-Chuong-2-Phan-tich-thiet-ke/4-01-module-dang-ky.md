@@ -59,7 +59,7 @@ sequenceDiagram
         S-->>C: Lỗi đăng ký
         C-->>UI: Mã lỗi và nội dung cần sửa
         UI-->>U: Hiển thị lỗi, giữ biểu mẫu
-    else Thông tin hợp lệ
+    else Thông tin đăng ký hợp lệ
         S->>S: Băm mật khẩu, gán vai trò USER
         S->>D: Tạo User và UserCredential
         D-->>S: Tài khoản đã tạo
@@ -73,6 +73,89 @@ sequenceDiagram
 ```
 
 **Hình 20a: Biểu đồ tuần tự module đăng ký tài khoản trên web**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện đăng ký tài khoản\ntrên web" as UI
+participant "«control»\nAuthController" as C
+participant "«control»\nAuthService / TokenService" as S
+participant "Repository /\nweather_auth_db (Lifeline\ngộp)" as D
+U -> UI : Nhập thông tin và chọn Đăng ký
+UI -> C : Gửi thông tin đăng ký
+C -> S : Kiểm tra và xử lý đăng ký
+S -> D : Tra cứu email và số điện thoại nếu có
+activate D
+D --> S : Kết quả kiểm tra định danh
+deactivate D
+alt Dữ liệu không hợp lệ hoặc trùng định danh
+    S --> C : Lỗi đăng ký
+    C --> UI : Mã lỗi và nội dung cần sửa
+    UI --> U : Hiển thị lỗi, giữ biểu mẫu
+else Thông tin đăng ký hợp lệ
+    activate S
+    S -> S : Băm mật khẩu, gán vai trò USER
+    deactivate S
+    S -> D : Tạo User và UserCredential
+    activate D
+    D --> S : Tài khoản đã tạo
+    deactivate D
+    activate S
+    S -> S : Sinh cặp access token và refresh token
+    deactivate S
+    S -> D : Lưu băm refresh token và nhật ký đăng ký
+    activate D
+    D --> S : Kết quả lưu
+    deactivate D
+    S --> C : Thông tin tài khoản và cặp token
+    C --> UI : Đăng ký thành công
+    UI --> U : Mở màn hình chính
+end
+@enduml
+```
 
 **Kết quả:** Tài khoản mới có vai trò USER; mật khẩu và refresh token không được lưu dưới dạng đọc được.
 
@@ -103,17 +186,23 @@ sequenceDiagram
 7. Giao diện đăng ký trên app giữ biểu mẫu để chỉnh sửa.
 8. Nếu dữ liệu hợp lệ, bộ xử lý đăng ký trên app gửi yêu cầu POST /auth/register đến bộ điều khiển `AuthController`.
 9. Bộ điều khiển `AuthController` yêu cầu dịch vụ `AuthService` và `TokenService` kiểm tra và đăng ký tài khoản.
-10. Dịch vụ `AuthService` và `TokenService` yêu cầu kho dữ liệu kiểm tra định danh, tạo tài khoản, băm mật khẩu và lưu phiên nếu hợp lệ.
-11. Kho dữ liệu trả kết quả xử lý cho dịch vụ `AuthService` và `TokenService`.
-12. Dịch vụ `AuthService` và `TokenService` trả tài khoản và cặp mã hoặc lỗi cho bộ điều khiển `AuthController`.
-13. Bộ điều khiển `AuthController` trả kết quả đăng ký cho bộ xử lý đăng ký trên app.
-14. Nếu đăng ký thành công, bộ xử lý đăng ký trên app yêu cầu bộ lưu trữ phiên trên thiết bị lưu access token và refresh token.
-15. Bộ lưu trữ phiên trên thiết bị xác nhận với bộ xử lý đăng ký trên app rằng dữ liệu đã được lưu.
-16. Bộ xử lý đăng ký trên app thông báo đăng ký thành công cho giao diện đăng ký trên app.
-17. Giao diện đăng ký trên app đóng Đăng ký, mở Dự báo và xóa màn hình xác thực.
-18. Giao diện đăng ký trên app hiển thị màn hình Dự báo cho khách.
-19. Nếu bị từ chối hoặc kết nối lỗi, bộ xử lý đăng ký trên app trả lỗi trường hoặc lỗi chung cho giao diện đăng ký trên app.
-20. Giao diện đăng ký trên app giữ màn hình để sửa hoặc thử lại.
+10. Dịch vụ xử lý yêu cầu kho dữ liệu tra cứu thư điện tử và định danh liên quan.
+11. Kho dữ liệu trả kết quả kiểm tra định danh cho dịch vụ xử lý.
+12. Nếu thông tin đăng ký không hợp lệ hoặc trùng định danh, dịch vụ xử lý trả lỗi đăng ký cho bộ điều khiển `AuthController`.
+13. Nếu thông tin đăng ký hợp lệ, dịch vụ xử lý băm mật khẩu và gán vai trò USER cho tài khoản.
+14. Dịch vụ xử lý yêu cầu kho dữ liệu tạo tài khoản User và thông tin xác thực UserCredential.
+15. Kho dữ liệu trả thông tin tài khoản đã tạo cho dịch vụ xử lý.
+16. Dịch vụ xử lý sinh access token và refresh token.
+17. Dịch vụ xử lý yêu cầu kho dữ liệu lưu bản băm refresh token và nhật ký đăng ký.
+18. Dịch vụ xử lý trả tài khoản và cặp mã cho bộ điều khiển `AuthController`.
+19. Bộ điều khiển `AuthController` trả kết quả đăng ký cho bộ xử lý đăng ký trên app.
+20. Nếu đăng ký thành công, bộ xử lý đăng ký trên app yêu cầu bộ lưu trữ phiên trên thiết bị lưu access token và refresh token.
+21. Bộ lưu trữ phiên trên thiết bị xác nhận với bộ xử lý đăng ký trên app rằng dữ liệu đã được lưu.
+22. Bộ xử lý đăng ký trên app thông báo đăng ký thành công cho giao diện đăng ký trên app.
+23. Giao diện đăng ký trên app đóng Đăng ký, mở Dự báo và xóa màn hình xác thực.
+24. Giao diện đăng ký trên app hiển thị màn hình Dự báo cho khách.
+25. Nếu bị từ chối hoặc kết nối lỗi, bộ xử lý đăng ký trên app trả lỗi trường hoặc lỗi chung cho giao diện đăng ký trên app.
+26. Giao diện đăng ký trên app giữ màn hình để sửa hoặc thử lại.
 
 ```mermaid
 sequenceDiagram
@@ -136,9 +225,18 @@ sequenceDiagram
     else Dữ liệu hợp lệ
         M->>C: POST /auth/register
         C->>S: Kiểm tra và đăng ký tài khoản
-        S->>D: Kiểm tra định danh, tạo tài khoản, băm mật khẩu và lưu phiên nếu hợp lệ
-        D-->>S: Kết quả xử lý
-        S-->>C: Tài khoản và cặp mã hoặc lỗi
+        S->>D: Tra cứu email và định danh liên quan
+        D-->>S: Kết quả kiểm tra định danh
+        alt Thông tin đăng ký không hợp lệ hoặc trùng định danh
+            S-->>C: Lỗi đăng ký
+        else Thông tin đăng ký hợp lệ
+            S->>S: Băm mật khẩu và gán vai trò USER
+            S->>D: Tạo User và UserCredential
+            D-->>S: Tài khoản đã tạo
+            S->>S: Sinh access token và refresh token
+            S->>D: Lưu băm refresh token và nhật ký đăng ký
+            S-->>C: Tài khoản và cặp mã
+        end
         C-->>M: Kết quả đăng ký
         alt Đăng ký thành công
             M->>L: Lưu access token và refresh token
@@ -154,5 +252,111 @@ sequenceDiagram
 ```
 
 **Hình 20b: Biểu đồ tuần tự đăng ký tài khoản trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Khách trên app" as U
+participant "«boundary»\nĐăng ký trên app" as UI
+participant "«control»\nAuthRepositories /\nAuthService" as M
+participant "«control»\nAuthController" as C
+participant "«control»\nAuthService / TokenService" as S
+participant "Repository /\nweather_auth_db" as D
+participant "TokenStorage trên thiết bị" as L
+U -> UI : Mở Đăng ký từ Đăng nhập
+activate UI
+UI --> U : Biểu mẫu và ô đồng ý điều khoản
+deactivate UI
+U -> UI : Nhập thông tin và chọn Đăng ký
+UI -> M : Gửi dữ liệu và trạng thái đồng ý điều khoản
+activate M
+M -> M : Kiểm tra trường nhập và điều khoản
+deactivate M
+alt Dữ liệu chưa hợp lệ
+    M --> UI : Lỗi theo trường hoặc điều khoản
+    UI --> U : Giữ biểu mẫu để chỉnh sửa
+else Dữ liệu hợp lệ
+    M -> C : POST /auth/register
+    C -> S : Kiểm tra và đăng ký tài khoản
+    S -> D : Tra cứu email và định danh liên quan
+    activate D
+    D --> S : Kết quả kiểm tra định danh
+    deactivate D
+    alt Thông tin đăng ký không hợp lệ hoặc trùng định danh
+        S --> C : Lỗi đăng ký
+    else Thông tin đăng ký hợp lệ
+        activate S
+        S -> S : Băm mật khẩu và gán vai trò USER
+        deactivate S
+        S -> D : Tạo User và UserCredential
+        activate D
+        D --> S : Tài khoản đã tạo
+        deactivate D
+        activate S
+        S -> S : Sinh access token và refresh token
+        deactivate S
+        S -> D : Lưu băm refresh token và nhật ký đăng ký
+        S --> C : Tài khoản và cặp mã
+    end
+    C --> M : Kết quả đăng ký
+    alt Đăng ký thành công
+        M -> L : Lưu access token và refresh token
+        activate L
+        L --> M : Đã lưu
+        deactivate L
+        M --> UI : Đăng ký thành công
+        activate UI
+        UI -> UI : Đóng Đăng ký, mở Dự báo và xóa màn hình xác\nthực
+        deactivate UI
+        UI --> U : Màn hình Dự báo
+    else Bị từ chối hoặc kết nối lỗi
+        M --> UI : Lỗi trường hoặc lỗi chung
+        UI --> U : Giữ màn hình để sửa hoặc thử lại
+    end
+end
+@enduml
+```
 
 **Kết quả trên app:** Tài khoản mới được tạo và app đã lưu phiên trước khi vào Dự báo; việc đồng ý điều khoản được kiểm tra trên giao diện app.

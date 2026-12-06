@@ -20,34 +20,39 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.7.
 
 **Cách chọn ký hiệu khi vẽ:** Chọn Actor cho `U`, Boundary cho `UI`, Control cho các đối tượng xử lý ghi trong bảng. Các thành phần lưu trữ và dịch vụ phối hợp dùng Lifeline thông thường. Với `D`, nếu vẽ chi tiết thì tách các repository thành Lifeline ghi `«repository»` và MongoDB thành Lifeline ghi `«database»` (hoặc biểu tượng Database nếu công cụ hỗ trợ); trong hình hiện tại, `D` là đường sống gộp. Các model dữ liệu là Entity về vai trò phân tích nhưng không có nghĩa phải thêm một đường sống Entity cho từng collection.
 
-**Mục tiêu và điều kiện:** Xem chuỗi kết quả theo tỉnh/giờ và tính đánh giá với quan trắc khi đã đủ dữ liệu. Có vai trò nghiên cứu hoặc quản trị; phiên thuộc người dùng hoặc được ADMIN truy cập. Xem kết quả cần phiên hoàn tất; đánh giá cần quan trắc phù hợp.
+**Mục tiêu và điều kiện:** Xem chuỗi kết quả theo tỉnh/giờ và tính đánh giá với quan trắc khi đã đủ dữ liệu. Có vai trò nghiên cứu hoặc quản trị; phiên thuộc người dùng hoặc được ADMIN truy cập. Giao diện chỉ mở phần kết quả khi phiên ở trạng thái COMPLETED. Dịch vụ đọc kết quả kiểm tra quyền truy cập; yêu cầu tính đánh giá kiểm tra thêm trạng thái hoàn tất và cần quan trắc phù hợp.
 
 **Kịch bản trên web:**
 
+Kịch bản bắt đầu khi giao diện đã xác định phiên ở trạng thái COMPLETED và mở phần kết quả. Điều kiện hiển thị này được xử lý ở giao diện; API đọc kết quả kiểm tra quyền truy cập phiên.
+
 1. Người dùng chọn phiên và tỉnh cần xem trên giao diện kết quả và đánh giá mô phỏng.
 2. Giao diện kết quả và đánh giá mô phỏng gửi yêu cầu lấy phiên và kết quả kèm JWT đến API kết quả và đánh giá.
-3. API yêu cầu dịch vụ xử lý kiểm tra quyền và trạng thái phiên.
-4. Dịch vụ xử lý yêu cầu kho dữ liệu đọc phiên và kết quả theo tỉnh, giờ.
-5. Kho dữ liệu trả phiên, đường nền và giá trị mô phỏng cho dịch vụ xử lý.
-6. Nếu người dùng không được truy cập hoặc phiên chưa hoàn tất, dịch vụ xử lý trả lỗi quyền hoặc trạng thái phiên cho API.
-7. API chuyển thông tin phản hồi về giao diện kết quả và đánh giá mô phỏng.
-8. Giao diện kết quả và đánh giá mô phỏng hiển thị trạng thái hoặc lý do cho người dùng.
-9. Nếu phiên được phép xem, dịch vụ xử lý trả kết quả và đường nền cho API.
-10. API trả dữ liệu hiển thị về giao diện kết quả và đánh giá mô phỏng.
-11. Giao diện kết quả và đánh giá mô phỏng hiển thị bản đồ, bảng và biểu đồ cho người dùng.
-12. Khi muốn tính đánh giá, người dùng chọn Đánh giá trên giao diện kết quả và đánh giá mô phỏng.
-13. Giao diện kết quả và đánh giá mô phỏng gửi yêu cầu đánh giá phiên đến API.
-14. API yêu cầu dịch vụ xử lý đối chiếu kết quả với quan trắc.
-15. Dịch vụ xử lý yêu cầu kho dữ liệu đọc kết quả và quan trắc cho các giờ đã qua.
-16. Kho dữ liệu trả các chuỗi dữ liệu liên quan cho dịch vụ xử lý.
-17. Nếu không đủ quan trắc phù hợp, dịch vụ xử lý thông báo chưa thể đánh giá cho API.
-18. API trả trạng thái thiếu dữ liệu về giao diện kết quả và đánh giá mô phỏng.
-19. Giao diện kết quả và đánh giá mô phỏng giữ kết quả mô phỏng mà người dùng đang xem.
-20. Nếu có các cặp dữ liệu hợp lệ, dịch vụ xử lý ghép cặp, tính sai số và mức độ phủ.
-21. Dịch vụ xử lý yêu cầu kho dữ liệu lưu đánh giá và thông tin tổng hợp.
-22. Dịch vụ xử lý trả kết quả đánh giá cho API.
-23. API trả các chỉ số và mức độ phủ về giao diện kết quả và đánh giá mô phỏng.
-24. Giao diện kết quả và đánh giá mô phỏng hiển thị đánh giá cho người dùng.
+3. API yêu cầu dịch vụ xử lý kiểm tra quyền truy cập phiên.
+4. Dịch vụ xử lý yêu cầu kho dữ liệu đọc thông tin phiên.
+5. Kho dữ liệu trả thông tin phiên hoặc kết quả không tìm thấy cho dịch vụ xử lý.
+6. Dịch vụ xử lý kiểm tra sự tồn tại của phiên và quyền truy cập theo người chạy phiên hoặc vai trò ADMIN.
+7. Nếu phiên không tồn tại hoặc người dùng không được truy cập, dịch vụ xử lý trả lỗi không tìm thấy hoặc lỗi quyền cho API.
+8. API chuyển thông tin phản hồi về giao diện kết quả và đánh giá mô phỏng.
+9. Giao diện kết quả và đánh giá mô phỏng hiển thị trạng thái hoặc lý do cho người dùng.
+10. Nếu phiên tồn tại và người dùng được phép truy cập, dịch vụ xử lý yêu cầu kho dữ liệu đọc kết quả theo tỉnh, giờ.
+11. Kho dữ liệu trả giá trị mô phỏng và đường nền cho dịch vụ xử lý.
+12. Dịch vụ xử lý trả kết quả và đường nền cho API.
+13. API trả dữ liệu hiển thị về giao diện kết quả và đánh giá mô phỏng.
+14. Giao diện kết quả và đánh giá mô phỏng hiển thị bản đồ, bảng và biểu đồ cho người dùng.
+15. Khi muốn tính đánh giá, người dùng chọn Đánh giá trên giao diện kết quả và đánh giá mô phỏng.
+16. Giao diện kết quả và đánh giá mô phỏng gửi yêu cầu đánh giá phiên đến API.
+17. API yêu cầu dịch vụ xử lý kiểm tra quyền, trạng thái COMPLETED và đối chiếu kết quả với quan trắc.
+18. Dịch vụ xử lý yêu cầu kho dữ liệu đọc kết quả và quan trắc cho các giờ đã qua.
+19. Kho dữ liệu trả các chuỗi dữ liệu liên quan cho dịch vụ xử lý.
+20. Nếu không đủ quan trắc phù hợp, dịch vụ xử lý thông báo chưa thể đánh giá cho API.
+21. API trả trạng thái thiếu dữ liệu về giao diện kết quả và đánh giá mô phỏng.
+22. Giao diện kết quả và đánh giá mô phỏng giữ kết quả mô phỏng mà người dùng đang xem.
+23. Nếu có các cặp dữ liệu hợp lệ, dịch vụ xử lý ghép cặp, tính sai số và mức độ phủ.
+24. Dịch vụ xử lý yêu cầu kho dữ liệu lưu đánh giá và thông tin tổng hợp.
+25. Dịch vụ xử lý trả kết quả đánh giá cho API.
+26. API trả các chỉ số và mức độ phủ về giao diện kết quả và đánh giá mô phỏng.
+27. Giao diện kết quả và đánh giá mô phỏng hiển thị đánh giá cho người dùng.
 
 ```mermaid
 sequenceDiagram
@@ -59,21 +64,24 @@ sequenceDiagram
     participant D as Repository / weather_db (Lifeline gộp)
     U->>UI: Chọn phiên và tỉnh cần xem
     UI->>C: Lấy phiên và kết quả kèm JWT
-    C->>S: Kiểm tra quyền và trạng thái
-    S->>D: Đọc phiên và kết quả theo tỉnh, giờ
-    D-->>S: Phiên, đường nền và giá trị mô phỏng
-    alt Không được truy cập hoặc phiên chưa hoàn tất
-        S-->>C: Lỗi quyền hoặc trạng thái phiên
+    C->>S: Kiểm tra quyền truy cập phiên
+    S->>D: Đọc thông tin phiên
+    D-->>S: Thông tin phiên hoặc không tìm thấy
+    S->>S: Kiểm tra phiên và quyền người chạy hoặc ADMIN
+    alt Phiên không tồn tại hoặc người dùng không được truy cập
+        S-->>C: Lỗi không tìm thấy hoặc lỗi quyền
         C-->>UI: Thông tin phản hồi
         UI-->>U: Hiển thị trạng thái hoặc lý do
-    else Phiên được phép xem
+    else Phiên tồn tại và người dùng được phép truy cập
+        S->>D: Đọc kết quả theo tỉnh, giờ
+        D-->>S: Giá trị mô phỏng và đường nền
         S-->>C: Kết quả và đường nền
         C-->>UI: Dữ liệu hiển thị
         UI-->>U: Bản đồ, bảng và biểu đồ
         opt Người dùng yêu cầu tính đánh giá
             U->>UI: Chọn Đánh giá
             UI->>C: Yêu cầu đánh giá phiên
-            C->>S: Đối chiếu kết quả với quan trắc
+            C->>S: Kiểm tra quyền, phiên COMPLETED và đối chiếu quan trắc
             S->>D: Đọc kết quả và quan trắc cho giờ đã qua
             D-->>S: Các chuỗi dữ liệu liên quan
             alt Không đủ quan trắc phù hợp
@@ -92,6 +100,104 @@ sequenceDiagram
 ```
 
 **Hình 26a: Biểu đồ tuần tự module xem kết quả và đánh giá sai số của mô phỏng trên web**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện kết quả và đánh\ngiá mô phỏng trên web" as UI
+participant "«control»\nAPI kết quả và đánh giá" as C
+participant "«control»\nSessionService /\nEvaluationService" as S
+participant "Repository / weather_db\n(Lifeline gộp)" as D
+U -> UI : Chọn phiên và tỉnh cần xem
+UI -> C : Lấy phiên và kết quả kèm JWT
+C -> S : Kiểm tra quyền truy cập phiên
+S -> D : Đọc thông tin phiên
+activate D
+D --> S : Thông tin phiên hoặc không tìm thấy
+deactivate D
+activate S
+S -> S : Kiểm tra phiên và quyền người chạy hoặc\nADMIN
+deactivate S
+alt Phiên không tồn tại hoặc người dùng không được truy cập
+    S --> C : Lỗi không tìm thấy hoặc lỗi quyền
+    C --> UI : Thông tin phản hồi
+    UI --> U : Hiển thị trạng thái hoặc lý do
+else Phiên tồn tại và người dùng được phép truy cập
+    S -> D : Đọc kết quả theo tỉnh, giờ
+    activate D
+    D --> S : Giá trị mô phỏng và đường nền
+    deactivate D
+    S --> C : Kết quả và đường nền
+    C --> UI : Dữ liệu hiển thị
+    UI --> U : Bản đồ, bảng và biểu đồ
+    opt Người dùng yêu cầu tính đánh giá
+        U -> UI : Chọn Đánh giá
+        UI -> C : Yêu cầu đánh giá phiên
+        C -> S : Kiểm tra quyền, phiên COMPLETED và đối\nchiếu quan trắc
+        S -> D : Đọc kết quả và quan trắc cho giờ đã qua
+        activate D
+        D --> S : Các chuỗi dữ liệu liên quan
+        deactivate D
+        alt Không đủ quan trắc phù hợp
+            S --> C : Thông báo chưa thể đánh giá
+            C --> UI : Trạng thái thiếu dữ liệu
+            UI --> U : Giữ kết quả mô phỏng đang xem
+        else Có các cặp dữ liệu hợp lệ
+            activate S
+            S -> S : Ghép cặp, tính sai số và mức độ phủ
+            deactivate S
+            S -> D : Lưu đánh giá và thông tin tổng hợp
+            S --> C : Kết quả đánh giá
+            C --> UI : Các chỉ số và mức độ phủ
+            UI --> U : Hiển thị đánh giá
+        end
+    end
+end
+@enduml
+```
 
 **Kết quả:** Dữ liệu mô phỏng, đường nền và đánh giá quan trắc được phân biệt; chỉ dữ liệu ghép cặp hợp lệ tham gia đánh giá.
 
@@ -115,21 +221,24 @@ sequenceDiagram
 1. Bộ xử lý kết quả trên app nhận phiên COMPLETED đang theo dõi.
 2. Bộ xử lý kết quả trên app yêu cầu bộ điều khiển `SessionController` lấy chuỗi kết quả của phiên và tỉnh.
 3. Bộ điều khiển `SessionController` yêu cầu dịch vụ `SessionService` kiểm tra truy cập và lấy chuỗi.
-4. Dịch vụ `SessionService` yêu cầu kho dữ liệu đọc phiên và kết quả theo tỉnh.
-5. Kho dữ liệu trả phiên, kết quả và dữ liệu nền cho dịch vụ `SessionService`.
-6. Dịch vụ `SessionService` trả chuỗi hoặc lỗi cho bộ điều khiển `SessionController`.
-7. Bộ điều khiển `SessionController` trả kết quả cho bộ xử lý kết quả trên app.
-8. Nếu tải lỗi hoặc chuỗi rỗng, bộ xử lý kết quả trên app trả phản hồi để giao diện kết quả mô phỏng trên app thông báo chưa lấy được kết quả.
-9. Nếu có chuỗi, bộ xử lý kết quả trên app lưu chuỗi, chọn giờ đầu, dừng tự phát.
-10. Bộ xử lý kết quả trên app trả chỉ số, chênh lệch với nền và màu tỉnh cho giao diện kết quả mô phỏng trên app.
-11. Khi khi người dùng còn xem kết quả, người dùng đổi giờ / lớp hoặc phát / dừng trên giao diện kết quả mô phỏng trên app.
-12. Giao diện kết quả mô phỏng trên app yêu cầu bộ xử lý kết quả trên app thay lựa chọn hiển thị.
-13. Bộ xử lý kết quả trên app lấy giờ và chỉ số trong chuỗi đã tải.
-14. Nếu chỉ số có trong kết quả, bộ xử lý kết quả trên app trả phản hồi để giao diện kết quả mô phỏng trên app cập nhật bảng và màu tỉnh.
-15. Nếu chỉ số không có, bộ xử lý kết quả trên app trả ghi chú chưa có số liệu mô phỏng cho lớp này cho giao diện kết quả mô phỏng trên app.
-16. Nếu có chuỗi, người dùng chọn Dừng mô phỏng trên giao diện kết quả mô phỏng trên app.
-17. Giao diện kết quả mô phỏng trên app yêu cầu bộ xử lý kết quả trên app bỏ trạng thái xem kết quả và dừng phát.
-18. Bộ xử lý kết quả trên app trả phản hồi để giao diện kết quả mô phỏng trên app khôi phục bản đồ thời tiết.
+4. Dịch vụ `SessionService` yêu cầu kho dữ liệu đọc thông tin phiên.
+5. Kho dữ liệu trả thông tin phiên hoặc kết quả không tìm thấy cho dịch vụ `SessionService`.
+6. Dịch vụ `SessionService` kiểm tra sự tồn tại của phiên, quyền truy cập và tỉnh được yêu cầu.
+7. Nếu phiên tồn tại, người dùng được phép truy cập và tỉnh thuộc phiên, dịch vụ `SessionService` yêu cầu kho dữ liệu đọc kết quả theo tỉnh.
+8. Kho dữ liệu trả kết quả và dữ liệu nền cho dịch vụ `SessionService`.
+9. Dịch vụ `SessionService` trả chuỗi hoặc lỗi cho bộ điều khiển `SessionController`.
+10. Bộ điều khiển `SessionController` trả kết quả cho bộ xử lý kết quả trên app.
+11. Nếu tải lỗi hoặc chuỗi rỗng, bộ xử lý kết quả trên app trả phản hồi để giao diện kết quả mô phỏng trên app thông báo chưa lấy được kết quả.
+12. Nếu có chuỗi, bộ xử lý kết quả trên app lưu chuỗi, chọn giờ đầu, dừng tự phát.
+13. Bộ xử lý kết quả trên app trả chỉ số, chênh lệch với nền và màu tỉnh cho giao diện kết quả mô phỏng trên app.
+14. Khi người dùng còn xem kết quả, người dùng đổi giờ / lớp hoặc phát / dừng trên giao diện kết quả mô phỏng trên app.
+15. Giao diện kết quả mô phỏng trên app yêu cầu bộ xử lý kết quả trên app thay lựa chọn hiển thị.
+16. Bộ xử lý kết quả trên app lấy giờ và chỉ số trong chuỗi đã tải.
+17. Nếu chỉ số có trong kết quả, bộ xử lý kết quả trên app trả phản hồi để giao diện kết quả mô phỏng trên app cập nhật bảng và màu tỉnh.
+18. Nếu chỉ số không có, bộ xử lý kết quả trên app trả ghi chú chưa có số liệu mô phỏng cho lớp này cho giao diện kết quả mô phỏng trên app.
+19. Nếu có chuỗi, người dùng chọn Dừng mô phỏng trên giao diện kết quả mô phỏng trên app.
+20. Giao diện kết quả mô phỏng trên app yêu cầu bộ xử lý kết quả trên app bỏ trạng thái xem kết quả và dừng phát.
+21. Bộ xử lý kết quả trên app trả phản hồi để giao diện kết quả mô phỏng trên app khôi phục bản đồ thời tiết.
 
 ```mermaid
 sequenceDiagram
@@ -143,8 +252,13 @@ sequenceDiagram
     M->>M: Nhận phiên COMPLETED đang theo dõi
     M->>C: Lấy chuỗi kết quả của phiên và tỉnh
     C->>S: Kiểm tra truy cập và lấy chuỗi
-    S->>D: Đọc phiên và kết quả theo tỉnh
-    D-->>S: Phiên, kết quả và dữ liệu nền
+    S->>D: Đọc thông tin phiên
+    D-->>S: Thông tin phiên hoặc không tìm thấy
+    S->>S: Kiểm tra phiên, quyền truy cập và tỉnh được yêu cầu
+    opt Phiên tồn tại, người dùng được truy cập và tỉnh thuộc phiên
+        S->>D: Đọc kết quả theo tỉnh
+        D-->>S: Kết quả và dữ liệu nền
+    end
     S-->>C: Chuỗi hoặc lỗi
     C-->>M: Kết quả
     alt Tải lỗi hoặc chuỗi rỗng
@@ -169,5 +283,104 @@ sequenceDiagram
 ```
 
 **Hình 26b: Biểu đồ tuần tự xem kết quả và đánh giá sai số của mô phỏng trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng trên app" as U
+participant "«boundary»\nKết quả trên Bản đồ" as UI
+participant "«control»\nMapSimulationMixin /\nWeatherMapService" as M
+participant "«control»\nSessionController" as C
+participant "«control»\nSessionService" as S
+participant "Repository phiên / kết quả\nweather_db" as D
+activate M
+M -> M : Nhận phiên COMPLETED đang theo dõi
+deactivate M
+M -> C : Lấy chuỗi kết quả của phiên và tỉnh
+C -> S : Kiểm tra truy cập và lấy chuỗi
+S -> D : Đọc thông tin phiên
+activate D
+D --> S : Thông tin phiên hoặc không tìm thấy
+deactivate D
+activate S
+S -> S : Kiểm tra phiên, quyền truy cập và tỉnh được\nyêu cầu
+deactivate S
+opt Phiên tồn tại, người dùng được truy cập và tỉnh thuộc phiên
+    S -> D : Đọc kết quả theo tỉnh
+    activate D
+    D --> S : Kết quả và dữ liệu nền
+    deactivate D
+end
+S --> C : Chuỗi hoặc lỗi
+C --> M : Kết quả
+alt Tải lỗi hoặc chuỗi rỗng
+    M --> UI : Thông báo chưa lấy được kết quả
+else Có chuỗi
+    activate M
+    M -> M : Lưu chuỗi, chọn giờ đầu, dừng tự phát
+    deactivate M
+    M --> UI : Chỉ số, chênh lệch với nền và màu tỉnh
+    loop Khi người dùng còn xem kết quả
+        U -> UI : Đổi giờ / lớp hoặc phát / dừng
+        UI -> M : Thay lựa chọn hiển thị
+        activate M
+        M -> M : Lấy giờ và chỉ số trong chuỗi đã tải
+        deactivate M
+        alt Chỉ số có trong kết quả
+            M --> UI : Cập nhật bảng và màu tỉnh
+        else Chỉ số không có
+            M --> UI : Ghi chú chưa có số liệu mô phỏng cho lớp\nnày
+        end
+    end
+    U -> UI : Chọn Dừng mô phỏng
+    UI -> M : Bỏ trạng thái xem kết quả và dừng phát
+    activate M
+    M --> UI : Khôi phục bản đồ thời tiết
+    deactivate M
+end
+@enduml
+```
 
 **Kết quả trên app:** Thao tác đổi giờ/lớp dùng chuỗi kết quả đã tải. App chưa gọi nghiệp vụ đánh giá sai số với quan trắc trong luồng này; không nhầm so với nền thành đánh giá thực đo.

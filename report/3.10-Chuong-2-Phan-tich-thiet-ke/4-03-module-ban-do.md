@@ -86,6 +86,93 @@ sequenceDiagram
 
 **Hình 22a: Biểu đồ tuần tự module xem bản đồ thời tiết thời gian thực trên web**
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện bản đồ thời tiết\ntrên web" as UI
+participant "«control»\nAPI bản đồ (service1)" as C
+participant "«control»\nDịch vụ cấu hình / lưới /\nthời tiết" as S
+participant "Repository / weather_db\n(Lifeline gộp)" as D
+U -> UI : Mở Bản đồ
+UI -> C : Lấy cấu hình lớp, ranh giới và mốc khả dụng
+C -> S : Đọc cấu hình và dữ liệu tham chiếu
+S -> D : Truy vấn cấu hình và ranh giới
+activate D
+D --> S : Dữ liệu tham chiếu
+deactivate D
+S --> C : Cấu hình bản đồ
+C --> UI : Thông tin dựng bản đồ
+UI --> U : Bản đồ và danh sách lớp
+U -> UI : Chọn lớp, khu vực và thời điểm
+UI -> C : Truy vấn dữ liệu bản đồ
+C -> S : Kiểm tra lựa chọn và lấy dữ liệu
+S -> D : Đọc dữ liệu lưới hoặc theo đơn vị hành\nchính
+activate D
+D --> S : Dữ liệu và thời điểm cập nhật
+deactivate D
+alt Lựa chọn không hợp lệ hoặc không có dữ liệu
+    S --> C : Lỗi hoặc kết quả không có dữ liệu
+    C --> UI : Thông tin phản hồi
+    opt Mốc thời gian ngoài phạm vi
+        activate UI
+        UI -> UI : Đưa lựa chọn về mốc hợp lệ gần nhất
+        deactivate UI
+    end
+    UI --> U : Thông báo và hiển thị lựa chọn hợp lệ
+else Có dữ liệu
+    S --> C : Giá trị lớp và thông tin thời điểm
+    C --> UI : Dữ liệu hiển thị bản đồ
+    UI --> U : Cập nhật màu, chú giải và đơn vị
+    opt Dữ liệu cũ so với ngưỡng hiển thị
+        UI --> U : Cảnh báo thời điểm cập nhật
+    end
+end
+@enduml
+```
+
 **Kết quả:** Bản đồ thể hiện dữ liệu của đúng lựa chọn; các yêu cầu xem không mặc định kích hoạt tải trực tiếp từ nguồn thời tiết ngoài.
 
 **Luồng trên ứng dụng di động**
@@ -212,5 +299,122 @@ sequenceDiagram
 ```
 
 **Hình 22b: Biểu đồ tuần tự xem bản đồ thời tiết thời gian thực trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng trên app" as U
+participant "«boundary»\nBản đồ / bảng chi tiết" as UI
+participant "«control»\nWeatherMapRepositories /\nWeatherMapService" as M
+participant "Định vị thiết bị" as G
+participant "«control»\nAPI bản đồ và địa lý\nservice1" as C
+participant "«control»\nDịch vụ bản đồ / địa lý" as S
+participant "Repository / weather_db và\nbộ nhớ đệm" as D
+U -> UI : Chọn Bản đồ
+UI -> M : Tải bản đồ
+par Cấu hình và ranh giới
+    M -> C : Lấy cấu hình và ranh giới tỉnh
+    C -> S : Đọc cấu hình và ranh giới
+    S -> D : Truy vấn dữ liệu tham chiếu
+    S --> C : Cấu hình và ranh giới
+    C --> M : Dữ liệu dựng bản đồ
+else Thời tiết và thanh thời gian
+    M -> C : Lấy thời tiết tổng hợp và các mốc giờ
+    C -> S : Lấy dữ liệu hiển thị
+    S -> D : Đọc dữ liệu thời tiết
+    S --> C : Dữ liệu và mốc giờ
+    C --> M : Kết quả
+end
+alt Không có ranh giới để hiển thị
+    M --> UI : Lỗi / không có dữ liệu
+    UI --> U : Thử lại hoặc quay về
+else Dựng được bản đồ
+    M --> UI : Hiển thị bản đồ và lớp mặc định
+    opt Người dùng đổi lớp hoặc thời điểm
+        U -> UI : Chọn lớp, giờ hoặc phát / dừng
+        UI -> M : Cập nhật lựa chọn
+        opt Dữ liệu cần xem chưa được tải
+            M -> C : Lấy giá trị theo lớp, cấp hành chính và giờ
+            C -> S : Truy vấn dữ liệu
+            S -> D : Đọc giá trị phù hợp
+            S --> C : Dữ liệu hoặc trạng thái thiếu
+            C --> M : Kết quả
+        end
+        M --> UI : Màu bản đồ, chú giải và thời điểm
+    end
+    opt Người dùng tìm địa danh hoặc chạm khu vực
+        U -> UI : Chọn gợi ý hoặc chạm tỉnh / xã
+        UI -> M : Xác định khu vực và thông tin thời tiết
+        opt Cần tìm kiếm / bổ sung dữ liệu
+            M -> C : Tìm địa danh hoặc lấy thông tin khu vực
+            activate C
+            C --> M : Khu vực và dữ liệu khả dụng
+            deactivate C
+        end
+        M --> UI : Mở bảng thông tin phía dưới
+    end
+    opt Người dùng chọn định vị
+        U -> UI : Chọn vị trí thiết bị
+        UI -> M : Định vị
+        M -> G : Xin quyền và lấy tọa độ
+        activate G
+        G --> M : Tọa độ hoặc lỗi
+        deactivate G
+        alt Lấy được vị trí
+            M -> C : Xác định khu vực tại tọa độ
+            activate C
+            C --> M : Khu vực và thông tin liên quan
+            deactivate C
+            M --> UI : Chuyển bản đồ và mở bảng thông tin
+        else Không lấy được vị trí
+            M --> UI : Thông báo lỗi, giữ cách chọn thủ công
+        end
+    end
+    note over M,C : Cảnh báo được tải riêng theo mục 4.5
+end
+@enduml
+```
 
 **Kết quả trên app:** Bản đồ app cập nhật theo lựa chọn và mở thông tin trong bảng phía dưới; dữ liệu đã tải có thể được tái sử dụng, nên không phải mỗi thao tác đều tạo một yêu cầu HTTP mới.

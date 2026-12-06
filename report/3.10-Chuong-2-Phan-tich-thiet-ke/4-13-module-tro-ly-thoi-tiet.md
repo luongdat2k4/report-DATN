@@ -96,6 +96,107 @@ sequenceDiagram
 
 **Hình 32a: Biểu đồ tuần tự module trao đổi với trợ lý thời tiết — kịch bản hỏi đáp trên web**
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nKhung hội thoại trợ lý thời\ntiết trên web" as UI
+participant "«control»\nChatController" as C
+participant "«control»\nChatService / agent và\nluồng dự phòng" as S
+participant "Repository hội thoại /\nweather_db (Lifeline gộp)" as D
+participant "«service»\nDịch vụ mô hình ngôn ngữ" as LLM
+participant "«service»\nservice1 / service2" as API
+U -> UI : Chọn hội thoại và nhập câu hỏi
+UI -> C : Gửi tin nhắn kèm JWT
+C -> S : Xử lý câu hỏi
+S -> D : Đọc hội thoại theo mã và chủ sở hữu
+activate D
+D --> S : Hội thoại hoặc không tìm thấy
+deactivate D
+alt Hội thoại không được phép truy cập
+    S --> C : Không tìm thấy hội thoại
+    C --> UI : Phản hồi lỗi
+    UI --> U : Yêu cầu chọn lại hội thoại
+else Hội thoại hợp lệ
+    S -> D : Lưu tin nhắn USER
+    activate S
+    S -> S : Điều phối agent, dùng luồng luật khi agent\nkhông khả dụng
+    deactivate S
+    opt Cần mô hình hỗ trợ hiểu câu hỏi
+        S -> LLM : Yêu cầu hiểu câu hỏi / chọn công cụ / diễn\nđạt
+        activate LLM
+        LLM --> S : Kết quả xử lý hoặc không khả dụng
+        deactivate LLM
+    end
+    activate S
+    S -> S : Đối chiếu địa danh và thông tin cần thiết
+    deactivate S
+    alt Thiếu thông tin hoặc ngoài phạm vi
+        activate S
+        S -> S : Tạo câu hỏi bổ sung hoặc hướng dẫn
+        deactivate S
+    else Có thể truy vấn dữ liệu
+        S -> API : Lấy dữ liệu nghiệp vụ bằng token người dùng
+        activate API
+        API --> S : Dữ liệu nguồn hoặc trạng thái thiếu dữ liệu
+        deactivate API
+        activate S
+        S -> S : Tạo phản hồi từ dữ liệu thực tế
+        deactivate S
+    end
+    S -> D : Lưu ASSISTANT và cập nhật ngữ cảnh hội\nthoại
+    activate D
+    D --> S : Hội thoại và tin nhắn sau cập nhật
+    deactivate D
+    S --> C : Cặp tin nhắn và hội thoại mới nhất
+    C --> UI : Phản hồi của trợ lý
+    UI --> U : Hiển thị câu trả lời hoặc câu hỏi bổ sung
+end
+@enduml
+```
+
 **Kịch bản B trên web — đề xuất và xác nhận mô phỏng**
 
 **Mục tiêu và điều kiện:** Tài khoản RESEARCHER hoặc ADMIN mô tả một mô phỏng theo tỉnh và quyết định thực thi sau khi xem thông số. Hội thoại và tin nhắn đề xuất phải thuộc tài khoản; thao tác xác nhận hoặc hủy chỉ chấp nhận thẻ đang PENDING. Khi thực thi, simulation-service tiếp tục kiểm tra mô hình và quyền của người dùng.
@@ -207,6 +308,128 @@ sequenceDiagram
 
 **Hình 33a: Biểu đồ tuần tự module trao đổi với trợ lý thời tiết — kịch bản đề xuất và xác nhận mô phỏng trên web**
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng có quyền mô\nphỏng" as U
+participant "«boundary»\nKhung hội thoại trợ lý thời\ntiết trên web" as UI
+participant "«control»\nChatController" as C
+participant "«control»\nChatService" as S
+participant "Repository hội thoại /\nweather_db (Lifeline gộp)" as D
+participant "«service»\nsimulation-service" as SIM
+U -> UI : Nhập yêu cầu mô phỏng
+UI -> C : Gửi tin nhắn kèm JWT
+C -> S : Hiểu đề xuất và kiểm tra vai trò
+S -> SIM : Lấy tham số và giới hạn bằng token người\ndùng
+activate SIM
+SIM --> S : Danh mục và giới hạn
+deactivate SIM
+activate S
+S -> S : Kiểm tra tỉnh, thời lượng và điều chỉnh
+deactivate S
+alt Đề xuất chưa hợp lệ
+    S --> C : Hỏi bổ sung hoặc nêu lý do từ chối
+    C --> UI : Phản hồi cần chỉnh
+    UI --> U : Hiển thị hướng dẫn
+else Đề xuất hợp lệ
+    S -> D : Lưu tin nhắn với pendingAction PENDING
+    S --> C : Thẻ thông số chờ xác nhận
+    C --> UI : Hiển thị thẻ
+    UI --> U : Chọn Xác nhận hoặc Hủy
+    alt Người dùng hủy
+        U -> UI : Chọn Hủy
+        UI -> C : Yêu cầu hủy thẻ
+        C -> S : Kiểm tra chủ sở hữu và trạng thái PENDING
+        S -> D : Cập nhật CANCELLED nếu hợp lệ
+        S --> C : Thẻ đã hủy hoặc lỗi trạng thái
+        C --> UI : Cập nhật thẻ
+    else Người dùng xác nhận
+        U -> UI : Chọn Xác nhận
+        UI -> C : Yêu cầu xác nhận thẻ
+        C -> S : Kiểm tra lại chủ sở hữu, PENDING và vai trò
+        alt Xác nhận không hợp lệ
+            S --> C : Lỗi quyền hoặc trạng thái thẻ
+            C --> UI : Không thực thi lại đề xuất
+        else Xác nhận hợp lệ
+            S -> SIM : Tạo kịch bản bằng token người dùng
+            activate SIM
+            SIM --> S : Mã kịch bản hoặc lỗi
+            deactivate SIM
+            opt Tạo kịch bản thành công
+                S -> SIM : Yêu cầu chạy kịch bản
+                activate SIM
+                SIM --> S : Mã phiên hoặc lỗi khởi chạy
+                deactivate SIM
+                opt Đã khởi chạy phiên
+                    loop Phiên chưa kết thúc và còn thời gian chờ
+                        S -> SIM : Lấy trạng thái phiên
+                        activate SIM
+                        SIM --> S : Trạng thái hiện tại
+                        deactivate SIM
+                    end
+                    opt Phiên hoàn tất
+                        S -> SIM : Lấy kết quả theo tỉnh
+                        activate SIM
+                        SIM --> S : Đường nền và chuỗi kết quả
+                        deactivate SIM
+                    end
+                end
+            end
+            activate S
+            S -> S : Tạo giải thích, mã phiên đang chạy hoặc lý\ndo lỗi
+            deactivate S
+            S -> D : Lưu thẻ CONFIRMED hoặc FAILED và mã đã tạo
+            S --> C : Tin nhắn đã cập nhật
+            C --> UI : Kết quả xử lý xác nhận
+            UI --> U : Hiển thị kết quả hoặc hướng dẫn theo dõi\nphiên
+        end
+    end
+end
+@enduml
+```
+
 **Kết quả:** Hỏi đáp sử dụng dữ liệu nghiệp vụ; thực thi mô phỏng chỉ diễn ra sau xác nhận hợp lệ và vẫn tuân theo phân quyền của simulation-service. Hai luồng cùng lưu dấu vết trong hội thoại của người dùng.
 
 **Luồng trên ứng dụng di động**
@@ -238,31 +461,35 @@ sequenceDiagram
 8. Nếu có hội thoại và tải danh sách thành công, bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` lấy tin nhắn hội thoại đầu tiên.
 9. Bộ điều khiển `ChatController` trả tin nhắn hoặc lỗi cho bộ xử lý hội thoại trên app.
 10. Bộ xử lý hội thoại trên app trả tin nhắn, lời chào hoặc lỗi tải cho giao diện trợ lý trên app.
-11. Người dùng chọn hội thoại hoặc tạo mới trên giao diện trên giao diện trợ lý trên app.
-12. Giao diện trợ lý trên app yêu cầu bộ xử lý hội thoại trên app đổi lựa chọn, chưa tạo bản ghi khi chỉ chọn tạo mới.
-13. Người dùng nhập câu hỏi / chọn gợi ý và gửi trên giao diện trợ lý trên app.
-14. Giao diện trợ lý trên app chuyển nội dung không rỗng đến bộ xử lý hội thoại trên app.
-15. Bộ xử lý hội thoại trên app trả tin nhắn tạm và trạng thái đang trả lời cho giao diện trợ lý trên app.
-16. Nếu chưa có mã hội thoại, bộ xử lý hội thoại trên app gửi yêu cầu POST /chat/conversations đến bộ điều khiển `ChatController`.
-17. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại tạo hội thoại theo tài khoản.
-18. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu lưu hội thoại mới.
-19. Dịch vụ xử lý hội thoại trả hội thoại cho bộ điều khiển `ChatController`.
-20. Bộ điều khiển `ChatController` trả mã hội thoại hoặc lỗi cho bộ xử lý hội thoại trên app.
-21. Nếu có mã hội thoại để gửi, bộ xử lý hội thoại trên app chuyển câu hỏi và ngôn ngữ đến bộ điều khiển `ChatController`.
-22. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại xử lý tin nhắn.
-23. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu kiểm tra quyền sở hữu, lưu câu hỏi nếu hợp lệ.
-24. Nếu hội thoại không được phép truy cập, dịch vụ xử lý hội thoại trả lỗi quyền sở hữu hoặc không tìm thấy cho bộ điều khiển `ChatController`.
-25. Bộ điều khiển `ChatController` trả kết quả lỗi cho bộ xử lý hội thoại trên app.
-26. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại điều phối agent, dùng luồng luật khi agent không khả dụng.
-27. Nếu câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin, dịch vụ xử lý hội thoại yêu cầu các dịch vụ dữ liệu nghiệp vụ lấy số liệu bằng quyền người dùng.
-28. Các dịch vụ dữ liệu nghiệp vụ trả dữ liệu hoặc trạng thái thiếu cho dịch vụ xử lý hội thoại.
-29. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại yêu cầu kho dữ liệu lưu phản hồi và cập nhật hội thoại nếu xử lý thành công.
-30. Dịch vụ xử lý hội thoại trả cặp tin nhắn / hội thoại hoặc lỗi cho bộ điều khiển `ChatController`.
-31. Bộ điều khiển `ChatController` trả kết quả gửi cho bộ xử lý hội thoại trên app.
-32. Nếu gửi thành công, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app thay tin tạm bằng cặp tin nhắn đã lưu, cập nhật lịch sử.
-33. Giao diện trợ lý trên app hiển thị phản hồi hoặc thẻ đề xuất.
-34. Nếu tạo hội thoại hoặc gửi thất bại, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app bỏ tin tạm, hiển thị lỗi.
-35. Giao diện trợ lý trên app phục hồi nội dung nếu ô nhập chưa có câu khác.
+11. Người dùng chọn hội thoại khác hoặc tạo mới trên giao diện trợ lý trên app.
+12. Giao diện trợ lý trên app chuyển lựa chọn đến bộ xử lý hội thoại trên app.
+13. Nếu chọn hội thoại khác đã có, bộ xử lý hội thoại trên app yêu cầu bộ điều khiển `ChatController` lấy tin nhắn của hội thoại được chọn.
+14. Bộ điều khiển `ChatController` trả tin nhắn hoặc lỗi cho bộ xử lý hội thoại trên app.
+15. Bộ xử lý hội thoại trên app trả tin nhắn hoặc lỗi tải cho giao diện trợ lý trên app.
+16. Nếu chọn tạo mới, bộ xử lý hội thoại trên app xóa mã hội thoại đang chọn và danh sách tin nhắn cục bộ, chưa tạo bản ghi trên server.
+17. Người dùng nhập câu hỏi / chọn gợi ý và gửi trên giao diện trợ lý trên app.
+18. Giao diện trợ lý trên app chuyển nội dung không rỗng đến bộ xử lý hội thoại trên app.
+19. Bộ xử lý hội thoại trên app trả tin nhắn tạm và trạng thái đang trả lời cho giao diện trợ lý trên app.
+20. Nếu chưa có mã hội thoại, bộ xử lý hội thoại trên app gửi yêu cầu POST /chat/conversations đến bộ điều khiển `ChatController`.
+21. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại tạo hội thoại theo tài khoản.
+22. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu lưu hội thoại mới.
+23. Dịch vụ xử lý hội thoại trả hội thoại cho bộ điều khiển `ChatController`.
+24. Bộ điều khiển `ChatController` trả mã hội thoại hoặc lỗi cho bộ xử lý hội thoại trên app.
+25. Nếu có mã hội thoại để gửi, bộ xử lý hội thoại trên app chuyển câu hỏi và ngôn ngữ đến bộ điều khiển `ChatController`.
+26. Bộ điều khiển `ChatController` yêu cầu dịch vụ xử lý hội thoại xử lý tin nhắn.
+27. Dịch vụ xử lý hội thoại yêu cầu kho dữ liệu kiểm tra quyền sở hữu, lưu câu hỏi nếu hợp lệ.
+28. Nếu hội thoại không được phép truy cập, dịch vụ xử lý hội thoại trả lỗi quyền sở hữu hoặc không tìm thấy cho bộ điều khiển `ChatController`.
+29. Bộ điều khiển `ChatController` trả kết quả lỗi cho bộ xử lý hội thoại trên app.
+30. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại điều phối agent, dùng luồng luật khi agent không khả dụng.
+31. Nếu câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin, dịch vụ xử lý hội thoại yêu cầu các dịch vụ dữ liệu nghiệp vụ lấy số liệu bằng quyền người dùng.
+32. Các dịch vụ dữ liệu nghiệp vụ trả dữ liệu hoặc trạng thái thiếu cho dịch vụ xử lý hội thoại.
+33. Nếu hội thoại hợp lệ, dịch vụ xử lý hội thoại yêu cầu kho dữ liệu lưu phản hồi và cập nhật hội thoại nếu xử lý thành công.
+34. Dịch vụ xử lý hội thoại trả cặp tin nhắn / hội thoại hoặc lỗi cho bộ điều khiển `ChatController`.
+35. Bộ điều khiển `ChatController` trả kết quả gửi cho bộ xử lý hội thoại trên app.
+36. Nếu gửi thành công, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app thay tin tạm bằng cặp tin nhắn đã lưu, cập nhật lịch sử.
+37. Giao diện trợ lý trên app hiển thị phản hồi hoặc thẻ đề xuất.
+38. Nếu tạo hội thoại hoặc gửi thất bại, bộ xử lý hội thoại trên app trả phản hồi để giao diện trợ lý trên app bỏ tin tạm, hiển thị lỗi.
+39. Giao diện trợ lý trên app phục hồi nội dung nếu ô nhập chưa có câu khác.
 
 ```mermaid
 sequenceDiagram
@@ -286,8 +513,15 @@ sequenceDiagram
         C-->>M: Tin nhắn hoặc lỗi
     end
     M-->>UI: Tin nhắn, lời chào hoặc lỗi tải
-    U->>UI: Chọn hội thoại hoặc tạo mới trên giao diện
-    UI->>M: Đổi lựa chọn, chưa tạo bản ghi khi chỉ chọn tạo mới
+    U->>UI: Chọn hội thoại khác hoặc tạo mới
+    UI->>M: Chuyển lựa chọn hội thoại
+    alt Chọn hội thoại khác đã có
+        M->>C: Lấy tin nhắn hội thoại được chọn
+        C-->>M: Tin nhắn hoặc lỗi
+        M-->>UI: Tin nhắn hoặc lỗi tải
+    else Chọn tạo mới
+        M->>M: Xóa mã hội thoại và tin nhắn cục bộ, chưa tạo bản ghi
+    end
     U->>UI: Nhập câu hỏi / chọn gợi ý và gửi
     UI->>M: Gửi nội dung không rỗng
     M-->>UI: Tin nhắn tạm và trạng thái đang trả lời
@@ -306,14 +540,14 @@ sequenceDiagram
             S-->>C: Lỗi quyền sở hữu hoặc không tìm thấy
             C-->>M: Kết quả lỗi
         else Hội thoại hợp lệ
-        S->>S: Điều phối agent, dùng luồng luật khi agent không khả dụng
-        opt Câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin
-            S->>API: Lấy số liệu bằng quyền người dùng
-            API-->>S: Dữ liệu hoặc trạng thái thiếu
-        end
-        S->>D: Lưu phản hồi và cập nhật hội thoại nếu xử lý thành công
-        S-->>C: Cặp tin nhắn / hội thoại hoặc lỗi
-        C-->>M: Kết quả gửi
+            S->>S: Điều phối agent, dùng luồng luật khi agent không khả dụng
+            opt Câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin
+                S->>API: Lấy số liệu bằng quyền người dùng
+                API-->>S: Dữ liệu hoặc trạng thái thiếu
+            end
+            S->>D: Lưu phản hồi và cập nhật hội thoại nếu xử lý thành công
+            S-->>C: Cặp tin nhắn / hội thoại hoặc lỗi
+            C-->>M: Kết quả gửi
         end
     end
     alt Gửi thành công
@@ -326,6 +560,131 @@ sequenceDiagram
 ```
 
 **Hình 32b: Biểu đồ tuần tự trao đổi với trợ lý thời tiết trên ứng dụng di động — kịch bản hỏi đáp**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng trên app" as U
+participant "«boundary»\nTrợ lý trên app" as UI
+participant "«control»\nChatRepositories /\nChatService Flutter" as M
+participant "«control»\nChatController" as C
+participant "«control»\nChatServiceImpl và thành\nphần trả lời" as S
+participant "Repository hội thoại /\nweather_db" as D
+participant "«service»\nDịch vụ dữ liệu nghiệp vụ" as API
+U -> UI : Mở trợ lý từ Tài khoản
+UI -> M : Tải hội thoại
+M -> C : Lấy danh sách hội thoại
+C -> S : Liệt kê hội thoại của tài khoản
+S -> D : Đọc hội thoại theo người dùng
+S --> C : Danh sách
+C --> M : Hội thoại hoặc lỗi
+opt Có hội thoại và tải danh sách thành công
+    M -> C : Lấy tin nhắn hội thoại đầu tiên
+    activate C
+    C --> M : Tin nhắn hoặc lỗi
+    deactivate C
+end
+M --> UI : Tin nhắn, lời chào hoặc lỗi tải
+U -> UI : Chọn hội thoại khác hoặc tạo mới
+UI -> M : Chuyển lựa chọn hội thoại
+alt Chọn hội thoại khác đã có
+    M -> C : Lấy tin nhắn hội thoại được chọn
+    activate C
+    C --> M : Tin nhắn hoặc lỗi
+    deactivate C
+    M --> UI : Tin nhắn hoặc lỗi tải
+else Chọn tạo mới
+    activate M
+    M -> M : Xóa mã hội thoại và tin nhắn cục bộ, chưa\ntạo bản ghi
+    deactivate M
+end
+U -> UI : Nhập câu hỏi / chọn gợi ý và gửi
+UI -> M : Gửi nội dung không rỗng
+activate M
+M --> UI : Tin nhắn tạm và trạng thái đang trả lời
+deactivate M
+opt Chưa có mã hội thoại
+    M -> C : POST /chat/conversations
+    C -> S : Tạo hội thoại theo tài khoản
+    S -> D : Lưu hội thoại mới
+    S --> C : Hội thoại
+    C --> M : Mã hội thoại hoặc lỗi
+end
+opt Có mã hội thoại để gửi
+    M -> C : Gửi câu hỏi và ngôn ngữ
+    C -> S : Xử lý tin nhắn
+    S -> D : Kiểm tra quyền sở hữu, lưu câu hỏi nếu hợp\nlệ
+    alt Hội thoại không được phép truy cập
+        S --> C : Lỗi quyền sở hữu hoặc không tìm thấy
+        C --> M : Kết quả lỗi
+    else Hội thoại hợp lệ
+        activate S
+        S -> S : Điều phối agent, dùng luồng luật khi agent\nkhông khả dụng
+        deactivate S
+        opt Câu hỏi cần dữ liệu nghiệp vụ và đủ thông tin
+            S -> API : Lấy số liệu bằng quyền người dùng
+            activate API
+            API --> S : Dữ liệu hoặc trạng thái thiếu
+            deactivate API
+        end
+        S -> D : Lưu phản hồi và cập nhật hội thoại nếu xử\nlý thành công
+        S --> C : Cặp tin nhắn / hội thoại hoặc lỗi
+        C --> M : Kết quả gửi
+    end
+end
+alt Gửi thành công
+    M --> UI : Thay tin tạm bằng cặp tin nhắn đã lưu, cập\nnhật lịch sử
+    UI --> U : Hiển thị phản hồi hoặc thẻ đề xuất
+else Tạo hội thoại hoặc gửi thất bại
+    M --> UI : Bỏ tin tạm, hiển thị lỗi
+    activate UI
+    UI -> UI : Phục hồi nội dung nếu ô nhập chưa có câu\nkhác
+    deactivate UI
+end
+@enduml
+```
 
 **Kịch bản B trên app — xác nhận hoặc hủy đề xuất mô phỏng**
 
@@ -379,10 +738,10 @@ sequenceDiagram
     else Chọn Xác nhận
         M->>C: Yêu cầu xác nhận đề xuất
         C->>S: Kiểm tra chủ sở hữu, trạng thái và quyền
-        alt Không hợp lệ
+        alt Chủ sở hữu, trạng thái PENDING hoặc quyền xác nhận không hợp lệ
             S-->>C: Lỗi quyền / hội thoại / trạng thái
             C-->>M: Không thực thi đề xuất
-        else Hợp lệ
+        else Chủ sở hữu, trạng thái PENDING và quyền xác nhận hợp lệ
             S->>SIM: Tạo kịch bản bằng token người dùng
             SIM-->>S: Mã kịch bản hoặc lỗi
             opt Tạo kịch bản thành công
@@ -415,5 +774,118 @@ sequenceDiagram
 ```
 
 **Hình 33b: Biểu đồ tuần tự xác nhận hoặc hủy đề xuất mô phỏng trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng có quyền mô\nphỏng trên app" as U
+participant "«boundary»\nThẻ đề xuất trong màn hình\nchat" as UI
+participant "«control»\nChatRepositories /\nChatService Flutter" as M
+participant "«control»\nChatController" as C
+participant "«control»\nChatService /\nSimulationActionRunner" as S
+participant "Repository hội thoại /\nweather_db" as D
+participant "«service»\nsimulation-service" as SIM
+note over U,D : Bắt đầu khi tin nhắn đã có thẻ PENDING từ luồng hỏi đáp
+note over U,D : Bắt đầu khi tin nhắn đã có thẻ PENDING từ luồng hỏi đáp
+note over U,D : Bắt đầu khi tin nhắn đã có thẻ PENDING từ luồng hỏi đáp
+U -> UI : Chọn Xác nhận hoặc Hủy
+UI -> M : Gửi thao tác theo hội thoại và mã tin nhắn
+activate M
+M --> UI : Khóa thao tác của thẻ khi đang gửi
+deactivate M
+alt Chọn Hủy
+    M -> C : Yêu cầu hủy đề xuất
+    C -> S : Kiểm tra chủ sở hữu và trạng thái PENDING
+    S -> D : Cập nhật CANCELLED nếu hợp lệ
+    S --> C : Tin nhắn đã cập nhật hoặc lỗi
+    C --> M : Kết quả
+else Chọn Xác nhận
+    M -> C : Yêu cầu xác nhận đề xuất
+    C -> S : Kiểm tra chủ sở hữu, trạng thái và quyền
+    alt Chủ sở hữu, trạng thái PENDING hoặc quyền xác nhận không hợp lệ
+        S --> C : Lỗi quyền / hội thoại / trạng thái
+        C --> M : Không thực thi đề xuất
+    else Chủ sở hữu, trạng thái PENDING và quyền xác nhận hợp lệ
+        S -> SIM : Tạo kịch bản bằng token người dùng
+        activate SIM
+        SIM --> S : Mã kịch bản hoặc lỗi
+        deactivate SIM
+        opt Tạo kịch bản thành công
+            S -> SIM : Yêu cầu chạy
+            activate SIM
+            SIM --> S : Mã phiên hoặc lỗi
+            deactivate SIM
+            opt Đã tiếp nhận phiên
+                loop Phiên chưa kết thúc và còn thời gian chờ backend
+                    S -> SIM : Lấy trạng thái phiên
+                    activate SIM
+                    SIM --> S : Trạng thái
+                    deactivate SIM
+                end
+                opt Phiên hoàn tất
+                    S -> SIM : Lấy kết quả theo tỉnh
+                    activate SIM
+                    SIM --> S : Kết quả và dữ liệu nền
+                    deactivate SIM
+                end
+            end
+        end
+        S -> D : Lưu tin nhắn cập nhật với kết quả / mã\nphiên / lý do lỗi
+        S --> C : Tin nhắn chứa thẻ đã cập nhật
+        C --> M : Kết quả xác nhận
+    end
+end
+alt API trả tin nhắn đã cập nhật
+    M --> UI : Thay tin nhắn cũ và mở khóa trạng thái gửi
+    UI --> U : Hiển thị trạng thái và nội dung, bỏ nút nếu\nkhông còn PENDING
+else API lỗi hoặc kết nối thất bại
+    M --> UI : Mở khóa và hiển thị lỗi thao tác
+end
+note over UI,M : Không có vòng tự cập nhật tiếp thẻ sau phản hồi xác nhận
+note over M,SIM : App không gọi API mô phỏng trực tiếp trong luồng chat
+@enduml
+```
 
 **Kết quả trên app:** Màn hình chat riêng của app có vòng đời hội thoại và trạng thái gửi khác khung chat web; backend xử lý dữ liệu nghiệp vụ là phần dùng chung.

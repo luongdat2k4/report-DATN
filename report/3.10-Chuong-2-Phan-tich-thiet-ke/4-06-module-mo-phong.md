@@ -49,19 +49,22 @@ Kịch bản này làm rõ tương tác của chức năng tại mục 2.6.
 21. API thông báo không tiếp nhận phiên về giao diện mô phỏng.
 22. Nếu tác vụ được tiếp nhận, dịch vụ xử lý trả mã phiên và trạng thái ban đầu cho API.
 23. API trả kết quả khởi chạy về giao diện mô phỏng.
-24. Trong quá trình thực thi nền, tác vụ SimulationExecutionService yêu cầu kho dữ liệu đọc phiên, dựng đầu vào và cập nhật trạng thái RUNNING.
-25. Tác vụ SimulationExecutionService gửi yêu cầu mô phỏng đến ai-engine.
-26. Nếu suy luận thành công, ai-engine trả chuỗi kết quả cho tác vụ SimulationExecutionService.
-27. Tác vụ SimulationExecutionService yêu cầu kho dữ liệu lưu kết quả và cập nhật trạng thái COMPLETED.
-28. Nếu suy luận thất bại, ai-engine trả lỗi hoặc phản hồi không hợp lệ cho tác vụ SimulationExecutionService.
-29. Tác vụ SimulationExecutionService yêu cầu kho dữ liệu cập nhật trạng thái FAILED và lý do.
-30. Song song với việc thực thi nền, giao diện mô phỏng lặp lại yêu cầu lấy trạng thái phiên gửi đến API khi còn theo dõi phiên.
-31. API yêu cầu dịch vụ xử lý lấy phiên mà người dùng được phép truy cập.
-32. Dịch vụ xử lý yêu cầu kho dữ liệu đọc trạng thái phiên.
-33. Kho dữ liệu trả trạng thái và tiến độ cho dịch vụ xử lý.
-34. Dịch vụ xử lý trả thông tin phiên cho API.
-35. API trả thông tin cập nhật phiên về giao diện mô phỏng.
-36. Giao diện mô phỏng mở kết quả hoặc thông báo lỗi cho người dùng.
+24. Trong quá trình thực thi nền, tác vụ SimulationExecutionService yêu cầu kho dữ liệu đọc phiên và cập nhật trạng thái RUNNING.
+25. Tác vụ SimulationExecutionService yêu cầu kho dữ liệu đọc dữ liệu đường nền.
+26. Kho dữ liệu trả dữ liệu đường nền cho tác vụ SimulationExecutionService.
+27. Tác vụ SimulationExecutionService dựng đầu vào mô phỏng từ phiên và dữ liệu đường nền.
+28. Tác vụ SimulationExecutionService gửi yêu cầu mô phỏng đến ai-engine.
+29. Nếu suy luận thành công, ai-engine trả chuỗi kết quả cho tác vụ SimulationExecutionService.
+30. Tác vụ SimulationExecutionService yêu cầu kho dữ liệu lưu kết quả và cập nhật trạng thái COMPLETED.
+31. Nếu suy luận thất bại, ai-engine trả lỗi hoặc phản hồi không hợp lệ cho tác vụ SimulationExecutionService.
+32. Tác vụ SimulationExecutionService yêu cầu kho dữ liệu cập nhật trạng thái FAILED và lý do.
+33. Song song với việc thực thi nền, giao diện mô phỏng gửi yêu cầu lấy trạng thái phiên đến API; tiếp tục hỏi khi còn theo dõi, phiên ở trạng thái QUEUED hoặc RUNNING và chưa có lỗi tải.
+34. API yêu cầu dịch vụ xử lý lấy phiên mà người dùng được phép truy cập.
+35. Dịch vụ xử lý yêu cầu kho dữ liệu đọc trạng thái phiên.
+36. Kho dữ liệu trả trạng thái và tiến độ cho dịch vụ xử lý.
+37. Dịch vụ xử lý trả thông tin phiên cho API.
+38. API trả thông tin cập nhật phiên về giao diện mô phỏng.
+39. Nếu giao diện còn mở và nhận được trạng thái COMPLETED hoặc FAILED, giao diện mô phỏng mở kết quả hoặc thông báo lỗi mô phỏng cho người dùng.
 
 ```mermaid
 sequenceDiagram
@@ -89,7 +92,7 @@ sequenceDiagram
         S-->>C: Từ chối khởi chạy
         C-->>UI: Lý do không thể chạy
         UI-->>U: Giữ kịch bản để xử lý sau
-    else Đủ điều kiện
+    else Người dùng đủ quyền và mô hình sẵn sàng
         S->>D: Tạo phiên QUEUED
         D-->>S: Mã phiên
         S-)W: Giao thực thi phiên trong nền
@@ -101,33 +104,162 @@ sequenceDiagram
             S-->>C: Mã phiên và trạng thái ban đầu
             C-->>UI: Kết quả khởi chạy
             par Thực thi nền
-            W->>D: Đọc phiên, dựng đầu vào và cập nhật RUNNING
-            W->>AI: Yêu cầu mô phỏng
-            alt Suy luận thành công
-                AI-->>W: Chuỗi kết quả
-                W->>D: Lưu kết quả, cập nhật COMPLETED
-            else Suy luận thất bại
-                AI-->>W: Lỗi hoặc không có phản hồi hợp lệ
-                W->>D: Cập nhật FAILED và lý do
-            end
+                W->>D: Đọc phiên và cập nhật RUNNING
+                W->>D: Đọc dữ liệu đường nền
+                D-->>W: Dữ liệu đường nền
+                W->>W: Dựng đầu vào mô phỏng
+                W->>AI: Yêu cầu mô phỏng
+                alt Suy luận thành công
+                    AI-->>W: Chuỗi kết quả
+                    W->>D: Lưu kết quả, cập nhật COMPLETED
+                else Suy luận thất bại
+                    AI-->>W: Lỗi hoặc không có phản hồi hợp lệ
+                    W->>D: Cập nhật FAILED và lý do
+                end
             and Giao diện theo dõi trạng thái
-            loop Khi giao diện còn theo dõi phiên
-                UI->>C: Lấy trạng thái phiên
-                C->>S: Lấy phiên được phép truy cập
-                S->>D: Đọc trạng thái phiên
-                D-->>S: Trạng thái và tiến độ
-                S-->>C: Thông tin phiên
-                C-->>UI: Cập nhật phiên
+                loop Giao diện còn theo dõi, phiên QUEUED hoặc RUNNING và chưa có lỗi tải
+                    UI->>C: Lấy trạng thái phiên
+                    C->>S: Lấy phiên được phép truy cập
+                    S->>D: Đọc trạng thái phiên
+                    D-->>S: Trạng thái và tiến độ
+                    S-->>C: Thông tin phiên
+                    C-->>UI: Cập nhật phiên
+                end
             end
+            Note over UI,C: Lỗi tải trạng thái thì dừng hỏi và cho tải lại; rời màn hình thì dừng theo dõi
+            opt Giao diện còn mở và nhận được trạng thái COMPLETED hoặc FAILED
+                UI-->>U: Mở kết quả hoặc thông báo lỗi mô phỏng
             end
-            UI-->>U: Mở kết quả hoặc thông báo lỗi
         end
     end
 ```
 
 **Hình 25a: Biểu đồ tuần tự module tạo và chạy kịch bản mô phỏng thời tiết trên web**
 
-**Kết quả:** Tách biệt rõ kịch bản đã lưu, yêu cầu được tiếp nhận và phiên hoàn tất; không coi phản hồi khởi chạy là kết quả mô phỏng.
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện mô phỏng trên web" as UI
+participant "«control»\nAPI kịch bản và phiên mô\nphỏng" as C
+participant "«control»\nScenarioService /\nSimulationRunService" as S
+participant "Repository / weather_db\n(Lifeline gộp)" as D
+participant "«control»\nTác vụ\nSimulationExecutionService" as W
+participant "«service»\nai-engine" as AI
+U -> UI : Chọn vùng, thời gian và điều chỉnh tham số
+UI -> C : Lưu kịch bản kèm JWT
+C -> S : Kiểm tra quyền và nội dung kịch bản
+S -> D : Xác định vùng ảnh hưởng và lưu kịch bản hợp\nlệ
+activate D
+D --> S : Kịch bản đã lưu
+deactivate D
+S --> C : Thông tin kịch bản
+C --> UI : Mã kịch bản
+U -> UI : Chọn Chạy mô phỏng
+UI -> C : Yêu cầu chạy kịch bản
+C -> S : Kiểm tra chủ sở hữu và mô hình sẵn sàng
+S -> D : Đọc kịch bản và phiên bản mô hình
+activate D
+D --> S : Dữ liệu kiểm tra
+deactivate D
+alt Không đủ quyền hoặc mô hình chưa sẵn sàng
+    S --> C : Từ chối khởi chạy
+    C --> UI : Lý do không thể chạy
+    UI --> U : Giữ kịch bản để xử lý sau
+else Người dùng đủ quyền và mô hình sẵn sàng
+    S -> D : Tạo phiên QUEUED
+    activate D
+    D --> S : Mã phiên
+    deactivate D
+    S ->> W : Giao thực thi phiên trong nền
+    alt Hàng đợi từ chối tác vụ
+        S -> D : Xóa phiên vừa tạo
+        S --> C : Lỗi hàng đợi đầy
+        C --> UI : Không tiếp nhận phiên
+    else Tác vụ được tiếp nhận
+        S --> C : Mã phiên và trạng thái ban đầu
+        C --> UI : Kết quả khởi chạy
+        par Thực thi nền
+            W -> D : Đọc phiên và cập nhật RUNNING
+            W -> D : Đọc dữ liệu đường nền
+            activate D
+            D --> W : Dữ liệu đường nền
+            deactivate D
+            activate W
+            W -> W : Dựng đầu vào mô phỏng
+            deactivate W
+            W -> AI : Yêu cầu mô phỏng
+            alt Suy luận thành công
+                AI --> W : Chuỗi kết quả
+                W -> D : Lưu kết quả, cập nhật COMPLETED
+            else Suy luận thất bại
+                AI --> W : Lỗi hoặc không có phản hồi hợp lệ
+                W -> D : Cập nhật FAILED và lý do
+            end
+        else Giao diện theo dõi trạng thái
+            loop Giao diện còn theo dõi, phiên QUEUED hoặc RUNNING và chưa có lỗi\ntải
+                UI -> C : Lấy trạng thái phiên
+                C -> S : Lấy phiên được phép truy cập
+                S -> D : Đọc trạng thái phiên
+                activate D
+                D --> S : Trạng thái và tiến độ
+                deactivate D
+                S --> C : Thông tin phiên
+                C --> UI : Cập nhật phiên
+            end
+        end
+        note over UI,C : Lỗi tải trạng thái thì dừng hỏi và cho tải lại; rời màn hình thì\ndừng theo dõi
+        opt Giao diện còn mở và nhận được trạng thái COMPLETED hoặc FAILED
+            UI --> U : Mở kết quả hoặc thông báo lỗi mô phỏng
+        end
+    end
+end
+@enduml
+```
+
+**Kết quả:** Tách biệt rõ kịch bản đã lưu, yêu cầu được tiếp nhận và phiên hoàn tất; không coi phản hồi khởi chạy là kết quả mô phỏng. Giao diện dừng hỏi khi phiên kết thúc, khi tải trạng thái thất bại hoặc khi rời màn hình; lỗi tải trạng thái được hiển thị để người dùng tải lại.
 
 **Luồng trên ứng dụng di động**
 
@@ -170,28 +302,31 @@ sequenceDiagram
 20. Nếu có mã kịch bản, bộ xử lý mô phỏng trên app yêu cầu API mô phỏng chạy kịch bản.
 21. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra quyền, mô hình và tiếp nhận phiên.
 22. Dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu tạo phiên QUEUED nếu đủ điều kiện.
-23. Nếu không tiếp nhận hoặc hàng đợi từ chối, dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu xóa phiên vừa tạo nếu hàng đợi từ chối.
-24. Dịch vụ quản lý kịch bản và phiên mô phỏng trả lý do không tiếp nhận cho API mô phỏng.
-25. API mô phỏng trả lỗi khởi chạy cho bộ xử lý mô phỏng trên app.
-26. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ báo lỗi, cho thử lại hoặc chỉnh tham số.
-27. Nếu tiếp nhận thành công, dịch vụ quản lý kịch bản và phiên mô phỏng giao cho tác vụ thực thi mô phỏng nhiệm vụ thực thi nền.
-28. Dịch vụ quản lý kịch bản và phiên mô phỏng trả mã phiên và trạng thái ban đầu cho API mô phỏng.
+23. Nếu đã tạo phiên QUEUED, dịch vụ quản lý kịch bản và phiên mô phỏng giao việc thực thi nền cho tác vụ thực thi mô phỏng.
+24. Nếu hàng đợi từ chối sau khi tạo phiên, dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu xóa phiên vừa tạo.
+25. Nếu không tiếp nhận hoặc hàng đợi từ chối, dịch vụ quản lý kịch bản và phiên mô phỏng trả lý do không tiếp nhận cho API mô phỏng.
+26. API mô phỏng trả lỗi khởi chạy cho bộ xử lý mô phỏng trên app.
+27. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ báo lỗi, cho thử lại hoặc chỉnh tham số.
+28. Nếu tiếp nhận thành công, dịch vụ quản lý kịch bản và phiên mô phỏng trả mã phiên và trạng thái ban đầu cho API mô phỏng.
 29. API mô phỏng trả phiên đã tiếp nhận cho bộ xử lý mô phỏng trên app.
 30. Bộ xử lý mô phỏng trên app trả trạng thái chờ và tiến độ cho giao diện mô phỏng trên bản đồ.
-31. Trong luồng backend thực thi chạy song song, tác vụ thực thi mô phỏng yêu cầu kho dữ liệu đọc phiên, dựng đầu vào và cập nhật RUNNING.
-32. Tác vụ thực thi mô phỏng yêu cầu máy chủ suy luận AI suy luận mô phỏng.
-33. Máy chủ suy luận AI trả kết quả hoặc lỗi cho tác vụ thực thi mô phỏng.
-34. Tác vụ thực thi mô phỏng yêu cầu kho dữ liệu lưu kết quả COMPLETED hoặc lý do FAILED.
-35. Khi app còn theo dõi và phiên chưa kết thúc, bộ xử lý mô phỏng trên app yêu cầu API mô phỏng lấy trạng thái phiên.
-36. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra truy cập và đọc phiên.
-37. Dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu đọc phiên.
-38. Dịch vụ quản lý kịch bản và phiên mô phỏng trả trạng thái và tiến độ cho API mô phỏng.
-39. API mô phỏng trả kết quả trạng thái cho bộ xử lý mô phỏng trên app.
-40. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ cập nhật tiến độ hoặc lỗi phiên.
-41. Nếu phiên hoàn tất và app còn theo dõi, bộ xử lý mô phỏng trên app tải chuỗi kết quả theo mục 4.7.
-42. Nếu người dùng chọn Dừng mô phỏng khi còn ở chế độ mô phỏng, người dùng dừng mô phỏng trên giao diện mô phỏng trên bản đồ.
-43. Giao diện mô phỏng trên bản đồ yêu cầu bộ xử lý mô phỏng trên app bỏ bản nháp và dừng bộ theo dõi / phát.
-44. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ trở về bản đồ thời tiết.
+31. Trong luồng backend thực thi chạy song song, tác vụ thực thi mô phỏng yêu cầu kho dữ liệu đọc phiên và cập nhật RUNNING.
+32. Tác vụ thực thi mô phỏng yêu cầu kho dữ liệu đọc dữ liệu đường nền.
+33. Kho dữ liệu trả dữ liệu đường nền cho tác vụ thực thi mô phỏng.
+34. Tác vụ thực thi mô phỏng dựng đầu vào mô phỏng từ phiên và dữ liệu đường nền.
+35. Tác vụ thực thi mô phỏng yêu cầu máy chủ suy luận AI suy luận mô phỏng.
+36. Máy chủ suy luận AI trả kết quả hoặc lỗi cho tác vụ thực thi mô phỏng.
+37. Tác vụ thực thi mô phỏng yêu cầu kho dữ liệu lưu kết quả COMPLETED hoặc lý do FAILED.
+38. Khi app còn theo dõi và phiên chưa kết thúc, bộ xử lý mô phỏng trên app yêu cầu API mô phỏng lấy trạng thái phiên.
+39. API mô phỏng yêu cầu dịch vụ quản lý kịch bản và phiên mô phỏng kiểm tra truy cập và đọc phiên.
+40. Dịch vụ quản lý kịch bản và phiên mô phỏng yêu cầu kho dữ liệu đọc phiên.
+41. Dịch vụ quản lý kịch bản và phiên mô phỏng trả trạng thái và tiến độ cho API mô phỏng.
+42. API mô phỏng trả kết quả trạng thái cho bộ xử lý mô phỏng trên app.
+43. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ cập nhật tiến độ hoặc lỗi phiên.
+44. Nếu phiên hoàn tất và app còn theo dõi, bộ xử lý mô phỏng trên app tải chuỗi kết quả theo mục 4.7.
+45. Nếu người dùng chọn Dừng mô phỏng khi còn ở chế độ mô phỏng, người dùng dừng mô phỏng trên giao diện mô phỏng trên bản đồ.
+46. Giao diện mô phỏng trên bản đồ yêu cầu bộ xử lý mô phỏng trên app bỏ bản nháp và dừng bộ theo dõi / phát.
+47. Bộ xử lý mô phỏng trên app trả phản hồi để giao diện mô phỏng trên bản đồ trở về bản đồ thời tiết.
 
 ```mermaid
 sequenceDiagram
@@ -233,18 +368,25 @@ sequenceDiagram
             M->>C: Yêu cầu chạy kịch bản
             C->>S: Kiểm tra quyền, mô hình và tiếp nhận phiên
             S->>D: Tạo phiên QUEUED nếu đủ điều kiện
+            opt Đã tạo phiên QUEUED
+                S-)W: Giao thực thi nền
+            end
             alt Không tiếp nhận hoặc hàng đợi từ chối
-                S->>D: Xóa phiên vừa tạo nếu hàng đợi từ chối
+                opt Hàng đợi từ chối sau khi tạo phiên
+                    S->>D: Xóa phiên vừa tạo
+                end
                 S-->>C: Lý do không tiếp nhận
                 C-->>M: Lỗi khởi chạy
                 M-->>UI: Báo lỗi, cho thử lại hoặc chỉnh tham số
             else Tiếp nhận thành công
-                S-)W: Giao thực thi nền
                 S-->>C: Mã phiên và trạng thái ban đầu
                 C-->>M: Phiên đã tiếp nhận
                 M-->>UI: Trạng thái chờ và tiến độ
                 par Backend thực thi
-                    W->>D: Đọc phiên, dựng đầu vào và cập nhật RUNNING
+                    W->>D: Đọc phiên và cập nhật RUNNING
+                    W->>D: Đọc dữ liệu đường nền
+                    D-->>W: Dữ liệu đường nền
+                    W->>W: Dựng đầu vào mô phỏng
                     W->>AI: Suy luận mô phỏng
                     AI-->>W: Kết quả hoặc lỗi
                     W->>D: Lưu kết quả COMPLETED hoặc lý do FAILED
@@ -274,5 +416,151 @@ sequenceDiagram
 ```
 
 **Hình 25b: Biểu đồ tuần tự tạo và chạy kịch bản mô phỏng thời tiết trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng có quyền mô\nphỏng trên app" as U
+participant "«boundary»\nBản đồ / bảng mô phỏng" as UI
+participant "«control»\nMapSimulationMixin /\nWeatherMapService" as M
+participant "«control»\nAPI mô phỏng" as C
+participant "«control»\nDịch vụ kịch bản / chạy /\nphiên" as S
+participant "Repository / weather_db" as D
+participant "«control»\nTác vụ\nSimulationExecutionService" as W
+participant "«service»\nai-engine" as AI
+U -> UI : Chọn khu vực và Mô phỏng
+UI -> M : Mở bản nháp khi có quyền và dữ liệu
+activate M
+M -> M : Dừng phát dự báo, xác định tỉnh, lấy gốc\nchỉnh sửa
+deactivate M
+M -> C : Lấy giới hạn tham số và khả năng chạy
+C -> S : Kiểm tra danh mục và mức sẵn sàng
+activate S
+S --> C : Giới hạn và khả năng chạy
+deactivate S
+C --> M : Kết quả
+M --> UI : Tham số chỉnh sửa và lý do chưa sẵn sàng\nnếu có
+U -> UI : Điều chỉnh rồi chọn Bắt đầu
+UI -> M : Khởi chạy với bộ điều chỉnh
+M -> C : Kiểm tra lại khả năng chạy
+activate C
+C --> M : Khả dụng hoặc lý do từ chối
+deactivate C
+alt Chưa có điều chỉnh hoặc chưa sẵn sàng
+    M --> UI : Giữ bản nháp, không khởi chạy
+else Đủ điều kiện phía app
+    opt Chưa có mã kịch bản cho bộ tham số này
+        M -> C : Tạo kịch bản PROVINCE, giờ hiện tại, 24 giờ
+        C -> S : Kiểm tra và lưu kịch bản
+        S -> D : Ghi kịch bản hợp lệ
+        S --> C : Mã kịch bản hoặc lỗi
+        C --> M : Kết quả lưu
+    end
+    opt Không tạo được kịch bản
+        M --> UI : Hiển thị lỗi tạo kịch bản, giữ bản nháp
+    end
+    opt Có mã kịch bản
+        M -> C : Yêu cầu chạy kịch bản
+        C -> S : Kiểm tra quyền, mô hình và tiếp nhận phiên
+        S -> D : Tạo phiên QUEUED nếu đủ điều kiện
+        opt Đã tạo phiên QUEUED
+            S ->> W : Giao thực thi nền
+        end
+        alt Không tiếp nhận hoặc hàng đợi từ chối
+            opt Hàng đợi từ chối sau khi tạo phiên
+                S -> D : Xóa phiên vừa tạo
+            end
+            S --> C : Lý do không tiếp nhận
+            C --> M : Lỗi khởi chạy
+            M --> UI : Báo lỗi, cho thử lại hoặc chỉnh tham số
+        else Tiếp nhận thành công
+            S --> C : Mã phiên và trạng thái ban đầu
+            C --> M : Phiên đã tiếp nhận
+            M --> UI : Trạng thái chờ và tiến độ
+            par Backend thực thi
+                W -> D : Đọc phiên và cập nhật RUNNING
+                W -> D : Đọc dữ liệu đường nền
+                activate D
+                D --> W : Dữ liệu đường nền
+                deactivate D
+                activate W
+                W -> W : Dựng đầu vào mô phỏng
+                deactivate W
+                W -> AI : Suy luận mô phỏng
+                activate AI
+                AI --> W : Kết quả hoặc lỗi
+                deactivate AI
+                W -> D : Lưu kết quả COMPLETED hoặc lý do FAILED
+            else App theo dõi phiên
+                loop App còn theo dõi và phiên chưa kết thúc
+                    M -> C : Lấy trạng thái phiên
+                    C -> S : Kiểm tra truy cập và đọc phiên
+                    S -> D : Đọc phiên
+                    S --> C : Trạng thái và tiến độ
+                    C --> M : Kết quả trạng thái
+                    M --> UI : Cập nhật tiến độ hoặc lỗi phiên
+                end
+                note over M,C : Lỗi mạng tạm thời thì hỏi lại ở nhịp sau
+            end
+            opt Phiên hoàn tất và app còn theo dõi
+                activate M
+                M -> M : Tải chuỗi kết quả theo mục 4.7
+                deactivate M
+            end
+        end
+    end
+end
+opt Người dùng chọn Dừng mô phỏng khi còn ở chế độ mô phỏng
+    U -> UI : Dừng mô phỏng
+    UI -> M : Bỏ bản nháp và dừng bộ theo dõi / phát
+    activate M
+    M --> UI : Trở về bản đồ thời tiết
+    deactivate M
+    note over M,C : Không gửi yêu cầu hủy tác vụ backend
+end
+@enduml
+```
 
 **Kết quả trên app:** Phản hồi tiếp nhận chỉ có mã phiên và trạng thái ban đầu. Kết quả suy luận đến sau; app không coi đóng chế độ theo dõi là hủy phiên tại backend.

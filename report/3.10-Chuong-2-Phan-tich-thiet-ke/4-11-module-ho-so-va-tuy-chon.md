@@ -98,6 +98,99 @@ sequenceDiagram
 
 **Hình 30a: Biểu đồ tuần tự module quản lý hồ sơ và tùy chọn cá nhân trên web**
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện tài khoản cá nhân\ntrên web" as UI
+participant "«control»\nAPI tài khoản / tùy chọn" as C
+participant "«control»\nAuthService /\nPreferenceService" as S
+participant "Repository / hai database\n(Lifeline gộp)" as D
+U -> UI : Mở tài khoản và chọn phần cần xem
+UI -> C : Lấy hồ sơ hoặc tùy chọn kèm JWT
+C -> S : Đọc dữ liệu theo người dùng hiện tại
+S -> D : Truy vấn hồ sơ hoặc tùy chọn
+activate D
+D --> S : Dữ liệu đã lưu hoặc giá trị mặc định
+deactivate D
+S --> C : Dữ liệu hiển thị
+C --> UI : Thông tin tài khoản
+U -> UI : Chỉnh sửa và chọn Lưu
+UI -> C : Gửi thay đổi tới API tương ứng
+C -> S : Kiểm tra nội dung và danh tính
+alt Dữ liệu không hợp lệ
+    S --> C : Lỗi trường hoặc quy tắc nghiệp vụ
+    C --> UI : Nội dung cần sửa
+    UI --> U : Giữ thông tin đã lưu
+else Thay đổi hợp lệ
+    S -> D : Lưu hồ sơ hoặc tùy chọn của tài khoản
+    activate D
+    D --> S : Giá trị sau cập nhật
+    deactivate D
+    opt Thao tác cập nhật hồ sơ
+        S -> D : Ghi nhật ký thay đổi hồ sơ
+    end
+    S --> C : Dữ liệu đã lưu
+    C --> UI : Kết quả cập nhật
+    UI --> U : Áp dụng thông tin và tùy chọn mới
+end
+opt Người dùng xem lịch sử hoạt động
+    U -> UI : Mở Lịch sử cá nhân
+    UI -> C : Yêu cầu nhật ký của chính mình
+    C -> S : Tra cứu theo định danh trong JWT
+    S -> D : Lọc nhật ký theo người dùng hiện tại
+    activate D
+    D --> S : Hoạt động cá nhân
+    deactivate D
+    S --> C : Danh sách nhật ký
+    C --> UI : Kết quả lịch sử
+    UI --> U : Hiển thị hoạt động cá nhân
+end
+@enduml
+```
+
 **Kết quả:** Các thay đổi chỉ tác động tài khoản hiện tại; không coi hồ sơ, tùy chọn và nhật ký là một giao dịch cập nhật chung giữa hai dịch vụ.
 
 **Luồng trên ứng dụng di động**
@@ -213,5 +306,111 @@ sequenceDiagram
 ```
 
 **Hình 30b: Biểu đồ tuần tự quản lý hồ sơ và tùy chọn cá nhân trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng trên app" as U
+participant "«boundary»\nTài khoản / các màn hình\ncon" as UI
+participant "«control»\nRepository tài khoản /\nPersonalPreferences" as M
+participant "«control»\nAuthController" as C
+participant "«control»\nAuthService / TokenService" as S
+participant "Repository /\nweather_auth_db" as D
+participant "TokenStorage /\nSharedPreferences trên\nthiết bị" as L
+U -> UI : Mở Tài khoản
+UI -> M : Tải hồ sơ
+M -> C : GET /auth/me
+C -> S : Lấy hồ sơ tài khoản hiện tại
+S -> D : Đọc tài khoản
+S --> C : Hồ sơ
+C --> M : Kết quả
+M --> UI : Hồ sơ hoặc lỗi tải
+alt Người dùng sửa hồ sơ
+    U -> UI : Chỉnh trường được phép rồi lưu
+    UI -> M : Kiểm tra dữ liệu
+    opt Hợp lệ phía app
+        M -> C : PUT /auth/me
+        C -> S : Kiểm tra và cập nhật hồ sơ
+        S -> D : Lưu thay đổi và nhật ký nếu hợp lệ
+        S --> C : Hồ sơ mới hoặc lỗi
+        C --> M : Kết quả
+        M --> UI : Thành công thì trả hồ sơ mới về Tài khoản,\nlỗi thì giữ màn hình
+    end
+else Người dùng đổi hoặc đặt mật khẩu
+    U -> UI : Nhập mật khẩu và xác nhận
+    UI -> M : Kiểm tra dữ liệu theo có / chưa có mật khẩu
+    opt Hợp lệ phía app
+        M -> C : POST /auth/change-password
+        C -> S : Kiểm tra, đổi / đặt mật khẩu và cấp lại\nphiên
+        S -> D : Cập nhật thông tin đăng nhập, phiên và nhật\nký nếu hợp lệ
+        S --> C : Cặp mã mới hoặc lỗi
+        C --> M : Kết quả
+        alt Đổi hoặc đặt mật khẩu thành công
+            M -> L : Lưu cặp mã mới
+            M --> UI : Quay lại Tài khoản
+        else Đổi hoặc đặt mật khẩu thất bại
+            M --> UI : Báo lỗi, giữ màn hình mật khẩu
+        end
+    end
+else Người dùng chỉnh tùy chọn
+    U -> UI : Chọn đơn vị nhiệt độ, gió hoặc ngôn ngữ
+    UI -> M : Tự lưu thay đổi theo tài khoản
+    M -> L : Ghi tùy chọn vào SharedPreferences
+    activate L
+    L --> M : Kết quả lưu
+    deactivate L
+    alt Lưu thành công
+        M --> UI : Áp dụng đơn vị và ngôn ngữ mới
+    else Lưu lỗi
+        M --> UI : Báo lỗi, giữ tùy chọn cũ
+    end
+    note over M,C : Không gọi API tùy chọn ở nhánh này
+end
+note over UI,M : Dữ liệu không hợp lệ phía app được báo tại màn hình trước khi gọi\nAPI
+note over UI,M : Xem lịch sử cá nhân theo mục 4.10
+@enduml
+```
 
 **Kết quả trên app:** App phân biệt cập nhật tài khoản qua backend với tùy chọn lưu cục bộ; không đưa lời gọi API tùy chọn của web vào nhánh app.

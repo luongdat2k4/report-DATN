@@ -107,6 +107,107 @@ sequenceDiagram
 
 **Hình 28a: Biểu đồ tuần tự module quản lý nguồn dữ liệu và phiên bản mô hình AI trên web**
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện quản lý nguồn dữ\nliệu và mô hình AI trên web" as UI
+participant "«control»\nAPI nguồn dữ liệu và mô\nhình" as C
+participant "«control»\nDataSourceService /\nModelVersionService" as S
+participant "Repository / weather_db\n(Lifeline gộp)" as D
+participant "«service»\nai-engine" as AI
+U -> UI : Mở nguồn dữ liệu hoặc mô hình
+UI -> C : Lấy danh sách kèm JWT quản trị
+C -> S : Kiểm tra quyền và đọc danh mục
+S -> D : Truy vấn nguồn hoặc mô hình
+activate D
+D --> S : Danh sách hiện tại
+deactivate D
+S --> C : Dữ liệu danh mục
+C --> UI : Hiển thị danh sách
+U -> UI : Nhập thay đổi và xác nhận
+UI -> C : Yêu cầu lưu hoặc chuyển trạng thái
+C -> S : Kiểm tra và xử lý cập nhật
+alt Thông tin hoặc thao tác không hợp lệ
+    S --> C : Lỗi nghiệp vụ
+    C --> UI : Thông báo, không ghi thay đổi bị từ chối
+    UI --> U : Yêu cầu chỉnh sửa
+else Cập nhật nguồn dữ liệu
+    S -> D : Lưu thông tin hoặc trạng thái nguồn
+    activate D
+    D --> S : Nguồn sau cập nhật
+    deactivate D
+    S --> C : Kết quả lưu
+    C --> UI : Cập nhật danh sách nguồn
+else Chuyển trạng thái mô hình
+    S -> D : Lưu trạng thái và thời điểm triển khai nếu\ncó
+    opt Phiên bản mới được triển khai
+        S -> D : Chuyển bản DEPLOYED khác cùng mục đích sang\nRETIRED
+    end
+    S -> AI : Yêu cầu nạp lại mô hình
+    activate AI
+    AI --> S : Kết quả gọi hoặc lỗi kết nối
+    deactivate AI
+    activate S
+    S -> S : Vô hiệu hóa trạng thái engine đã đệm
+    deactivate S
+    S --> C : Thông tin phiên bản đã lưu
+    C --> UI : Cập nhật trạng thái quản lý
+    UI -> C : Kiểm tra trạng thái mô hình thực tế
+    C -> S : Lấy trạng thái engine
+    S -> AI : Truy vấn khi cần làm mới
+    activate AI
+    AI --> S : Mô hình đã nạp hoặc tình trạng không khả\ndụng
+    deactivate AI
+    S --> C : Trạng thái thực tế
+    C --> UI : Thông tin đối chiếu
+    UI --> U : Hiển thị mô hình sẵn sàng hoặc cảnh báo
+end
+@enduml
+```
+
 **Kết quả:** Lưu cấu hình và trạng thái quản lý; tính sẵn sàng suy luận được xác minh riêng, không suy ra chỉ từ nhãn DEPLOYED.
 
 **Luồng trên ứng dụng di động**
@@ -221,5 +322,119 @@ sequenceDiagram
 ```
 
 **Hình 28b: Biểu đồ tuần tự quản lý nguồn dữ liệu và phiên bản mô hình AI trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng trên app" as U
+participant "«boundary»\nNguồn / Model AI trên app" as UI
+participant "«control»\nTrạng thái thẻ /\nDataAiService" as M
+participant "«control»\nDataSourceController /\nModelVersionController" as C
+participant "«control»\nDịch vụ nguồn / mô hình /\ntrạng thái engine" as S
+participant "Repository / weather_db" as D
+participant "«service»\nai-engine" as AI
+U -> UI : Mở Nguồn hoặc Model AI
+UI -> M : Tải tài nguyên khi có quyền dữ liệu
+M -> C : Lấy danh sách tài nguyên
+C -> S : Kiểm tra quyền và tra cứu
+S -> D : Đọc nguồn hoặc mô hình
+S --> C : Danh sách hoặc lỗi
+C --> M : Kết quả
+M --> UI : Danh sách / lỗi và các thao tác theo vai\ntrò
+opt Đang ở Model AI
+    M -> C : Lấy trạng thái engine
+    C -> S : Đối chiếu trạng thái mô hình thực tế
+    S -> AI : Lấy trạng thái
+    activate AI
+    AI --> S : Trạng thái hoặc lỗi
+    deactivate AI
+    S --> C : Kết quả
+    C --> M : Kết quả engine riêng
+    M --> UI : Trạng thái hoặc lỗi engine
+end
+alt Người dùng chỉ có quyền nghiên cứu
+    U -> UI : Mở chi tiết để xem
+    activate UI
+    UI --> U : Thông tin tài nguyên, không có nút thay đổi
+    deactivate UI
+else Quản trị viên thực hiện thay đổi
+    U -> UI : Chọn thao tác quản lý nguồn hoặc model
+    activate UI
+    UI --> U : Biểu mẫu hoặc yêu cầu xác nhận khi cần
+    deactivate UI
+    opt Người dùng lưu / xác nhận
+        UI -> M : Gửi thông tin thao tác
+        M -> C : Yêu cầu thêm / sửa / đổi trạng thái / xóa\nhoặc đồng bộ
+        C -> S : Kiểm tra ADMIN và ràng buộc nghiệp vụ
+        S -> D : Cập nhật tài nguyên nếu hợp lệ
+        opt Thao tác yêu cầu nạp lại mô hình
+            S -> AI : Yêu cầu nạp lại
+            activate AI
+            AI --> S : Kết quả yêu cầu
+            deactivate AI
+        end
+        S --> C : Kết quả xử lý
+        C --> M : Thành công hoặc lỗi
+        alt Thao tác quản lý tài nguyên thành công
+            M -> C : Tải lại danh sách
+            activate C
+            C --> M : Danh sách mới
+            deactivate C
+            opt Đang ở Model AI
+                M -> C : Lấy lại trạng thái engine
+                activate C
+                C --> M : Trạng thái hoặc lỗi riêng
+                deactivate C
+            end
+            M --> UI : Cập nhật hiển thị
+        else Thao tác quản lý tài nguyên thất bại
+            M --> UI : Thông báo lỗi, giữ dữ liệu đã có
+        end
+    end
+end
+@enduml
+```
 
 **Kết quả trên app:** App đã có các thao tác quản lý nguồn/model dành cho ADMIN; dữ liệu danh mục và tình trạng engine vẫn là hai kết quả được kiểm tra riêng.

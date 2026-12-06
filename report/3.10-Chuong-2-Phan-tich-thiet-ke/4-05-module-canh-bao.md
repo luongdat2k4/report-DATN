@@ -89,6 +89,95 @@ sequenceDiagram
 
 **Hình 24a: Biểu đồ tuần tự module xem cảnh báo thời tiết và quản lý địa điểm yêu thích trên web**
 
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng" as U
+participant "«boundary»\nGiao diện cảnh báo và địa\nđiểm yêu thích trên web" as UI
+participant "«control»\nAPI cảnh báo và địa điểm\n(service1)" as C
+participant "«control»\nAdvisoryService /\nFavoriteService" as S
+participant "Repository / MongoDB và\nHazelcast (Lifeline gộp)" as D
+U -> UI : Mở cảnh báo và chọn tỉnh
+UI -> C : Lấy cảnh báo theo khu vực
+C -> S : Đọc cảnh báo và thông tin liên quan
+S -> D : Đọc snapshot/chuỗi dự báo trong cache và dữ\nliệu liên quan
+activate D
+D --> S : Kết quả cảnh báo
+deactivate D
+S --> C : Danh sách, mức độ và thời gian
+C --> UI : Thông tin cảnh báo
+UI --> U : Hiển thị chi tiết
+opt Người dùng lưu địa điểm hoặc khung giờ
+    U -> UI : Chọn địa điểm, nhập giờ và chọn Lưu
+    UI -> C : Gửi cập nhật kèm JWT
+    alt Chưa có phiên hợp lệ
+        C --> UI : Từ chối yêu cầu được bảo vệ
+        UI --> U : Mời đăng nhập
+    else Có phiên hợp lệ
+        C -> S : Lưu lựa chọn theo tài khoản
+        activate S
+        S -> S : Kiểm tra tỉnh, khung giờ và giới hạn
+        deactivate S
+        alt Dữ liệu không hợp lệ
+            S --> C : Lỗi, không ghi cập nhật
+            C --> UI : Nội dung cần sửa
+            UI --> U : Giữ lựa chọn đã lưu
+        else Dữ liệu hợp lệ
+            S -> D : Cập nhật tùy chọn của người dùng
+            activate D
+            D --> S : Danh sách sau cập nhật
+            deactivate D
+            S --> C : Địa điểm và thông tin liên quan
+            C --> UI : Kết quả lưu
+            UI --> U : Cập nhật danh sách cá nhân
+        end
+    end
+end
+@enduml
+```
+
 **Kết quả:** Cảnh báo được trình bày theo dữ liệu sẵn có; địa điểm và khung giờ được lưu riêng theo tài khoản.
 
 **Luồng trên ứng dụng di động**
@@ -207,5 +296,114 @@ sequenceDiagram
 ```
 
 **Hình 24b: Biểu đồ tuần tự xem cảnh báo thời tiết và quản lý địa điểm yêu thích trên ứng dụng di động**
+
+**Mã PlantUML tương ứng:**
+
+```plantuml
+@startuml
+skinparam dpi 100
+skinparam backgroundColor White
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam BoxPadding 5
+skinparam MaxMessageSize 150
+skinparam RoundCorner 12
+skinparam responseMessageBelowArrow true
+
+skinparam sequence {
+    ArrowColor Black
+    ArrowThickness 1
+    ArrowFontSize 13
+    ArrowFontColor Black
+    ActorBackgroundColor #87CEEB
+    ActorBorderColor #407B91
+    ActorFontSize 14
+    ParticipantBackgroundColor #87CEEB
+    ParticipantBorderColor #407B91
+    ParticipantFontColor Black
+    ParticipantFontSize 14
+    ParticipantBorderThickness 1
+    LifeLineBorderColor Black
+    LifeLineBackgroundColor #E8F5FC
+    LifeLineBorderThickness 1
+    GroupBackgroundColor White
+    GroupBorderColor Black
+    GroupBorderThickness 1
+    GroupHeaderFontSize 13
+    GroupFontSize 13
+    GroupFontColor Black
+    GroupHeaderFontColor Black
+    DividerBackgroundColor White
+    DividerBorderColor Black
+    MessageAlign center
+}
+
+hide footbox
+autonumber
+' Activation rút gọn cho lời gọi nội bộ và cặp gọi–trả trực tiếp.
+actor "Người dùng trên app" as U
+participant "«boundary»\nCảnh báo / giờ đi làm" as UI
+participant "«control»\nRepository / Service và\ntrạng thái cài đặt" as M
+participant "«control»\nAdvisoryController /\nFavoriteController" as C
+participant "«control»\nAdvisoryService /\nFavoriteService" as S
+participant "Repository / MongoDB và\nHazelcast" as D
+U -> UI : Mở Cảnh báo từ Bản đồ
+UI -> M : Tải danh sách cảnh báo
+M -> C : GET /map/advisories
+C -> S : Lấy cảnh báo
+S -> D : Đọc snapshot cảnh báo và dữ liệu liên quan
+S --> C : Danh sách và thời điểm hoặc lỗi
+C --> M : Kết quả
+alt Tải lỗi
+    M --> UI : Báo lỗi và cho Thử lại
+else Tải thành công
+    M --> UI : Các nhóm tỉnh hoặc trạng thái trống
+    opt Người dùng lọc / mở rộng nhóm
+        U -> UI : Chọn hôm nay, nguy hiểm hoặc mở nhóm tỉnh
+        UI -> M : Cập nhật bộ lọc
+        activate M
+        M --> UI : Danh sách và ký hiệu theo dữ liệu đã tải
+        deactivate M
+    end
+end
+opt Xem mưa giờ đi làm tại khu vực
+    U -> UI : Chọn Mưa giờ đi làm trong bảng thông tin
+    UI -> M : Tra cứu tỉnh chứa khu vực
+    M -> C : GET /map/advisories theo tỉnh
+    C -> S : Lấy kết luận theo khung giờ phù hợp
+    activate S
+    S --> C : Kết luận hoặc lỗi
+    deactivate S
+    C --> M : Kết quả
+    M --> UI : Kết luận, trạng thái trống hoặc nút Thử lại
+end
+opt Chỉnh khung giờ trong Tài khoản
+    U -> UI : Mở Giờ đi làm / tan làm
+    UI -> M : Tải khung giờ
+    M -> C : GET /geo/favorites
+    C -> S : Đọc thông tin cá nhân
+    S -> D : Đọc user_preferences của tài khoản
+    activate D
+    D --> S : Tùy chọn
+    deactivate D
+    S --> C : Khung giờ đã lưu
+    C --> M : Dữ liệu
+    M --> UI : Khung giờ đã lưu hoặc giá trị mặc định khi\nrỗng
+    U -> UI : Chỉnh giờ và chọn Lưu
+    UI -> M : Kiểm tra danh sách khung giờ
+    alt Rỗng, quá 3 khung hoặc giờ không hợp lệ
+        M --> UI : Báo lỗi, chưa gửi cập nhật
+    else Danh sách khung giờ hợp lệ
+        M -> C : PUT /geo/favorites/commute
+        C -> S : Kiểm tra và lưu theo tài khoản
+        S -> D : Cập nhật khung giờ nếu hợp lệ
+        S --> C : Thành công hoặc lỗi
+        C --> M : Kết quả
+        M --> UI : Thành công thì quay lại, lỗi thì giữ màn\nhình
+    end
+end
+@enduml
+```
 
 **Kết quả trên app:** App tách việc lọc cảnh báo trên dữ liệu đã tải, xem kết luận mưa và lưu khung giờ; không cập nhật danh sách địa điểm khi lưu giờ.
