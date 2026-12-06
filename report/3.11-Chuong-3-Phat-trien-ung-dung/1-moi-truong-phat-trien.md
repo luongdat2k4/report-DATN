@@ -2,9 +2,9 @@
 
 ### 3.1.1. Công nghệ triển khai
 
-WeatherTwin AI được phát triển với giao diện web bằng React, ứng dụng di động bằng Flutter và các dịch vụ nghiệp vụ bằng Java Spring Boot. Hai nền tảng kết nối đến cùng hệ thống máy chủ qua giao diện lập trình ứng dụng (Application Programming Interface — API), trong khi xử lý suy luận mô phỏng được thực hiện bằng Python. Bảng 17 tổng hợp công nghệ, phiên bản khai báo và vai trò của từng thành phần trong quá trình phát triển.
+WeatherTwin AI được phát triển với giao diện web bằng React, ứng dụng di động bằng Flutter và các dịch vụ nghiệp vụ bằng Java Spring Boot. Hai nền tảng kết nối đến cùng hệ thống máy chủ qua giao diện lập trình ứng dụng (Application Programming Interface — API), trong khi xử lý suy luận mô phỏng được thực hiện bằng Python. Bảng 30 tổng hợp công nghệ, phiên bản khai báo và vai trò của từng thành phần trong quá trình phát triển.
 
-**Bảng 17: Công nghệ và công cụ được sử dụng trong hệ thống**
+**Bảng 30: Công nghệ và công cụ được sử dụng trong hệ thống**
 
 | Thành phần | Công nghệ/công cụ | Phiên bản hoặc ràng buộc khai báo | Vai trò trong hệ thống |
 |---|---|---|---|
@@ -27,7 +27,7 @@ WeatherTwin AI được phát triển với giao diện web bằng React, ứng 
 | Mô hình học máy | PyTorch | Cài riêng khi triển khai mô hình PyTorch | Nạp trọng số và chạy emulator khí tượng |
 | Xuất dữ liệu và hình học | Apache POI; JTS | 5.2.5; 1.19.0 | Ghi Excel và xử lý hình học địa lý |
 
-Backend sử dụng mức ngôn ngữ Java 17; các thư viện web, app và Python được quản lý theo các phiên bản hoặc khoảng tương thích ở Bảng 17. Việc quản lý phụ thuộc giúp các thành phần được cài đặt và xây dựng theo cấu hình thống nhất trong quá trình phát triển.
+Backend sử dụng mức ngôn ngữ Java 17; các thư viện web, app và Python được quản lý theo các phiên bản hoặc khoảng tương thích ở Bảng 30. Việc quản lý phụ thuộc giúp các thành phần được cài đặt và xây dựng theo cấu hình thống nhất trong quá trình phát triển.
 
 ### 3.1.2. Công cụ phát triển và nền tảng chạy
 

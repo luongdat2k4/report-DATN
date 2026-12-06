@@ -2,9 +2,9 @@
 
 ### 3.2.1. Tổ chức các thành phần và nơi lưu dữ liệu
 
-Backend được chia thành các dịch vụ chịu trách nhiệm cho từng nhóm nghiệp vụ. Các dịch vụ sử dụng chung cơ chế phản hồi, xử lý lỗi và xác thực, đồng thời đăng ký địa chỉ và nhận cấu hình từ thành phần hạ tầng tập trung. Cách triển khai này cho phép web và app sử dụng thống nhất các quy tắc nghiệp vụ. Bảng 18 trình bày trách nhiệm của các thành phần trong môi trường phát triển.
+Backend được chia thành các dịch vụ chịu trách nhiệm cho từng nhóm nghiệp vụ. Các dịch vụ sử dụng chung cơ chế phản hồi, xử lý lỗi và xác thực, đồng thời đăng ký địa chỉ và nhận cấu hình từ thành phần hạ tầng tập trung. Cách triển khai này cho phép web và app sử dụng thống nhất các quy tắc nghiệp vụ. Bảng 31 trình bày trách nhiệm của các thành phần trong môi trường phát triển.
 
-**Bảng 18: Các thành phần trong cấu hình triển khai phát triển**
+**Bảng 31: Các thành phần trong cấu hình triển khai phát triển**
 
 | Thành phần | Cổng theo tài liệu/cấu hình | Trách nhiệm chính |
 |---|---|---|
@@ -50,9 +50,9 @@ Thời gian được trao đổi theo ISO-8601 và chuyển sang múi giờ nghi
 
 ### 3.2.4. Phạm vi hiện thực trên từng nền tảng
 
-Bảng 19 tổng hợp những chức năng đã phát triển trên từng nền tảng và phần xử lý dùng chung. Các giới hạn về kiểm chứng khi vận hành được tổng hợp riêng tại mục 3.16.
+Bảng 32 tổng hợp những chức năng đã phát triển trên từng nền tảng và phần xử lý dùng chung. Các giới hạn về kiểm chứng khi vận hành được tổng hợp riêng tại mục 3.16.
 
-**Bảng 19: Phạm vi chức năng trên web, app và backend dùng chung**
+**Bảng 32: Phạm vi chức năng trên web, app và backend dùng chung**
 
 | Module/nhóm chức năng | Triển khai trên web | Triển khai trên app | Thành phần dùng chung |
 |---|---|---|---|

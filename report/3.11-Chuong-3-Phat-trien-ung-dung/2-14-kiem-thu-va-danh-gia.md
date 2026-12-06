@@ -1,4 +1,4 @@
-﻿## 3.16. Kiểm thử và đánh giá kết quả
+## 3.16. Kiểm thử và đánh giá kết quả
 
 ### 3.16.1. Phạm vi và phương pháp kiểm thử
 
@@ -12,9 +12,9 @@ Kết quả đã ghi nhận được tổng hợp riêng với những kịch b�
 
 ### 3.16.2. Tổng hợp kết quả kiểm thử đã ghi nhận
 
-Bảng 20 tổng hợp kết quả trong các báo cáo kiểm thử đã lưu của hệ thống. Phạm vi gồm cổng vào, dịch vụ bộ nhớ đệm và nhóm xử lý bản đồ, địa lý, cảnh báo, thông báo. Đây là kết quả đã được ghi nhận trước đó, chưa đại diện cho một lần kiểm thử lại toàn bộ phiên bản hiện tại.
+Bảng 33 tổng hợp kết quả trong các báo cáo kiểm thử đã lưu của hệ thống. Phạm vi gồm cổng vào, dịch vụ bộ nhớ đệm và nhóm xử lý bản đồ, địa lý, cảnh báo, thông báo. Đây là kết quả đã được ghi nhận trước đó, chưa đại diện cho một lần kiểm thử lại toàn bộ phiên bản hiện tại.
 
-**Bảng 20: Tổng hợp kết quả kiểm thử backend đã ghi nhận**
+**Bảng 33: Tổng hợp kết quả kiểm thử backend đã ghi nhận**
 
 | Nhóm chức năng | Số bộ kiểm thử | Số ca | Không đạt | Lỗi thực thi | Bỏ qua | Phạm vi đánh giá |
 |---|---:|---:|---:|---:|---:|---|
@@ -31,9 +31,9 @@ Các nhóm xác thực tài khoản, dự báo, mô phỏng, dữ liệu, trợ 
 
 ### 3.16.3. Đánh giá theo kịch bản chức năng
 
-Bảng 21 tổng hợp kịch bản chính, kết quả mong đợi và mức xác nhận hiện có. “Chưa xác nhận” thể hiện còn thiếu kết quả thực thi, không đồng nghĩa chức năng đã thất bại. Những mục đã có kết quả chỉ được đánh giá trong phạm vi các ca đã kiểm tra.
+Bảng 34 tổng hợp kịch bản chính, kết quả mong đợi và mức xác nhận hiện có. “Chưa xác nhận” thể hiện còn thiếu kết quả thực thi, không đồng nghĩa chức năng đã thất bại. Những mục đã có kết quả chỉ được đánh giá trong phạm vi các ca đã kiểm tra.
 
-**Bảng 21: Tổng hợp kịch bản kiểm thử và mức xác nhận chức năng**
+**Bảng 34: Tổng hợp kịch bản kiểm thử và mức xác nhận chức năng**
 
 | Module/chức năng | Nền tảng | Kịch bản kiểm thử | Kết quả mong đợi | Kết quả thực tế | Đánh giá |
 |---|---|---|---|---|---|
@@ -63,7 +63,7 @@ Bảng 21 tổng hợp kịch bản chính, kết quả mong đợi và mức x�
 
 ### 3.16.4. Đánh giá mức hoàn thành theo Chương 2
 
-Đối chiếu Bảng 19 và Bảng 21 cho thấy web đã có phạm vi chức năng rộng từ tra cứu đến nghiên cứu và quản trị. App đã phát triển đăng ký/đăng nhập, bản đồ, dự báo, cảnh báo, dữ liệu & AI, hồ sơ, hộp thông báo và trợ lý. Các thao tác được tổ chức phù hợp với màn hình di động nhưng chưa bao phủ toàn bộ giao diện mô phỏng, phân tích kết quả và quản trị như web.
+Đối chiếu Bảng 32 và Bảng 34 cho thấy web đã có phạm vi chức năng rộng từ tra cứu đến nghiên cứu và quản trị. App đã phát triển đăng ký/đăng nhập, bản đồ, dự báo, cảnh báo, dữ liệu & AI, hồ sơ, hộp thông báo và trợ lý. Các thao tác được tổ chức phù hợp với màn hình di động nhưng chưa bao phủ toàn bộ giao diện mô phỏng, phân tích kết quả và quản trị như web.
 
 Việc dùng chung backend giúp thống nhất quy tắc xác thực, quyền truy cập và dữ liệu nghiệp vụ. Những khác biệt còn lại gồm cách lựa chọn địa điểm, tải đối chiếu, lưu tùy chọn, giới hạn điểm biểu đồ và theo dõi phiên mô phỏng. Đây là các nội dung cần tiếp tục hoàn thiện và xác nhận khi sử dụng cùng tài khoản trên hai nền tảng.
 
@@ -76,5 +76,5 @@ Những chức năng cần ưu tiên xác nhận tiếp gồm đăng nhập Goog
 Hệ thống chưa có kết quả đo tải, độ trễ, mức sử dụng bộ nhớ, độ mượt bản đồ hoặc thời gian suy luận trong điều kiện thiết bị xác định. Vì vậy đánh giá hiện tại tập trung vào phạm vi chức năng đã phát triển và kết quả kiểm thử đã ghi nhận; những kết luận định lượng cần được bổ sung bằng thực nghiệm.
 
 <!-- GHI CHÚ BIÊN TẬP, KHÔNG ĐƯA VÀO BẢN IN:
-Số liệu Bảng 20 được tổng hợp từ 23 báo cáo Surefire có sẵn tại ngày biên soạn 01/12/2026, không phải một lượt chạy mới. Chưa tái chạy test hoặc chạy toàn bộ web/app trong quá trình chỉnh báo cáo. Giữ trạng thái chưa xác nhận ở Bảng 21 cho tới khi có bằng chứng. Sau khi thử nghiệm, bổ sung môi trường, thời điểm, phiên bản và kết quả thực tế. Hình giao diện vẫn dùng ảnh chụp thật theo các ghi chú trong từng module.
+Số liệu Bảng 33 được tổng hợp từ 23 báo cáo Surefire có sẵn tại ngày biên soạn 01/12/2026, không phải một lượt chạy mới. Chưa tái chạy test hoặc chạy toàn bộ web/app trong quá trình chỉnh báo cáo. Giữ trạng thái chưa xác nhận ở Bảng 34 cho tới khi có bằng chứng. Sau khi thử nghiệm, bổ sung môi trường, thời điểm, phiên bản và kết quả thực tế. Hình giao diện vẫn dùng ảnh chụp thật theo các ghi chú trong từng module.
 -->

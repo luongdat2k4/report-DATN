@@ -1,40 +1,37 @@
 ### 2.12. Quản lý thông báo
 
-Chức năng thông báo cho phép người dùng đã đăng nhập xem các thông báo thời tiết và thông báo hệ thống được gửi đến tài khoản. Người dùng có thể lọc danh sách, theo dõi số thông báo chưa đọc, đánh dấu đã đọc, ẩn thông báo và điều chỉnh cài đặt nhận thông báo. Quản trị viên có thêm quyền gửi thông báo hệ thống và xem danh sách thông báo đã gửi.
+Chức năng này cho phép người dùng đã đăng nhập xem, đánh dấu đã đọc, ẩn và cài đặt thông báo. Người dùng có vai trò quản trị có thể gửi thông báo hệ thống và xem danh sách đã gửi.
 
-Module dùng chung nghiệp vụ và dịch vụ xử lý cho hai nền tảng. Phần mô tả tổng quát nêu các khả năng của hệ thống; bảng đầu trình bày kịch bản trên web, còn kịch bản và phạm vi ứng dụng di động được đặc tả riêng ở cuối mục theo mã nguồn hiện tại.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 26 và Bảng 27.
 
-**Bảng 15: Kịch bản use case quản lý thông báo (trên web)**
+**Bảng 26: Kịch bản use case quản lý thông báo (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
-  <tr><td><strong>Tên use case</strong></td><td>Quản lý thông báo</td></tr>
-  <tr><td><strong>Tác nhân chính</strong></td><td>Người dùng đã đăng nhập; quản trị viên có thêm quyền gửi thông báo</td></tr>
-  <tr><td><strong>Kênh giao diện của module</strong></td><td>Web và ứng dụng di động cho danh sách/cài đặt thông báo; backend có API thiết bị đẩy nhưng app hiện chưa tích hợp FCM</td></tr>
+  <tr><td><strong>Tên use case</strong></td><td>Quản lý thông báo (trên web)</td></tr>
+  <tr><td><strong>Tác nhân chính</strong></td><td>Người dùng đã đăng nhập; người dùng có vai trò quản trị có thêm quyền gửi thông báo</td></tr>
   <tr><td><strong>Điều kiện</strong></td><td>Người dùng có phiên đăng nhập hợp lệ; thao tác gửi thông báo hệ thống yêu cầu vai trò quản trị</td></tr>
   <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Người dùng chỉ thay đổi trạng thái thông báo của chính mình; yêu cầu cài đặt sai không ghi đè giá trị đã lưu</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Danh sách, trạng thái đã đọc và cài đặt thông báo được cập nhật theo tài khoản</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
     1. Người dùng mở mục <strong>Thông báo</strong> hoặc chọn biểu tượng chuông trên web.<br>
-    2. Hệ thống hiển thị số thông báo chưa đọc và danh sách thông báo theo thời gian.<br>
+    2. Trang web hiển thị số thông báo chưa đọc và danh sách thông báo theo thời gian.<br>
     3. Người dùng chọn bộ lọc trạng thái hoặc loại thông báo để thu hẹp danh sách.<br>
-    4. Người dùng mở một thông báo; giao diện hiển thị nội dung và đánh dấu thông báo đã đọc.<br>
+    4. Người dùng mở một thông báo; giao diện web hiển thị nội dung và đánh dấu thông báo đã đọc.<br>
     5. Người dùng có thể chọn đánh dấu tất cả đã đọc hoặc ẩn một thông báo khỏi danh sách cá nhân.<br>
     6. Người dùng mở phần <strong>Cài đặt thông báo</strong>, chọn loại muốn nhận, phạm vi địa điểm, mức cảnh báo và giờ yên lặng.<br>
     7. Người dùng chọn <strong>Lưu</strong>; hệ thống xác nhận và hiển thị cài đặt đang có hiệu lực.
   </td></tr>
-  <tr><td colspan="2"><strong>Ngoại lệ:</strong><br>
-    1.1 Chưa đăng nhập hoặc phiên hết hạn: giao diện yêu cầu đăng nhập để xem thông báo.<br>
-    4.1 Thông báo không thuộc tài khoản hoặc không còn tồn tại: giao diện thông báo không thể mở hay cập nhật mục đó.<br>
-    7.1 Cài đặt sai định dạng: giao diện đánh dấu lựa chọn cần sửa và giữ cài đặt đã lưu.<br>
-    7.2 Người dùng chưa cấp quyền nhận thông báo, thiết bị chưa đăng ký, token không còn hợp lệ hoặc dịch vụ đẩy chưa được cấu hình: thông báo đẩy có thể không tới thiết bị; việc xem danh sách thông báo qua API vẫn là luồng riêng.
+  <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
+    1.1 Chưa đăng nhập hoặc phiên hết hạn: giao diện web yêu cầu đăng nhập để xem thông báo.<br>
+    4.1 Thông báo không thuộc tài khoản hoặc không còn tồn tại: giao diện web thông báo không thể mở hay cập nhật mục đó.<br>
+    7.1 Cài đặt sai định dạng: giao diện web đánh dấu lựa chọn cần sửa và giữ cài đặt đã lưu.<br>
   </td></tr>
-  <tr><td colspan="2"><strong>Luồng thay thế:</strong><br>
-    Quản trị viên mở phần <strong>Thông báo hệ thống</strong> trong mục <strong>Quản trị</strong>, nhập tiêu đề, nội dung, mức độ và thời hạn, rồi chọn gửi. Giao diện xác nhận và hiển thị thông báo trong danh sách đã gửi.<br>
-    Luồng tích hợp thông báo đẩy ở mức backend, chưa được triển khai trong mã app hiện tại: khi tích hợp FCM và được người dùng cấp quyền, ứng dụng cần đăng ký hoặc làm mới token thiết bị sau khi đăng nhập và mỗi lần mở. Khi có thông báo mới, backend có thể đẩy qua Firebase Cloud Messaging (FCM) tới thiết bị đã đăng ký nếu dịch vụ được cấu hình. Ứng dụng tích hợp FCM cần hủy đăng ký thiết bị trước khi đăng xuất. Đăng ký và hủy đăng ký được kiểm tra theo tài khoản hiện tại.
+  <tr><td colspan="2"><strong>Luồng thay thế trên web:</strong><br>
+    1. Người dùng có vai trò quản trị mở phần <strong>Thông báo hệ thống</strong> trong mục <strong>Quản trị</strong>, nhập tiêu đề, nội dung, mức độ và thời hạn, rồi chọn gửi. Giao diện web xác nhận và hiển thị thông báo trong danh sách đã gửi.
   </td></tr>
 </table>
 
-**Kịch bản trên ứng dụng di động**
+**Bảng 27: Kịch bản use case quản lý thông báo (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Quản lý thông báo — ứng dụng di động</td></tr>
@@ -60,3 +57,5 @@ Module dùng chung nghiệp vụ và dịch vụ xử lý cho hai nền tảng. 
     1. Người dùng mở trực tiếp Cài đặt thông báo từ mục Tài khoản để thay đổi cách nhận thông báo, không cần mở một thông báo cụ thể.
   </td></tr>
 </table>
+
+**Phạm vi thông báo đẩy trên ứng dụng di động:** App hiện chưa tích hợp FCM. Backend có API đăng ký và hủy đăng ký thiết bị; việc nhận thông báo đẩy còn phụ thuộc tích hợp FCM trên app, quyền nhận thông báo, token thiết bị hợp lệ và cấu hình dịch vụ đẩy. Khi triển khai tích hợp, app cần cập nhật đăng ký theo tài khoản và hủy đăng ký thiết bị trước khi đăng xuất. Danh sách thông báo trong app được tải riêng từ dịch vụ thông báo.
