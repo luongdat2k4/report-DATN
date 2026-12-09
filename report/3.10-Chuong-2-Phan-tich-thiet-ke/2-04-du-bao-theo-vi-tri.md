@@ -15,11 +15,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
     1. Người dùng mở trang <strong>Dự báo</strong> trên website.<br>
     2. Trang web hiển thị vị trí hiện tại hoặc vị trí mặc định cùng thời tiết hiện tại.<br>
-    3. Người dùng tìm địa danh, chọn trên bản đồ hoặc cấp quyền định vị cho website qua trình duyệt để đổi nơi cần xem.<br>
+    3. Người dùng tìm địa danh, chọn trên bản đồ hoặc dùng định vị để đổi vị trí.<br>
     4. Trang web hiển thị dự báo theo giờ dưới dạng biểu đồ và các chỉ số thời tiết, kèm thời điểm phát hành.<br>
     5. Người dùng chuyển sang dự báo theo ngày để xem nhiệt độ cao nhất, thấp nhất và diễn biến từng ngày.<br>
-    6. Người dùng chọn một ngày hoặc giờ để xem chi tiết các chỉ số tại thời điểm đó.<br>
-    7. Trên web, người dùng có thể mở chế độ đối chiếu ngày hôm trước để so sánh dự báo với quan trắc.
+    6. Người dùng chọn ngày hoặc giờ để xem chi tiết.<br>
+    7. Người dùng có thể đối chiếu dự báo với quan trắc ngày hôm trước.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
     3.1 Người dùng không cấp quyền vị trí: giao diện web giữ ô tìm kiếm để chọn địa điểm thủ công.<br>
@@ -41,12 +41,12 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Điều kiện</strong></td><td>Người dùng đã đăng nhập vào app; thiết bị bật dịch vụ vị trí, cấp quyền định vị và có kết nối mạng.</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Dự báo tại vị trí thiết bị được hiển thị theo giờ, theo ngày; người dùng mở được các màn hình chi tiết từ dữ liệu đã tải.</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
-    1. Sau đăng nhập hoặc kiểm tra phiên thành công, app mở màn hình Dự báo; người dùng cũng có thể trở về bằng mục Dự báo trên thanh điều hướng dưới.<br>
-    2. App lấy tọa độ thiết bị và yêu cầu hệ thống xác định địa điểm tương ứng.<br>
+    1. App mở Dự báo sau khi đăng nhập hoặc kiểm tra phiên thành công; người dùng cũng có thể mở từ thanh điều hướng.<br>
+    2. App lấy tọa độ thiết bị và xác định địa điểm tương ứng.<br>
     3. App đồng thời lấy dự báo theo giờ và theo ngày cho địa điểm đó.<br>
-    4. App tổng hợp và hiển thị thời tiết hiện tại, danh sách giờ/ngày, các ô chỉ số và biểu đồ diễn biến.<br>
-    5. Người dùng chạm phần dự báo theo giờ hoặc theo ngày để mở màn hình chi tiết tương ứng, sử dụng dữ liệu dự báo đã tải.<br>
-    6. Sau khi có dự báo, app tải thêm số liệu so sánh hôm qua/hôm nay; nếu có dữ liệu thì hiển thị thẻ so sánh.<br>
+    4. App hiển thị thời tiết hiện tại, dự báo giờ/ngày, các chỉ số và biểu đồ.<br>
+    5. Người dùng mở chi tiết dự báo giờ hoặc ngày từ dữ liệu đã tải.<br>
+    6. App tải thêm số liệu hôm qua/hôm nay và hiển thị thẻ so sánh nếu có dữ liệu.<br>
     7. Người dùng quay lại để tiếp tục xem màn hình Dự báo.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>

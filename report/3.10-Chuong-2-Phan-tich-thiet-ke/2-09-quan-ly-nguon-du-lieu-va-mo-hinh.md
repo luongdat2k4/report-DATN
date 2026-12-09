@@ -13,7 +13,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Không cho xóa nguồn đang có tác vụ chạy hoặc đã phát sinh lượt thu thập; không cho đổi đường dẫn gói mô hình của phiên bản đang triển khai; mọi thay đổi đều được ghi nhật ký</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Thông tin nguồn và trạng thái quản lý phiên bản được lưu đúng. Hệ thống yêu cầu máy chủ suy luận nạp lại mô hình và cung cấp trạng thái nạp thực tế để đối chiếu; chỉ khi mô hình đã nạp và máy chủ khả dụng thì nghiệp vụ mô phỏng mới được phép chạy</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
-    1. Người dùng mở trang <strong>Dữ liệu</strong> trên website và chọn phần <strong>Nguồn dữ liệu</strong>.<br>
+    1. Người dùng mở <strong>Dữ liệu</strong> → <strong>Nguồn dữ liệu</strong>.<br>
     2. Trang web hiển thị danh sách nguồn cùng loại dữ liệu, trạng thái và các thao tác quản lý.<br>
     3. Người dùng chọn <strong>Thêm</strong> hoặc <strong>Sửa</strong>, nhập thông tin nguồn rồi chọn <strong>Lưu</strong>.<br>
     4. Hệ thống cập nhật danh sách và xác nhận nguồn đã được lưu.<br>
@@ -21,7 +21,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
     6. Người dùng chuyển sang phần <strong>Mô hình AI</strong> để xem các phiên bản và trạng thái hiện tại.<br>
     7. Người dùng thêm phiên bản mô hình mới với thông tin gói mô hình và chỉ số đánh giá.<br>
     8. Người dùng chuyển trạng thái phiên bản từ nháp sang thử nghiệm rồi triển khai.<br>
-    9. Trang web hiển thị trạng thái triển khai và danh sách mô hình thực tế đã được nạp để người dùng có vai trò quản trị đối chiếu.
+    9. Trang web hiển thị trạng thái triển khai và mô hình thực tế đã nạp để quản trị viên đối chiếu.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
     3.1 Mã nguồn trùng, sai định dạng hoặc thiếu thông tin: giao diện web đánh dấu trường cần sửa và không lưu.<br>
@@ -44,11 +44,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
     1. Người dùng mở Dữ liệu &amp; AI rồi chọn thẻ Nguồn hoặc Model AI.<br>
     2. App tải danh sách tài nguyên; thẻ Model AI tải thêm trạng thái máy chủ suy luận.<br>
-    3. Người dùng có vai trò quản trị chọn thêm hoặc sửa nguồn; app mở biểu mẫu dạng bảng trượt, gửi thông tin khi lưu và tải lại danh sách sau thành công.<br>
-    4. Người dùng có vai trò quản trị bật hoặc tạm dừng nguồn, đồng bộ ngay với nguồn hỗ trợ; tạm dừng cần xác nhận. Khi nguồn đáp ứng điều kiện xóa trên giao diện, người dùng có vai trò quản trị có thể xác nhận xóa.<br>
-    5. Tại Model AI, người dùng có vai trò quản trị thêm hoặc sửa phiên bản qua biểu mẫu; người dùng có thể mở bảng chi tiết để xem thông tin mô hình.<br>
-    6. Người dùng có vai trò quản trị chọn chuyển trạng thái thử nghiệm, triển khai hoặc ngừng sử dụng và xác nhận thao tác.<br>
-    7. App tải lại danh sách và trạng thái engine để đối chiếu phiên bản quản lý với mô hình thực tế đã nạp.
+    3. Quản trị viên thêm hoặc sửa nguồn qua biểu mẫu; app lưu và tải lại danh sách khi thành công.<br>
+    4. Quản trị viên bật, tạm dừng hoặc đồng bộ nguồn được hỗ trợ; tạm dừng và xóa nguồn đủ điều kiện cần xác nhận.<br>
+    5. Tại Model AI, quản trị viên thêm hoặc sửa phiên bản; người dùng có thể mở chi tiết mô hình.<br>
+    6. Quản trị viên xác nhận chuyển phiên bản sang thử nghiệm, triển khai hoặc ngừng sử dụng.<br>
+    7. App tải lại danh sách và trạng thái engine để đối chiếu mô hình quản lý với mô hình đã nạp.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>
     1. Tải danh sách thất bại: app hiển thị lỗi và cho thử lại.<br>

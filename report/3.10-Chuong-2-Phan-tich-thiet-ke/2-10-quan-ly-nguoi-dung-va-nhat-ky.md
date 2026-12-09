@@ -13,14 +13,14 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Không để hệ thống rơi vào trạng thái không còn người dùng có vai trò quản trị hoạt động; thao tác bị từ chối không làm thay đổi dữ liệu; mọi thay đổi quyền và trạng thái đều được ghi nhật ký</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Tài khoản được tạo hoặc cập nhật đúng; quyền mới có hiệu lực từ lần cấp mã thông báo kế tiếp; nhật ký hiển thị đúng thao tác kèm thông tin người thực hiện</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
-    1. Người dùng mở trang <strong>Quản trị</strong> trên website và chọn phần <strong>Người dùng</strong>.<br>
+    1. Người dùng mở <strong>Quản trị</strong> → <strong>Người dùng</strong>.<br>
     2. Trang web hiển thị danh sách tài khoản cùng vai trò, trạng thái và thời điểm đăng nhập gần nhất.<br>
     3. Người dùng tìm kiếm hoặc lọc danh sách theo từ khóa, vai trò và trạng thái.<br>
     4. Người dùng mở chi tiết một tài khoản và chọn chỉnh sửa vai trò.<br>
     5. Trang web hiển thị vai trò hiện có; người dùng chọn vai trò mới rồi lưu.<br>
     6. Người dùng chọn khóa hoặc mở khóa tài khoản, nhập lý do khi cần và xác nhận thao tác.<br>
     7. Hệ thống cập nhật trạng thái tài khoản và hiển thị thông báo thành công.<br>
-    8. Người dùng chuyển sang phần <strong>Nhật ký</strong>, đặt bộ lọc rồi xem danh sách thao tác cùng thông tin trước và sau thay đổi.
+    8. Người dùng mở <strong>Nhật ký</strong>, lọc và xem thao tác cùng thông tin trước, sau thay đổi.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
     1.1 Tài khoản không còn quyền quản trị: giao diện web từ chối mở phần quản trị.<br>
@@ -44,8 +44,8 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
     1. Người dùng mở Tài khoản rồi chọn Lịch sử hoạt động.<br>
     2. App tải nhật ký của người dùng đang đăng nhập.<br>
     3. Người dùng chọn bộ lọc hành động và khoảng thời gian; app tải lại danh sách phù hợp.<br>
-    4. App trình bày các hoạt động theo nhóm ngày; người dùng cuộn để tải thêm khi còn dữ liệu.<br>
-    5. Người dùng chạm một hoạt động để mở bảng chi tiết, xem kết quả và thông tin thay đổi được trả về.<br>
+    4. App nhóm hoạt động theo ngày và tải thêm khi người dùng cuộn.<br>
+    5. Người dùng chọn hoạt động để xem kết quả và chi tiết thay đổi.<br>
     6. Người dùng đóng bảng chi tiết hoặc quay lại Tài khoản.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>

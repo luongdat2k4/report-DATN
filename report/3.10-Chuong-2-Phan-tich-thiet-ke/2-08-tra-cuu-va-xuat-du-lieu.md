@@ -13,13 +13,13 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Không trả về dữ liệu ngoài khoảng thời gian cho phép; yêu cầu xuất lỗi không tạo tệp rỗng; tệp xuất chỉ do người yêu cầu hoặc người dùng có vai trò quản trị tải được</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Bảng số liệu đúng bộ lọc và đơn vị; tệp Excel có tiêu đề và chứa dữ liệu theo bộ lọc trong giới hạn số dòng cho phép, ghi rõ nếu bị cắt bớt; tệp hết hiệu lực sau thời hạn lưu trữ</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
-    1. Người dùng mở trang <strong>Dữ liệu</strong> trên website và chọn phần tra cứu dữ liệu quan trắc.<br>
+    1. Người dùng mở <strong>Dữ liệu</strong> và chọn tra cứu quan trắc.<br>
     2. Giao diện web hiển thị bộ lọc gồm tỉnh, khoảng thời gian và độ chi tiết.<br>
     3. Người dùng đặt bộ lọc rồi chọn <strong>Áp dụng</strong>.<br>
     4. Trang web hiển thị bảng số liệu phù hợp, tổng số bản ghi và các trang kết quả.<br>
     5. Người dùng chọn <strong>Xuất Excel</strong> để tạo tệp theo bộ lọc đang xem.<br>
     6. Trang web hiển thị yêu cầu xuất trong danh sách cùng trạng thái chờ, đang xử lý hoặc hoàn tất.<br>
-    7. Khi tệp sẵn sàng, người dùng chọn <strong>Tải xuống</strong>; trình duyệt tải tệp Excel về máy theo thiết lập tải xuống của người dùng.
+    7. Khi tệp sẵn sàng, người dùng chọn <strong>Tải xuống</strong> để tải Excel về máy.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
     3.1 Khoảng thời gian vượt giới hạn: giao diện web yêu cầu thu hẹp khoảng thời gian trước khi tra cứu hoặc xuất.<br>
@@ -42,13 +42,13 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Điều kiện</strong></td><td>Người dùng có quyền RESEARCHER hoặc ADMIN và có kết nối tới dịch vụ Dữ liệu &amp; AI.</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>App hiển thị dữ liệu theo bộ lọc, tạo được yêu cầu xuất và cho chia sẻ hoặc lưu tệp Excel qua chức năng của thiết bị khi tệp sẵn sàng.</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
-    1. Người dùng chọn Dữ liệu trên thanh điều hướng dưới; app kiểm tra quyền trước khi mở Dữ liệu &amp; AI.<br>
+    1. Người dùng chọn Dữ liệu; app kiểm tra quyền trước khi mở Dữ liệu &amp; AI.<br>
     2. Người dùng chọn thẻ Đầu vào để xem các lượt thu thập, hoặc Thực đo để tra cứu số liệu quan trắc.<br>
-    3. Ở Đầu vào, người dùng lọc theo nguồn, trạng thái, khoảng ngày; ở Thực đo, người dùng chọn tỉnh, khoảng ngày và độ chi tiết giờ/ngày.<br>
-    4. App hiển thị các bản ghi có phân trang; phần Thực đo còn có biểu đồ chuỗi số liệu.<br>
-    5. Người dùng chọn Xuất Excel theo dữ liệu đang tra cứu; app tạo yêu cầu và chuyển sang thẻ Xuất file.<br>
-    6. App hiển thị danh sách yêu cầu và tự cập nhật khi còn công việc chờ hoặc đang xử lý; thông báo trong app xuất hiện khi công việc được theo dõi chuyển sang hoàn tất.<br>
-    7. Khi tệp sẵn sàng, người dùng chọn tải; app tải tệp vào thư mục tạm rồi mở bảng chia sẻ của thiết bị để người dùng chọn cách lưu hoặc gửi tệp.
+    3. Người dùng lọc lượt thu thập theo nguồn, trạng thái, ngày; lọc quan trắc theo tỉnh, ngày và độ chi tiết giờ/ngày.<br>
+    4. App hiển thị kết quả phân trang; phần Thực đo có thêm biểu đồ.<br>
+    5. Người dùng chọn Xuất Excel theo bộ lọc; app tạo yêu cầu và mở thẻ Xuất file.<br>
+    6. App hiển thị danh sách, tự cập nhật công việc đang chờ hoặc xử lý và thông báo khi công việc theo dõi hoàn tất.<br>
+    7. Khi tệp sẵn sàng, người dùng tải Excel; app lưu tạm và mở bảng chia sẻ để chọn cách lưu hoặc gửi.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>
     1. Không đủ quyền: app thông báo và không mở chức năng dữ liệu.<br>

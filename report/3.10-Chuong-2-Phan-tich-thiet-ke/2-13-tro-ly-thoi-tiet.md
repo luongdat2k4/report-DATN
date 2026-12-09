@@ -13,11 +13,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Không cho truy cập hội thoại của người khác; không tự chạy mô phỏng khi chưa xác nhận; không tự tạo số liệu thời tiết khi thiếu dữ liệu nguồn</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Câu hỏi và phản hồi được lưu vào hội thoại; câu trả lời phù hợp địa điểm, thời gian và dữ liệu nguồn; ngữ cảnh được cập nhật để hỗ trợ lượt hỏi tiếp theo</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
-    1. Người dùng mở khung <strong>Trợ lý thời tiết</strong> trên website, sau đó tạo hội thoại mới hoặc chọn một hội thoại còn trong thời hạn lưu.<br>
+    1. Người dùng mở <strong>Trợ lý thời tiết</strong>, tạo hội thoại mới hoặc chọn hội thoại còn hiệu lực.<br>
     2. Người dùng nhập câu hỏi và chọn <strong>Gửi</strong>.<br>
-    3. Hệ thống kiểm tra nội dung, nhận diện ý định, xác định địa điểm và thời gian từ câu hỏi cùng ngữ cảnh trước đó.<br>
+    3. Hệ thống kiểm tra câu hỏi, xác định ý định, địa điểm và thời gian theo ngữ cảnh.<br>
     4. Hệ thống lấy số liệu từ dịch vụ thời tiết, chất lượng không khí hoặc cảnh báo tương ứng.<br>
-    5. Khung trợ lý trên website hiển thị câu trả lời; hệ thống lưu tin nhắn, phản hồi cùng ngữ cảnh hội thoại.<br>
+    5. Trợ lý hiển thị câu trả lời; hệ thống lưu tin nhắn, phản hồi và ngữ cảnh.<br>
     6. Người dùng có thể hỏi tiếp, xem lại lịch sử hoặc xóa hội thoại của mình.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
@@ -47,13 +47,13 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo thành công</strong></td><td>App hiển thị câu hỏi, phản hồi và lịch sử hội thoại; thẻ đề xuất mô phỏng chỉ được thực thi khi người dùng chọn Xác nhận.</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
     1. Người dùng mở Tài khoản → Trợ lý thời tiết.<br>
-    2. App tải danh sách hội thoại và tự mở tin nhắn của hội thoại đầu tiên nếu có; nếu chưa có thì hiển thị phần gợi ý bắt đầu.<br>
-    3. Người dùng chọn hội thoại khác trong bảng lịch sử hoặc chọn tạo hội thoại mới.<br>
-    4. Người dùng nhập câu hỏi hoặc chọn gợi ý, sau đó gửi; nếu đang ở hội thoại mới, app tạo hội thoại ở lần gửi đầu tiên.<br>
-    5. App hiển thị tạm câu hỏi và trạng thái đang trả lời, gửi nội dung cùng ngôn ngữ đang chọn tới hệ thống.<br>
-    6. Khi có kết quả, app thay tin nhắn tạm bằng câu hỏi và phản hồi đã lưu; cập nhật danh sách hội thoại.<br>
-    7. Nếu phản hồi có đề xuất mô phỏng chờ xử lý, app hiển thị thẻ thông số với nút Xác nhận và Hủy.<br>
-    8. Người dùng chọn một trong hai; app gửi thao tác và thay thẻ bằng phản hồi cập nhật. Khi thẻ không còn chờ xử lý, các nút xác nhận/hủy không còn hiển thị.
+    2. App tải danh sách và mở hội thoại đầu tiên; nếu chưa có thì hiển thị gợi ý bắt đầu.<br>
+    3. Người dùng chọn hội thoại khác hoặc tạo mới.<br>
+    4. Người dùng nhập câu hỏi hoặc chọn gợi ý rồi gửi; app tạo hội thoại mới ở lần gửi đầu tiên.<br>
+    5. App hiển thị câu hỏi tạm, trạng thái đang trả lời và gửi câu hỏi cùng ngôn ngữ đã chọn.<br>
+    6. App thay tin nhắn tạm bằng câu hỏi, phản hồi đã lưu và cập nhật danh sách hội thoại.<br>
+    7. Nếu có đề xuất mô phỏng chờ xử lý, app hiển thị thông số cùng nút Xác nhận và Hủy.<br>
+    8. Người dùng xác nhận hoặc hủy; app gửi thao tác, cập nhật thẻ và ẩn hai nút khi thẻ hết trạng thái chờ.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>
     1. Không tải được hội thoại hoặc tin nhắn: app hiển thị lỗi và cho thử lại hoặc chọn lại.<br>

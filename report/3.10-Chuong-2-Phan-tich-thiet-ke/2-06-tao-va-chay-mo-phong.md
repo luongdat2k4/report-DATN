@@ -13,11 +13,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Không ghi phiên chạy khi tham số nằm ngoài khoảng cho phép hoặc vùng tác động không giao với đơn vị hành chính nào; phiên lỗi được ghi nhận kèm mã lỗi thay vì để treo</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Kịch bản được lưu, phiên chạy hoàn tất với kết quả từng giờ cho từng tỉnh, có thể xem lại và đối chiếu với đường nền</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
-    1. Người dùng mở trang <strong>Mô phỏng</strong> trên website và chọn tạo kịch bản mới.<br>
+    1. Người dùng mở <strong>Mô phỏng</strong> và tạo kịch bản mới.<br>
     2. Trang web hiển thị biểu mẫu gồm phạm vi tác động, thời gian, các tham số khí tượng và giới hạn cho phép.<br>
     3. Người dùng chọn một tỉnh, một vùng khí hậu hoặc vẽ vùng tác động trên bản đồ.<br>
-    4. Người dùng chọn thời điểm bắt đầu, số giờ mô phỏng rồi điều chỉnh các tham số bằng thanh trượt hoặc ô nhập.<br>
-    5. Giao diện web hiển thị bản xem trước dữ liệu nền để người dùng có vai trò nghiên cứu hoặc quản trị đối chiếu trước khi chạy.<br>
+    4. Người dùng chọn thời điểm bắt đầu, số giờ mô phỏng và điều chỉnh tham số.<br>
+    5. Trang web hiển thị dữ liệu nền để đối chiếu trước khi chạy.<br>
     6. Người dùng chọn <strong>Lưu kịch bản</strong>; hệ thống xác nhận và đưa kịch bản vào danh sách đã lưu.<br>
     7. Người dùng chọn <strong>Chạy mô phỏng</strong> trên kịch bản vừa lưu.<br>
     8. Trang web hiển thị trạng thái chờ, tiến độ xử lý và thông báo khi phiên hoàn tất.<br>
@@ -45,13 +45,13 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo thành công</strong></td><td>App tự tạo kịch bản theo tỉnh, gửi yêu cầu chạy và theo dõi phiên; kết quả hoàn tất được mở trên bản đồ.</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
     1. Người dùng mở Bản đồ, chọn tỉnh hoặc xã và mở bảng thông tin thời tiết.<br>
-    2. Với tài khoản có quyền nghiên cứu hoặc quản trị, app cung cấp nút Mô phỏng; người dùng chọn nút này.<br>
-    3. App tạm dừng phát dự báo, lấy các chỉ số đang hiển thị làm gốc chỉnh sửa, tải giới hạn tham số và kiểm tra khả năng chạy.<br>
-    4. Người dùng chạm từng chỉ số để chỉnh một hoặc nhiều trong sáu tham số; có thể đặt lại các điều chỉnh.<br>
-    5. Người dùng chọn Bắt đầu; app kiểm tra lại khả năng chạy. Kịch bản áp dụng cho toàn tỉnh đã chọn hoặc tỉnh chứa xã, bắt đầu từ giờ hiện tại và kéo dài 24 giờ.<br>
-    6. App tự đặt tên, tạo kịch bản rồi yêu cầu chạy; hai thao tác này diễn ra liên tiếp, không có bước Lưu kịch bản riêng trên giao diện app.<br>
+    2. Người dùng có quyền nghiên cứu hoặc quản trị chọn Mô phỏng.<br>
+    3. App tạm dừng phát dự báo, lấy dữ liệu đang xem làm gốc, tải giới hạn tham số và kiểm tra khả năng chạy.<br>
+    4. Người dùng điều chỉnh một hoặc nhiều trong sáu tham số; có thể đặt lại.<br>
+    5. Người dùng chọn Bắt đầu; app kiểm tra lại khả năng chạy. Mô phỏng áp dụng toàn tỉnh đã chọn hoặc tỉnh chứa xã, từ giờ hiện tại trong 24 giờ.<br>
+    6. App tự đặt tên, tạo kịch bản và yêu cầu chạy liên tiếp, không cần lưu riêng.<br>
     7. App hiển thị trạng thái chờ hoặc tiến độ xử lý và định kỳ lấy trạng thái phiên.<br>
-    8. Khi phiên hoàn tất, app tải chuỗi kết quả và chuyển sang xem kết quả trực tiếp trên bản đồ.
+    8. Khi phiên hoàn tất, app tải và hiển thị kết quả trên bản đồ.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>
     1. Tài khoản thường: app không hiển thị nút Mô phỏng.<br>

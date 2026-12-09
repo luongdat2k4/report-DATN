@@ -15,11 +15,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
     1. Người dùng mở phần <strong>Cảnh báo</strong> từ bản đồ hoặc trang dự báo trên web.<br>
     2. Trang web hiển thị các tỉnh có cảnh báo, mức độ, hiện tượng và thời gian hiệu lực.<br>
-    3. Người dùng chọn một tỉnh để xem danh sách cảnh báo chi tiết và khả năng mưa trong khung giờ đi làm.<br>
+    3. Người dùng chọn tỉnh để xem cảnh báo chi tiết và khả năng mưa giờ đi làm.<br>
     4. Người dùng đã đăng nhập chọn <strong>Lưu địa điểm</strong> để thêm tỉnh vào danh sách quan tâm.<br>
     5. Hệ thống cập nhật danh sách địa điểm yêu thích và thời tiết hiện tại của từng địa điểm.<br>
-    6. Người dùng mở phần khung giờ đi làm trên website, nhập thời gian và chọn <strong>Lưu</strong>.<br>
-    7. Hệ thống xác nhận đã lưu và dùng khung giờ đó khi hiển thị đánh giá cảnh báo tiếp theo.
+    6. Người dùng nhập khung giờ đi làm và chọn <strong>Lưu</strong>.<br>
+    7. Hệ thống xác nhận lưu và áp dụng khung giờ cho lần đánh giá cảnh báo tiếp theo.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
     2.1 Chưa có cảnh báo: giao diện web hiển thị trạng thái không có cảnh báo hiện hành.<br>
@@ -43,11 +43,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
     1. Người dùng mở Bản đồ rồi chọn danh sách Cảnh báo.<br>
     2. App hiển thị cảnh báo theo nhóm tỉnh, số cảnh báo và thời điểm cập nhật.<br>
-    3. Người dùng bật hoặc tắt các bộ lọc Chỉ hôm nay và Chỉ nguy hiểm; app cập nhật danh sách và ký hiệu cảnh báo trên bản đồ.<br>
-    4. Người dùng mở rộng nhóm tỉnh để đọc các cảnh báo chi tiết; có thể kéo xuống để tải lại.<br>
-    5. Tại bảng chi tiết một khu vực trên bản đồ, người dùng chọn Mưa giờ đi làm để xem kết luận theo các khung giờ cho tỉnh tương ứng.<br>
-    6. Để đổi khung giờ, người dùng mở Tài khoản → Giờ đi làm / tan làm, thêm, xóa hoặc chỉnh giờ bắt đầu và kết thúc.<br>
-    7. Người dùng chọn Lưu; app kiểm tra khung giờ, gửi cập nhật và quay lại sau khi lưu thành công.
+    3. Người dùng lọc Chỉ hôm nay hoặc Chỉ nguy hiểm; app cập nhật danh sách và ký hiệu trên bản đồ.<br>
+    4. Người dùng mở nhóm tỉnh để xem chi tiết hoặc kéo xuống để tải lại.<br>
+    5. Từ chi tiết khu vực trên bản đồ, người dùng chọn Mưa giờ đi làm để xem kết luận cho tỉnh.<br>
+    6. Người dùng mở Tài khoản → Giờ đi làm / tan làm để thêm, xóa hoặc sửa khung giờ.<br>
+    7. Người dùng chọn Lưu; app kiểm tra, lưu khung giờ và quay lại khi thành công.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>
     1. Không có cảnh báo khớp bộ lọc: app hiển thị trạng thái trống.<br>

@@ -15,11 +15,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Không tạo bản ghi trùng định danh, không lưu mật khẩu ở dạng đọc được; khi xảy ra lỗi không để lại tài khoản tạo dở</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Tài khoản mới hoạt động với vai trò người dùng; website lưu phiên đăng nhập và chuyển người dùng tới trang chính sau khi hệ thống ghi nhận đăng ký thành công</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
-    1. Người dùng truy cập website bằng trình duyệt và chọn <strong>Đăng ký</strong> từ trang chào hoặc trang đăng nhập.<br>
+    1. Người dùng chọn <strong>Đăng ký</strong> từ trang chào hoặc Đăng nhập.<br>
     2. Trang web hiển thị biểu mẫu gồm họ tên, thư điện tử, số điện thoại tùy chọn, mật khẩu và xác nhận mật khẩu.<br>
     3. Người dùng điền thông tin và chọn <strong>Đăng ký</strong>.<br>
-    4. Hệ thống kiểm tra trường bắt buộc, định dạng thư điện tử, số điện thoại nếu có, sự trùng khớp của hai mật khẩu và việc trùng định danh; khi hợp lệ, hệ thống tạo tài khoản với vai trò người dùng thông thường.<br>
-    5. Trang web thông báo tạo tài khoản thành công, đăng nhập cho người dùng và chuyển tới trang chính của website.
+    4. Hệ thống kiểm tra thông tin bắt buộc, định dạng, xác nhận mật khẩu và trùng định danh; hợp lệ thì tạo tài khoản người dùng.<br>
+    5. Trang web thông báo thành công, thiết lập phiên đăng nhập và mở trang chính.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
     3.1 Thiếu thông tin hoặc dữ liệu sai định dạng: giao diện web đánh dấu trường cần sửa và giữ nguyên thông tin đã nhập.<br>
@@ -42,9 +42,9 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
     1. Người dùng chọn Đăng ký ngay trên màn hình Đăng nhập.<br>
     2. App mở màn hình Đăng ký gồm họ tên, thư điện tử, mật khẩu, xác nhận mật khẩu và ô đồng ý điều khoản.<br>
     3. Người dùng nhập thông tin, đồng ý điều khoản rồi chọn Đăng ký.<br>
-    4. App kiểm tra họ tên, định dạng thư điện tử, mật khẩu tối thiểu tám ký tự có chữ và số, xác nhận mật khẩu và sự đồng ý điều khoản; hợp lệ mới gửi yêu cầu tạo tài khoản.<br>
-    5. Hệ thống tạo tài khoản và trả về phiên đăng nhập; app lưu mã truy cập, mã làm mới.<br>
-    6. Màn hình Đăng ký trả kết quả thành công về màn hình Đăng nhập; app mở Dự báo và xóa các màn hình xác thực khỏi ngăn xếp điều hướng.
+    4. App kiểm tra thông tin, mật khẩu tối thiểu tám ký tự có chữ và số, xác nhận mật khẩu và đồng ý điều khoản trước khi gửi yêu cầu.<br>
+    5. Hệ thống tạo tài khoản và cấp phiên đăng nhập; app lưu phiên.<br>
+    6. App hoàn tất đăng ký, mở Dự báo và đóng các màn hình xác thực.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>
     1. Thiếu thông tin, mật khẩu không đạt yêu cầu, xác nhận không khớp hoặc chưa đồng ý điều khoản: app đánh dấu lỗi và chưa gửi yêu cầu.<br>

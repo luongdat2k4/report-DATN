@@ -14,11 +14,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Trang web hiển thị hồ sơ mới và áp dụng tùy chọn sau khi hệ thống lưu thành công theo tài khoản</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
     1. Người dùng mở mục <strong>Tài khoản</strong> trên web.<br>
-    2. Trang web hiển thị họ tên, thư điện tử, số điện thoại, đơn vị công tác và các thông tin tài khoản được phép xem.<br>
+    2. Trang web hiển thị hồ sơ và thông tin tài khoản được phép xem.<br>
     3. Người dùng chọn <strong>Sửa</strong>, thay đổi các trường hồ sơ được phép rồi chọn <strong>Lưu</strong>.<br>
     4. Hệ thống xác nhận cập nhật và hiển thị thông tin hồ sơ mới.<br>
     5. Người dùng mở phần <strong>Tùy chọn</strong>, chọn vị trí mặc định, đơn vị đo, ngôn ngữ hoặc chế độ giao diện.<br>
-    6. Người dùng chọn <strong>Lưu</strong>; hệ thống áp dụng các tùy chọn mới cho những trang liên quan trên website.<br>
+    6. Người dùng chọn <strong>Lưu</strong>; hệ thống áp dụng tùy chọn mới trên website.<br>
     7. Người dùng mở phần <strong>Lịch sử hoạt động</strong> để xem các thao tác gần đây của chính mình.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
@@ -41,10 +41,10 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
     1. Người dùng mở Tài khoản; app lấy thông tin người đăng nhập và hiển thị hồ sơ, vai trò, trạng thái.<br>
     2. Người dùng chọn Thông tin cá nhân, sửa họ tên, số điện thoại hoặc đơn vị công tác rồi chọn lưu.<br>
-    3. App kiểm tra dữ liệu, gửi cập nhật và trả hồ sơ mới về màn hình Tài khoản sau khi thành công.<br>
-    4. Người dùng mở Đổi mật khẩu hoặc Đặt mật khẩu lần đầu tùy tình trạng tài khoản, nhập các trường được yêu cầu rồi xác nhận.<br>
+    3. App kiểm tra, lưu thay đổi và cập nhật hồ sơ trên màn hình Tài khoản.<br>
+    4. Người dùng chọn Đổi mật khẩu hoặc Đặt mật khẩu lần đầu, nhập thông tin và xác nhận.<br>
     5. Sau khi đổi hoặc đặt mật khẩu thành công, app lưu cặp mã mới và quay lại Tài khoản.<br>
-    6. Người dùng mở Tùy chọn cá nhân, chọn đơn vị nhiệt độ, đơn vị gió hoặc ngôn ngữ; app tự lưu mỗi thay đổi và cập nhật hiển thị.<br>
+    6. Người dùng đổi đơn vị nhiệt độ, gió hoặc ngôn ngữ trong Tùy chọn cá nhân; app tự lưu và cập nhật hiển thị.<br>
     7. Người dùng mở Lịch sử hoạt động để xem danh sách và chi tiết thao tác của chính mình.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>

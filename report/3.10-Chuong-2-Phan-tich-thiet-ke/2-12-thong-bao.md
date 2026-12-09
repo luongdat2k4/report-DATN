@@ -15,9 +15,9 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
     1. Người dùng mở mục <strong>Thông báo</strong> hoặc chọn biểu tượng chuông trên web.<br>
     2. Trang web hiển thị số thông báo chưa đọc và danh sách thông báo theo thời gian.<br>
-    3. Người dùng chọn bộ lọc trạng thái hoặc loại thông báo để thu hẹp danh sách.<br>
+    3. Người dùng lọc danh sách theo trạng thái hoặc loại thông báo.<br>
     4. Người dùng mở một thông báo; giao diện web hiển thị nội dung và đánh dấu thông báo đã đọc.<br>
-    5. Người dùng có thể chọn đánh dấu tất cả đã đọc hoặc ẩn một thông báo khỏi danh sách cá nhân.<br>
+    5. Người dùng có thể đánh dấu tất cả đã đọc hoặc ẩn thông báo khỏi danh sách cá nhân.<br>
     6. Người dùng mở phần <strong>Cài đặt thông báo</strong>, chọn loại muốn nhận, phạm vi địa điểm, mức cảnh báo và giờ yên lặng.<br>
     7. Người dùng chọn <strong>Lưu</strong>; hệ thống xác nhận và hiển thị cài đặt đang có hiệu lực.
   </td></tr>
@@ -39,13 +39,13 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Điều kiện</strong></td><td>Người dùng đã đăng nhập vào app và có kết nối tới dịch vụ thông báo.</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Danh sách, số chưa đọc và trạng thái thông báo được cập nhật; cài đặt hợp lệ được lưu theo tài khoản.</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
-    1. Người dùng mở Tài khoản rồi chọn biểu tượng chuông để vào màn hình Thông báo.<br>
+    1. Người dùng mở Thông báo từ biểu tượng chuông trong Tài khoản.<br>
     2. App tải trang thông báo đầu tiên cùng tổng số và số thông báo chưa đọc.<br>
-    3. Người dùng chọn Tất cả hoặc Chưa đọc, kết hợp bộ lọc loại thông báo; app tải lại danh sách.<br>
-    4. Người dùng chạm một thông báo; app gửi cập nhật đã đọc nếu cần, tải lại danh sách và mở hộp thoại nội dung chi tiết.<br>
-    5. Người dùng chọn Đọc tất cả hoặc mở menu của một thông báo để xóa khỏi danh sách cá nhân.<br>
+    3. Người dùng lọc Tất cả/Chưa đọc và loại thông báo; app cập nhật danh sách.<br>
+    4. Người dùng mở thông báo; app đánh dấu đã đọc nếu cần, cập nhật danh sách và hiển thị nội dung.<br>
+    5. Người dùng chọn Đọc tất cả hoặc xóa thông báo khỏi danh sách cá nhân.<br>
     6. Người dùng kéo xuống để làm mới hoặc chọn Tải thêm khi còn thông báo.<br>
-    7. Người dùng mở biểu tượng cài đặt trên màn hình Thông báo, hoặc vào Tài khoản → Cài đặt thông báo, điều chỉnh bật/tắt, loại, phạm vi, mức và giờ yên lặng rồi chọn Lưu.
+    7. Người dùng mở Cài đặt thông báo từ màn hình Thông báo hoặc Tài khoản, chỉnh bật/tắt, loại, phạm vi, mức và giờ yên lặng rồi lưu.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>
     1. Tải hoặc cập nhật thông báo thất bại: app hiển thị lỗi và có thao tác thử lại; không mặc định coi cập nhật đã thành công.<br>

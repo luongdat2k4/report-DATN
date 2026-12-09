@@ -13,13 +13,13 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Chỉ người tạo phiên hoặc người dùng có vai trò quản trị được xem; không hiển thị số liệu của tỉnh không thuộc phiên; không tính đánh giá cho các giờ chưa xảy ra</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Kết quả hiển thị đúng theo giờ và theo tỉnh, kèm đường nền và nguồn của đường nền; nếu yêu cầu đánh giá thì trả về bộ độ đo sai số kèm tỉ lệ phủ dữ liệu</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
-    1. Người dùng mở trang <strong>Mô phỏng</strong> trên website và chuyển tới danh sách phiên đã chạy.<br>
-    2. Trang web hiển thị từng phiên cùng kịch bản, thời điểm chạy, trạng thái và tiến độ.<br>
+    1. Người dùng mở <strong>Mô phỏng</strong> và xem danh sách phiên đã chạy.<br>
+    2. Trang web hiển thị kịch bản, thời điểm chạy, trạng thái và tiến độ từng phiên.<br>
     3. Người dùng chọn một phiên đã hoàn tất để mở trang kết quả.<br>
-    4. Trang web hiển thị bản đồ so sánh dữ liệu nền với kết quả mô phỏng và bảng giá trị theo tỉnh.<br>
+    4. Trang web hiển thị bản đồ đối chiếu kết quả với dữ liệu nền và bảng giá trị theo tỉnh.<br>
     5. Người dùng chọn mốc trên thanh thời gian để xem kết quả tại giờ tương ứng.<br>
     6. Người dùng chọn một tỉnh để xem biểu đồ biến đổi trong toàn bộ phiên.<br>
-    7. Người dùng thêm ghi chú và chọn <strong>Lưu</strong> nếu cần lưu nhận xét cho phiên.<br>
+    7. Người dùng có thể thêm ghi chú và chọn <strong>Lưu</strong> cho phiên.<br>
     8. Người dùng chọn <strong>Đánh giá</strong> để xem các chỉ số sai số và mức độ phủ của dữ liệu quan trắc.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
@@ -42,13 +42,13 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Điều kiện</strong></td><td>Người dùng đã chạy mô phỏng từ bản đồ; phiên hoàn tất và có chuỗi kết quả cho tỉnh đang mô phỏng.</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>App hiển thị kết quả từng giờ trên bản đồ cùng giá trị mô phỏng và đối chiếu với dữ liệu nền của giờ tương ứng.</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
-    1. Khi phiên đang theo dõi chuyển sang hoàn tất, app tự lấy chuỗi kết quả cho tỉnh mô phỏng.<br>
+    1. Khi phiên hoàn tất, app tự tải chuỗi kết quả của tỉnh mô phỏng.<br>
     2. App chuyển bảng thông tin sang chế độ kết quả và chọn mốc giờ đầu tiên.<br>
-    3. Bản đồ tô màu tỉnh theo chỉ số của lớp đang chọn; bảng thông tin hiển thị các giá trị kết quả và so với dữ liệu nền tại giờ đó.<br>
+    3. Bản đồ tô màu tỉnh theo lớp đang chọn; bảng thông tin hiển thị kết quả và đối chiếu dữ liệu nền cùng giờ.<br>
     4. Người dùng kéo thanh thời gian để xem một giờ khác.<br>
-    5. Người dùng chọn phát hoặc dừng để tự động duyệt các giờ của kết quả.<br>
-    6. Người dùng đổi lớp dữ liệu bản đồ để xem chỉ số khác nếu kết quả mô phỏng có chỉ số đó.<br>
-    7. Người dùng chọn Dừng mô phỏng để thoát chế độ kết quả và trở lại bản đồ thời tiết.
+    5. Người dùng chọn phát/dừng để tự động duyệt kết quả theo giờ.<br>
+    6. Người dùng đổi lớp bản đồ để xem chỉ số khác có trong kết quả.<br>
+    7. Người dùng chọn Dừng mô phỏng để trở lại bản đồ thời tiết.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>
     1. Phiên thất bại: app hiển thị lý do thay vì chuyển sang kết quả.<br>

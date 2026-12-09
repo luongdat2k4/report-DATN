@@ -15,11 +15,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
     1. Người dùng mở mục <strong>Bản đồ</strong> trên web.<br>
     2. Trang web hiển thị bản đồ Việt Nam, lớp thời tiết mặc định, chú giải và thời điểm dữ liệu.<br>
-    3. Người dùng mở danh sách lớp dữ liệu và chọn chỉ số muốn xem, chẳng hạn nhiệt độ, mưa hoặc gió.<br>
+    3. Người dùng chọn lớp dữ liệu như nhiệt độ, mưa hoặc gió.<br>
     4. Bản đồ đổi màu hoặc ký hiệu theo lớp đã chọn; chú giải và đơn vị đo được cập nhật tương ứng.<br>
-    5. Người dùng tìm địa điểm, chọn tỉnh hoặc xã trên bản đồ và phóng to để xem thông tin tại khu vực đó.<br>
+    5. Người dùng tìm địa điểm hoặc chọn tỉnh, xã và phóng to để xem chi tiết.<br>
     6. Người dùng chọn mốc trên thanh thời gian; bản đồ cập nhật dữ liệu và hiển thị thời điểm đang xem.<br>
-    7. Trên web, người dùng có thể bật thêm lớp phủ biển, bão hoặc lũ để theo dõi cùng bản đồ thời tiết.
+    7. Người dùng có thể bật thêm lớp phủ biển, bão hoặc lũ.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
     3.1 Lớp dữ liệu chưa có tại mốc đang chọn: giao diện web thông báo không có dữ liệu cho lớp đó.<br>
@@ -41,11 +41,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo thành công</strong></td><td>App hiển thị lớp thời tiết, khu vực được chọn và mốc thời gian tương ứng trên bản đồ cùng bảng thông tin.</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
     1. Người dùng chọn Bản đồ trên thanh điều hướng dưới.<br>
-    2. App tải cấu hình, ranh giới tỉnh, dữ liệu thời tiết và các mốc giờ khả dụng; hiển thị bản đồ và lớp mặc định, đồng thời tải cảnh báo.<br>
+    2. App tải cấu hình, ranh giới tỉnh, thời tiết, mốc giờ và cảnh báo; hiển thị bản đồ với lớp mặc định.<br>
     3. Người dùng mở bộ chọn lớp và chọn chỉ số thời tiết; app cập nhật màu bản đồ và chú giải.<br>
-    4. Người dùng kéo, phóng to bản đồ rồi chạm tỉnh hoặc xã; app xác định khu vực và mở bảng thông tin ở phía dưới.<br>
-    5. Người dùng nhập địa danh, chọn gợi ý tìm kiếm hoặc chọn định vị để chuyển tới khu vực cần xem.<br>
-    6. Người dùng kéo thanh thời gian hoặc chọn phát/dừng; app cập nhật màu bản đồ và thông tin khu vực theo mốc đang xem.<br>
+    4. Người dùng kéo, phóng to và chọn tỉnh hoặc xã; app mở thông tin khu vực.<br>
+    5. Người dùng tìm địa danh hoặc dùng định vị để chuyển tới khu vực cần xem.<br>
+    6. Người dùng chọn mốc giờ hoặc phát/dừng; app cập nhật bản đồ và thông tin khu vực.<br>
     7. Người dùng mở danh sách cảnh báo từ bản đồ để xem các cảnh báo hiện hành.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>

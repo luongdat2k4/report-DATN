@@ -13,11 +13,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Không cấp mã thông báo khi thông tin xác thực không đúng; thông điệp lỗi không tiết lộ tài khoản có tồn tại hay không; mọi lần thử đều được ghi nhật ký</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Website nhận thông tin tài khoản và cặp mã thông báo, lưu phiên đăng nhập và chuyển tới trang chính; hệ thống lưu mã làm mới ở dạng băm và ghi nhật ký xác thực</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
-    1. Người dùng truy cập website bằng trình duyệt và mở trang <strong>Đăng nhập</strong>.<br>
+    1. Người dùng mở trang <strong>Đăng nhập</strong>.<br>
     2. Trang web hiển thị các phương thức đăng nhập đang khả dụng.<br>
     3. Người dùng nhập thư điện tử hoặc số điện thoại cùng mật khẩu, rồi chọn <strong>Đăng nhập</strong>.<br>
-    4. Hệ thống kiểm tra thông tin, hiển thị trạng thái đăng nhập thành công và chuyển người dùng tới trang chính của website.<br>
-    5. Khi mã truy cập hết hạn, website dùng mã làm mới còn hiệu lực để yêu cầu cấp lại phiên; hệ thống kiểm tra và cấp cặp mã mới để người dùng tiếp tục thao tác.
+    4. Hệ thống xác thực, thông báo thành công và mở trang chính.<br>
+    5. Khi mã truy cập hết hạn, website dùng mã làm mới còn hiệu lực để lấy cặp mã mới và duy trì phiên.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
     3.1 Bỏ trống định danh hoặc mật khẩu: giao diện web yêu cầu nhập đủ thông tin.<br>
@@ -39,11 +39,11 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   <tr><td><strong>Đảm bảo thành công</strong></td><td>App lưu phiên theo lựa chọn ghi nhớ và đưa người dùng tới Dự báo; khi làm mới thành công, yêu cầu đang lỗi phiên được gọi lại.</td></tr>
   <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
     1. Người dùng mở app; màn hình khởi động kiểm tra phiên đã lưu.<br>
-    2. Nếu có phiên, app kiểm tra thông tin tài khoản; phiên hợp lệ thì mở Dự báo. Nếu chưa có phiên thì mở Đăng nhập.<br>
+    2. App kiểm tra phiên đã lưu: hợp lệ thì mở Dự báo, chưa có phiên thì mở Đăng nhập.<br>
     3. Người dùng nhập thư điện tử hoặc số điện thoại cùng mật khẩu, chọn trạng thái Ghi nhớ đăng nhập rồi chọn Đăng nhập.<br>
     4. App kiểm tra định danh và mật khẩu trước khi gửi yêu cầu xác thực.<br>
-    5. Xác thực thành công, app lưu cặp mã thông báo theo lựa chọn ghi nhớ, mở Dự báo và xóa các màn hình xác thực khỏi ngăn xếp điều hướng.<br>
-    6. Trong quá trình sử dụng, app đính kèm mã truy cập cho yêu cầu cần xác thực. Khi gặp lỗi phiên có thể làm mới, app dùng mã làm mới để lấy cặp mã mới và gọi lại yêu cầu.
+    5. Xác thực thành công, app lưu phiên theo lựa chọn ghi nhớ, mở Dự báo và đóng các màn hình xác thực.<br>
+    6. App dùng mã truy cập cho yêu cầu cần xác thực; khi có thể làm mới phiên, app lấy cặp mã mới và gửi lại yêu cầu.
   </td></tr>
   <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>
     1. Định danh sai định dạng hoặc thiếu mật khẩu: app hiển thị lỗi trước khi gọi dịch vụ.<br>
