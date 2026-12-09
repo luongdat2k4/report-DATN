@@ -1,3 +1,0 @@
-## 3.9. Kết chương
-
-Chương 3 đã trình bày bài toán tiến triển trạng thái khí tượng phục vụ mô phỏng what-if, quy trình chuẩn bị dữ liệu ERA5 và thiết kế bốn kiến trúc U-Net, Attention U-Net, Swin U-Net, ConvLSTM. Thiết lập học một bước, tinh chỉnh nhiều bước, đánh giá với đối chứng và đóng gói mô hình tạo thành quy trình phục vụ thực nghiệm và tích hợp. Khác biệt về giai đoạn train, số seed và giới hạn tiền xử lý đã được chỉ rõ; các kết luận định lượng và lựa chọn mô hình tốt nhất còn phụ thuộc hồ sơ thực nghiệm được xác nhận. Chương 4 tiếp tục trình bày quá trình phát triển ứng dụng web, di động và cách thành phần AI tham gia luồng mô phỏng của hệ thống.

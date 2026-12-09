@@ -1,8 +1,8 @@
 ## 4.2. Kết quả phát triển các nhóm chức năng
 
-Các chức năng được tổ chức thành năm nhóm, từ tài khoản và tra cứu thời tiết đến mô phỏng, dữ liệu và trợ lý. Web cung cấp không gian rộng cho bản đồ, thiết lập kịch bản và quản trị; app ưu tiên tra cứu, thao tác chạm và hội thoại trên thiết bị di động. Bảng 38 tổng hợp phạm vi đã hiện thực, giúp phân biệt phần dùng chung và phần riêng trên từng nền tảng.
+Các chức năng được tổ chức thành năm nhóm, từ tài khoản và tra cứu thời tiết đến mô phỏng, dữ liệu và trợ lý. Web cung cấp không gian rộng cho bản đồ, thiết lập kịch bản và quản trị; app ưu tiên tra cứu, thao tác chạm và hội thoại trên thiết bị di động. Bảng 41 tổng hợp phạm vi đã hiện thực, giúp phân biệt phần dùng chung và phần riêng trên từng nền tảng.
 
-**Bảng 38: Phạm vi phát triển chức năng trên web và app**
+**Bảng 41: Phạm vi phát triển chức năng trên web và app**
 
 | Chức năng/nhóm chức năng | Mục trình bày | Phạm vi trên web | Phạm vi trên app |
 |---|---|---|---|

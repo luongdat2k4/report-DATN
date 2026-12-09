@@ -2,9 +2,9 @@
 
 ### 4.1.1. Công nghệ và môi trường phát triển
 
-WeatherTwin AI gồm giao diện web, ứng dụng Android, các dịch vụ nghiệp vụ và máy chủ suy luận. Web được xây dựng bằng React, app sử dụng Flutter, còn backend sử dụng Java Spring Boot. Phần suy luận được tách thành dịch vụ Python để nạp trọng số và thực thi mô hình. Bảng 37 tổng hợp các công nghệ chính theo cấu hình phát triển.
+WeatherTwin AI gồm giao diện web, ứng dụng Android, các dịch vụ nghiệp vụ và máy chủ suy luận. Web được xây dựng bằng React, app sử dụng Flutter, còn backend sử dụng Java Spring Boot. Phần suy luận được tách thành dịch vụ Python để nạp trọng số và thực thi mô hình. Bảng 40 tổng hợp các công nghệ chính theo cấu hình phát triển.
 
-**Bảng 37: Công nghệ chính sử dụng trong ứng dụng**
+**Bảng 40: Công nghệ chính sử dụng trong ứng dụng**
 
 | Thành phần | Công nghệ và phiên bản khai báo | Vai trò |
 |---|---|---|

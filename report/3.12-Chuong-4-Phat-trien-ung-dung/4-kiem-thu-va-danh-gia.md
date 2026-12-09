@@ -10,9 +10,9 @@ Mỗi lần kiểm thử bổ sung cần lưu phiên bản, môi trường chạ
 
 ### 4.4.2. Kết quả kiểm thử đã ghi nhận
 
-Bảng 39 tổng hợp số liệu từ các báo cáo kiểm thử backend đã lưu. Đây là kết quả lịch sử của những bộ kiểm thử tương ứng, chưa đại diện cho một lần chạy lại toàn bộ phiên bản hiện tại.
+Bảng 42 tổng hợp số liệu từ các báo cáo kiểm thử backend đã lưu. Đây là kết quả lịch sử của những bộ kiểm thử tương ứng, chưa đại diện cho một lần chạy lại toàn bộ phiên bản hiện tại.
 
-**Bảng 39: Tổng hợp kết quả kiểm thử backend đã ghi nhận**
+**Bảng 42: Tổng hợp kết quả kiểm thử backend đã ghi nhận**
 
 | Nhóm kiểm thử | Số bộ | Số ca | Không đạt | Lỗi thực thi | Bỏ qua |
 |---|---:|---:|---:|---:|---:|
@@ -27,9 +27,9 @@ Một báo cáo cổng vào ghi nhận Windows 11 và Java 21.0.11, trong khi m�
 
 ### 4.4.3. Tổng hợp kịch bản chức năng và tích hợp
 
-Bảng 40 giữ các kịch bản đại diện và mức xác nhận hiện có. “Cần xác nhận” biểu thị còn thiếu kết quả chạy, không đồng nghĩa chức năng đã thất bại. Bộ kịch bản chi tiết có thể được lưu riêng cùng bằng chứng thực hiện để tránh kéo dài phần trình bày.
+Bảng 43 giữ các kịch bản đại diện và mức xác nhận hiện có. “Cần xác nhận” biểu thị còn thiếu kết quả chạy, không đồng nghĩa chức năng đã thất bại. Bộ kịch bản chi tiết có thể được lưu riêng cùng bằng chứng thực hiện để tránh kéo dài phần trình bày.
 
-**Bảng 40: Kịch bản kiểm thử tiêu biểu và mức xác nhận**
+**Bảng 43: Kịch bản kiểm thử tiêu biểu và mức xác nhận**
 
 | Nhóm chức năng | Nền tảng | Kịch bản | Kết quả mong đợi | Kết quả thực tế | Đánh giá |
 |---|---|---|---|---|---|

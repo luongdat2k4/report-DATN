@@ -16,7 +16,7 @@ Thứ tự ghép nội dung:
 10. 4-kiem-thu-va-danh-gia.md — 4.4.
 11. 5-ket-chuong.md — đoạn kết, không đánh số mục riêng.
 
-Định hướng 20–22 trang, có thể điều chỉnh trong khoảng 18–24 trang tính cả ảnh/bảng; cần kiểm tra sau khi dàn trang Word. Bảng 37–40 tiếp sau Bảng 36. Hình 34–57 tiếp tục cách đánh số liên tục hiện có; 34 và 56 là sơ đồ, 22 vị trí còn lại là ảnh giao diện. Mỗi ảnh là một hình riêng, có số và chú thích riêng; không ghép nhiều màn hình thành hình con. Chỉ chọn ảnh đại diện và giữ phần mô tả ngắn để kiểm soát dung lượng chương. Đoạn code 1 chỉ giữ xử lý bảo vệ kết quả phiên.
+Định hướng 20–22 trang, có thể điều chỉnh trong khoảng 18–24 trang tính cả ảnh/bảng; cần kiểm tra sau khi dàn trang Word. Bảng 40–43 tiếp sau Bảng 39. Hình 34–57 tiếp tục cách đánh số liên tục hiện có; 34 và 56 là sơ đồ, 22 vị trí còn lại là ảnh giao diện. Mỗi ảnh là một hình riêng, có số và chú thích riêng; không ghép nhiều màn hình thành hình con. Chỉ chọn ảnh đại diện và giữ phần mô tả ngắn để kiểm soát dung lượng chương. Đoạn code 1 chỉ giữ xử lý bảo vệ kết quả phiên.
 
 Các khối “Mô tả ảnh/sơ đồ cần bổ sung” là chỉ dẫn chuẩn bị minh họa, chưa phải ảnh hay bằng chứng kiểm thử. Khi có ảnh, thay khối mô tả bằng ảnh thật và điều chỉnh câu dẫn/chú thích nếu trạng thái khác dự kiến; sơ đồ cần khớp cấu hình thực tế. Chưa có phiên mô phỏng thì giữ vị trí chờ, không dựng dữ liệu hoàn thành hoặc chỉ số đánh giá. Trước khi in, bỏ ghi chú biên tập và kiểm tra các vị trí chờ ảnh.
 
