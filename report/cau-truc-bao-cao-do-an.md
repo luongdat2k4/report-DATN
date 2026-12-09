@@ -21,10 +21,11 @@ Tài liệu này mô tả đầy đủ thứ tự các phần, yêu cầu nội 
 | 11 | PHẦN MỞ ĐẦU | Bắt buộc | 1, 2, 3... |
 | 12 | CHƯƠNG 1: CƠ SỞ LÝ THUYẾT | Bắt buộc | 1, 2, 3... |
 | 13 | CHƯƠNG 2: PHÂN TÍCH THIẾT KẾ HỆ THỐNG | Bắt buộc | 1, 2, 3... |
-| 14 | CHƯƠNG 3: PHÁT TRIỂN ỨNG DỤNG | Bắt buộc | 1, 2, 3... |
-| 15 | KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN | Bắt buộc | 1, 2, 3... |
-| 16 | Tài liệu tham khảo | Bắt buộc | 1, 2, 3... |
-| 17 | Phụ lục (nếu có) | Tùy chọn | 1, 2, 3... |
+| 14 | CHƯƠNG 3: XÂY DỰNG, HUẤN LUYỆN VÀ ĐÁNH GIÁ CÁC MÔ HÌNH MÔ PHỎNG THỜI TIẾT | Bắt buộc | 1, 2, 3... |
+| 15 | CHƯƠNG 4: PHÁT TRIỂN ỨNG DỤNG | Bắt buộc | 1, 2, 3... |
+| 16 | KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN | Bắt buộc | 1, 2, 3... |
+| 17 | Tài liệu tham khảo | Bắt buộc | 1, 2, 3... |
+| 18 | Phụ lục (nếu có) | Tùy chọn | 1, 2, 3... |
 
 Nguyên tắc: toàn bộ phần trước "PHẦN MỞ ĐẦU" đánh số La Mã; từ "PHẦN MỞ ĐẦU" trở đi đánh số Ả Rập, chạy liên tục đến hết báo cáo.
 
@@ -43,7 +44,7 @@ Nguyên tắc: toàn bộ phần trước "PHẦN MỞ ĐẦU" đánh số La M�
 | Căn lề | Hai bên (Justify), thụt đầu dòng 1 cm |
 | Đánh số trang | Giữa hoặc góc phải chân trang, bắt đầu từ PHẦN MỞ ĐẦU |
 | Header | Tên chương đang đọc (nếu biểu mẫu yêu cầu) |
-| Đánh số chương | CHƯƠNG 1, CHƯƠNG 2, CHƯƠNG 3 (chữ in hoa, in đậm) |
+| Đánh số chương | CHƯƠNG 1, CHƯƠNG 2, CHƯƠNG 3, CHƯƠNG 4 (chữ in hoa, in đậm) |
 | Đánh số mục | Cấp 1: `1.`, cấp 2: `1.1.`, cấp 3: `1.1.1.` — thống nhất toàn báo cáo |
 | Số hình/bảng | Số Ả Rập, tăng dần, không trùng, không nhảy số |
 | Từ viết tắt | Lần xuất hiện đầu tiên ghi đầy đủ kèm ngoặc: "Application Programming Interface (API)" |
@@ -267,7 +268,7 @@ Bắt buộc gồm 6 mục, đánh số 1 → 6:
 #### 3. Mục tiêu đề tài
 
 - Trình bày dạng gạch đầu dòng theo nhóm mục tiêu.
-- Mỗi mục tiêu phải **kiểm chứng được** bằng chức năng hoặc kết quả ở Chương 3.
+- Mỗi mục tiêu phải **kiểm chứng được** bằng kết quả mô hình ở Chương 3 hoặc chức năng, kết quả ứng dụng ở Chương 4.
 - Không dùng mục tiêu chung chung ("nâng cao trải nghiệm") mà không có chức năng tương ứng.
 
 #### 4. Phạm vi đồ án
@@ -278,13 +279,13 @@ Bắt buộc gồm 6 mục, đánh số 1 → 6:
 
 #### 5. Cấu trúc đồ án
 
-- Liệt kê 3 chương, mỗi chương 1–2 câu tóm tắt nội dung.
+- Liệt kê 4 chương, mỗi chương 1–2 câu tóm tắt nội dung.
 - Đánh số chương phải khớp với thân bài.
 
 #### 6. Phân công công việc
 
 - Dạng bảng: mỗi cột 1 thành viên, mỗi ô liệt kê đầu việc cụ thể.
-- Đầu việc phải trùng với các chức năng được trình bày ở Chương 3.
+- Đầu việc phải tương ứng với công việc xây dựng, huấn luyện và đánh giá mô hình ở Chương 3 hoặc phát triển ứng dụng ở Chương 4.
 - Không ghi "làm tất cả", "hỗ trợ chung".
 
 **Độ dài gợi ý toàn phần:** 5–7 trang.
@@ -324,7 +325,7 @@ CHƯƠNG 1: CƠ SỞ LÝ THUYẾT
 
 **Yêu cầu chung Chương 1:**
 
-- Mọi công nghệ nêu ở đây **phải được dùng thật** ở Chương 3; không đưa công nghệ "cho đẹp".
+- Mọi công nghệ nêu ở đây **phải được dùng thật** ở Chương 3 hoặc Chương 4; không đưa công nghệ "cho đẹp".
 - Mọi khẳng định lý thuyết phải có trích dẫn `[n]` trỏ đến Tài liệu tham khảo.
 - Không chép nguyên văn tài liệu; phải diễn giải và có câu dẫn.
 - Độ dài gợi ý: 10–14 trang.
@@ -353,7 +354,7 @@ CHƯƠNG 2: PHÂN TÍCH THIẾT KẾ HỆ THỐNG
 
 - Bảng mô tả tác nhân: cột `STT | Tác nhân | Mô tả` (mô tả 1–2 câu, nêu quyền hạn chính).
 - Biểu đồ use case tổng quát: có đủ tác nhân, use case, quan hệ `include`/`extend` nếu dùng.
-- Biểu đồ lớp: đủ lớp, thuộc tính, phương thức, quan hệ bội số; phải khớp với cấu trúc dữ liệu thực tế ở Chương 3.
+- Biểu đồ lớp: đủ lớp, thuộc tính, phương thức, quan hệ bội số; phải khớp với cấu trúc dữ liệu thực tế ở Chương 4.
 - Mỗi hình phải có 1 đoạn văn giải thích ngay dưới hình (3–6 câu).
 
 **Yêu cầu mục 2 — mỗi chức năng gồm 2 phần:**
@@ -385,26 +386,118 @@ Sau bảng là 3 mục bắt buộc:
 **Yêu cầu chung Chương 2:**
 
 - Không mô tả code, không dán code ở chương này.
-- Mọi chức năng ở Chương 2 phải được phát triển ở Chương 3 (hoặc ghi rõ "không triển khai").
+- Mọi chức năng ở Chương 2 phải được phát triển ở Chương 4 (hoặc ghi rõ "không triển khai").
 - Độ dài gợi ý: 20–25 trang.
 
-### 3.11. CHƯƠNG 3: PHÁT TRIỂN ỨNG DỤNG
+### 3.11. CHƯƠNG 3: XÂY DỰNG, HUẤN LUYỆN VÀ ĐÁNH GIÁ CÁC MÔ HÌNH MÔ PHỎNG THỜI TIẾT
+
+**Định hướng trình bày:** trình bày quá trình xây dựng các mô hình từ dữ liệu ERA5 đến kết quả thực nghiệm và lựa chọn phiên bản phục vụ mô phỏng. Phạm vi gồm bốn mô hình: U-Net, Attention U-Net, Swin U-Net và ConvLSTM. Phân biệt rõ mô hình đã cài đặt, đã huấn luyện và đã có kết quả đánh giá; không mặc định cả bốn mô hình đều đã hoàn thành thực nghiệm.
+
+**Cấu trúc:**
+
+```
+CHƯƠNG 3: XÂY DỰNG, HUẤN LUYỆN VÀ ĐÁNH GIÁ CÁC MÔ HÌNH MÔ PHỎNG THỜI TIẾT
+  3.1. Phát biểu bài toán và mục tiêu mô hình hóa
+  3.2. Nguồn dữ liệu và đặc điểm dữ liệu
+  3.3. Tiền xử lý và xây dựng tập dữ liệu
+  3.4. Thiết kế các mô hình
+    3.4.1. Mô hình U-Net
+    3.4.2. Mô hình Attention U-Net
+    3.4.3. Mô hình Swin U-Net
+    3.4.4. Mô hình ConvLSTM
+  3.5. Thiết lập và quá trình huấn luyện
+  3.6. Phương pháp đánh giá
+  3.7. Kết quả thực nghiệm và thảo luận
+  3.8. Đóng gói mô hình phục vụ tích hợp
+  3.9. Kết chương
+```
+
+**Yêu cầu mục 3.1 — Phát biểu bài toán và mục tiêu mô hình hóa:**
+
+- Nêu vai trò của mô hình trong chức năng mô phỏng kịch bản what-if; phân biệt với dự báo thông thường lấy từ Open-Meteo.
+- Xác định đầu vào, đầu ra, các biến khí tượng, miền không gian, bước thời gian và hạn mô phỏng theo cấu hình thực tế.
+- Giải thích cách học chuyển trạng thái, học phần dư và chạy cuộn nhiều bước nếu được sử dụng; nêu giả định và phạm vi áp dụng.
+- Có sơ đồ tổng quan: dữ liệu → tiền xử lý → huấn luyện → đánh giá → lựa chọn và đóng gói mô hình.
+
+**Yêu cầu mục 3.2 — Nguồn dữ liệu và đặc điểm dữ liệu:**
+
+- Giới thiệu nguồn ERA5, trích dẫn tài liệu nguồn và giải thích lý do lựa chọn.
+- Nêu khoảng thời gian, miền địa lý, độ phân giải không gian và thời gian, định dạng lưu trữ và quy mô dữ liệu thực tế đã sử dụng.
+- Lập bảng: `Biến | Ý nghĩa | Đơn vị | Vai trò đầu vào/đầu ra | Phép biến đổi (nếu có)`; phân biệt biến khí tượng, dữ liệu tĩnh và đặc trưng thời gian.
+- Phân biệt miền tính toán với vùng đánh giá; không đồng nhất dữ liệu tái phân tích với số đo trực tiếp tại trạm.
+
+**Yêu cầu mục 3.3 — Tiền xử lý và xây dựng tập dữ liệu:**
+
+- Mô tả kiểm tra dữ liệu, xử lý thiếu hoặc trùng mốc, đồng bộ lưới và thời gian, chuyển đổi đơn vị, biến đổi và chuẩn hóa theo quy trình thực tế.
+- Nêu cách tạo mẫu đầu vào–đầu ra, số mốc lịch sử, khoảng dự đoán và kích thước tensor; chỉ rõ khác biệt giữa các mô hình nếu có.
+- Lập bảng chia train/validation/test theo thời gian, gồm khoảng thời gian và số mẫu hợp lệ. Tránh chồng lấn cửa sổ dữ liệu giữa các tập gây rò rỉ thông tin tương lai.
+- Các thống kê chuẩn hóa và thống kê phục vụ học phần dư phải tính từ tập train; lưu lại để dùng nhất quán khi đánh giá và suy luận.
+- Trình bày dữ liệu và quy trình dùng chung một lần; tổng hợp khác biệt theo mô hình bằng bảng khi cần.
+
+**Yêu cầu mục 3.4 — Thiết kế các mô hình:**
+
+- Trình bày đủ bốn kiến trúc: U-Net, Attention U-Net, Swin U-Net và ConvLSTM. Mỗi mô hình cần có mục tiêu lựa chọn, sơ đồ kiến trúc được hiện thực, kích thước đầu vào–đầu ra và các khối xử lý chính.
+- Nêu những điều chỉnh so với kiến trúc tham khảo, lý do điều chỉnh và nguồn trích dẫn; phân biệt kiến trúc kế thừa với phần nhóm thực hiện bổ sung.
+- Làm rõ cách xử lý thông tin không gian và thời gian, đường truyền đặc trưng, đầu ra dự đoán và xử lý kích thước lưới theo từng mô hình.
+- Có bảng so sánh kiến trúc, số mốc đầu vào và số tham số khi đã thống kê thực tế. Không suy ra mô hình tốt nhất chỉ từ độ phức tạp kiến trúc.
+- Chương 1 trình bày nguyên lý nền tảng; mục này tập trung vào thiết kế cụ thể áp dụng trong đồ án.
+
+**Yêu cầu mục 3.5 — Thiết lập và quá trình huấn luyện:**
+
+- Nêu môi trường thực nghiệm: phần cứng, GPU, bộ nhớ, phần mềm và phiên bản chính; mô tả điều kiện chạy khi báo cáo thời gian huấn luyện.
+- Lập bảng cấu hình theo từng mô hình: số epoch, batch size, learning rate, optimizer, scheduler, hàm mất mát, số bước rollout và seed khi áp dụng.
+- Giải thích hàm mất mát, trọng số theo biến hoặc không gian nếu có; nêu cách chọn checkpoint dựa trên tập validation và điều kiện dừng.
+- Mô tả các giai đoạn huấn luyện thực tế, cách khôi phục lần chạy và điều chỉnh cấu hình có ảnh hưởng đến kết quả. Phân biệt cấu hình dự kiến với cấu hình đã chạy.
+- Đồ thị loss train/validation phải lấy từ log thực nghiệm; ghi rõ mô hình, lần chạy và ý nghĩa đại lượng trên các trục.
+
+**Yêu cầu mục 3.6 — Phương pháp đánh giá:**
+
+- Xác định tập test độc lập, vùng đánh giá, các biến và hạn dự báo được chấm; giải thích cách ghép mẫu, xử lý thiếu và tổng hợp sai số.
+- Định nghĩa chỉ số thực sự sử dụng như MAE, RMSE; nêu công thức, đơn vị, trọng số và cách hoàn nguyên về đơn vị vật lý khi đánh giá.
+- Có phương pháp đối chứng duy trì trạng thái (persistence). Nêu điều kiện so sánh chung về dữ liệu, vùng và hạn dự báo giữa bốn mô hình, đồng thời chỉ rõ khác biệt về đầu vào hoặc tài nguyên.
+- Tập validation dùng để chọn mô hình và cấu hình; tập test dùng để báo cáo kết quả cuối cùng. Không sử dụng kết quả test để liên tục điều chỉnh mô hình.
+- Phân biệt đánh giá dự đoán trên dữ liệu lịch sử với kiểm tra hành vi what-if. Với what-if, kiểm tra trường hợp không điều chỉnh, phản ứng với thay đổi tham số, tính ổn định nhiều bước và giới hạn vật lý; nêu phạm vi kết luận khi thiếu dữ liệu đối chứng cho kịch bản giả định.
+
+**Yêu cầu mục 3.7 — Kết quả thực nghiệm và thảo luận:**
+
+- Tổng hợp mức hoàn thành thực nghiệm của cả bốn mô hình. Chỉ đưa số liệu có log hoặc tệp kết quả kiểm chứng; ghi rõ chưa có kết quả đối với mô hình chưa chạy xong.
+- So sánh sai số theo biến và hạn dự báo với persistence; bổ sung đồ thị sai số theo thời gian và bản đồ trường dự đoán, trường tham chiếu, sai số cho các trường hợp tiêu biểu.
+- Đơn vị, miền đánh giá và điều kiện thực nghiệm phải đi kèm bảng, hình. Không cộng trực tiếp sai số của các biến khác đơn vị thành một chỉ số chung khi chưa định nghĩa phép chuẩn hóa và trọng số.
+- Phân tích nguyên nhân khác biệt, sai số tích lũy khi rollout, ưu điểm, hạn chế và trường hợp hoạt động chưa tốt. Nếu báo cáo nhiều seed, nêu kết quả tổng hợp và độ biến động.
+- Nêu căn cứ lựa chọn phiên bản đưa vào ứng dụng, xét chất lượng, tính ổn định và tài nguyên hoặc thời gian suy luận đã đo. Nếu bằng chứng chưa đủ, ghi rõ chưa thể kết luận mô hình tốt nhất.
+- Diễn giải kết quả đúng phạm vi; kiểm tra tính hợp lý của what-if chưa tự xác nhận tác động nhân quả của kịch bản ngoài thực tế.
+
+**Yêu cầu mục 3.8 — Đóng gói mô hình phục vụ tích hợp:**
+
+- Mô tả thành phần gói triển khai thực tế: trọng số, cấu hình kiến trúc, danh sách và thứ tự biến, thống kê chuẩn hóa, bước thời gian, phiên bản và thông tin đánh giá liên quan.
+- Nêu yêu cầu đầu vào–đầu ra và cách bảo đảm tiền xử lý khi suy luận thống nhất với huấn luyện.
+- Kết thúc ở gói mô hình sẵn sàng tích hợp. Việc đăng ký phiên bản, nạp vào FastAPI, gọi suy luận và xử lý phiên mô phỏng được trình bày ở Chương 4.
+
+**Yêu cầu chung Chương 3:**
+
+- Có đoạn dẫn chương và kết chương; nối kết mục tiêu mô hình hóa với kết quả thực nghiệm và giới hạn đạt được.
+- Phần dữ liệu, quy trình và phương pháp đánh giá dùng chung được trình bày một lần; khác biệt giữa bốn mô hình phải được chỉ rõ.
+- Tập trung vào quyết định thiết kế, cách thực hiện và bằng chứng kết quả. Chỉ trích mã nguồn cốt lõi khi cần; cấu hình đầy đủ, lệnh chạy và bảng kết quả dài có thể đưa vào phụ lục.
+- Không thay thế kết quả thực nghiệm bằng mô tả mã nguồn hoặc ảnh giao diện quản lý mô hình. Không tự điền số liệu huấn luyện, độ chính xác hoặc thời gian chạy.
+- Độ dài gợi ý: 15–25 trang, điều chỉnh theo khối lượng thực nghiệm thực tế.
+
+### 3.12. CHƯƠNG 4: PHÁT TRIỂN ỨNG DỤNG
 
 **Định hướng trình bày:** tập trung vào những chức năng đã xây dựng trên web và app, cách áp dụng công nghệ, cách tổ chức triển khai các module và kết quả thực tế. Ảnh giao diện là minh chứng cho sản phẩm; giải thích kỹ thuật và đoạn mã chọn lọc làm rõ những xử lý cốt lõi.
 
 **Cấu trúc:**
 
 ```
-CHƯƠNG 3: PHÁT TRIỂN ỨNG DỤNG
-  3.1. Môi trường phát triển và công cụ sử dụng
-  3.2. Tổ chức triển khai hệ thống trên web và app
-  3.3. Phát triển module <X>
-  3.4. Phát triển module <Y>
+CHƯƠNG 4: PHÁT TRIỂN ỨNG DỤNG
+  4.1. Môi trường phát triển và công cụ sử dụng
+  4.2. Tổ chức triển khai hệ thống trên web và app
+  4.3. Phát triển module <X>
+  4.4. Phát triển module <Y>
   ...
-  3.n. Kiểm thử và đánh giá kết quả
+  4.n. Kiểm thử và đánh giá kết quả
 ```
 
-**Yêu cầu mục 3.1 — Môi trường phát triển:**
+**Yêu cầu mục 4.1 — Môi trường phát triển:**
 
 - Trình bày công nghệ thực tế sử dụng cho web, app, backend, cơ sở dữ liệu và các dịch vụ tích hợp.
 - Nên dùng bảng gồm: `Thành phần | Công nghệ/công cụ | Phiên bản | Vai trò trong hệ thống`.
@@ -413,14 +506,14 @@ CHƯƠNG 3: PHÁT TRIỂN ỨNG DỤNG
 - Chỉ bổ sung ảnh cấu hình khi cần chứng minh một thiết lập quan trọng; không bắt buộc chụp danh sách thư viện hoặc màn hình IDE.
 - Không liệt kê công nghệ, công cụ chưa sử dụng.
 
-**Yêu cầu mục 3.2 — Tổ chức triển khai hệ thống trên web và app:**
+**Yêu cầu mục 4.2 — Tổ chức triển khai hệ thống trên web và app:**
 
 - Mô tả cách hiện thực kiến trúc đã thiết kế: tổ chức các module phía web, phía app, các dịch vụ backend và nơi lưu trữ dữ liệu.
 - Làm rõ thành phần dùng chung và thành phần riêng của từng nền tảng; cách web và app kết nối với backend, sử dụng dữ liệu và các dịch vụ tích hợp.
 - Có thể dùng sơ đồ triển khai hoặc sơ đồ liên kết thành phần để giải thích hệ thống thực tế; không lặp lại nguyên sơ đồ phân tích ở Chương 2 nếu không bổ sung thông tin triển khai.
 - Lập bảng phạm vi chức năng với các cột: `Module/nhóm chức năng | Triển khai trên web | Triển khai trên app | Thành phần dùng chung`. Ghi rõ phần hoàn thành, phần chưa triển khai và khác biệt về phạm vi.
 
-**Yêu cầu mỗi mục module (từ 3.3 đến trước mục kiểm thử và đánh giá):**
+**Yêu cầu mỗi mục module (từ 4.3 đến trước mục kiểm thử và đánh giá):**
 
 Tổ chức theo nhóm nghiệp vụ, trình bày web và app trong cùng một module để dễ đối chiếu và tránh lặp lại. Một module có thể bao gồm nhiều chức năng liên quan của Chương 2 nhưng phải nêu rõ các chức năng được bao phủ. Module chỉ có trên một nền tảng cần ghi rõ phạm vi, không ép hai nền tảng có chức năng giống nhau.
 
@@ -459,14 +552,14 @@ Tổ chức theo nhóm nghiệp vụ, trình bày web và app trong cùng một 
 - Chỉ ghi đã kiểm thử hoặc đạt yêu cầu khi có bằng chứng thực tế; không tự suy ra kết quả từ việc đọc code. Các phép đo hiệu năng phải nêu điều kiện đo.
 - Đối chiếu kết quả với mục tiêu và chức năng ở Chương 2, chỉ rõ phần hoàn thành, phần chưa hoàn thành và hạn chế. Kịch bản kiểm thử chi tiết có thể đưa vào phụ lục để tránh lặp lại nội dung từng module.
 
-**Yêu cầu chung Chương 3:**
+**Yêu cầu chung Chương 4:**
 
 - Có đoạn dẫn chương và kết chương; nội dung bám sát sản phẩm đã triển khai.
-- Không lặp lại lý thuyết công nghệ ở Chương 1 hoặc đặc tả use case ở Chương 2. Tập trung giải thích cách áp dụng thiết kế vào hệ thống thực tế.
+- Không lặp lại lý thuyết ở Chương 1, đặc tả use case ở Chương 2 hoặc quy trình huấn luyện và kết quả thực nghiệm ở Chương 3. Phần AI tập trung vào nạp phiên bản mô hình, gọi suy luận, xử lý phiên mô phỏng, lưu trữ và hiển thị kết quả; dẫn chiếu Chương 3 khi giải thích mô hình được lựa chọn.
 - Mọi chức năng ở Chương 2 phải đối chiếu được với module tương ứng hoặc được ghi rõ chưa triển khai.
 - Độ dài gợi ý: 25–35 trang.
 
-### 3.12. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+### 3.13. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 
 **Tên chương/mục:** dùng thống nhất "KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN" (không để "Tổng kết" không số chương).
 
@@ -474,7 +567,7 @@ Tổ chức theo nhóm nghiệp vụ, trình bày web và app trong cùng một 
 
 #### 1. Kết luận
 
-- **Kết quả đạt được:** gạch đầu dòng, mỗi ý gắn với một chức năng cụ thể đã trình bày ở Chương 3.
+- **Kết quả đạt được:** gạch đầu dòng, mỗi ý gắn với kết quả mô hình ở Chương 3 hoặc chức năng ứng dụng đã trình bày ở Chương 4.
 - **Những điểm hạn chế:** gạch đầu dòng, mỗi hạn chế phải trung thực và có lý do kỹ thuật (phụ thuộc dịch vụ ngoài, cần Internet, giới hạn ngôn ngữ...).
 - Không đưa số liệu mới chưa xuất hiện trong thân bài.
 - Không mở rộng sang nội dung chưa làm.
@@ -487,7 +580,7 @@ Tổ chức theo nhóm nghiệp vụ, trình bày web và app trong cùng một 
 
 **Độ dài gợi ý:** 2–3 trang.
 
-### 3.13. Tài liệu tham khảo
+### 3.14. Tài liệu tham khảo
 
 **Yêu cầu:**
 
@@ -505,7 +598,7 @@ Tổ chức theo nhóm nghiệp vụ, trình bày web và app trong cùng một 
 
 **Lỗi cần tránh:** trộn nhiều kiểu trích dẫn; thiếu ngày truy cập với nguồn online; để link trần không có tên tài liệu; tài liệu không được trích dẫn trong bài.
 
-### 3.14. Phụ lục (nếu có)
+### 3.15. Phụ lục (nếu có)
 
 - Đặt sau Tài liệu tham khảo, đánh nhãn `PHỤ LỤC A`, `PHỤ LỤC B`.
 - Dùng cho: bảng dữ liệu dài, cấu trúc CSDL đầy đủ, kịch bản kiểm thử, mã nguồn dài, biểu mẫu khảo sát.
@@ -538,8 +631,8 @@ Tổ chức theo nhóm nghiệp vụ, trình bày web và app trong cùng một 
 
 **Cấu trúc**
 
-- [ ] Đủ 17 phần theo bảng ở mục 0, đúng thứ tự.
-- [ ] Có đủ 3 chương + Kết luận + Tài liệu tham khảo.
+- [ ] Đủ 18 phần theo bảng ở mục 0, đúng thứ tự và theo điều kiện áp dụng của từng phần.
+- [ ] Có đủ 4 chương + Kết luận + Tài liệu tham khảo.
 - [ ] Mỗi chương có đoạn dẫn chương và đoạn kết chương.
 
 **Đánh số và tham chiếu**
@@ -559,7 +652,9 @@ Tổ chức theo nhóm nghiệp vụ, trình bày web và app trong cùng một 
 
 **Nội dung**
 
-- [ ] Mỗi chức năng ở Chương 2 đều có mục phát triển tương ứng ở Chương 3.
+- [ ] Mỗi chức năng ở Chương 2 đều có mục phát triển tương ứng ở Chương 4.
+- [ ] Chương 3 trình bày đủ bốn mô hình, phân biệt mức hoàn thành và có bằng chứng cho số liệu thực nghiệm.
+- [ ] Chất lượng mô hình ở Chương 3 và kết quả kiểm thử ứng dụng ở Chương 4 được đánh giá đúng phạm vi.
 - [ ] Mỗi hạn chế ở Kết luận đều có hướng phát triển tương ứng.
 - [ ] Mọi `[n]` trong bài đều có trong Tài liệu tham khảo và ngược lại.
 - [ ] Không còn văn bản mẫu, chỗ trống `.......`, ghi chú nội bộ, comment code sót lại.

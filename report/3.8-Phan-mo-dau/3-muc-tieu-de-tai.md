@@ -12,4 +12,4 @@ Xây dựng ứng dụng web theo hướng bản sao số (Digital Twin) cho th�
 - **Quản lý dữ liệu và mô hình AI:** hỗ trợ tra cứu, xuất dữ liệu khí tượng, theo dõi tình trạng thu thập từ các nguồn và quản lý phiên bản mô hình sử dụng cho mô phỏng.
 - **Bảo đảm khả năng sử dụng và quản trị hệ thống:** xây dựng chức năng tài khoản, phân quyền người dùng, thông báo và nhật ký thao tác; tổ chức giao diện web và các dịch vụ phía máy chủ để các chức năng trên hoạt động thống nhất.
 
-Các mục tiêu cụ thể được đối chiếu với chức năng và kết quả triển khai ở Chương 3. Những nội dung nằm ngoài phạm vi thực hiện được nêu tại mục Phạm vi đồ án.
+Các mục tiêu cụ thể được đối chiếu với chức năng và kết quả triển khai ở Chương 3 và Chương 4. Những nội dung nằm ngoài phạm vi thực hiện được nêu tại mục Phạm vi đồ án.

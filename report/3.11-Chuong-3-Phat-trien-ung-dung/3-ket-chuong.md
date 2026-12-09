@@ -1,3 +1,0 @@
-## 3.17. Kết chương
-
-Chương 3 đã trình bày quá trình phát triển WeatherTwin AI trên web và app, từ tổ chức triển khai đến mười ba nhóm chức năng đã thiết kế ở Chương 2. Các chức năng được làm rõ qua thao tác người dùng, dữ liệu hiển thị và cách hệ thống xử lý xác thực, dự báo, cảnh báo, mô phỏng, quản trị và hội thoại. Kết quả phát triển cho thấy hai nền tảng đã chia sẻ phần lớn nghiệp vụ phục vụ tra cứu và cá nhân hóa, trong khi app còn giới hạn ở giao diện mô phỏng, quản trị, đồng bộ tùy chọn và nhận thông báo đẩy. Phần kiểm thử tổng hợp kết quả đã có và những nội dung cần tiếp tục xác nhận, làm cơ sở đánh giá mức hoàn thành và định hướng hoàn thiện hệ thống.

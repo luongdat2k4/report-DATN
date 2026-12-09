@@ -31,8 +31,15 @@ Các tiêu đề dưới đây được trích từ các chương hiện có. Kh
 - Bảng 27: Kịch bản use case quản lý thông báo (trên ứng dụng di động)
 - Bảng 28: Kịch bản use case trao đổi với trợ lý thời tiết (trên web)
 - Bảng 29: Kịch bản use case trao đổi với trợ lý thời tiết (trên ứng dụng di động)
-- Bảng 30: Công nghệ và công cụ được sử dụng trong hệ thống
-- Bảng 31: Các thành phần trong cấu hình triển khai phát triển
-- Bảng 32: Phạm vi chức năng trên web, app và backend dùng chung
-- Bảng 33: Tổng hợp kết quả kiểm thử backend đã ghi nhận
-- Bảng 34: Tổng hợp kịch bản kiểm thử và mức xác nhận chức năng
+- Bảng 30: Các biến bề mặt trong trạng thái mô phỏng
+- Bảng 31: Phân chia thời gian trong các cấu hình mô hình
+- Bảng 32: Cấu hình kiến trúc của bốn mô hình mô phỏng
+- Bảng 33: Thiết lập huấn luyện hai giai đoạn
+- Bảng 34: Các nhóm kiểm tra chất lượng và hành vi mô phỏng
+- Bảng 35: Mức xác nhận thực nghiệm của bốn mô hình
+- Bảng 36: Các thành phần của gói mô hình phục vụ suy luận
+- Bảng 37: Công nghệ và công cụ được sử dụng trong hệ thống
+- Bảng 38: Các thành phần trong cấu hình triển khai phát triển
+- Bảng 39: Phạm vi chức năng trên web, app và backend dùng chung
+- Bảng 40: Tổng hợp kết quả kiểm thử backend đã ghi nhận
+- Bảng 41: Tổng hợp kịch bản kiểm thử và mức xác nhận chức năng
