@@ -25,17 +25,17 @@ Số epoch thực chạy có thể thấp hơn giới hạn do dừng sớm. Bat
 
 ### 3.5.2. Hàm mục tiêu
 
-Mục tiêu học là phần chênh lệch trạng thái đã chuẩn hóa theo từng biến. Với \(R\) bước cuộn, hàm mất mát có dạng:
+Mục tiêu học là phần chênh lệch trạng thái đã chuẩn hóa theo từng biến. Với $R$ bước cuộn, hàm mất mát có dạng:
 
-\[
+$$
 \mathcal{L}=\frac{1}{RBCHW}\sum_{r=1}^{R}\sum_{b,c,i,j}
 w_c\left[
 \widehat{r}_{b,c,i,j}^{(r)}
 -\frac{z_{b,c,i,j}^{\mathrm{ref},(r)}-\widehat{z}_{b,c,i,j}^{(r-1)}}{d_c}
 \right]^2.
-\]
+$$
 
-Trong đó, \(B\) là số mẫu trong batch; \(C,H,W\) mô tả trạng thái; \(w_c\) là trọng số biến; \(\widehat{r}^{(r)}\) là phần dư mạng dự đoán; \(z^{\mathrm{ref},(r)}\) là trạng thái tham chiếu ở bước \(r\). Ở bước đầu, trạng thái hiện tại là dữ liệu thật; từ bước sau, trạng thái hiện tại được lấy từ chuỗi do mô hình đã tạo. Công thức tương ứng trung bình bình phương sai số phần dư có trọng số trên các bước, mẫu, biến và ô lưới.
+Trong đó, $B$ là số mẫu trong batch; $C,H,W$ mô tả trạng thái; $w_c$ là trọng số biến; $\widehat{r}^{(r)}$ là phần dư mạng dự đoán; $z^{\mathrm{ref},(r)}$ là trạng thái tham chiếu ở bước $r$. Ở bước đầu, trạng thái hiện tại là dữ liệu thật; từ bước sau, trạng thái hiện tại được lấy từ chuỗi do mô hình đã tạo. Công thức tương ứng trung bình bình phương sai số phần dư có trọng số trên các bước, mẫu, biến và ô lưới.
 
 Cấu hình mặc định dùng trọng số một cho các biến; khóa trọng số mưa cũng đang có giá trị một. Loss được tính trên toàn miền tính toán theo cách lấy trung bình các ô trong cài đặt hiện tại. Đây là đại lượng dùng tối ưu mô hình, khác với sai số theo đơn vị vật lý được báo cáo khi đánh giá.
 

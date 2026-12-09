@@ -16,21 +16,21 @@ Sai số khí tượng được tính sau hoàn nguyên dữ liệu và suy ra c
 
 ### 3.6.3. Sai số và tương quan dị thường
 
-Với \(y_n\) là giá trị tham chiếu và \(\widehat{y}_n\) là dự đoán trên \(N\) cặp hợp lệ, sai số tuyệt đối trung bình và căn sai số bình phương trung bình được định nghĩa:
+Với $y_n$ là giá trị tham chiếu và $\widehat{y}_n$ là dự đoán trên $N$ cặp hợp lệ, sai số tuyệt đối trung bình và căn sai số bình phương trung bình được định nghĩa:
 
-\[
+$$
 \mathrm{MAE}=\frac{1}{N}\sum_{n=1}^{N}|\widehat{y}_n-y_n|,
 \qquad
 \mathrm{RMSE}=\sqrt{\frac{1}{N}\sum_{n=1}^{N}(\widehat{y}_n-y_n)^2}.
-\]
+$$
 
 Hai chỉ số có cùng đơn vị với đại lượng được chấm. MAE và độ chệch có thể dùng để phân tích kết quả một bước; bảng rollout hiện tập trung vào RMSE theo từng chỉ số và hạn. Khi công bố một chỉ số, cần nêu rõ nó được tính từ phần đánh giá nào và bao nhiêu cặp dữ liệu.
 
-Tương quan dị thường ACC được dùng để kiểm tra mức phù hợp giữa các trường lệch khỏi khí hậu. Với \(a=\widehat{y}-y^{\mathrm{clim}}\) và \(b=y-y^{\mathrm{clim}}\), cách tính hiện tại trên một trường là:
+Tương quan dị thường ACC được dùng để kiểm tra mức phù hợp giữa các trường lệch khỏi khí hậu. Với $a=\widehat{y}-y^{\mathrm{clim}}$ và $b=y-y^{\mathrm{clim}}$, cách tính hiện tại trên một trường là:
 
-\[
+$$
 \mathrm{ACC}=\frac{\sum_i a_i b_i}{\sqrt{\sum_i a_i^2\sum_i b_i^2}}.
-\]
+$$
 
 Chỉ số được tính theo vùng rồi tổng hợp qua các mốc khởi tạo. Trường có mẫu số bằng không không cung cấp giá trị tương quan xác định. Đây là tương quan dị thường theo chuẩn tích vô hướng đang được sử dụng; không tự thay bằng một cách tính đã trừ thêm trung bình mà vẫn giữ cùng nhãn kết quả.
 
@@ -38,13 +38,13 @@ Phép tổng hợp lưới hiện lấy các ô trong mặt nạ với trọng s
 
 ### 3.6.4. Đánh giá mưa theo sự kiện
 
-Ngoài sai số liên tục, quy trình hỗ trợ CSI, POD và FAR cho sự kiện mưa vượt ngưỡng. Gọi \(H\) là số dự đoán có mưa và tham chiếu có mưa, \(M\) là số bỏ sót, \(F\) là số báo có nhưng tham chiếu không có:
+Ngoài sai số liên tục, quy trình hỗ trợ CSI, POD và FAR cho sự kiện mưa vượt ngưỡng. Gọi $H$ là số dự đoán có mưa và tham chiếu có mưa, $M$ là số bỏ sót, $F$ là số báo có nhưng tham chiếu không có:
 
-\[
+$$
 \mathrm{CSI}=\frac{H}{H+M+F},\qquad
 \mathrm{POD}=\frac{H}{H+M},\qquad
 \mathrm{FAR}=\frac{F}{H+F}.
-\]
+$$
 
 Các ngưỡng kỹ thuật đang dùng để chấm là 0,1; 0,5 và 2 mm/h trên cường độ mưa trung bình sáu giờ. Chúng là ngưỡng thực nghiệm của bộ đánh giá, không được diễn giải thành các cấp cảnh báo khí tượng chính thức. Khi không có sự kiện để tính mẫu số, cần ghi không xác định và báo số mẫu thay vì thay bằng một điểm số thuận lợi.
 

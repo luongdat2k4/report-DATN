@@ -10,27 +10,27 @@ Cách tiếp cận được lựa chọn là xây dựng bộ mô phỏng học 
 
 ### 3.1.2. Trạng thái, đầu vào và đầu ra
 
-Ký hiệu trạng thái tại thời điểm \(t\) là \(x_t\in\mathbb{R}^{C\times H\times W}\), trong đó \(C\) là số biến khí tượng, \(H,W\) là kích thước lưới. Với nhóm biến bề mặt, trạng thái gồm nhiệt độ 2 m, điểm sương 2 m, hai thành phần gió 10 m, khí áp mực biển, mưa và mây tổng. Độ ẩm tương đối và tốc độ gió được suy ra từ các biến trạng thái tương ứng khi đánh giá và hiển thị.
+Ký hiệu trạng thái tại thời điểm $t$ là $x_t\in\mathbb{R}^{C\times H\times W}$, trong đó $C$ là số biến khí tượng, $H,W$ là kích thước lưới. Với nhóm biến bề mặt, trạng thái gồm nhiệt độ 2 m, điểm sương 2 m, hai thành phần gió 10 m, khí áp mực biển, mưa và mây tổng. Độ ẩm tương đối và tốc độ gió được suy ra từ các biến trạng thái tương ứng khi đánh giá và hiển thị.
 
 Mỗi lần dự đoán sử dụng hai trạng thái cách nhau sáu giờ, dữ liệu tĩnh và đặc trưng thời gian. Đầu vào có dạng:
 
-\[
+$$
 I_t=[\widetilde{x}_t,\widetilde{x}_{t-6h},s,\tau_t].
-\]
+$$
 
-Trong đó, \(\widetilde{x}\) là trạng thái đã biến đổi và chuẩn hóa; \(s\) biểu diễn mặt nạ đất–biển, địa hình khi có trong kho dữ liệu; \(\tau_t\) gồm bốn đặc trưng sin và cos của thời điểm trong ngày và trong năm. Với bảy biến bề mặt và hai biến tĩnh, đầu vào gồm 20 kênh; đầu ra gồm bảy kênh phần thay đổi trạng thái.
+Trong đó, $\widetilde{x}$ là trạng thái đã biến đổi và chuẩn hóa; $s$ biểu diễn mặt nạ đất–biển, địa hình khi có trong kho dữ liệu; $\tau_t$ gồm bốn đặc trưng sin và cos của thời điểm trong ngày và trong năm. Với bảy biến bề mặt và hai biến tĩnh, đầu vào gồm 20 kênh; đầu ra gồm bảy kênh phần thay đổi trạng thái.
 
 Quy trình cũng hỗ trợ bổ sung các biến ở mực 850 và 500 hPa. Nếu sử dụng đủ năm biến tại mỗi mực, số biến trạng thái tăng từ 7 lên 17 và số kênh đầu vào tăng lên 40 khi có hai biến tĩnh. Vì thành phần này phụ thuộc kho dữ liệu thực tế, mỗi lần thực nghiệm phải ghi rõ danh sách biến, không mặc định cấu hình tầng cao đã được sử dụng.
 
 ### 3.1.3. Học phần dư và mô phỏng nhiều bước
 
-Gọi \(z_t=g(x_t)\) là trạng thái trong không gian biến đổi, với phép logarit áp dụng cho mưa và phép đồng nhất áp dụng cho các biến còn lại. Mạng dự đoán phần dư chuẩn hóa, sau đó trạng thái mới được dựng theo:
+Gọi $z_t=g(x_t)$ là trạng thái trong không gian biến đổi, với phép logarit áp dụng cho mưa và phép đồng nhất áp dụng cho các biến còn lại. Mạng dự đoán phần dư chuẩn hóa, sau đó trạng thái mới được dựng theo:
 
-\[
+$$
 \widehat{z}_{t+6h}=z_t+d\odot F_\theta(I_t).
-\]
+$$
 
-Trong đó, \(F_\theta\) là mạng học sâu, \(d\) là thang chuẩn hóa biến thiên sáu giờ theo từng biến và \(\odot\) là phép nhân theo kênh. Trạng thái được hoàn nguyên về đơn vị vật lý để tính các chỉ số khí tượng. Lớp dự đoán cuối được khởi tạo bằng không, nên mô hình ban đầu duy trì trạng thái hiện tại và học dần phần hiệu chỉnh.
+Trong đó, $F_\theta$ là mạng học sâu, $d$ là thang chuẩn hóa biến thiên sáu giờ theo từng biến và $\odot$ là phép nhân theo kênh. Trạng thái được hoàn nguyên về đơn vị vật lý để tính các chỉ số khí tượng. Lớp dự đoán cuối được khởi tạo bằng không, nên mô hình ban đầu duy trì trạng thái hiện tại và học dần phần hiệu chỉnh.
 
 Để mô phỏng dài hơn sáu giờ, mô hình chạy tự hồi quy: đầu ra bước trước trở thành trạng thái hiện tại của bước sau. Mười hai bước tương ứng 72 giờ và 28 bước tương ứng 168 giờ. Do đầu vào các bước sau chứa dự đoán của chính mô hình, sai số có thể tích lũy; chất lượng một bước chưa đại diện cho chất lượng toàn chuỗi.
 

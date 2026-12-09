@@ -22,31 +22,31 @@ Tính liên tục của thời gian được kiểm tra riêng khi tạo mẫu. 
 
 Mưa có nhiều giá trị nhỏ hoặc bằng không, đồng thời có thể xuất hiện các giá trị lớn. Quy trình áp dụng phép biến đổi:
 
-\[
+$$
 z_{tp}=\log(1+\max(x_{tp},0)).
-\]
+$$
 
 Các biến còn lại giữ giá trị sau đổi đơn vị. Mỗi biến tiếp tục được chuẩn hóa theo trung bình và độ lệch chuẩn tính trên các mốc train:
 
-\[
+$$
 \widetilde{z}_c=\frac{z_c-\mu_c}{\sigma_c}.
-\]
+$$
 
-Trong đó, \(\mu_c\) và \(\sigma_c\) là thống kê của biến \(c\). Giá trị độ lệch chuẩn quá nhỏ được bảo vệ để tránh chia cho không. Validation và test sử dụng lại các thống kê này, không tính lại từ dữ liệu tương lai.
+Trong đó, $\mu_c$ và $\sigma_c$ là thống kê của biến $c$. Giá trị độ lệch chuẩn quá nhỏ được bảo vệ để tránh chia cho không. Validation và test sử dụng lại các thống kê này, không tính lại từ dữ liệu tương lai.
 
 Phần dư sáu giờ được chuẩn hóa bằng một thang riêng. Trong xử lý hiện tại, thang này là căn trung bình bình phương của chênh lệch trong tập train:
 
-\[
+$$
 d_c=\sqrt{\frac{1}{N}\sum_{i=1}^{N}(z_{i+1,c}-z_{i,c})^2}.
-\]
+$$
 
-Đây là thang RMS của biến thiên, không phải độ lệch chuẩn đã trừ trung bình chênh lệch. Việc mô tả đúng đại lượng giúp giải thích chính xác cách cân bằng mục tiêu học giữa các biến. Giá trị \(d_c\) cũng được bảo vệ khỏi bằng không và lưu cùng thống kê chuẩn hóa.
+Đây là thang RMS của biến thiên, không phải độ lệch chuẩn đã trừ trung bình chênh lệch. Việc mô tả đúng đại lượng giúp giải thích chính xác cách cân bằng mục tiêu học giữa các biến. Giá trị $d_c$ cũng được bảo vệ khỏi bằng không và lưu cùng thống kê chuẩn hóa.
 
 ### 3.3.4. Đặc trưng bổ sung và tạo mẫu học
 
 Bốn kênh thời gian biểu diễn tính chu kỳ của vị trí trong năm và trong ngày bằng sin, cos. Cách biểu diễn này tránh tạo bước nhảy lớn giữa cuối và đầu một chu kỳ. Dữ liệu tĩnh, nếu có, được chuẩn hóa và ghép cùng hai trạng thái khí tượng; nếu thiếu dữ liệu tĩnh, số kênh đầu vào phải được xác định lại từ kho dữ liệu.
 
-Với một bước dự đoán, một mẫu gồm trạng thái ở \(t-6h\), trạng thái ở \(t\) và mục tiêu ở \(t+6h\). Với huấn luyện cuộn \(R\) bước, mục tiêu là chuỗi đến \(t+6Rh\). Mẫu chỉ được chấp nhận khi có đủ mốc liên tục và toàn bộ cửa sổ từ quá khứ đến mục tiêu cuối nằm trong cùng khoảng chia dữ liệu.
+Với một bước dự đoán, một mẫu gồm trạng thái ở $t-6h$, trạng thái ở $t$ và mục tiêu ở $t+6h$. Với huấn luyện cuộn $R$ bước, mục tiêu là chuỗi đến $t+6Rh$. Mẫu chỉ được chấp nhận khi có đủ mốc liên tục và toàn bộ cửa sổ từ quá khứ đến mục tiêu cuối nằm trong cùng khoảng chia dữ liệu.
 
 Các mốc thuộc tập train có thể được xáo thứ tự khi tạo batch, nhưng không thay đổi ranh giới train/validation/test. Việc này khác với trộn ngẫu nhiên toàn bộ chuỗi trước khi chia tập, vốn có thể làm dữ liệu các giai đoạn gần nhau xuất hiện ở cả phần học và phần đánh giá.
 

@@ -29,11 +29,11 @@ Tên Attention U-Net trong phạm vi đồ án chỉ biến thể U-Net bổ sun
 
 Tại tầng đáy, đặc trưng được chuyển thành chuỗi vị trí và cộng mã hóa vị trí sin, cos theo hai chiều. Hai khối Transformer với bốn đầu chú ý xử lý chuỗi này trước khi chuyển về dạng lưới. Cơ chế attention được kế thừa từ cách biểu diễn truy vấn, khóa và giá trị trong Transformer [18]:
 
-\[
+$$
 \operatorname{Attention}(Q,K,V)=\operatorname{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V.
-\]
+$$
 
-Trong đó, \(Q,K,V\) là các biểu diễn truy vấn, khóa và giá trị; \(d_k\) là số chiều khóa của mỗi đầu chú ý. Mỗi vị trí có thể tổng hợp thông tin từ các vị trí khác theo trọng số học được.
+Trong đó, $Q,K,V$ là các biểu diễn truy vấn, khóa và giá trị; $d_k$ là số chiều khóa của mỗi đầu chú ý. Mỗi vị trí có thể tổng hợp thông tin từ các vị trí khác theo trọng số học được.
 
 Đặt attention ở lưới 18 × 21 thay vì lưới gốc làm giảm số vị trí phải trao đổi. Nhánh tích chập tiếp tục xử lý chi tiết cục bộ, còn Transformer mở rộng khả năng phối hợp thông tin trên toàn tầng đáy. Cách kết hợp này là giả thuyết thiết kế cần đánh giá bằng thực nghiệm; nó chưa bảo đảm sai số thấp hơn U-Net thuần.
 
@@ -49,7 +49,7 @@ Với cấu hình hiện tại, kích thước đệm cần chia hết cho 32. L
 
 ### 3.4.4. Mô hình ConvLSTM
 
-ConvLSTM đưa phép tích chập vào quá trình cập nhật trạng thái của LSTM để biểu diễn chuỗi dữ liệu không gian–thời gian [21]. Trong đồ án, hai trường khí tượng được xử lý theo thứ tự từ \(t-6h\) đến \(t\), thay vì chỉ ghép kênh và xử lý đồng thời như các mạng còn lại.
+ConvLSTM đưa phép tích chập vào quá trình cập nhật trạng thái của LSTM để biểu diễn chuỗi dữ liệu không gian–thời gian [21]. Trong đồ án, hai trường khí tượng được xử lý theo thứ tự từ $t-6h$ đến $t$, thay vì chỉ ghép kênh và xử lý đồng thời như các mạng còn lại.
 
 Mỗi khung được ghép thêm dữ liệu tĩnh và đặc trưng thời gian, sau đó hạ mẫu bằng tích chập để giảm kích thước không gian. Hai tầng ConvLSTM với 64 kênh ẩn cập nhật trạng thái ẩn và ô nhớ. Trạng thái cuối được nâng mẫu, ghép với khung hiện tại ở độ phân giải gốc và giải mã thành phần dư.
 
