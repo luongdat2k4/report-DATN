@@ -483,81 +483,94 @@ CHƯƠNG 3: XÂY DỰNG, HUẤN LUYỆN VÀ ĐÁNH GIÁ CÁC MÔ HÌNH MÔ PHỎ
 
 ### 3.12. CHƯƠNG 4: PHÁT TRIỂN ỨNG DỤNG
 
-**Định hướng trình bày:** tập trung vào những chức năng đã xây dựng trên web và app, cách áp dụng công nghệ, cách tổ chức triển khai các module và kết quả thực tế. Ảnh giao diện là minh chứng cho sản phẩm; giải thích kỹ thuật và đoạn mã chọn lọc làm rõ những xử lý cốt lõi.
+**Định hướng trình bày:** trình bày gọn kết quả phát triển WeatherTwin AI trên web và app theo nhóm chức năng. Ảnh giao diện minh chứng cho sản phẩm, phần giải thích tập trung vào cách hiện thực và những xử lý kỹ thuật quan trọng. Ưu tiên dung lượng cho bản đồ, dự báo và tích hợp mô hình mô phỏng.
 
 **Cấu trúc:**
 
 ```
 CHƯƠNG 4: PHÁT TRIỂN ỨNG DỤNG
-  4.1. Môi trường phát triển và công cụ sử dụng
-  4.2. Tổ chức triển khai hệ thống trên web và app
-  4.3. Phát triển module <X>
-  4.4. Phát triển module <Y>
-  ...
-  4.n. Kiểm thử và đánh giá kết quả
+  4.1. Môi trường và tổ chức triển khai
+  4.2. Kết quả phát triển các nhóm chức năng
+    4.2.1. Tài khoản và cá nhân hóa
+    4.2.2. Bản đồ, dự báo và cảnh báo thời tiết
+    4.2.3. Thiết lập mô phỏng và khai thác kết quả
+    4.2.4. Tra cứu dữ liệu và quản trị
+    4.2.5. Trợ lý thời tiết và thông báo
+  4.3. Tích hợp mô hình vào ứng dụng
+  4.4. Kiểm thử và đánh giá
+  Kết chương
 ```
 
-**Yêu cầu mục 4.1 — Môi trường phát triển:**
+**Phân bổ dung lượng gợi ý (bao gồm hình và bảng):**
 
-- Trình bày công nghệ thực tế sử dụng cho web, app, backend, cơ sở dữ liệu và các dịch vụ tích hợp.
-- Nên dùng bảng gồm: `Thành phần | Công nghệ/công cụ | Phiên bản | Vai trò trong hệ thống`.
-- Nêu IDE, công cụ quản lý mã nguồn, môi trường chạy thử trên trình duyệt và thiết bị hoặc trình giả lập của app.
-- Ghi phiên bản theo cấu hình thực tế; giải thích ngắn công nghệ được dùng vào việc gì, không lặp lại phần giới thiệu lý thuyết ở Chương 1.
-- Chỉ bổ sung ảnh cấu hình khi cần chứng minh một thiết lập quan trọng; không bắt buộc chụp danh sách thư viện hoặc màn hình IDE.
-- Không liệt kê công nghệ, công cụ chưa sử dụng.
+| Phần | Dung lượng dự kiến |
+|---|---|
+| Dẫn chương và 4.1 | 2–3 trang |
+| 4.2. Kết quả phát triển các nhóm chức năng | 9–12 trang |
+| 4.3. Tích hợp mô hình vào ứng dụng | 3–4 trang |
+| 4.4. Kiểm thử và đánh giá | 3–4 trang |
+| Kết chương | Khoảng 1/2 trang |
 
-**Yêu cầu mục 4.2 — Tổ chức triển khai hệ thống trên web và app:**
+Mục tiêu khoảng **20–22 trang**, có thể điều chỉnh trong khoảng **18–24 trang** sau khi dàn trang, tùy lượng ảnh cần thiết và yêu cầu chính thức của Khoa. Các khoảng phân bổ là định hướng, không phải số trang tối thiểu cho từng mục.
 
-- Mô tả cách hiện thực kiến trúc đã thiết kế: tổ chức các module phía web, phía app, các dịch vụ backend và nơi lưu trữ dữ liệu.
-- Làm rõ thành phần dùng chung và thành phần riêng của từng nền tảng; cách web và app kết nối với backend, sử dụng dữ liệu và các dịch vụ tích hợp.
-- Có thể dùng sơ đồ triển khai hoặc sơ đồ liên kết thành phần để giải thích hệ thống thực tế; không lặp lại nguyên sơ đồ phân tích ở Chương 2 nếu không bổ sung thông tin triển khai.
-- Lập bảng phạm vi chức năng với các cột: `Module/nhóm chức năng | Triển khai trên web | Triển khai trên app | Thành phần dùng chung`. Ghi rõ phần hoàn thành, phần chưa triển khai và khác biệt về phạm vi.
+**Yêu cầu mục 4.1 — Môi trường và tổ chức triển khai:**
 
-**Yêu cầu mỗi mục module (từ 4.3 đến trước mục kiểm thử và đánh giá):**
+- Dùng một bảng công nghệ thực tế: `Thành phần | Công nghệ/công cụ | Phiên bản | Vai trò`. Ghi ngắn môi trường chạy web, app và backend; không giới thiệu lại lý thuyết công nghệ ở Chương 1.
+- Dùng một sơ đồ thành phần hoặc triển khai để thể hiện web, app, gateway, các dịch vụ backend, AI engine và nơi lưu dữ liệu. Giải thích ngắn thành phần dùng chung, thành phần riêng và cách kết nối.
+- Nêu cấu hình, trình tự khởi động hoặc điều kiện chạy quan trọng; chi tiết cổng dịch vụ, câu lệnh và cấu hình dài đưa vào phụ lục nếu cần.
+- Tóm tắt các cơ chế dùng chung như xác thực, phân quyền, kết nối API và xử lý lỗi tại đây; các mục sau chỉ bổ sung xử lý riêng.
+- Không bắt buộc ảnh IDE, danh sách thư viện hoặc ảnh cấu hình. Không liệt kê công cụ chưa sử dụng.
 
-Tổ chức theo nhóm nghiệp vụ, trình bày web và app trong cùng một module để dễ đối chiếu và tránh lặp lại. Một module có thể bao gồm nhiều chức năng liên quan của Chương 2 nhưng phải nêu rõ các chức năng được bao phủ. Module chỉ có trên một nền tảng cần ghi rõ phạm vi, không ép hai nền tảng có chức năng giống nhau.
+**Yêu cầu mục 4.2 — Kết quả phát triển các nhóm chức năng:**
 
-| # | Phần | Yêu cầu |
-|---|---|---|
-| 1 | Chức năng đã phát triển | Nêu mục đích, đối tượng sử dụng, các thao tác đã hỗ trợ và phạm vi trên từng nền tảng |
-| 2 | Công nghệ và cách triển khai | Giải thích công nghệ được áp dụng vào việc gì, trách nhiệm của các thành phần và luồng xử lý từ giao diện đến backend, cơ sở dữ liệu hoặc dịch vụ tích hợp |
-| 3 | Giao diện và thao tác trên web/app | Ảnh chụp thật kèm mô tả luồng sử dụng, trạng thái tiêu biểu và khác biệt về giao diện, tương tác giữa hai nền tảng |
-| 4 | Xử lý kỹ thuật trọng tâm (khi có) | Phân tích hàm hoặc thuật toán cốt lõi: nằm ở đâu, giải quyết vấn đề gì, hoạt động ra sao và vì sao chọn cách xử lý đó; trích code ngắn khi cần |
-| 5 | Kết quả và hạn chế | Nêu chức năng đã hoạt động được gì trên từng nền tảng, trường hợp đã kiểm thử, kết quả thực tế và giới hạn còn lại |
+Gom các chức năng liên quan của Chương 2 vào năm nhóm dưới đây, trình bày web và app cùng nhau. Không tách mỗi chức năng nhỏ thành một mục lớn và không bắt buộc lặp lại năm phần trình bày cho từng chức năng như cách tổ chức theo module riêng lẻ.
 
-**Yêu cầu về giao diện và hình minh họa:**
+| Nhóm | Phạm vi nội dung |
+|---|---|
+| 4.2.1. Tài khoản và cá nhân hóa | Đăng ký, đăng nhập, hồ sơ, mật khẩu và tùy chọn; mô tả gọn luồng sử dụng, chỉ giải thích thêm cơ chế tài khoản đáng chú ý |
+| 4.2.2. Bản đồ, dự báo và cảnh báo thời tiết | Các lớp bản đồ, thời gian, dự báo theo vị trí, cảnh báo, địa điểm yêu thích và cấu hình đi lại; ưu tiên luồng khai thác thông tin chính |
+| 4.2.3. Thiết lập mô phỏng và khai thác kết quả | Giao diện tạo kịch bản, theo dõi phiên, xem bản đồ/biểu đồ kết quả, đánh giá và xuất kết quả; cơ chế tích hợp mô hình trình bày tại 4.3 |
+| 4.2.4. Tra cứu dữ liệu và quản trị | Tra cứu và xuất dữ liệu, quản lý nguồn, phiên bản mô hình, người dùng, vai trò và nhật ký; làm rõ phạm vi theo quyền |
+| 4.2.5. Trợ lý thời tiết và thông báo | Hội thoại, truy vấn thông tin, xác nhận hành động, lịch sử chat, hộp thông báo và cài đặt thông báo |
 
-- Mọi hình giao diện phải là **ảnh chụp thật từ ứng dụng đang chạy**, không dùng mockup.
-- Module có giao diện trên cả web và app cần có ảnh đại diện của từng nền tảng, ghi rõ nền tảng trong chú thích hình.
-- Chọn ảnh thể hiện chức năng hoặc trạng thái có ý nghĩa: thao tác chính, kết quả thành công, lỗi tiêu biểu hoặc khác biệt giữa hai nền tảng. Không cần chụp mọi màn hình.
-- Mỗi hình phải có câu dẫn tham chiếu trước khi xuất hiện, tiêu đề bên dưới và phần mô tả giúp người đọc hiểu thao tác, dữ liệu hoặc kết quả hiển thị.
-- Có thể ghép ảnh web/app hoặc các bước cùng một luồng thành hình con (a), (b) nếu vẫn đọc rõ; tuân thủ quy định hình ở mục 2.1.
+- Mỗi nhóm thường gồm: **một đoạn giới thiệu phạm vi → ảnh giao diện tiêu biểu → một hoặc hai đoạn giải thích luồng hoạt động và xử lý chính**. Có thể viết dài hơn cho nhóm bản đồ, dự báo và mô phỏng khi cần.
+- Nêu rõ chức năng trên web/app và khác biệt có ý nghĩa; nghiệp vụ hoặc backend dùng chung chỉ giải thích một lần. Không yêu cầu hai nền tảng có đầy đủ chức năng giống nhau.
+- Chọn xử lý kỹ thuật có giá trị giải thích; thao tác nhập biểu mẫu, CRUD và gọi API thông thường mô tả ngắn bằng lời. Không kể lại đặc tả use case hoặc liệt kê toàn bộ endpoint.
+- Không tách mục kết quả, kiểm thử và hạn chế cho từng chức năng. Các giới hạn, phần chưa hoàn thành và kết quả kiểm thử được tổng hợp tại 4.4; chỉ nhắc tại đây nếu cần để hiểu đúng giao diện hoặc phạm vi sử dụng.
+- Lập một bảng đối chiếu ngắn với Chương 2: `Chức năng/nhóm chức năng | Mục trình bày | Phạm vi trên web | Phạm vi trên app`. Bảng này thể hiện mức hiện thực, không thay cho bằng chứng kiểm thử tại 4.4.
 
-**Yêu cầu về xử lý kỹ thuật và mã nguồn chọn lọc:**
+**Yêu cầu mục 4.3 — Tích hợp mô hình vào ứng dụng:**
 
-- Không bắt buộc mọi module có code, không quy định số đoạn code tối thiểu cho mỗi chức năng.
-- Ưu tiên phân tích thuật toán chính, xử lý đồng thời, đồng bộ dữ liệu, quản lý phiên, phân quyền hoặc cơ chế xử lý lỗi có ý nghĩa đối với bài toán thực tế.
-- Với hàm cốt lõi được phân tích, nêu đúng tên hàm, thành phần/file/class chứa hàm và nền tảng hoặc dịch vụ sử dụng. Nếu backend dùng chung cho web và app thì giải thích một lần và chỉ rõ phạm vi dùng chung.
-- Trình bày theo mạch: **vấn đề cần giải quyết → giải pháp và cách hoạt động → lý do lựa chọn → minh chứng và kết quả → giới hạn của giải pháp**.
-- Chỉ trích code khi nội dung của đoạn mã giúp làm rõ giải pháp; ưu tiên khoảng 10–25 dòng, tuân thủ quy định ở mục 2.4. Mỗi đoạn có câu dẫn, tiêu đề và phần giải thích sau, tránh diễn giải từng dòng.
-- Code gọi API, Controller chuyển tiếp yêu cầu, CRUD và xử lý biểu mẫu thông thường có thể mô tả bằng lời. Endpoint và phương thức HTTP chỉ cần nêu khi giúp hiểu luồng tích hợp; không liệt kê toàn bộ API.
-- Không dán nguyên file hoặc lặp lại code đã giải thích. Mã nguồn dài, danh sách API và chi tiết cần tra cứu có thể đưa vào phụ lục hoặc dẫn đến kho mã nguồn.
-- Ví dụ với đăng ký tài khoản: dùng ảnh web/app để minh họa biểu mẫu và phản hồi; phân tích xử lý trùng định danh hoặc bù trừ khi ghi dữ liệu thất bại nếu hệ thống thực tế có triển khai các cơ chế này.
+- Dẫn chiếu mô hình và gói mô hình đã trình bày ở Chương 3; mô tả cách lựa chọn phiên bản, nạp mô hình và kết nối dịch vụ suy luận với backend.
+- Giải thích luồng xuyên suốt: **tiếp nhận kịch bản → kiểm tra và chuẩn bị đầu vào → gọi suy luận → quản lý trạng thái phiên → lưu và trả kết quả cho giao diện**. Có thể dùng một sơ đồ luồng để giảm diễn giải dài.
+- Làm rõ cách giữ thống nhất đặc trưng, đơn vị và định dạng dữ liệu giữa huấn luyện với suy luận; dẫn chiếu quy trình tiền xử lý ở Chương 3 thay vì trình bày lại.
+- Chọn một vài xử lý cốt lõi để phân tích, chẳng hạn quản lý phiên, xử lý khi mô hình chưa sẵn sàng hoặc suy luận thất bại. Chỉ mô tả chạy bất đồng bộ, thử lại hay khôi phục nếu thực tế có triển khai.
+- Không lặp lại ảnh thao tác ở 4.2.3, thuật toán huấn luyện hoặc bảng kết quả thực nghiệm của Chương 3.
 
-**Yêu cầu mục cuối — Kiểm thử và đánh giá kết quả:**
+**Yêu cầu về ảnh giao diện và mã nguồn chọn lọc:**
 
-- Nêu môi trường, phạm vi và cách kiểm thử thực tế trên web, app và các luồng dùng chung qua backend.
-- Tổng hợp bằng bảng: `Module/chức năng | Nền tảng | Kịch bản kiểm thử | Kết quả mong đợi | Kết quả thực tế | Đánh giá`.
-- Bao gồm luồng thành công, dữ liệu không hợp lệ và các trường hợp lỗi quan trọng phù hợp với từng module; kiểm tra tính nhất quán giữa web và app đối với dữ liệu dùng chung.
-- Chỉ ghi đã kiểm thử hoặc đạt yêu cầu khi có bằng chứng thực tế; không tự suy ra kết quả từ việc đọc code. Các phép đo hiệu năng phải nêu điều kiện đo.
-- Đối chiếu kết quả với mục tiêu và chức năng ở Chương 2, chỉ rõ phần hoàn thành, phần chưa hoàn thành và hạn chế. Kịch bản kiểm thử chi tiết có thể đưa vào phụ lục để tránh lặp lại nội dung từng module.
+- Dùng **ảnh chụp thật từ ứng dụng đang chạy**. Ưu tiên ảnh bản đồ, dự báo, mô phỏng và kết quả; các màn hình tài khoản hoặc quản trị tương tự nhau chỉ cần ảnh đại diện.
+- Không bắt buộc mỗi chức năng có ảnh riêng hoặc một cặp ảnh web/app. Toàn chương cần thể hiện cả hai nền tảng; chọn ảnh bổ sung của nền tảng còn lại khi có khác biệt đáng giải thích.
+- Trong Chương 4, mỗi ảnh giao diện trình bày thành một hình riêng, có số, câu dẫn và chú thích riêng; không ghép web/app hoặc nhiều màn hình thành hình con. Chọn ảnh đại diện để kiểm soát dung lượng, giữ chữ đủ rõ và không chụp lại cùng một màn hình ở nhiều mục.
+- Chọn một vài trạng thái lỗi tiêu biểu khi cần; các trường hợp còn lại tổng hợp trong bảng kiểm thử. Mỗi hình có câu dẫn, chú thích rõ nền tảng và phần giải thích ngắn theo quy định tại mục 2.1.
+- Chỉ giữ một vài đoạn code làm rõ xử lý cốt lõi của toàn chương; không quy định số đoạn tối thiểu cho mỗi nhóm. Ưu tiên khoảng 10–25 dòng/đoạn, tuân thủ mục 2.4.
+- Khi phân tích code, nêu hàm/thành phần chứa xử lý, vấn đề cần giải quyết và cách hoạt động; không diễn giải từng dòng. Mã nguồn dài, danh sách API và cấu hình chi tiết đưa vào phụ lục hoặc dẫn đến kho mã nguồn.
+
+**Yêu cầu mục 4.4 — Kiểm thử và đánh giá:**
+
+- Nêu ngắn môi trường, phạm vi và cách kiểm thử trên web, app cùng các luồng tích hợp qua backend và AI engine.
+- Tổng hợp các kịch bản tiêu biểu bằng bảng: `Nhóm chức năng | Nền tảng | Kịch bản | Kết quả mong đợi | Kết quả thực tế | Đánh giá`. Kịch bản chi tiết đưa vào phụ lục khi cần.
+- Bao gồm luồng thành công, dữ liệu không hợp lệ và lỗi quan trọng; ưu tiên kiểm chứng luồng từ tạo kịch bản đến nhận kết quả mô phỏng và tính nhất quán của dữ liệu dùng chung trên web/app.
+- Chỉ ghi đã kiểm thử hoặc đạt yêu cầu khi có bằng chứng thực tế; không suy ra kết quả chạy từ việc đọc code. Phép đo hiệu năng, nếu có, phải nêu điều kiện đo.
+- Đối chiếu với mục tiêu và chức năng ở Chương 2, tổng hợp phần đã hoàn thành, phần chưa triển khai, khác biệt giữa hai nền tảng và hạn chế còn lại. Không lặp lại toàn bộ bảng phạm vi ở 4.2.
 
 **Yêu cầu chung Chương 4:**
 
-- Có đoạn dẫn chương và kết chương; nội dung bám sát sản phẩm đã triển khai.
-- Không lặp lại lý thuyết ở Chương 1, đặc tả use case ở Chương 2 hoặc quy trình huấn luyện và kết quả thực nghiệm ở Chương 3. Phần AI tập trung vào nạp phiên bản mô hình, gọi suy luận, xử lý phiên mô phỏng, lưu trữ và hiển thị kết quả; dẫn chiếu Chương 3 khi giải thích mô hình được lựa chọn.
-- Mọi chức năng ở Chương 2 phải đối chiếu được với module tương ứng hoặc được ghi rõ chưa triển khai.
-- Độ dài gợi ý: 25–35 trang.
+- Có đoạn dẫn chương và đoạn kết chương ngắn, mỗi đoạn 2–4 câu; kết chương không cần tách thành mục đánh số riêng.
+- Mọi chức năng ở Chương 2 phải đối chiếu được với một nhóm chức năng ở Chương 4 hoặc được ghi rõ chưa triển khai; không bắt buộc có mục riêng cho từng chức năng.
+- Không lặp lý thuyết ở Chương 1, đặc tả ở Chương 2 hoặc quy trình huấn luyện và kết quả thực nghiệm ở Chương 3.
+- Khi vượt dung lượng dự kiến, ưu tiên bỏ diễn giải lặp, ảnh tương tự và chi tiết cấu hình; giữ phần giải thích tích hợp mô hình, xử lý chính và bằng chứng kiểm thử.
+
 
 ### 3.13. KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 
@@ -652,7 +665,7 @@ Tổ chức theo nhóm nghiệp vụ, trình bày web và app trong cùng một 
 
 **Nội dung**
 
-- [ ] Mỗi chức năng ở Chương 2 đều có mục phát triển tương ứng ở Chương 4.
+- [ ] Mỗi chức năng ở Chương 2 đều đối chiếu được với nhóm chức năng ở Chương 4 hoặc được ghi rõ chưa triển khai; không bắt buộc có mục riêng.
 - [ ] Chương 3 trình bày đủ bốn mô hình, phân biệt mức hoàn thành và có bằng chứng cho số liệu thực nghiệm.
 - [ ] Chất lượng mô hình ở Chương 3 và kết quả kiểm thử ứng dụng ở Chương 4 được đánh giá đúng phạm vi.
 - [ ] Mỗi hạn chế ở Kết luận đều có hướng phát triển tương ứng.
