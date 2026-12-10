@@ -15,3 +15,5 @@ Swin U-Net sử dụng cùng kho dữ liệu và mục tiêu học phần thay �
 Kết quả được xem xét ở khả năng khôi phục trường liên tục sau xử lý patch, nhất là tại các vùng biến thiên rõ. Đối chiếu nhiều hạn giúp quan sát mức làm mượt và sự tích lũy sai số.
 
 > **Ảnh cần chèn — Kết quả Swin U-Net:** Ghép ba cột ERA5, dự đoán và sai số ở hạn 24, 72 giờ. Dùng cùng trường hợp và thang màu với các hình trước; chỉ hiển thị lưới gốc sau cắt đệm. Ghi seed 42, checkpoint, biến và đơn vị theo lần chạy gốc.
+>
+> **Tên hình:** Kết quả mô phỏng của Swin U-Net và sai số so với ERA5 tại hạn 24 và 72 giờ

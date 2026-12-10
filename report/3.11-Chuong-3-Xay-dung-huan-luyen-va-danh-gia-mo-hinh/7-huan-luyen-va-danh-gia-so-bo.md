@@ -20,6 +20,8 @@ Quá trình học gồm hai giai đoạn: học một bước sáu giờ, sau đ
 Checkpoint được chọn theo sai số chuẩn hóa trên validation khi chạy chuỗi 12 bước, tổng hợp các hạn 24–72 giờ. Cách chọn này xem xét chất lượng chuỗi dài bên cạnh loss một hoặc ba bước. Các thông số thực chạy và số epoch hoàn thành được lấy từ hồ sơ của từng lần huấn luyện.
 
 > **Ảnh cần chèn — Đồ thị huấn luyện:** Với lần chạy có log đầy đủ, vẽ train loss và validation loss theo epoch; đánh dấu giai đoạn học một bước và tinh chỉnh ba bước. Đặt điểm chọn checkpoint ở ô riêng nếu thể hiện thêm chỉ số đánh giá chuỗi dài. Ghi tên mô hình và seed; lấy đường cong từ history.json thực tế.
+>
+> **Tên hình:** Diễn biến hàm mất mát trên tập huấn luyện và validation theo epoch
 
 ### 3.7.2. Cách đánh giá và trình bày kết quả
 

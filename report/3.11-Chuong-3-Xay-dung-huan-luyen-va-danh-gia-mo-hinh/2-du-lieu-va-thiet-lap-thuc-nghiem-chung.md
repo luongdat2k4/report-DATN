@@ -21,6 +21,8 @@ Miền tính toán nằm trong khoảng 0–35° vĩ Bắc, 90–130° kinh Đô
 Quy trình cũng hỗ trợ các biến tại mực 850 và 500 hPa. Độ ẩm tương đối và tốc độ gió được tính từ các biến liên quan để phục vụ hiển thị, đánh giá.
 
 > **Ảnh cần chèn — Phạm vi dữ liệu ERA5:** Vẽ bản đồ miền 0–35°B, 90–130°Đ, khoanh khung miền đầu vào và tô rõ lãnh thổ Việt Nam. Ghi độ phân giải 0,25°, kích thước 141 × 161 và chú giải phân biệt miền tính toán với vùng đánh giá.
+>
+> **Tên hình:** Miền dữ liệu ERA5 và phạm vi đánh giá tại Việt Nam
 
 ### 3.2.2. Tiền xử lý dữ liệu
 

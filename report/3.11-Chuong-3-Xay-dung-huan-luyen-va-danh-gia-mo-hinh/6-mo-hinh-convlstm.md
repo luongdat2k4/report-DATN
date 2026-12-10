@@ -15,3 +15,5 @@ ConvLSTM sử dụng quy trình huấn luyện chung. Khi tinh chỉnh nhiều b
 Đầu ra được quan sát theo chuỗi để đánh giá diễn biến vị trí, hình dạng và cường độ của các vùng khí tượng. Cửa sổ hai khung cung cấp thông tin biến đổi gần nhất; khả năng duy trì xu hướng ở hạn xa cần được kiểm tra bằng dữ liệu tham chiếu.
 
 > **Ảnh cần chèn — Kết quả ConvLSTM theo thời gian:** Vẽ ba cột hạn 24, 48, 72 giờ và ba hàng ERA5, dự đoán ConvLSTM, sai số. Giữ chung thang màu giữa các hạn, ghi biến, đơn vị, thời điểm khởi tạo, seed và checkpoint. Lấy các mốc từ cùng một chuỗi mô phỏng thật.
+>
+> **Tên hình:** Kết quả mô phỏng của ConvLSTM và sai số so với ERA5 tại hạn 24, 48 và 72 giờ
