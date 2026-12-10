@@ -1,3 +1,1 @@
-## 3.8. Kết chương
-
-Chương 3 đã trình bày bài toán mô phỏng what-if, quy trình xử lý ERA5 và thiết lập thực nghiệm chung, đồng thời làm rõ thiết kế, cấu hình huấn luyện và phạm vi đánh giá của U-Net, Attention U-Net, Swin U-Net và ConvLSTM. Mã nguồn bốn kiến trúc cùng quy trình huấn luyện, đánh giá và xuất gói đã có, nhưng kết quả định lượng và trạng thái hoàn tất từng lần chạy còn cần xác nhận từ hồ sơ thực nghiệm. Việc lựa chọn phiên bản sử dụng cần dựa trên bằng chứng về sai số, độ ổn định và chi phí suy luận, đồng thời giữ nhất quán dữ liệu giữa huấn luyện và suy luận.
+﻿Quá trình xây dựng mô hình bao gồm chuẩn bị dữ liệu ERA5, huấn luyện bốn kiến trúc và đánh giá sơ bộ đầu ra. Các mô hình dùng chung mục tiêu học phần thay đổi sáu giờ, đồng thời có cách xử lý thông tin không gian và thời gian riêng. Việc đối chiếu đầu ra và xác định các giới hạn là cơ sở để tích hợp mô hình vào chức năng mô phỏng của ứng dụng.
