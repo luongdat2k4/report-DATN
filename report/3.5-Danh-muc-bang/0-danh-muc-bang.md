@@ -32,16 +32,10 @@ Các tiêu đề dưới đây được trích từ các chương hiện có. Kh
 - Bảng 28: Kịch bản use case trao đổi với trợ lý thời tiết (trên web)
 - Bảng 29: Kịch bản use case trao đổi với trợ lý thời tiết (trên ứng dụng di động)
 - Bảng 30: Các biến bề mặt trong trạng thái mô phỏng
-- Bảng 31: Phân chia dữ liệu theo thời gian trong cấu hình chung
-- Bảng 32: Chỉ số và cách đọc kết quả đánh giá mô hình
-- Bảng 33: Cấu hình huấn luyện U-Net hiện có
-- Bảng 34: Cấu hình huấn luyện Attention U-Net hiện có
-- Bảng 35: Cấu hình huấn luyện Swin U-Net hiện có
-- Bảng 36: Cấu hình huấn luyện ConvLSTM hiện có
-- Bảng 37: Mức xác nhận triển khai và thực nghiệm của bốn mô hình
-- Bảng 38: Điều kiện cấu hình và giới hạn so sánh giữa bốn mô hình
-- Bảng 39: Các thành phần của gói mô hình phục vụ suy luận
-- Bảng 40: Công nghệ chính sử dụng trong ứng dụng
-- Bảng 41: Phạm vi phát triển chức năng trên web và app
-- Bảng 42: Tổng hợp kết quả kiểm thử backend đã ghi nhận
-- Bảng 43: Kịch bản kiểm thử tiêu biểu và mức xác nhận
+- Bảng 31: Phân chia dữ liệu theo thời gian của kho thực nghiệm được ghi nhận
+- Bảng 32: Thiết lập huấn luyện trong cấu hình dùng chung
+- Bảng 33: Chỉ số phục vụ đánh giá sơ bộ mô hình
+- Bảng 34: Công nghệ chính sử dụng trong ứng dụng
+- Bảng 35: Phạm vi phát triển chức năng trên web và app
+- Bảng 36: Tổng hợp kết quả kiểm thử backend đã ghi nhận
+- Bảng 37: Kịch bản kiểm thử tiêu biểu và mức xác nhận

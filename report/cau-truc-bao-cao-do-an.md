@@ -391,95 +391,48 @@ Sau bảng là 3 mục bắt buộc:
 
 ### 3.11. CHƯƠNG 3: XÂY DỰNG, HUẤN LUYỆN VÀ ĐÁNH GIÁ CÁC MÔ HÌNH MÔ PHỎNG THỜI TIẾT
 
-**Định hướng trình bày:** trình bày quá trình xây dựng các mô hình từ dữ liệu ERA5 đến kết quả thực nghiệm và lựa chọn phiên bản phục vụ mô phỏng. Phạm vi gồm bốn mô hình: U-Net, Attention U-Net, Swin U-Net và ConvLSTM. Phân biệt rõ mô hình đã cài đặt, đã huấn luyện và đã có kết quả đánh giá; không mặc định cả bốn mô hình đều đã hoàn thành thực nghiệm.
+**Định hướng trình bày:** mô tả bằng văn xuôi những gì đã thực hiện trong mã nguồn và hồ sơ triển khai. Trọng tâm là nguồn dữ liệu, tiền xử lý, cách xây dựng và áp dụng bốn mô hình, vài hình đầu ra sau huấn luyện và đánh giá sơ bộ. Không bắt buộc mục so sánh và lựa chọn mô hình khi chưa có kết quả thực nghiệm gốc làm căn cứ.
 
 **Cấu trúc:**
 
-```
+```text
 CHƯƠNG 3: XÂY DỰNG, HUẤN LUYỆN VÀ ĐÁNH GIÁ CÁC MÔ HÌNH MÔ PHỎNG THỜI TIẾT
-  3.1. Phát biểu bài toán và mục tiêu mô hình hóa
-  3.2. Nguồn dữ liệu và đặc điểm dữ liệu
-  3.3. Tiền xử lý và xây dựng tập dữ liệu
-  3.4. Thiết kế các mô hình
-    3.4.1. Mô hình U-Net
-    3.4.2. Mô hình Attention U-Net
-    3.4.3. Mô hình Swin U-Net
-    3.4.4. Mô hình ConvLSTM
-  3.5. Thiết lập và quá trình huấn luyện
-  3.6. Phương pháp đánh giá
-  3.7. Kết quả thực nghiệm và thảo luận
-  3.8. Đóng gói mô hình phục vụ tích hợp
-  3.9. Kết chương
+  Đoạn dẫn chương
+  3.1. Bài toán và quy trình thực hiện
+  3.2. Nguồn dữ liệu và tiền xử lý
+    3.2.1. Nguồn dữ liệu và phạm vi sử dụng
+    3.2.2. Tiền xử lý dữ liệu
+    3.2.3. Phân chia dữ liệu và tạo mẫu
+  3.3. Xây dựng và áp dụng mô hình U-Net
+  3.4. Xây dựng và áp dụng mô hình Attention U-Net
+  3.5. Xây dựng và áp dụng mô hình Swin U-Net
+  3.6. Xây dựng và áp dụng mô hình ConvLSTM
+    Mỗi mô hình: Cách xây dựng mô hình → Huấn luyện và áp dụng → Kết quả đầu ra và nhận xét
+  3.7. Huấn luyện và đánh giá sơ bộ
+    3.7.1. Quy trình huấn luyện dùng chung
+    3.7.2. Cách đánh giá và trình bày kết quả
+    3.7.3. Phạm vi nhận xét và hạn chế
+  Đoạn kết chương
 ```
 
-**Yêu cầu mục 3.1 — Phát biểu bài toán và mục tiêu mô hình hóa:**
+**Yêu cầu về dữ liệu:**
 
-- Nêu vai trò của mô hình trong chức năng mô phỏng kịch bản what-if; phân biệt với dự báo thông thường lấy từ Open-Meteo.
-- Xác định đầu vào, đầu ra, các biến khí tượng, miền không gian, bước thời gian và hạn mô phỏng theo cấu hình thực tế.
-- Giải thích cách học chuyển trạng thái, học phần dư và chạy cuộn nhiều bước nếu được sử dụng; nêu giả định và phạm vi áp dụng.
-- Có sơ đồ tổng quan: dữ liệu → tiền xử lý → huấn luyện → đánh giá → lựa chọn và đóng gói mô hình.
+- Nêu nguồn ERA5, cách thu thập đã hỗ trợ, miền địa lý, độ phân giải và khoảng dữ liệu thực dùng. Phân biệt cấu hình mặc định với hồ sơ triển khai; chỉ ghi nguồn tải cuối cùng, dung lượng và số mẫu khi có metadata xác nhận.
+- Giải thích chuyển đơn vị, tổng hợp sáu giờ, xử lý thiếu, chuẩn hóa và tạo cửa sổ mẫu bằng lời. Có bảng biến và bảng chia train/validation/test; nêu ngắn các hạn chế có ảnh hưởng đến cách hiểu dữ liệu.
 
-**Yêu cầu mục 3.2 — Nguồn dữ liệu và đặc điểm dữ liệu:**
+**Yêu cầu về bốn mô hình:**
 
-- Giới thiệu nguồn ERA5, trích dẫn tài liệu nguồn và giải thích lý do lựa chọn.
-- Nêu khoảng thời gian, miền địa lý, độ phân giải không gian và thời gian, định dạng lưu trữ và quy mô dữ liệu thực tế đã sử dụng.
-- Lập bảng: `Biến | Ý nghĩa | Đơn vị | Vai trò đầu vào/đầu ra | Phép biến đổi (nếu có)`; phân biệt biến khí tượng, dữ liệu tĩnh và đặc trưng thời gian.
-- Phân biệt miền tính toán với vùng đánh giá; không đồng nhất dữ liệu tái phân tích với số đo trực tiếp tại trạm.
+- Mô tả đúng kiến trúc trong mã nguồn: các khối chính, đầu vào–đầu ra, cách xử lý thông tin không gian và thời gian, điều chỉnh cho bài toán khí tượng. Không lặp lý thuyết dài hoặc diễn giải từng dòng code.
+- Giải thích cách đưa mô hình vào quy trình học phần dư và chạy nhiều bước. Các thiết lập huấn luyện giống nhau được trình bày một lần; chỉ nêu khác biệt thực tế trong từng mô hình.
+- Đặt hình đầu ra và nhận xét tại mô hình tương ứng. Ưu tiên vài hình tiêu biểu có dự đoán, tham chiếu và sai số; thêm đồ thị loss khi có log và có nội dung cần giải thích. Không bắt buộc nhiều hình kiến trúc hoặc đồ thị cho đủ bộ.
 
-**Yêu cầu mục 3.3 — Tiền xử lý và xây dựng tập dữ liệu:**
+**Yêu cầu về kết quả và đánh giá sơ bộ:**
 
-- Mô tả kiểm tra dữ liệu, xử lý thiếu hoặc trùng mốc, đồng bộ lưới và thời gian, chuyển đổi đơn vị, biến đổi và chuẩn hóa theo quy trình thực tế.
-- Nêu cách tạo mẫu đầu vào–đầu ra, số mốc lịch sử, khoảng dự đoán và kích thước tensor; chỉ rõ khác biệt giữa các mô hình nếu có.
-- Lập bảng chia train/validation/test theo thời gian, gồm khoảng thời gian và số mẫu hợp lệ. Tránh chồng lấn cửa sổ dữ liệu giữa các tập gây rò rỉ thông tin tương lai.
-- Các thống kê chuẩn hóa và thống kê phục vụ học phần dư phải tính từ tập train; lưu lại để dùng nhất quán khi đánh giá và suy luận.
-- Trình bày dữ liệu và quy trình dùng chung một lần; tổng hợp khác biệt theo mô hình bằng bảng khi cần.
-
-**Yêu cầu mục 3.4 — Thiết kế các mô hình:**
-
-- Trình bày đủ bốn kiến trúc: U-Net, Attention U-Net, Swin U-Net và ConvLSTM. Mỗi mô hình cần có mục tiêu lựa chọn, sơ đồ kiến trúc được hiện thực, kích thước đầu vào–đầu ra và các khối xử lý chính.
-- Nêu những điều chỉnh so với kiến trúc tham khảo, lý do điều chỉnh và nguồn trích dẫn; phân biệt kiến trúc kế thừa với phần nhóm thực hiện bổ sung.
-- Làm rõ cách xử lý thông tin không gian và thời gian, đường truyền đặc trưng, đầu ra dự đoán và xử lý kích thước lưới theo từng mô hình.
-- Có bảng so sánh kiến trúc, số mốc đầu vào và số tham số khi đã thống kê thực tế. Không suy ra mô hình tốt nhất chỉ từ độ phức tạp kiến trúc.
-- Chương 1 trình bày nguyên lý nền tảng; mục này tập trung vào thiết kế cụ thể áp dụng trong đồ án.
-
-**Yêu cầu mục 3.5 — Thiết lập và quá trình huấn luyện:**
-
-- Nêu môi trường thực nghiệm: phần cứng, GPU, bộ nhớ, phần mềm và phiên bản chính; mô tả điều kiện chạy khi báo cáo thời gian huấn luyện.
-- Lập bảng cấu hình theo từng mô hình: số epoch, batch size, learning rate, optimizer, scheduler, hàm mất mát, số bước rollout và seed khi áp dụng.
-- Giải thích hàm mất mát, trọng số theo biến hoặc không gian nếu có; nêu cách chọn checkpoint dựa trên tập validation và điều kiện dừng.
-- Mô tả các giai đoạn huấn luyện thực tế, cách khôi phục lần chạy và điều chỉnh cấu hình có ảnh hưởng đến kết quả. Phân biệt cấu hình dự kiến với cấu hình đã chạy.
-- Đồ thị loss train/validation phải lấy từ log thực nghiệm; ghi rõ mô hình, lần chạy và ý nghĩa đại lượng trên các trục.
-
-**Yêu cầu mục 3.6 — Phương pháp đánh giá:**
-
-- Xác định tập test độc lập, vùng đánh giá, các biến và hạn dự báo được chấm; giải thích cách ghép mẫu, xử lý thiếu và tổng hợp sai số.
-- Định nghĩa chỉ số thực sự sử dụng như MAE, RMSE; nêu công thức, đơn vị, trọng số và cách hoàn nguyên về đơn vị vật lý khi đánh giá.
-- Có phương pháp đối chứng duy trì trạng thái (persistence). Nêu điều kiện so sánh chung về dữ liệu, vùng và hạn dự báo giữa bốn mô hình, đồng thời chỉ rõ khác biệt về đầu vào hoặc tài nguyên.
-- Tập validation dùng để chọn mô hình và cấu hình; tập test dùng để báo cáo kết quả cuối cùng. Không sử dụng kết quả test để liên tục điều chỉnh mô hình.
-- Phân biệt đánh giá dự đoán trên dữ liệu lịch sử với kiểm tra hành vi what-if. Với what-if, kiểm tra trường hợp không điều chỉnh, phản ứng với thay đổi tham số, tính ổn định nhiều bước và giới hạn vật lý; nêu phạm vi kết luận khi thiếu dữ liệu đối chứng cho kịch bản giả định.
-
-**Yêu cầu mục 3.7 — Kết quả thực nghiệm và thảo luận:**
-
-- Tổng hợp mức hoàn thành thực nghiệm của cả bốn mô hình. Chỉ đưa số liệu có log hoặc tệp kết quả kiểm chứng; ghi rõ chưa có kết quả đối với mô hình chưa chạy xong.
-- So sánh sai số theo biến và hạn dự báo với persistence; bổ sung đồ thị sai số theo thời gian và bản đồ trường dự đoán, trường tham chiếu, sai số cho các trường hợp tiêu biểu.
-- Đơn vị, miền đánh giá và điều kiện thực nghiệm phải đi kèm bảng, hình. Không cộng trực tiếp sai số của các biến khác đơn vị thành một chỉ số chung khi chưa định nghĩa phép chuẩn hóa và trọng số.
-- Phân tích nguyên nhân khác biệt, sai số tích lũy khi rollout, ưu điểm, hạn chế và trường hợp hoạt động chưa tốt. Nếu báo cáo nhiều seed, nêu kết quả tổng hợp và độ biến động.
-- Nêu căn cứ lựa chọn phiên bản đưa vào ứng dụng, xét chất lượng, tính ổn định và tài nguyên hoặc thời gian suy luận đã đo. Nếu bằng chứng chưa đủ, ghi rõ chưa thể kết luận mô hình tốt nhất.
-- Diễn giải kết quả đúng phạm vi; kiểm tra tính hợp lý của what-if chưa tự xác nhận tác động nhân quả của kịch bản ngoài thực tế.
-
-**Yêu cầu mục 3.8 — Đóng gói mô hình phục vụ tích hợp:**
-
-- Mô tả thành phần gói triển khai thực tế: trọng số, cấu hình kiến trúc, danh sách và thứ tự biến, thống kê chuẩn hóa, bước thời gian, phiên bản và thông tin đánh giá liên quan.
-- Nêu yêu cầu đầu vào–đầu ra và cách bảo đảm tiền xử lý khi suy luận thống nhất với huấn luyện.
-- Kết thúc ở gói mô hình sẵn sàng tích hợp. Việc đăng ký phiên bản, nạp vào FastAPI, gọi suy luận và xử lý phiên mô phỏng được trình bày ở Chương 4.
-
-**Yêu cầu chung Chương 3:**
-
-- Có đoạn dẫn chương và kết chương; nối kết mục tiêu mô hình hóa với kết quả thực nghiệm và giới hạn đạt được.
-- Phần dữ liệu, quy trình và phương pháp đánh giá dùng chung được trình bày một lần; khác biệt giữa bốn mô hình phải được chỉ rõ.
-- Tập trung vào quyết định thiết kế, cách thực hiện và bằng chứng kết quả. Chỉ trích mã nguồn cốt lõi khi cần; cấu hình đầy đủ, lệnh chạy và bảng kết quả dài có thể đưa vào phụ lục.
-- Không thay thế kết quả thực nghiệm bằng mô tả mã nguồn hoặc ảnh giao diện quản lý mô hình. Không tự điền số liệu huấn luyện, độ chính xác hoặc thời gian chạy.
-- Độ dài gợi ý: 15–25 trang, điều chỉnh theo khối lượng thực nghiệm thực tế.
+- Chỉ dùng hình thật từ lần chạy sau huấn luyện và số liệu có nguồn; chú thích nêu mô hình, biến, đơn vị, hạn và trường hợp đánh giá. Không dựng kết quả giả định hoặc dùng ảnh giao diện thay hình đánh giá mô hình.
+- Phân biệt cài đặt đã kiểm tra trong code, thực nghiệm được tài liệu bàn giao ghi nhận và kết quả đã đối chiếu trực tiếp với tệp gốc. Không có artifact trong bản sao không đồng nghĩa mô hình chưa từng huấn luyện.
+- Nhận xét gọn cấu trúc trường, sai số nếu có, hành vi chạy nhiều bước và giới hạn thực tế. Không suy ra cải thiện từ tên kiến trúc hoặc coi kiểm tra SUSTAINED là bằng chứng về độ chính xác khí tượng.
+- Khi thiếu ảnh hoặc log, ghi chú biên tập tại đúng vị trí cần bổ sung; tránh lặp các bảng trạng thái thiếu bằng chứng trong thân bài. Không tạo mục xếp hạng, lựa chọn hoặc bảng tài nguyên khi chưa đưa thực nghiệm tương ứng vào báo cáo.
+- Đoạn dẫn và kết chương ngắn; kết chương không cần mục đánh số riêng. Giữ phần đóng gói ở mức giải thích sự nhất quán giữa huấn luyện và suy luận; tích hợp ứng dụng trình bày ở Chương 4.
 
 ### 3.12. CHƯƠNG 4: PHÁT TRIỂN ỨNG DỤNG
 
