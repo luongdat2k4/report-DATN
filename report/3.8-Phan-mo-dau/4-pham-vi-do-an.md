@@ -1,29 +1,23 @@
-## 4. Phạm vi đồ án
+﻿## 4. Phạm vi đồ án
 
-Đồ án được thực hiện trên hai phương diện: nghiên cứu các cơ sở lý thuyết, công nghệ cần thiết và xây dựng hệ thống ứng dụng thời tiết cho người dùng. Hệ thống gồm ứng dụng web, ứng dụng di động và các dịch vụ phía máy chủ dùng chung.
+Đồ án gồm nghiên cứu cơ sở lý thuyết, xây dựng mô hình và phát triển ứng dụng thời tiết cho khu vực Việt Nam. Hệ thống gồm ứng dụng web, app di động và các dịch vụ phía máy chủ dùng chung.
 
 ### 4.1. Phạm vi nghiên cứu lý thuyết
 
-Đồ án tập trung tìm hiểu và áp dụng những nội dung liên quan trực tiếp đến việc dự báo, mô phỏng và trình bày dữ liệu thời tiết:
-
-- **Bản sao số và dữ liệu khí tượng:** nghiên cứu cách biểu diễn trạng thái thời tiết từ dữ liệu quan trắc, dự báo và dữ liệu không gian; cách liên kết dữ liệu với vị trí và thời điểm để phục vụ tra cứu, so sánh.
-- **Mô hình dự báo và đánh giá kết quả:** tìm hiểu phương pháp học sâu cho dữ liệu khí tượng trên lưới, cách tạo kịch bản với điều kiện đầu vào thay đổi và các độ đo dùng để đối chiếu kết quả mô phỏng với quan trắc.
-- **Kiến trúc hệ thống:** nghiên cứu cách tổ chức ứng dụng web, ứng dụng di động và các dịch vụ phía máy chủ; phân chia trách nhiệm giữa giao diện, xử lý nghiệp vụ, lưu trữ dữ liệu và máy chủ suy luận AI.
-- **Trực quan hóa và thiết kế giao diện:** tìm hiểu cách thể hiện các lớp thời tiết trên bản đồ, trình bày dự báo theo thời gian và tổ chức thao tác phù hợp với màn hình web cũng như thiết bị di động.
+- **Bản sao số và dữ liệu khí tượng:** biểu diễn trạng thái thời tiết, liên kết quan trắc, dự báo và dữ liệu không gian theo vị trí, thời điểm.
+- **Mô hình và đánh giá:** học sâu trên dữ liệu khí tượng dạng lưới, thiết lập kịch bản đầu vào và lựa chọn độ đo để đối chiếu kết quả với quan trắc.
+- **Kiến trúc và trực quan hóa:** phân chia trách nhiệm giữa giao diện, dịch vụ nghiệp vụ, lưu trữ và suy luận AI; trình bày dữ liệu bằng bản đồ, bảng, biểu đồ trên web và thiết bị di động.
 
 ### 4.2. Phạm vi ứng dụng thực tế
 
-Trong phạm vi ứng dụng thực tế, đồ án xây dựng hệ thống giúp người dùng theo dõi thời tiết Việt Nam và giúp nhà nghiên cứu thử nghiệm các kịch bản thời tiết. **Bản web** được phát triển bằng React, phục vụ cả tra cứu phổ thông lẫn các thao tác nghiên cứu, quản trị. **Bản di động** được phát triển bằng Flutter, tập trung vào các thao tác theo dõi và quản lý tài khoản trên điện thoại. Hai ứng dụng sử dụng các API của hệ thống phía máy chủ xây dựng bằng Java Spring Boot; phân hệ mô phỏng và suy luận AI được tổ chức riêng bằng Python.
+**Bản web** phục vụ tra cứu bản đồ, dự báo, cảnh báo và địa điểm cá nhân, đồng thời cung cấp các nghiệp vụ nghiên cứu, quản trị. Nhà nghiên cứu có thể thiết lập kịch bản theo vùng, điều chỉnh tham số, chạy mô hình được triển khai và xem lại kết quả. Các chức năng quản lý gồm tra cứu, xuất dữ liệu, theo dõi nguồn, phiên bản mô hình, người dùng và nhật ký thao tác.
 
-Các chức năng chính trong phạm vi đồ án gồm:
+**App di động** tập trung vào tài khoản, dự báo và bản đồ: tra cứu thời tiết hiện tại, xem dự báo theo giờ, ngày, chọn lớp dữ liệu và địa điểm; quản lý hồ sơ, mật khẩu và lịch sử hoạt động. Phạm vi này không yêu cầu cung cấp đầy đủ các nghiệp vụ của bản web trên điện thoại.
 
-- **Theo dõi thời tiết trên bản đồ:** bản web hiển thị nhiều lớp dữ liệu và lớp phủ trên bản đồ Việt Nam, cho phép chọn thời điểm và khu vực theo đơn vị hành chính. Bản di động có màn hình bản đồ để xem các lớp thời tiết cơ bản, tìm kiếm địa điểm và xem thông tin tại tỉnh, xã được chọn.
-- **Xem dự báo theo vị trí:** người dùng tra cứu thời tiết hiện tại, dự báo theo giờ và theo ngày tại địa điểm quan tâm. Bản di động tập trung trình bày dự báo và các chỉ số chính dưới dạng phù hợp với màn hình điện thoại; bản web có thêm các chế độ đối chiếu và tra cứu chi tiết.
-- **Cảnh báo và địa điểm cá nhân:** bản web hiển thị cảnh báo theo khu vực, quản lý địa điểm yêu thích và hỗ trợ xem khả năng mưa trong khung giờ đi làm.
-- **Mô phỏng kịch bản:** trên bản web, nhà nghiên cứu chọn vùng, điều chỉnh các chỉ số khí tượng, chạy mô phỏng bằng mô hình đã triển khai, xem lại kết quả và đánh giá sai số khi có dữ liệu quan trắc.
-- **Quản lý dữ liệu và hệ thống:** bản web hỗ trợ tra cứu, xuất dữ liệu, quản lý nguồn dữ liệu, phiên bản mô hình AI, người dùng và nhật ký thao tác. Bản di động có các màn hình đăng ký, đăng nhập, xem và chỉnh sửa thông tin tài khoản, đổi mật khẩu, xem lịch sử hoạt động.
+Ứng dụng web sử dụng React, app di động sử dụng Flutter và cùng truy cập các API phía máy chủ Java Spring Boot. Phần suy luận AI sử dụng Python, được tổ chức riêng để tích hợp mô hình với dịch vụ mô phỏng. Chi tiết công nghệ và kết quả triển khai được trình bày ở các chương sau.
 
 ### 4.3. Giới hạn phạm vi
 
-Ứng dụng di động hiện tập trung vào tài khoản, dự báo và bản đồ; các màn hình mô phỏng, quản lý nguồn dữ liệu và quản trị người dùng thuộc phạm vi bản web. Đồ án chưa triển khai trợ lý hội thoại để nhập giả thuyết bằng ngôn ngữ tự nhiên, thu nhận trực tiếp từ trạm IoT qua MQTT, mô phỏng thời tiết ba chiều hoặc triển khai hệ thống ở môi trường vận hành chính thức. Kết quả mô phỏng phụ thuộc vào dữ liệu và phiên bản mô hình được nạp trên máy chủ, nên không thay thế cho bản tin dự báo, cảnh báo khí tượng chính thức.
+Các nghiệp vụ chạy mô phỏng, quản lý nguồn dữ liệu và quản trị người dùng thuộc phạm vi bản web. Đồ án chưa triển khai trợ lý hội thoại để nhập giả thuyết bằng ngôn ngữ tự nhiên, thu nhận trực tiếp từ trạm IoT qua MQTT, mô phỏng thời tiết ba chiều hoặc vận hành hệ thống chính thức.
 
+Mức độ cập nhật và độ chi tiết của thông tin phụ thuộc vào nguồn dữ liệu. Kết quả mô phỏng phụ thuộc vào dữ liệu đầu vào và phiên bản mô hình được nạp; việc đánh giá cần có quan trắc phù hợp. Kết quả của đồ án không thay thế bản tin dự báo, cảnh báo khí tượng chính thức.

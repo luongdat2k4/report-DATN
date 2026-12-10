@@ -1,15 +1,15 @@
-## 3. Mục tiêu đề tài
+﻿## 3. Mục tiêu đề tài
 
 ### 3.1. Mục tiêu chính
 
-Xây dựng ứng dụng web theo hướng bản sao số (Digital Twin) cho thời tiết Việt Nam, kết hợp dữ liệu khí tượng, bản đồ trực quan và mô hình trí tuệ nhân tạo để hỗ trợ theo dõi, dự báo và mô phỏng các kịch bản thời tiết. Ứng dụng hướng tới hai nhóm người dùng: người dùng phổ thông cần tra cứu thông tin theo vị trí và nhà nghiên cứu cần thử nghiệm, so sánh các giả thuyết về diễn biến thời tiết.
+Xây dựng hệ thống gồm ứng dụng web và app di động theo hướng bản sao số cho thời tiết Việt Nam, kết hợp dữ liệu khí tượng, bản đồ trực quan và mô hình AI để hỗ trợ theo dõi, dự báo và mô phỏng kịch bản. Hệ thống phục vụ người dùng phổ thông tra cứu theo vị trí và nhà nghiên cứu thử nghiệm, so sánh các giả thuyết về diễn biến thời tiết.
 
 ### 3.2. Mục tiêu cụ thể
 
-- **Xây dựng hệ thống dữ liệu và bản đồ thời tiết:** thu thập, lưu trữ và trình bày các chỉ số khí tượng trên bản đồ Việt Nam; cho phép xem theo lớp dữ liệu, thời gian và đơn vị hành chính. Kết hợp các thông tin liên quan như chất lượng không khí, biển, bão, lũ và cảnh báo trong cùng giao diện tra cứu.
-- **Cung cấp dự báo theo vị trí:** cho phép người dùng tìm kiếm hoặc chọn địa điểm, xem dự báo theo giờ và theo ngày, đối chiếu với số liệu của ngày trước đó, đồng thời lưu các địa điểm thường quan tâm.
-- **Phát triển chức năng mô phỏng thời tiết:** cho phép nhà nghiên cứu chọn vùng, điều chỉnh các tham số khí tượng và chạy một kịch bản giả định bằng mô hình đã triển khai. Kết quả được hiển thị trên bản đồ, bảng và biểu đồ; các phiên chạy được lưu để xem lại, so sánh và đánh giá sai số khi có số liệu quan trắc.
-- **Quản lý dữ liệu và mô hình AI:** hỗ trợ tra cứu, xuất dữ liệu khí tượng, theo dõi tình trạng thu thập từ các nguồn và quản lý phiên bản mô hình sử dụng cho mô phỏng.
-- **Bảo đảm khả năng sử dụng và quản trị hệ thống:** xây dựng chức năng tài khoản, phân quyền người dùng, thông báo và nhật ký thao tác; tổ chức giao diện web và các dịch vụ phía máy chủ để các chức năng trên hoạt động thống nhất.
+- **Dữ liệu và bản đồ:** thu thập, lưu trữ, trình bày các chỉ số khí tượng theo khu vực và thời gian; tích hợp thông tin môi trường, biển và thiên tai phục vụ tra cứu.
+- **Dự báo theo vị trí:** hỗ trợ tìm kiếm địa điểm, xem dự báo theo giờ và ngày, lưu vị trí quan tâm và đối chiếu với dữ liệu ngày trước đó.
+- **Mô phỏng kịch bản:** cho phép chọn vùng, điều chỉnh tham số và chạy mô hình đã triển khai; hiển thị, lưu kết quả để so sánh và đánh giá sai số khi có quan trắc phù hợp.
+- **Quản lý dữ liệu và AI:** hỗ trợ tra cứu, xuất dữ liệu khí tượng, theo dõi thu thập và quản lý nguồn dữ liệu, phiên bản mô hình.
+- **Sử dụng và quản trị:** xây dựng tài khoản, phân quyền, thông báo và nhật ký thao tác; kết nối giao diện với các dịch vụ phía máy chủ dùng chung cho web và app di động.
 
-Các mục tiêu cụ thể được đối chiếu với chức năng và kết quả triển khai ở Chương 3 và Chương 4. Những nội dung nằm ngoài phạm vi thực hiện được nêu tại mục Phạm vi đồ án.
+Mức độ hoàn thành được đối chiếu với kết quả xây dựng mô hình và phát triển ứng dụng ở Chương 3, Chương 4. Các nội dung ngoài phạm vi thực hiện được nêu ở mục tiếp theo.
