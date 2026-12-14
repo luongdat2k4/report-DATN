@@ -1,6 +1,6 @@
 ## 4.2. Kết quả phát triển các nhóm chức năng
 
-Ứng dụng được tổ chức thành năm nhóm chức năng. Web hỗ trợ đầy đủ hơn cho mô phỏng và quản trị; app ưu tiên tra cứu thời tiết, bản đồ và hội thoại trên thiết bị di động. Bảng 35 tóm tắt phạm vi đã phát triển trên hai nền tảng.
+Ứng dụng gồm năm nhóm chức năng. Web tập trung mô phỏng và quản trị; app ưu tiên thời tiết, bản đồ và hội thoại.
 
 **Bảng 35: Phạm vi phát triển chức năng trên web và app**
 
@@ -12,4 +12,4 @@
 | Dữ liệu và quản trị | 4.2.4 | Tra cứu, xuất Excel, quản lý nguồn, mô hình và người dùng | Tra cứu, xuất/chia sẻ Excel, nguồn và mô hình theo quyền; chưa quản trị người dùng |
 | Trợ lý và thông báo | 4.2.5 | Hội thoại, lịch sử, hộp thông báo, cài đặt và gửi thông báo quản trị | Hội thoại, lịch sử, hộp thông báo và cài đặt; tiếp nhận thông báo đẩy chưa hoàn thiện |
 
-Phạm vi phát triển và kết quả kiểm thử được phân biệt; mức xác nhận các luồng sử dụng được trình bày tại mục 4.4.
+Mức xác nhận qua kiểm thử được trình bày tại mục 4.4.

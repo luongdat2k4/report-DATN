@@ -2,13 +2,13 @@
 
 ### 4.4.1. Phạm vi và cách kiểm thử
 
-Kiểm thử tập trung vào chức năng chính, dữ liệu không hợp lệ, phân quyền và kết nối giữa giao diện với backend. Dữ liệu dùng chung cần được kiểm tra trên cả web và app, chẳng hạn cập nhật hồ sơ hoặc trạng thái đọc thông báo.
+Kiểm thử tập trung vào chức năng chính, dữ liệu sai, phân quyền, kết nối backend và đồng bộ web–app như hồ sơ, trạng thái đọc thông báo.
 
-Backend có kiểm thử đơn vị và tích hợp cho một số nhóm nghiệp vụ. App đã xây dựng kịch bản cho cảnh báo và thao tác bản đồ. Kết quả dưới đây phân biệt các ca đã có báo cáo với những luồng còn cần xác nhận; việc xây dựng kịch bản hoặc đóng gói ứng dụng chưa đủ xác nhận toàn bộ chức năng.
+Backend có kiểm thử đơn vị, tích hợp cho một số nghiệp vụ; app có kịch bản cảnh báo và bản đồ. Phần dưới phân biệt kết quả có báo cáo với luồng cần xác nhận.
 
 ### 4.4.2. Kết quả kiểm thử đã ghi nhận
 
-Bảng 36 tổng hợp các báo cáo kiểm thử backend đã lưu. Đây là kết quả lịch sử của các bộ kiểm thử tương ứng, chưa phải lần chạy lại toàn bộ phiên bản hiện tại.
+Các báo cáo kiểm thử backend đã lưu là kết quả lịch sử, chưa phải lần chạy lại phiên bản hiện tại.
 
 **Bảng 36: Tổng hợp kết quả kiểm thử backend đã ghi nhận**
 
@@ -19,11 +19,11 @@ Bảng 36 tổng hợp các báo cáo kiểm thử backend đã lưu. Đây là 
 | Bản đồ, địa lý, cảnh báo và thông báo | 20 | 167 | 0 | 0 | 0 |
 | **Tổng** | **23** | **186** | **0** | **0** | **0** |
 
-Trong 186 ca có 41 ca luật cảnh báo, 9 ca truy vấn cảnh báo và 9 ca nghiệp vụ thông báo. Các báo cáo không ghi nhận lỗi, nhưng kết quả chỉ phản ánh phạm vi đã kiểm tra với dữ liệu kiểm soát. Các luồng tài khoản, dự báo, mô phỏng, dữ liệu và trợ lý chưa có kết quả thực thi được xác nhận trong tập tổng hợp này.
+Trong 186 ca có 41 ca luật cảnh báo, 9 ca truy vấn cảnh báo và 9 ca thông báo, không ghi nhận lỗi. Kết quả giới hạn ở dữ liệu kiểm soát; tài khoản, dự báo, mô phỏng, dữ liệu và trợ lý chưa có xác nhận trong tập này.
 
 ### 4.4.3. Tổng hợp kịch bản chức năng và tích hợp
 
-Bảng 37 tóm tắt mức xác nhận của các nhóm chức năng. Trạng thái cần xác nhận thể hiện còn thiếu bằng chứng chạy, không đồng nghĩa chức năng đã thất bại.
+Trạng thái cần xác nhận nghĩa là thiếu bằng chứng chạy, chưa thể kết luận thất bại.
 
 **Bảng 37: Kịch bản kiểm thử tiêu biểu và mức xác nhận**
 
@@ -37,18 +37,18 @@ Bảng 37 tóm tắt mức xác nhận của các nhóm chức năng. Trạng th
 | Thông báo và đồng bộ | Đọc/ẩn thông báo, cập nhật chéo web và app | 9 ca nghiệp vụ thông báo không ghi nhận lỗi; giao diện và đồng bộ cần xác nhận |
 | Thông báo đẩy | Đăng ký thiết bị, nhận khi chạy nền | Backend đã hỗ trợ; app chưa hoàn thành luồng tiếp nhận |
 
-Kiểm thử bổ sung cần ưu tiên luồng mô phỏng từ tạo kịch bản đến mở lại kết quả, sau đó là xuất tệp, trợ lý và đồng bộ giữa hai nền tảng. Mỗi lần chạy cần lưu phiên bản, môi trường, dữ liệu và kết quả thực tế để đối chiếu.
+Cần ưu tiên kiểm thử toàn luồng mô phỏng, xuất tệp, trợ lý và đồng bộ web–app, lưu phiên bản, môi trường, dữ liệu và kết quả mỗi lần chạy.
 
 ### 4.4.4. Mức độ hoàn thành và hạn chế
 
-Web đã phát triển các nhóm chức năng từ tra cứu thời tiết đến mô phỏng và quản trị. App có tài khoản, bản đồ, dự báo, cảnh báo, Dữ liệu & AI, hội thoại và hộp thông báo. Các hạn chế chính gồm:
+Web đã phát triển tra cứu thời tiết, mô phỏng và quản trị; app có tài khoản, bản đồ, dự báo, cảnh báo, Dữ liệu & AI, hội thoại và thông báo. Các hạn chế chính:
 
 - App chưa có màn hình tạo kịch bản, phân tích kết quả và quản trị người dùng tương đương web; quản lý địa điểm yêu thích còn hạn chế.
 - Đơn vị và ngôn ngữ trên app chưa đồng bộ với web; đăng ký chưa có bước xác minh quyền sở hữu email.
 - Mô phỏng và xuất tệp chạy trong tiến trình máy chủ; phục hồi tác vụ và lưu trữ tệp khi triển khai nhiều máy cần hoàn thiện.
 - Khả năng cung cấp dữ liệu và suy luận phụ thuộc nguồn ngoài, gói mô hình; trợ lý và tiếp nhận thông báo đẩy trên app cần kiểm thử, hoàn thiện thêm.
 
-Chưa có kết quả đo tải, độ trễ và thời gian suy luận trong điều kiện xác định. Vì vậy, đánh giá hiện tập trung vào phạm vi đã phát triển và các ca có báo cáo, chưa kết luận định lượng về hiệu năng toàn hệ thống.
+Chưa có số đo tải, độ trễ và thời gian suy luận trong điều kiện xác định; đánh giá hiện giới hạn ở chức năng và các ca có báo cáo.
 
 <!-- GHI CHÚ BIÊN TẬP, KHÔNG ĐƯA VÀO BẢN IN:
 Số liệu 23 bộ/186 ca được giữ từ 23 báo cáo Surefire trong bản thảo ngày 01/12/2026. Cần đối chiếu báo cáo gốc, bổ sung phiên bản, thời điểm và môi trường trước khi nghiệm thu; chỉ đổi trạng thái kiểm thử khi có bằng chứng thực thi.

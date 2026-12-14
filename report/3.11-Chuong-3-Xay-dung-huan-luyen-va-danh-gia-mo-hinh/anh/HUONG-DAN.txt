@@ -1,0 +1,47 @@
+BỘ HÌNH MINH HỌA CHƯƠNG 3
+
+Định dạng: PNG 300 dpi để chèn báo cáo; SVG để chỉnh sửa/phóng lớn.
+Tên tệp theo chương: 3.1 đến 3.8, theo thứ tự hình xuất hiện trong chương 3.
+Ba hình đầu là sơ đồ/bản đồ theo mô tả tài liệu. Năm hình còn lại
+dùng dữ liệu tổng hợp: KHÔNG phải ERA5, đầu ra mạng hoặc log huấn luyện thật.
+Seed tạo ảnh không phải seed huấn luyện; chưa có checkpoint thực tế.
+Các sai khác giữa bốn hình không thể hiện thứ hạng chất lượng mô hình.
+Thay hình giả lập bằng dữ liệu gốc trước khi công bố kết quả thực nghiệm.
+
+Nguồn bản đồ: Natural Earth 1:110m, public domain.
+https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson
+Đường bờ khái quát; ký hiệu quần đảo không mô tả phạm vi hành chính/đánh giá.
+
+Tái tạo: cài numpy matplotlib pillow, sau đó chạy python tao_hinh.py.
+
+Hình 3.1. Quy trình xây dựng, huấn luyện và đánh giá mô hình mô phỏng thời tiết
+   3.1.png
+   3.1.svg
+
+Hình 3.2. Miền dữ liệu ERA5 và phạm vi đánh giá tại Việt Nam
+   3.2.png
+   3.2.svg
+
+Hình 3.3. Kiến trúc U-Net cho mô phỏng trường khí tượng
+   3.3.png
+   3.3.svg
+
+Hình 3.4. Kết quả mô phỏng của U-Net và sai số so với ERA5 tại hạn 24 và 72 giờ
+   3.4.png
+   3.4.svg
+
+Hình 3.5. Kết quả mô phỏng của Attention U-Net và sai số so với ERA5 tại hạn 24 và 72 giờ
+   3.5.png
+   3.5.svg
+
+Hình 3.6. Kết quả mô phỏng của Swin U-Net và sai số so với ERA5 tại hạn 24 và 72 giờ
+   3.6.png
+   3.6.svg
+
+Hình 3.7. Kết quả mô phỏng của ConvLSTM và sai số so với ERA5 tại hạn 24, 48 và 72 giờ
+   3.7.png
+   3.7.svg
+
+Hình 3.8. Diễn biến hàm mất mát trên tập huấn luyện và validation theo epoch
+   3.8.png
+   3.8.svg
