@@ -50,7 +50,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 26a: Biểu đồ tuần tự xem kết quả và đánh giá sai số trên web**
+**Hình 2.42: Biểu đồ tuần tự xem kết quả và đánh giá sai số trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -172,7 +172,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 26b: Biểu đồ tuần tự xem kết quả trên bản đồ trên ứng dụng di động**
+**Hình 2.43: Biểu đồ tuần tự xem kết quả trên bản đồ trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

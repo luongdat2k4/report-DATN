@@ -1,6 +1,6 @@
 ### 3.3. Module xem bản đồ thời tiết thời gian thực
 
-Luồng xem bản đồ trên web được mô tả tại Hình 9a; thao tác bản đồ bằng cảm ứng trên app được mô tả tại Hình 9b.
+Luồng xem bản đồ trên web được mô tả tại Hình 2.7; thao tác bản đồ bằng cảm ứng trên app được mô tả tại Hình 2.8.
 
 **Luồng trên web**
 
@@ -99,7 +99,7 @@ stop
 @enduml
 ```
 
-**Hình 9a: Biểu đồ hoạt động module xem bản đồ thời tiết thời gian thực trên web**
+**Hình 2.7: Biểu đồ hoạt động module xem bản đồ thời tiết thời gian thực trên web**
 
 Biểu đồ mô tả quy trình xem bản đồ thời tiết trên website. Người dùng mở mục Bản đồ, hệ thống hiển thị bản đồ cùng lớp thời tiết mặc định. Người dùng lựa chọn lớp dữ liệu, khu vực hoặc thời điểm cần xem; hệ thống lấy dữ liệu tương ứng và kiểm tra khả năng cung cấp dữ liệu. Nếu có dữ liệu phù hợp, bản đồ, chú giải và thông tin khu vực được cập nhật; nếu không có dữ liệu hoặc tải thất bại, website hiển thị thông báo. Người dùng có thể tiếp tục thay đổi lựa chọn hoặc kết thúc việc xem bản đồ. Khu vực có thể được chọn bằng tìm kiếm hoặc định vị; các lớp phủ biển, bão và lũ được bật thêm khi cần, còn dữ liệu cũ hoặc mốc thời gian ngoài phạm vi được thông báo và xử lý phù hợp.
 
@@ -200,6 +200,6 @@ stop
 @enduml
 ```
 
-**Hình 9b: Biểu đồ hoạt động xem bản đồ thời tiết thời gian thực trên ứng dụng di động**
+**Hình 2.8: Biểu đồ hoạt động xem bản đồ thời tiết thời gian thực trên ứng dụng di động**
 
 Biểu đồ mô tả quy trình xem bản đồ thời tiết trên ứng dụng di động. Người dùng mở mục Bản đồ, ứng dụng hiển thị bản đồ và lớp thời tiết mặc định. Khi người dùng chọn lớp dữ liệu, khu vực hoặc thời điểm, hệ thống lấy dữ liệu theo lựa chọn để cập nhật màu bản đồ, chú giải và bảng thông tin khu vực. Nếu chưa có dữ liệu phù hợp hoặc xảy ra lỗi tải, ứng dụng hiển thị thông báo để người dùng chọn lại hoặc thử lại. Người dùng có thể tiếp tục xem các khu vực, lớp dữ liệu và mốc thời gian khác cho đến khi kết thúc. Ngoài thao tác chọn trực tiếp, ứng dụng hỗ trợ tìm kiếm, định vị, phát/dừng theo thời gian và mở danh sách cảnh báo; lỗi định vị vẫn cho phép chọn khu vực thủ công.

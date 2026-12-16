@@ -1,6 +1,6 @@
 ### 3.12. Module quản lý thông báo
 
-Luồng thông báo trên web được mô tả tại Hình 18a; luồng danh sách và cài đặt thông báo trên app được mô tả tại Hình 18b.
+Luồng thông báo trên web được mô tả tại Hình 2.25; luồng danh sách và cài đặt thông báo trên app được mô tả tại Hình 2.26.
 
 **Luồng trên web**
 
@@ -107,7 +107,7 @@ stop
 @enduml
 ```
 
-**Hình 18a: Biểu đồ hoạt động module quản lý thông báo trên web**
+**Hình 2.25: Biểu đồ hoạt động module quản lý thông báo trên web**
 
 Biểu đồ mô tả quy trình xem và cài đặt thông báo trên website. Sau khi đăng nhập, người dùng mở mục Thông báo để xem danh sách cùng số lượng chưa đọc, sau đó có thể lọc, mở nội dung, đánh dấu đã đọc hoặc ẩn thông báo khỏi danh sách cá nhân. Hệ thống xử lý yêu cầu và hiển thị nội dung hoặc kết quả thao tác đối với các thông báo thuộc tài khoản. Nếu muốn thay đổi cách nhận thông báo, người dùng mở Cài đặt thông báo, điều chỉnh các lựa chọn và chọn Lưu. Hệ thống kiểm tra và lưu cài đặt; nếu thành công thì hiển thị thiết lập có hiệu lực, nếu thất bại thì báo lỗi và giữ giá trị cũ. Ngoài ra, quản trị viên có thể nhập nội dung, xác nhận gửi thông báo hệ thống và xem danh sách đã gửi.
 
@@ -216,6 +216,6 @@ stop
 @enduml
 ```
 
-**Hình 18b: Biểu đồ hoạt động quản lý thông báo trên ứng dụng di động**
+**Hình 2.26: Biểu đồ hoạt động quản lý thông báo trên ứng dụng di động**
 
 Biểu đồ mô tả quy trình quản lý thông báo trên ứng dụng di động. Người dùng đã đăng nhập mở màn hình Thông báo để xem danh sách và số lượng chưa đọc, lựa chọn bộ lọc, mở nội dung hoặc thực hiện đánh dấu tất cả đã đọc và xóa khỏi danh sách cá nhân. Hệ thống xử lý yêu cầu rồi hiển thị nội dung hoặc kết quả cập nhật; nếu xảy ra lỗi, ứng dụng thông báo để người dùng thử lại. Người dùng cũng có thể mở trực tiếp Cài đặt thông báo, thay đổi các lựa chọn nhận thông báo và chọn Lưu. Nếu kiểm tra và lưu thành công, ứng dụng hiển thị cài đặt có hiệu lực; nếu không, ứng dụng báo lỗi và giữ thiết lập cũ. Luồng này mô tả danh sách và cài đặt thông báo trong ứng dụng; chức năng nhận thông báo đẩy qua FCM chưa được tích hợp.

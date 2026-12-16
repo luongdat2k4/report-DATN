@@ -4,7 +4,7 @@
 
 Tác nhân là đối tượng ở bên ngoài ranh giới hệ thống, trực tiếp tương tác với hệ thống để thực hiện một mục tiêu. Trong phạm vi các use case của đồ án, tác nhân được xác định là **Người dùng**. Người dùng có thể chưa đăng nhập hoặc đã đăng nhập với quyền sử dụng tương ứng; sự khác nhau về trạng thái và quyền không làm phát sinh thêm tác nhân.
 
-**Bảng 3: Tác nhân của hệ thống**
+**Bảng 2.1: Tác nhân của hệ thống**
 
 | STT | Tác nhân | Mô tả |
 |---|---|---|

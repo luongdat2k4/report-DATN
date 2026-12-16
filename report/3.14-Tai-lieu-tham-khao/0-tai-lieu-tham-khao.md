@@ -51,3 +51,15 @@ Danh mục gồm các công trình nghiên cứu, nguồn dữ liệu khí tư�
 [24] MapLibre, "MapLibre GL JS Documentation." [Online]. Available: https://maplibre.org/maplibre-gl-js/docs/. [Accessed: Dec. 10, 2026].
 
 [25] Google, "Firebase Cloud Messaging," Firebase Documentation. [Online]. Available: https://firebase.google.com/docs/cloud-messaging. [Accessed: Dec. 10, 2026].
+
+[26] W. Kritzinger, M. Karner, G. Traar, J. Henjes and W. Sihn, “Digital Twin in manufacturing: A categorical literature review and classification,” *IFAC-PapersOnLine*, 2018. DOI: https://doi.org/10.1016/j.ifacol.2018.08.474.
+
+[27] P. Bauer, B. Stevens and W. Hazeleger, “A digital twin of Earth for the green transition,” *Nature Climate Change*, 2021. DOI: https://doi.org/10.1038/s41558-021-00986-y.
+
+[28] T. Dettmers et al., “QLoRA: Efficient Finetuning of Quantized LLMs,” arXiv:2305.14314, 2023. https://arxiv.org/abs/2305.14314.
+
+[29] Qwen Team, “Qwen2.5 Technical Report,” arXiv:2412.15115, 2024. https://arxiv.org/abs/2412.15115.
+
+[30] Ollama, “Ollama Documentation.” https://docs.ollama.com/.
+
+[31] P. Lönnberg and A. Hollingsworth, “The statistical structure of short-range forecast errors as determined from radiosonde data. Part II: The covariance of height and wind errors,” *Tellus A*, 1986. DOI: https://doi.org/10.1111/j.1600-0870.1986.tb00461.x.

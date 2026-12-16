@@ -46,7 +46,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 32a: Biểu đồ tuần tự hỏi đáp dự báo thời tiết trên web**
+**Hình 2.54: Biểu đồ tuần tự hỏi đáp dự báo thời tiết trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -178,7 +178,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 33a: Biểu đồ tuần tự xác nhận mô phỏng qua trợ lý trên web**
+**Hình 2.55: Biểu đồ tuần tự xác nhận mô phỏng qua trợ lý trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -316,7 +316,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 32b: Biểu đồ tuần tự hỏi đáp dự báo thời tiết trên ứng dụng di động**
+**Hình 2.56: Biểu đồ tuần tự hỏi đáp dự báo thời tiết trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 
@@ -439,7 +439,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 33b: Biểu đồ tuần tự xác nhận mô phỏng qua trợ lý trên ứng dụng di động**
+**Hình 2.57: Biểu đồ tuần tự xác nhận mô phỏng qua trợ lý trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

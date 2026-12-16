@@ -1,6 +1,6 @@
 ### 3.13. Module trao đổi với trợ lý thời tiết
 
-Luồng khung chat trên web được mô tả tại Hình 19a; luồng màn hình trợ lý riêng trên app được mô tả tại Hình 19b.
+Luồng khung chat trên web được mô tả tại Hình 2.27; luồng màn hình trợ lý riêng trên app được mô tả tại Hình 2.28.
 
 **Luồng trên web**
 
@@ -117,7 +117,7 @@ stop
 @enduml
 ```
 
-**Hình 19a: Biểu đồ hoạt động module trao đổi với trợ lý thời tiết trên web**
+**Hình 2.27: Biểu đồ hoạt động module trao đổi với trợ lý thời tiết trên web**
 
 Biểu đồ mô tả quy trình trao đổi với trợ lý thời tiết trên website. Người dùng đã đăng nhập mở khung Trợ lý thời tiết, hệ thống hiển thị lịch sử để người dùng chọn hoặc tạo hội thoại. Sau khi người dùng gửi câu hỏi, hệ thống xử lý, tra cứu dữ liệu và hiển thị phản hồi; nếu thiếu thông tin thì yêu cầu bổ sung, còn nếu thiếu số liệu thì thông báo rõ. Khi có đề xuất mô phỏng dành cho tài khoản nghiên cứu hoặc quản trị, hệ thống hiển thị thông số để người dùng xác nhận, hủy hoặc giữ chờ. Chỉ khi được xác nhận và đủ điều kiện, hệ thống mới thực hiện mô phỏng rồi trả trạng thái, kết quả hoặc lỗi. Nội dung hội thoại được lưu và cập nhật để người dùng hỏi tiếp hoặc kết thúc; người dùng cũng có thể quản lý các hội thoại được phép truy cập từ lịch sử.
 
@@ -236,6 +236,6 @@ stop
 @enduml
 ```
 
-**Hình 19b: Biểu đồ hoạt động trao đổi với trợ lý thời tiết trên ứng dụng di động**
+**Hình 2.28: Biểu đồ hoạt động trao đổi với trợ lý thời tiết trên ứng dụng di động**
 
 Biểu đồ mô tả quy trình sử dụng trợ lý thời tiết trên ứng dụng di động. Người dùng mở Tài khoản, chọn Trợ lý thời tiết và xem lịch sử hội thoại do ứng dụng tải về. Người dùng chọn hội thoại đã có hoặc tạo hội thoại mới, nhập câu hỏi và gửi; hệ thống xử lý để trả lời, yêu cầu bổ sung thông tin hoặc thông báo khi chưa có số liệu. Nếu phản hồi kèm đề xuất mô phỏng, ứng dụng hiển thị thông số và cho phép người dùng xác nhận, hủy hoặc giữ chờ. Khi người dùng có quyền nghiên cứu hoặc quản trị xác nhận, hệ thống kiểm tra điều kiện trước khi thực hiện mô phỏng và cập nhật kết quả hoặc lỗi. Hội thoại được lưu để người dùng tiếp tục trao đổi hoặc kết thúc; đề xuất đã xác nhận hoặc hủy không được thực hiện lại, còn lỗi gửi được thông báo để thử lại.

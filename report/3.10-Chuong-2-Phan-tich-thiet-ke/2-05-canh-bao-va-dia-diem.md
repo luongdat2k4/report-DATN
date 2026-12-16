@@ -2,9 +2,9 @@
 
 Chức năng này cho phép người dùng xem cảnh báo thời tiết theo tỉnh và mức độ nguy hiểm. Người dùng đã đăng nhập có thể lưu địa điểm yêu thích và thiết lập khung giờ đi làm để theo dõi khả năng gặp mưa.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 12 và Bảng 13.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.10 và Bảng 2.11.
 
-**Bảng 12: Kịch bản use case xem cảnh báo thời tiết và quản lý địa điểm yêu thích (trên web)**
+**Bảng 2.10: Kịch bản use case xem cảnh báo thời tiết và quản lý địa điểm yêu thích (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Xem cảnh báo thời tiết và quản lý địa điểm yêu thích (trên web)</td></tr>
@@ -33,7 +33,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 13: Kịch bản use case xem cảnh báo thời tiết và quản lý khung giờ đi làm (trên ứng dụng di động)**
+**Bảng 2.11: Kịch bản use case xem cảnh báo thời tiết và quản lý khung giờ đi làm (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Xem cảnh báo thời tiết và quản lý địa điểm yêu thích — ứng dụng di động</td></tr>

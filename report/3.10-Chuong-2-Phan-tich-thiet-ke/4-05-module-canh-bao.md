@@ -39,7 +39,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 24a: Biểu đồ tuần tự xem cảnh báo thời tiết trên web**
+**Hình 2.38: Biểu đồ tuần tự xem cảnh báo thời tiết trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -152,7 +152,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 24b: Biểu đồ tuần tự xem cảnh báo thời tiết trên ứng dụng di động**
+**Hình 2.39: Biểu đồ tuần tự xem cảnh báo thời tiết trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

@@ -1,6 +1,6 @@
 ### 3.7. Module xem kết quả và đánh giá sai số của mô phỏng
 
-Luồng xem lại phiên và yêu cầu đánh giá trên web được mô tả tại Hình 13a; luồng xem kết quả ngay trên bản đồ app được mô tả tại Hình 13b.
+Luồng xem lại phiên và yêu cầu đánh giá trên web được mô tả tại Hình 2.15; luồng xem kết quả ngay trên bản đồ app được mô tả tại Hình 2.16.
 
 **Luồng trên web**
 
@@ -109,7 +109,7 @@ stop
 @enduml
 ```
 
-**Hình 13a: Biểu đồ hoạt động module xem kết quả và đánh giá sai số của mô phỏng trên web**
+**Hình 2.15: Biểu đồ hoạt động module xem kết quả và đánh giá sai số của mô phỏng trên web**
 
 Biểu đồ mô tả quy trình xem kết quả và đánh giá sai số mô phỏng trên website. Người dùng có vai trò nghiên cứu hoặc quản trị mở danh sách phiên và chọn phiên cần xem; hệ thống kiểm tra quyền truy cập cùng trạng thái phiên. Nếu được phép xem và phiên đã hoàn tất, website hiển thị bản đồ, bảng kết quả và dữ liệu nền để người dùng chọn giờ hoặc tỉnh xem chi tiết. Nếu không đáp ứng điều kiện, hệ thống thông báo không thể xem hoặc hiển thị trạng thái hiện tại của phiên. Khi người dùng yêu cầu đánh giá sai số, hệ thống kiểm tra dữ liệu quan trắc: nếu phù hợp thì hiển thị các độ đo và mức độ phủ dữ liệu, nếu chưa có thì thông báo chưa thể đánh giá. Người dùng vẫn có thể xem kết quả, lưu ghi chú hoặc xem đánh giá đã lưu.
 
@@ -214,6 +214,6 @@ stop
 @enduml
 ```
 
-**Hình 13b: Biểu đồ hoạt động xem kết quả mô phỏng trên bản đồ ứng dụng di động**
+**Hình 2.16: Biểu đồ hoạt động xem kết quả mô phỏng trên bản đồ ứng dụng di động**
 
 Biểu đồ mô tả quy trình xem kết quả mô phỏng trên bản đồ của ứng dụng di động. Khi phiên đang theo dõi hoàn tất, ứng dụng lấy chuỗi kết quả của tỉnh mô phỏng và kiểm tra dữ liệu trả về. Nếu có kết quả, ứng dụng chuyển sang chế độ hiển thị mô phỏng trên bản đồ, đồng thời trình bày các giá trị để đối chiếu với dữ liệu nền. Người dùng có thể chọn giờ, phát/dừng theo thời gian hoặc đổi lớp dữ liệu; ứng dụng cập nhật kết quả theo từng lựa chọn và ghi chú nếu chỉ số không có trong kết quả. Nếu chưa có kết quả hoặc xảy ra lỗi tải, ứng dụng hiển thị thông báo. Khi chọn Dừng mô phỏng, người dùng thoát chế độ kết quả và trở lại bản đồ thời tiết; việc tính đánh giá sai số không được thực hiện riêng trong luồng này.

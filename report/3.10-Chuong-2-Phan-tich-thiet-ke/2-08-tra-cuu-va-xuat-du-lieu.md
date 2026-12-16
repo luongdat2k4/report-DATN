@@ -2,9 +2,9 @@
 
 Chức năng này cho phép người dùng có vai trò nghiên cứu hoặc quản trị tra cứu dữ liệu quan trắc, theo dõi các lượt thu thập và xuất Excel. Người dùng chọn bộ lọc, tạo yêu cầu xuất và tải tệp khi xử lý hoàn tất.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 18 và Bảng 19.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.16 và Bảng 2.17.
 
-**Bảng 18: Kịch bản use case tra cứu và xuất dữ liệu khí tượng (trên web)**
+**Bảng 2.16: Kịch bản use case tra cứu và xuất dữ liệu khí tượng (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Tra cứu và xuất dữ liệu khí tượng (trên web)</td></tr>
@@ -34,7 +34,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 19: Kịch bản use case tra cứu và xuất dữ liệu khí tượng (trên ứng dụng di động)**
+**Bảng 2.17: Kịch bản use case tra cứu và xuất dữ liệu khí tượng (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Tra cứu và xuất dữ liệu khí tượng — ứng dụng di động</td></tr>

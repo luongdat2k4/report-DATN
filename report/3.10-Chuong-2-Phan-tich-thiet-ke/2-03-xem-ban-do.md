@@ -2,9 +2,9 @@
 
 Chức năng bản đồ cho phép người dùng xem thời tiết theo lớp dữ liệu, khu vực và thời điểm. Người dùng có thể tìm địa điểm, thay đổi phạm vi hiển thị và theo dõi các lớp phủ biển, bão, lũ.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 8 và Bảng 9.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.6 và Bảng 2.7.
 
-**Bảng 8: Kịch bản use case xem bản đồ thời tiết (trên web)**
+**Bảng 2.6: Kịch bản use case xem bản đồ thời tiết (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Xem bản đồ thời tiết thời gian thực (trên web)</td></tr>
@@ -32,7 +32,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 9: Kịch bản use case xem bản đồ thời tiết (trên ứng dụng di động)**
+**Bảng 2.7: Kịch bản use case xem bản đồ thời tiết (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Xem bản đồ thời tiết thời gian thực — ứng dụng di động</td></tr>

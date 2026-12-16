@@ -2,9 +2,9 @@
 
 Chức năng này cho phép người dùng có vai trò quản trị tạo tài khoản, phân quyền, khóa hoặc mở khóa tài khoản và tra cứu nhật ký thao tác. Hệ thống ngăn tự khóa, tự gỡ quyền quản trị và các thay đổi làm mất tài khoản quản trị hoạt động cuối cùng.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 22 và Bảng 23.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.20 và Bảng 2.21.
 
-**Bảng 22: Kịch bản use case quản lý người dùng và nhật ký thao tác (trên web)**
+**Bảng 2.20: Kịch bản use case quản lý người dùng và nhật ký thao tác (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Quản lý người dùng và nhật ký thao tác (trên web)</td></tr>
@@ -33,7 +33,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 23: Kịch bản use case xem lịch sử hoạt động cá nhân (trên ứng dụng di động)**
+**Bảng 2.21: Kịch bản use case xem lịch sử hoạt động cá nhân (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Quản lý người dùng và nhật ký thao tác — ứng dụng di động</td></tr>

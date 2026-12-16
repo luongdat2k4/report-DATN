@@ -1,6 +1,6 @@
 ### 3.2. Module đăng nhập và cấp lại phiên đăng nhập
 
-Luồng đăng nhập trên web được mô tả tại Hình 8a; luồng khởi động, kiểm tra phiên và đăng nhập trên app được mô tả tại Hình 8b.
+Luồng đăng nhập trên web được mô tả tại Hình 2.5; luồng khởi động, kiểm tra phiên và đăng nhập trên app được mô tả tại Hình 2.6.
 
 **Luồng trên web**
 
@@ -92,7 +92,7 @@ stop
 @enduml
 ```
 
-**Hình 8a: Biểu đồ hoạt động module đăng nhập và cấp lại phiên đăng nhập trên web**
+**Hình 2.5: Biểu đồ hoạt động module đăng nhập và cấp lại phiên đăng nhập trên web**
 
 Biểu đồ mô tả quy trình đăng nhập trên website. Người dùng mở trang Đăng nhập, hệ thống hiển thị các phương thức xác thực đang khả dụng. Người dùng chọn phương thức phù hợp và cung cấp thông tin xác thực bằng mật khẩu, mã OTP hoặc tài khoản Google/Microsoft. Hệ thống kiểm tra thông tin cùng trạng thái tài khoản; nếu xác thực thành công, hệ thống thiết lập phiên đăng nhập và chuyển người dùng đến trang chính. Nếu xác thực thất bại, website hiển thị thông báo lỗi và cho phép đăng nhập lại. Trong quá trình sử dụng, khi phiên hết hạn, hệ thống thực hiện làm mới để duy trì thao tác; nếu không thể làm mới, người dùng được yêu cầu đăng nhập lại.
 
@@ -202,6 +202,6 @@ stop
 @enduml
 ```
 
-**Hình 8b: Biểu đồ hoạt động đăng nhập và cấp lại phiên đăng nhập trên ứng dụng di động**
+**Hình 2.6: Biểu đồ hoạt động đăng nhập và cấp lại phiên đăng nhập trên ứng dụng di động**
 
 Biểu đồ mô tả quy trình kiểm tra phiên và đăng nhập trên ứng dụng di động. Khi người dùng mở ứng dụng, hệ thống kiểm tra phiên đã lưu; nếu phiên còn hợp lệ, ứng dụng chuyển đến màn hình Dự báo. Nếu chưa có phiên hợp lệ, ứng dụng hiển thị màn hình Đăng nhập để người dùng nhập thông tin hoặc chọn đăng nhập bằng Google. Hệ thống xác thực tài khoản, thiết lập phiên theo lựa chọn ghi nhớ và mở Dự báo khi thành công; nếu thất bại, ứng dụng thông báo lỗi và giữ màn hình Đăng nhập. Trong quá trình sử dụng, ứng dụng làm mới phiên khi cần; nếu không thể duy trì phiên thì yêu cầu đăng nhập lại, còn lỗi mạng khi kiểm tra phiên cho phép thử lại.

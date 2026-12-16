@@ -51,7 +51,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 27a: Biểu đồ tuần tự tra cứu và xuất Excel trên web**
+**Hình 2.44: Biểu đồ tuần tự tra cứu và xuất Excel trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -196,7 +196,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 27b: Biểu đồ tuần tự tra cứu và xuất Excel trên ứng dụng di động**
+**Hình 2.45: Biểu đồ tuần tự tra cứu và xuất Excel trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

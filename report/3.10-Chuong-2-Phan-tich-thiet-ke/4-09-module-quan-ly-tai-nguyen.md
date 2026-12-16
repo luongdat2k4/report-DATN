@@ -53,7 +53,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 28a: Biểu đồ tuần tự triển khai mô hình AI trên web**
+**Hình 2.46: Biểu đồ tuần tự triển khai mô hình AI trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -185,7 +185,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 28b: Biểu đồ tuần tự triển khai mô hình AI trên ứng dụng di động**
+**Hình 2.47: Biểu đồ tuần tự triển khai mô hình AI trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

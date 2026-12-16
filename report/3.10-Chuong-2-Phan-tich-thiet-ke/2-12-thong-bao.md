@@ -2,9 +2,9 @@
 
 Chức năng này cho phép người dùng đã đăng nhập xem, đánh dấu đã đọc, ẩn và cài đặt thông báo. Người dùng có vai trò quản trị có thể gửi thông báo hệ thống và xem danh sách đã gửi.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 26 và Bảng 27.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.24 và Bảng 2.25.
 
-**Bảng 26: Kịch bản use case quản lý thông báo (trên web)**
+**Bảng 2.24: Kịch bản use case quản lý thông báo (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Quản lý thông báo (trên web)</td></tr>
@@ -31,7 +31,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 27: Kịch bản use case quản lý thông báo (trên ứng dụng di động)**
+**Bảng 2.25: Kịch bản use case quản lý thông báo (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Quản lý thông báo — ứng dụng di động</td></tr>

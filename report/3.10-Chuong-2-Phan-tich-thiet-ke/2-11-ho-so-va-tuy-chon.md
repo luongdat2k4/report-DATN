@@ -2,9 +2,9 @@
 
 Chức năng này cho phép người dùng đã đăng nhập cập nhật hồ sơ, đổi hoặc đặt mật khẩu và xem lịch sử hoạt động cá nhân. Người dùng cũng có thể điều chỉnh vị trí mặc định, đơn vị đo, ngôn ngữ và giao diện.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 24 và Bảng 25.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.22 và Bảng 2.23.
 
-**Bảng 24: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân (trên web)**
+**Bảng 2.22: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Quản lý hồ sơ và tùy chọn cá nhân (trên web)</td></tr>
@@ -31,7 +31,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 25: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân (trên ứng dụng di động)**
+**Bảng 2.23: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Quản lý hồ sơ và tùy chọn cá nhân — ứng dụng di động</td></tr>

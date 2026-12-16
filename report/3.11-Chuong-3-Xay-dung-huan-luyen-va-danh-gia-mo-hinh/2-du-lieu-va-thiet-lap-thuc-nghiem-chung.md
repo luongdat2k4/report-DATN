@@ -1,12 +1,12 @@
-﻿## 3.2. Nguồn dữ liệu và tiền xử lý
+## 3.2. Nguồn dữ liệu và tiền xử lý
 
 ### 3.2.1. Nguồn dữ liệu và phạm vi sử dụng
 
-Đồ án sử dụng ERA5, bộ dữ liệu tái phân tích khí tượng của Trung tâm Dự báo thời tiết hạn vừa châu Âu (ECMWF) [3]. Quy trình thu thập hỗ trợ Copernicus Climate Data Store và bản sao ARCO-ERA5 trên Google Cloud, lưu dữ liệu thành các tệp NetCDF theo tháng. Theo hồ sơ triển khai, bốn mô hình sử dụng cùng kho dữ liệu giai đoạn 2018–2024.
+Đồ án sử dụng ERA5, bộ dữ liệu tái phân tích khí tượng của Trung tâm Dự báo thời tiết hạn vừa châu Âu (ECMWF) [3]. Quy trình thu thập hỗ trợ Copernicus Climate Data Store và bản sao ARCO-ERA5 trên Google Cloud, lưu dữ liệu thành các tệp NetCDF theo tháng. bốn mô hình sử dụng cùng kho dữ liệu giai đoạn 2018–2024.
 
-Miền tính toán nằm trong khoảng 0–35° vĩ Bắc, 90–130° kinh Đông, độ phân giải 0,25°, tương ứng lưới 141 × 161. Miền này bao phủ Việt Nam và vùng xung quanh để cung cấp ngữ cảnh không gian; kết quả đánh giá được tổng hợp riêng trong lãnh thổ Việt Nam. Các biến bề mặt được trình bày tại Bảng 30.
+Miền tính toán nằm trong khoảng 0–35° vĩ Bắc, 90–130° kinh Đông, độ phân giải 0,25°, tương ứng lưới 141 × 161. Miền này bao phủ Việt Nam và vùng xung quanh để cung cấp ngữ cảnh không gian; kết quả đánh giá được tổng hợp riêng trong lãnh thổ Việt Nam. Các biến bề mặt được trình bày tại Bảng 3.1.
 
-**Bảng 30: Các biến bề mặt trong trạng thái mô phỏng**
+**Bảng 3.1: Các biến bề mặt trong trạng thái mô phỏng**
 
 | **Ký hiệu** | **Đại lượng** | **Đơn vị sau chuyển đổi** |
 |---|---|---|
@@ -22,7 +22,7 @@ Quy trình cũng hỗ trợ các biến tại mực 850 và 500 hPa. Độ ẩm 
 
 > **Ảnh cần chèn — Phạm vi dữ liệu ERA5:** Vẽ bản đồ miền 0–35°B, 90–130°Đ, khoanh khung miền đầu vào và tô rõ lãnh thổ Việt Nam. Ghi độ phân giải 0,25°, kích thước 141 × 161 và chú giải phân biệt miền tính toán với vùng đánh giá.
 >
-> **Tên hình:** Miền dữ liệu ERA5 và phạm vi đánh giá tại Việt Nam
+*Hình 3.2: Miền dữ liệu ERA5 và phạm vi đánh giá tại Việt Nam*
 
 ### 3.2.2. Tiền xử lý dữ liệu
 
@@ -34,9 +34,9 @@ Mặt nạ đất–biển và độ cao địa hình được ghép cùng trư�
 
 ### 3.2.3. Phân chia dữ liệu và tạo mẫu
 
-Dữ liệu được chia theo thời gian như Bảng 31. Tập validation dùng để theo dõi quá trình học và chọn trọng số, còn tập test dùng để đánh giá sau huấn luyện.
+Dữ liệu được chia theo thời gian như Bảng 3.2. Tập validation dùng để theo dõi quá trình học và chọn trọng số, còn tập test dùng để đánh giá sau huấn luyện.
 
-**Bảng 31: Phân chia dữ liệu theo thời gian của kho thực nghiệm được ghi nhận**
+**Bảng 3.2: Phân chia dữ liệu theo thời gian của kho thực nghiệm được ghi nhận**
 
 | **Tập dữ liệu** | **Khoảng thời gian** | **Mục đích** |
 |---|---|---|

@@ -44,7 +44,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 30a: Biểu đồ tuần tự cập nhật hồ sơ trên web**
+**Hình 2.50: Biểu đồ tuần tự cập nhật hồ sơ trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -163,7 +163,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 30b: Biểu đồ tuần tự cập nhật hồ sơ trên ứng dụng di động**
+**Hình 2.51: Biểu đồ tuần tự cập nhật hồ sơ trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

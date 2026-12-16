@@ -2,9 +2,9 @@
 
 Chức năng dự báo cho phép người dùng xem thời tiết theo giờ, theo ngày và đối chiếu với ngày hôm trước tại vị trí được chọn. Dữ liệu dự báo sử dụng nguồn Open-Meteo; hệ thống còn hỗ trợ tra cứu thời tiết đã qua và chất lượng không khí.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 10 và Bảng 11.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.8 và Bảng 2.9.
 
-**Bảng 10: Kịch bản use case xem dự báo theo vị trí (trên web)**
+**Bảng 2.8: Kịch bản use case xem dự báo theo vị trí (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Xem dự báo thời tiết theo vị trí (trên web)</td></tr>
@@ -33,7 +33,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 11: Kịch bản use case xem dự báo theo vị trí (trên ứng dụng di động)**
+**Bảng 2.9: Kịch bản use case xem dự báo theo vị trí (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Xem dự báo thời tiết theo vị trí — ứng dụng di động</td></tr>

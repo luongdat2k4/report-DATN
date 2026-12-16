@@ -2,9 +2,9 @@
 
 Chức năng mô phỏng cho phép người dùng có vai trò nghiên cứu hoặc quản trị chọn khu vực, thời gian và điều chỉnh tham số khí tượng để tạo kịch bản. Hệ thống lưu kịch bản và chạy mô phỏng khi có mô hình AI sẵn sàng.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 14 và Bảng 15.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.12 và Bảng 2.13.
 
-**Bảng 14: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên web)**
+**Bảng 2.12: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Tạo và chạy kịch bản mô phỏng thời tiết (trên web)</td></tr>
@@ -36,7 +36,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 15: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên ứng dụng di động)**
+**Bảng 2.13: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Tạo và chạy kịch bản mô phỏng thời tiết — ứng dụng di động</td></tr>

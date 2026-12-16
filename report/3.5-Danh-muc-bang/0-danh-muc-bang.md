@@ -1,41 +1,53 @@
 # DANH MỤC BẢNG
 
-Các tiêu đề dưới đây được trích từ các chương hiện có. Khi dàn trang, tạo danh mục tự động từ caption và cập nhật số trang cuối cùng.
-
-- Bảng 1: Phân công công việc của nhóm thực hiện
-- Bảng 2: Các thành phần phía máy chủ
-- Bảng 3: Tác nhân của hệ thống
-- Bảng 4: Kịch bản use case đăng ký tài khoản (trên web)
-- Bảng 5: Kịch bản use case đăng ký tài khoản (trên ứng dụng di động)
-- Bảng 6: Kịch bản use case đăng nhập (trên web)
-- Bảng 7: Kịch bản use case đăng nhập (trên ứng dụng di động)
-- Bảng 8: Kịch bản use case xem bản đồ thời tiết (trên web)
-- Bảng 9: Kịch bản use case xem bản đồ thời tiết (trên ứng dụng di động)
-- Bảng 10: Kịch bản use case xem dự báo theo vị trí (trên web)
-- Bảng 11: Kịch bản use case xem dự báo theo vị trí (trên ứng dụng di động)
-- Bảng 12: Kịch bản use case xem cảnh báo thời tiết và quản lý địa điểm yêu thích (trên web)
-- Bảng 13: Kịch bản use case xem cảnh báo thời tiết và quản lý khung giờ đi làm (trên ứng dụng di động)
-- Bảng 14: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên web)
-- Bảng 15: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên ứng dụng di động)
-- Bảng 16: Kịch bản use case xem kết quả và đánh giá sai số (trên web)
-- Bảng 17: Kịch bản use case xem kết quả mô phỏng trên bản đồ (trên ứng dụng di động)
-- Bảng 18: Kịch bản use case tra cứu và xuất dữ liệu khí tượng (trên web)
-- Bảng 19: Kịch bản use case tra cứu và xuất dữ liệu khí tượng (trên ứng dụng di động)
-- Bảng 20: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI (trên web)
-- Bảng 21: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI (trên ứng dụng di động)
-- Bảng 22: Kịch bản use case quản lý người dùng và nhật ký thao tác (trên web)
-- Bảng 23: Kịch bản use case xem lịch sử hoạt động cá nhân (trên ứng dụng di động)
-- Bảng 24: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân (trên web)
-- Bảng 25: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân (trên ứng dụng di động)
-- Bảng 26: Kịch bản use case quản lý thông báo (trên web)
-- Bảng 27: Kịch bản use case quản lý thông báo (trên ứng dụng di động)
-- Bảng 28: Kịch bản use case trao đổi với trợ lý thời tiết (trên web)
-- Bảng 29: Kịch bản use case trao đổi với trợ lý thời tiết (trên ứng dụng di động)
-- Bảng 30: Các biến bề mặt trong trạng thái mô phỏng
-- Bảng 31: Phân chia dữ liệu theo thời gian của kho thực nghiệm được ghi nhận
-- Bảng 32: Thiết lập huấn luyện trong cấu hình dùng chung
-- Bảng 33: Chỉ số phục vụ đánh giá sơ bộ mô hình
-- Bảng 34: Công nghệ chính sử dụng trong ứng dụng
-- Bảng 35: Phạm vi phát triển chức năng trên web và app
-- Bảng 36: Tổng hợp kết quả kiểm thử backend đã ghi nhận
-- Bảng 37: Kịch bản kiểm thử tiêu biểu và mức xác nhận
+- Bảng 1.1: Phân loại mô hình số theo luồng dữ liệu
+- Bảng 1.2: Mức độ hiện thực bản sao số của WeatherTwin AI
+- Bảng 1.3: Các thành phần phía máy chủ
+- Bảng 2.1: Tác nhân của hệ thống
+- Bảng 2.2: Kịch bản use case đăng ký tài khoản (trên web)
+- Bảng 2.3: Kịch bản use case đăng ký tài khoản (trên ứng dụng di động)
+- Bảng 2.4: Kịch bản use case đăng nhập (trên web)
+- Bảng 2.5: Kịch bản use case đăng nhập (trên ứng dụng di động)
+- Bảng 2.6: Kịch bản use case xem bản đồ thời tiết (trên web)
+- Bảng 2.7: Kịch bản use case xem bản đồ thời tiết (trên ứng dụng di động)
+- Bảng 2.8: Kịch bản use case xem dự báo theo vị trí (trên web)
+- Bảng 2.9: Kịch bản use case xem dự báo theo vị trí (trên ứng dụng di động)
+- Bảng 2.10: Kịch bản use case xem cảnh báo thời tiết và quản lý địa điểm yêu thích (trên web)
+- Bảng 2.11: Kịch bản use case xem cảnh báo thời tiết và quản lý khung giờ đi làm (trên ứng dụng di động)
+- Bảng 2.12: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên web)
+- Bảng 2.13: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên ứng dụng di động)
+- Bảng 2.14: Kịch bản use case xem kết quả và đánh giá sai số (trên web)
+- Bảng 2.15: Kịch bản use case xem kết quả mô phỏng trên bản đồ (trên ứng dụng di động)
+- Bảng 2.16: Kịch bản use case tra cứu và xuất dữ liệu khí tượng (trên web)
+- Bảng 2.17: Kịch bản use case tra cứu và xuất dữ liệu khí tượng (trên ứng dụng di động)
+- Bảng 2.18: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI (trên web)
+- Bảng 2.19: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI (trên ứng dụng di động)
+- Bảng 2.20: Kịch bản use case quản lý người dùng và nhật ký thao tác (trên web)
+- Bảng 2.21: Kịch bản use case xem lịch sử hoạt động cá nhân (trên ứng dụng di động)
+- Bảng 2.22: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân (trên web)
+- Bảng 2.23: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân (trên ứng dụng di động)
+- Bảng 2.24: Kịch bản use case quản lý thông báo (trên web)
+- Bảng 2.25: Kịch bản use case quản lý thông báo (trên ứng dụng di động)
+- Bảng 2.26: Kịch bản use case trao đổi với trợ lý thời tiết (trên web)
+- Bảng 2.27: Kịch bản use case trao đổi với trợ lý thời tiết (trên ứng dụng di động)
+- Bảng 2.28: Kịch bản use case mô phỏng trên đợt thời tiết có thật (trên web)
+- Bảng 3.1: Các biến bề mặt trong trạng thái mô phỏng
+- Bảng 3.2: Phân chia dữ liệu theo thời gian của kho thực nghiệm được ghi nhận
+- Bảng 3.3: Thiết lập huấn luyện trong cấu hình dùng chung
+- Bảng 3.4: Chỉ số phục vụ đánh giá sơ bộ mô hình
+- Bảng 3.5: So sánh mô hình trên tập validation
+- Bảng 3.6: RMSE các chỉ số trên tập test theo hạn dự báo
+- Bảng 3.7: ACC nhiệt độ và khí áp trên tập test
+- Bảng 3.8: CSI lượng mưa theo ngưỡng trên tập test
+- Bảng 3.9: Chi phí huấn luyện và suy luận của các mô hình
+- Bảng 3.10: Tham số nội suy tối ưu sau hiệu chỉnh
+- Bảng 3.11: MAE cập nhật dự báo theo dữ liệu hiện tại
+- Bảng 3.12: Nhiệt độ trung bình 15 tỉnh sau 48 giờ (°C)
+- Bảng 3.13: Số tỉnh rét hại thực tế và kịch bản mạnh hơn 50%
+- Bảng 3.14: Kết quả chọn công cụ và tham số trên dữ liệu tổng hợp
+- Bảng 4.1: Công nghệ chính sử dụng trong ứng dụng
+- Bảng 4.2: Phạm vi phát triển chức năng trên web và app
+- Bảng 4.3: Tổng hợp kết quả kiểm thử backend đã ghi nhận
+- Bảng 4.4: Số kiểm thử backend theo dịch vụ ngày 10/12/2026
+- Bảng 4.5: Các trường hợp kiểm thử chức năng cần thực hiện
+- Bảng 4.6: Kịch bản kiểm thử tiêu biểu và mức xác nhận

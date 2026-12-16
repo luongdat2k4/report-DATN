@@ -4,7 +4,7 @@
 
 WeatherTwin AI gồm web, Android, backend nghiệp vụ và dịch vụ suy luận AI.
 
-**Bảng 34: Công nghệ chính sử dụng trong ứng dụng**
+**Bảng 4.1: Công nghệ chính sử dụng trong ứng dụng**
 
 | Thành phần | Công nghệ chính | Vai trò |
 |---|---|---|
@@ -23,9 +23,9 @@ Mã nguồn được quản lý bằng Git, xây dựng bằng Maven, npm và Fl
 
 Web và app truy cập các dịch vụ qua api-gateway. simulation-service quản lý kịch bản, phiên, kết quả và kết nối AI engine. MongoDB lưu dữ liệu, Hazelcast hỗ trợ bộ đệm; service-registry và config-service quản lý đăng ký, cấu hình.
 
-> **Mô tả sơ đồ cần bổ sung — Hình 34:** Bố trí web và app ở bên trái, api-gateway ở giữa, các dịch vụ nghiệp vụ ở bên phải. Thể hiện simulation-service kết nối AI engine; các dịch vụ kết nối MongoDB và Hazelcast theo cấu hình thực tế. Đặt service-registry và config-service trong nhóm hạ tầng, dùng nét khác cho liên kết đăng ký/cấu hình. Web và app không kết nối trực tiếp cơ sở dữ liệu hoặc AI engine.
+> **Mô tả sơ đồ cần bổ sung — Hình 4.1:** Bố trí web và app ở bên trái, api-gateway ở giữa, các dịch vụ nghiệp vụ ở bên phải. Thể hiện simulation-service kết nối AI engine; các dịch vụ kết nối MongoDB và Hazelcast theo cấu hình thực tế. Đặt service-registry và config-service trong nhóm hạ tầng, dùng nét khác cho liên kết đăng ký/cấu hình. Web và app không kết nối trực tiếp cơ sở dữ liệu hoặc AI engine.
 
-*Hình 34: Sơ đồ tổ chức triển khai WeatherTwin AI trên web và app*
+*Hình 4.1: Sơ đồ tổ chức triển khai WeatherTwin AI trên web và app*
 
 Lưu trữ và hạ tầng được khởi động trước các dịch vụ nghiệp vụ và gateway. Dự báo lấy từ Open-Meteo; dữ liệu chuyên đề, AI engine và mô hình ngôn ngữ phục vụ từng chức năng.
 

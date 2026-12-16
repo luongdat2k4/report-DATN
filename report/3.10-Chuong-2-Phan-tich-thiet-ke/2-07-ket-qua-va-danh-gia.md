@@ -2,9 +2,9 @@
 
 Chức năng này cho phép người dùng có vai trò nghiên cứu hoặc quản trị xem kết quả mô phỏng theo thời gian và khu vực, đối chiếu với dữ liệu nền. Khi có số liệu quan trắc phù hợp, hệ thống hỗ trợ tính và hiển thị sai số.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 16 và Bảng 17.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.14 và Bảng 2.15.
 
-**Bảng 16: Kịch bản use case xem kết quả và đánh giá sai số (trên web)**
+**Bảng 2.14: Kịch bản use case xem kết quả và đánh giá sai số (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Xem kết quả và đánh giá sai số của mô phỏng (trên web)</td></tr>
@@ -34,7 +34,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 17: Kịch bản use case xem kết quả mô phỏng trên bản đồ (trên ứng dụng di động)**
+**Bảng 2.15: Kịch bản use case xem kết quả mô phỏng trên bản đồ (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Xem kết quả và đánh giá sai số của mô phỏng — ứng dụng di động</td></tr>

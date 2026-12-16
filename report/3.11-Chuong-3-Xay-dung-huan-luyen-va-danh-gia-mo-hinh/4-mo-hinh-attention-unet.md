@@ -1,4 +1,4 @@
-﻿## 3.4. Xây dựng và áp dụng mô hình Attention U-Net
+## 3.4. Xây dựng và áp dụng mô hình Attention U-Net
 
 ### 3.4.1. Cách xây dựng mô hình
 
@@ -8,7 +8,7 @@ Sau ba mức hạ mẫu, lưới 18 × 21 với 256 kênh được chuyển thà
 
 ### 3.4.2. Huấn luyện và áp dụng
 
-Mạng sử dụng cùng cách tạo mẫu, chuẩn hóa và học phần thay đổi như U-Net. Theo hồ sơ bàn giao, Attention U-Net đã được huấn luyện với ba seed và thử nạp, chạy mô phỏng trên máy chủ dự án. Đầu ra được cập nhật và chạy lặp theo quy trình chung.
+Mạng sử dụng cùng cách tạo mẫu, chuẩn hóa và học phần thay đổi như U-Net. Attention U-Net đã được huấn luyện với ba seed và thử nạp, chạy mô phỏng trên máy chủ dự án. Đầu ra được cập nhật và chạy lặp theo quy trình chung.
 
 ### 3.4.3. Kết quả đầu ra và nhận xét
 
@@ -16,4 +16,4 @@ Mạng sử dụng cùng cách tạo mẫu, chuẩn hóa và học phần thay �
 
 > **Ảnh cần chèn — Kết quả Attention U-Net:** Ghép ERA5, dự đoán và sai số ở hạn 24, 72 giờ, cùng biến và thời điểm khởi tạo với hình U-Net. Giữ thống nhất thang màu để dễ đối chiếu; ghi seed, checkpoint và đơn vị. Dùng đầu ra thật của một lần chạy cụ thể.
 >
-> **Tên hình:** Kết quả mô phỏng của Attention U-Net và sai số so với ERA5 tại hạn 24 và 72 giờ
+*Hình 3.5: Kết quả mô phỏng của Attention U-Net và sai số so với ERA5 tại hạn 24 và 72 giờ*

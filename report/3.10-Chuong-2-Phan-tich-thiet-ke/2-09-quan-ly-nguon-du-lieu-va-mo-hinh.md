@@ -2,9 +2,9 @@
 
 Chức năng này cho phép người dùng có vai trò quản trị quản lý nguồn dữ liệu và phiên bản mô hình AI. Người dùng có thể cập nhật nguồn, yêu cầu đồng bộ, thay đổi trạng thái mô hình và kiểm tra khả năng phục vụ của máy chủ suy luận.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 20 và Bảng 21.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.18 và Bảng 2.19.
 
-**Bảng 20: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI (trên web)**
+**Bảng 2.18: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Quản lý nguồn dữ liệu và phiên bản mô hình AI (trên web)</td></tr>
@@ -34,7 +34,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 21: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI (trên ứng dụng di động)**
+**Bảng 2.19: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Quản lý nguồn dữ liệu và phiên bản mô hình AI — ứng dụng di động</td></tr>

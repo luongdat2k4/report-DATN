@@ -7,7 +7,7 @@
 
 **ĐỒ ÁN TỐT NGHIỆP**
 
-**ĐỀ TÀI: XÂY DỰNG ỨNG DỤNG WEB DIGITAL TWIN SỬ DỤNG AI ĐA MÔ THỨC ĐỂ DỰ BÁO VÀ MÔ PHỎNG THỜI TIẾT THEO THỜI GIAN THỰC**
+**ĐỀ TÀI: XÂY DỰNG ỨNG DỤNG DIGITAL TWIN DỰ BÁO THỜI TIẾT VÀ MÔ PHỎNG KỊCH BẢN BẰNG HỌC SÂU**
 
 **Giảng viên hướng dẫn:** [Học hàm, học vị và họ tên]  
 **Sinh viên thực hiện:** [Họ tên sinh viên 1] — [Mã sinh viên 1]; [Họ tên sinh viên 2] — [Mã sinh viên 2]; [Họ tên sinh viên 3] — [Mã sinh viên 3]  

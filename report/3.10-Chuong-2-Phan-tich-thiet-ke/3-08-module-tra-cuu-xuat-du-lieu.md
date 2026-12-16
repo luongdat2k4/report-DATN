@@ -1,6 +1,6 @@
 ### 3.8. Module tra cứu và xuất dữ liệu khí tượng
 
-Luồng tra cứu và tải tệp trên web được mô tả tại Hình 14a; luồng Dữ liệu & AI và chia sẻ tệp trên app được mô tả tại Hình 14b.
+Luồng tra cứu và tải tệp trên web được mô tả tại Hình 2.17; luồng Dữ liệu & AI và chia sẻ tệp trên app được mô tả tại Hình 2.18.
 
 **Luồng trên web**
 
@@ -121,7 +121,7 @@ stop
 @enduml
 ```
 
-**Hình 14a: Biểu đồ hoạt động module tra cứu và xuất dữ liệu khí tượng trên web**
+**Hình 2.17: Biểu đồ hoạt động module tra cứu và xuất dữ liệu khí tượng trên web**
 
 Biểu đồ mô tả quy trình tra cứu và xuất dữ liệu khí tượng trên website dành cho người dùng có vai trò nghiên cứu hoặc quản trị. Người dùng mở mục Dữ liệu, chọn loại dữ liệu và thiết lập bộ lọc; hệ thống tra cứu rồi hiển thị kết quả hoặc trạng thái không có dữ liệu. Người dùng có thể kết thúc sau khi xem hoặc chọn Xuất Excel để tạo yêu cầu xuất theo phạm vi đã chọn. Hệ thống xử lý yêu cầu và thông báo lỗi nếu không tạo được tệp. Khi tệp được tạo thành công, người dùng chọn tải xuống; hệ thống kiểm tra quyền truy cập và hiệu lực tệp trước khi cho trình duyệt tải về máy. Nếu không đáp ứng điều kiện tải, website hiển thị thông báo; tệp bị giới hạn số dòng được ghi chú để người dùng điều chỉnh bộ lọc khi cần.
 
@@ -244,6 +244,6 @@ stop
 @enduml
 ```
 
-**Hình 14b: Biểu đồ hoạt động tra cứu và xuất dữ liệu khí tượng trên ứng dụng di động**
+**Hình 2.18: Biểu đồ hoạt động tra cứu và xuất dữ liệu khí tượng trên ứng dụng di động**
 
 Biểu đồ mô tả quy trình tra cứu và xuất dữ liệu trên ứng dụng di động. Người dùng có vai trò nghiên cứu hoặc quản trị mở Dữ liệu & AI, chọn dữ liệu Thực đo hoặc Lượt thu thập và thiết lập bộ lọc; ứng dụng hiển thị các bản ghi phù hợp hoặc trạng thái trống. Nếu muốn xuất dữ liệu, người dùng chọn Xuất Excel hoặc tạo yêu cầu trực tiếp tại Xuất file, sau đó theo dõi quá trình xử lý. Khi tệp được tạo thành công, người dùng chọn tải; hệ thống kiểm tra quyền và hiệu lực tệp, tải tệp về thiết bị rồi mở bảng chia sẻ để người dùng chọn nơi lưu hoặc ứng dụng nhận tệp. Nếu tạo yêu cầu, xử lý hoặc tải tệp thất bại, ứng dụng hiển thị lỗi để người dùng xử lý hoặc thử lại.

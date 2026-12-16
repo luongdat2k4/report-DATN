@@ -1,4 +1,4 @@
-﻿## 3.5. Xây dựng và áp dụng mô hình Swin U-Net
+## 3.5. Xây dựng và áp dụng mô hình Swin U-Net
 
 ### 3.5.1. Cách xây dựng mô hình
 
@@ -8,7 +8,7 @@ Tự chú ý được tính trong cửa sổ 4 × 4; việc dịch chuyển cử
 
 ### 3.5.2. Huấn luyện và áp dụng
 
-Swin U-Net sử dụng cùng kho dữ liệu và mục tiêu học phần thay đổi sáu giờ như các mô hình còn lại. Theo hồ sơ bàn giao, mô hình đã được huấn luyện với seed 42 và thử chạy mô phỏng. Việc chia patch nằm bên trong mạng, còn định dạng dữ liệu và cơ chế chạy nhiều bước được giữ thống nhất.
+Swin U-Net sử dụng cùng kho dữ liệu và mục tiêu học phần thay đổi sáu giờ như các mô hình còn lại. mô hình đã được huấn luyện với seed 42 và thử chạy mô phỏng. Việc chia patch nằm bên trong mạng, còn định dạng dữ liệu và cơ chế chạy nhiều bước được giữ thống nhất.
 
 ### 3.5.3. Kết quả đầu ra và nhận xét
 
@@ -16,4 +16,4 @@ Kết quả được xem xét ở khả năng khôi phục trường liên tục
 
 > **Ảnh cần chèn — Kết quả Swin U-Net:** Ghép ba cột ERA5, dự đoán và sai số ở hạn 24, 72 giờ. Dùng cùng trường hợp và thang màu với các hình trước; chỉ hiển thị lưới gốc sau cắt đệm. Ghi seed 42, checkpoint, biến và đơn vị theo lần chạy gốc.
 >
-> **Tên hình:** Kết quả mô phỏng của Swin U-Net và sai số so với ERA5 tại hạn 24 và 72 giờ
+*Hình 3.6: Kết quả mô phỏng của Swin U-Net và sai số so với ERA5 tại hạn 24 và 72 giờ*

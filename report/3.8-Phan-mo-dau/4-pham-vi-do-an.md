@@ -1,4 +1,4 @@
-﻿## 4. Phạm vi đồ án
+## 4. Phạm vi đồ án
 
 Đồ án gồm nghiên cứu cơ sở lý thuyết, xây dựng mô hình và phát triển ứng dụng thời tiết cho khu vực Việt Nam. Hệ thống gồm ứng dụng web, app di động và các dịch vụ phía máy chủ dùng chung.
 
@@ -18,6 +18,6 @@
 
 ### 4.3. Giới hạn phạm vi
 
-Các nghiệp vụ chạy mô phỏng, quản lý nguồn dữ liệu và quản trị người dùng thuộc phạm vi bản web. Đồ án chưa triển khai trợ lý hội thoại để nhập giả thuyết bằng ngôn ngữ tự nhiên, thu nhận trực tiếp từ trạm IoT qua MQTT, mô phỏng thời tiết ba chiều hoặc vận hành hệ thống chính thức.
+Web hỗ trợ đầy đủ hơn cho mô phỏng và quản trị; app hỗ trợ mô phỏng theo tỉnh trên bản đồ và xác nhận đề xuất qua trợ lý. Đồ án chưa triển khai thu nhận trực tiếp từ trạm IoT qua MQTT, mô phỏng thời tiết ba chiều hoặc vận hành hệ thống chính thức.
 
 Mức độ cập nhật và độ chi tiết của thông tin phụ thuộc vào nguồn dữ liệu. Kết quả mô phỏng phụ thuộc vào dữ liệu đầu vào và phiên bản mô hình được nạp; việc đánh giá cần có quan trắc phù hợp. Kết quả của đồ án không thay thế bản tin dự báo, cảnh báo khí tượng chính thức.

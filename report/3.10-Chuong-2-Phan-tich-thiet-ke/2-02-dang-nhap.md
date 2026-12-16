@@ -2,9 +2,9 @@
 
 Chức năng đăng nhập cho phép người dùng xác thực bằng mật khẩu, mã OTP hoặc tài khoản Google/Microsoft khi phương thức tương ứng khả dụng. Hệ thống hỗ trợ làm mới phiên để người dùng tiếp tục sử dụng khi mã truy cập hết hạn.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 6 và Bảng 7.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.4 và Bảng 2.5.
 
-**Bảng 6: Kịch bản use case đăng nhập (trên web)**
+**Bảng 2.4: Kịch bản use case đăng nhập (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Đăng nhập và cấp lại phiên đăng nhập (trên web)</td></tr>
@@ -30,7 +30,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 7: Kịch bản use case đăng nhập (trên ứng dụng di động)**
+**Bảng 2.5: Kịch bản use case đăng nhập (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Đăng nhập và cấp lại phiên đăng nhập — ứng dụng di động</td></tr>

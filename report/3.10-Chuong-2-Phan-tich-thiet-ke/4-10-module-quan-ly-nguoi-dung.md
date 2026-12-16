@@ -48,7 +48,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 29a: Biểu đồ tuần tự cấp vai trò nghiên cứu trên web**
+**Hình 2.48: Biểu đồ tuần tự cấp vai trò nghiên cứu trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -170,7 +170,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 29b: Biểu đồ tuần tự xem lịch sử cá nhân trên ứng dụng di động**
+**Hình 2.49: Biểu đồ tuần tự xem lịch sử cá nhân trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

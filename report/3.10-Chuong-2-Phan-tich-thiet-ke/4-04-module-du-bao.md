@@ -43,7 +43,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 23a: Biểu đồ tuần tự xem dự báo theo giờ trên web**
+**Hình 2.36: Biểu đồ tuần tự xem dự báo theo giờ trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -163,7 +163,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 23b: Biểu đồ tuần tự xem dự báo tại vị trí thiết bị trên ứng dụng di động**
+**Hình 2.37: Biểu đồ tuần tự xem dự báo tại vị trí thiết bị trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

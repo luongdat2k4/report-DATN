@@ -1,4 +1,4 @@
-﻿## 3.1. Bài toán và quy trình thực hiện
+## 3.1. Bài toán và quy trình thực hiện
 
 WeatherTwin AI sử dụng các mô hình học sâu để mô phỏng diễn biến thời tiết khi thay đổi điều kiện ban đầu. Thành phần này phục vụ chức năng mô phỏng giả định; dự báo thông thường trên bản đồ và tại địa điểm được lấy từ Open-Meteo.
 
@@ -8,6 +8,6 @@ Quy trình thực hiện gồm thu thập ERA5, tiền xử lý và tạo mẫu,
 
 > **Ảnh cần chèn — Quy trình xây dựng mô hình:** Vẽ sơ đồ ERA5 → Tiền xử lý → Chia dữ liệu, tạo mẫu → Bốn mô hình → Huấn luyện → Đánh giá → Xuất gói mô hình. Thêm nhánh minh họa hai trạng thái 00 và 06 giờ tạo kết quả 12 giờ, rồi dùng cặp 06–12 giờ để dự đoán 18 giờ.
 >
-> **Tên hình:** Quy trình xây dựng, huấn luyện và đánh giá mô hình mô phỏng thời tiết
+*Hình 3.1: Quy trình xây dựng, huấn luyện và đánh giá mô hình mô phỏng thời tiết*
 
 Khi chạy what-if, cùng một mô hình tạo chuỗi đối chứng và chuỗi có điều chỉnh. Chênh lệch hoặc tỉ số giữa hai chuỗi, tùy đại lượng, được kết hợp với dự báo nền để tạo kết quả tại địa điểm. Chế độ SHOCK áp thay đổi một lần ở đầu chuỗi, còn SUSTAINED duy trì các chỉ số được điều chỉnh sau mỗi bước sáu giờ.

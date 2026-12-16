@@ -51,7 +51,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 25a: Biểu đồ tuần tự tạo và chạy mô phỏng trên web**
+**Hình 2.40: Biểu đồ tuần tự tạo và chạy mô phỏng trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -175,7 +175,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 25b: Biểu đồ tuần tự tạo và chạy mô phỏng trên ứng dụng di động**
+**Hình 2.41: Biểu đồ tuần tự tạo và chạy mô phỏng trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

@@ -1,4 +1,4 @@
-﻿## 3.6. Xây dựng và áp dụng mô hình ConvLSTM
+## 3.6. Xây dựng và áp dụng mô hình ConvLSTM
 
 ### 3.6.1. Cách xây dựng mô hình
 
@@ -8,7 +8,7 @@ Mỗi khung được ghép dữ liệu phụ trợ và hạ mẫu bằng tích c
 
 ### 3.6.2. Huấn luyện và áp dụng
 
-ConvLSTM sử dụng quy trình huấn luyện chung. Khi tinh chỉnh nhiều bước, kết quả mới được đưa vào cửa sổ tiếp theo, không giữ trạng thái nhớ xuyên suốt phiên. Theo hồ sơ bàn giao, mô hình đã được huấn luyện với hai seed và thử nạp, chạy mô phỏng trên máy chủ dự án.
+ConvLSTM sử dụng quy trình huấn luyện chung. Khi tinh chỉnh nhiều bước, kết quả mới được đưa vào cửa sổ tiếp theo, không giữ trạng thái nhớ xuyên suốt phiên. mô hình đã được huấn luyện với hai seed và thử nạp, chạy mô phỏng trên máy chủ dự án.
 
 ### 3.6.3. Kết quả đầu ra và nhận xét
 
@@ -16,4 +16,4 @@ ConvLSTM sử dụng quy trình huấn luyện chung. Khi tinh chỉnh nhiều b
 
 > **Ảnh cần chèn — Kết quả ConvLSTM theo thời gian:** Vẽ ba cột hạn 24, 48, 72 giờ và ba hàng ERA5, dự đoán ConvLSTM, sai số. Giữ chung thang màu giữa các hạn, ghi biến, đơn vị, thời điểm khởi tạo, seed và checkpoint. Lấy các mốc từ cùng một chuỗi mô phỏng thật.
 >
-> **Tên hình:** Kết quả mô phỏng của ConvLSTM và sai số so với ERA5 tại hạn 24, 48 và 72 giờ
+*Hình 3.7: Kết quả mô phỏng của ConvLSTM và sai số so với ERA5 tại hạn 24, 48 và 72 giờ*

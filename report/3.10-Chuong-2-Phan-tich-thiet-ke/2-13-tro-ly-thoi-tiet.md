@@ -2,9 +2,9 @@
 
 Chức năng trợ lý cho phép người dùng đã đăng nhập hỏi thông tin thời tiết và quản lý hội thoại. Người dùng có vai trò nghiên cứu hoặc quản trị có thể yêu cầu giải thích kết quả hoặc đề xuất mô phỏng; việc chạy mô phỏng cần được xác nhận.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 28 và Bảng 29.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.26 và Bảng 2.27.
 
-**Bảng 28: Kịch bản use case trao đổi với trợ lý thời tiết (trên web)**
+**Bảng 2.26: Kịch bản use case trao đổi với trợ lý thời tiết (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Trao đổi với trợ lý thời tiết (trên web)</td></tr>
@@ -38,7 +38,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 29: Kịch bản use case trao đổi với trợ lý thời tiết (trên ứng dụng di động)**
+**Bảng 2.27: Kịch bản use case trao đổi với trợ lý thời tiết (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Trao đổi với trợ lý thời tiết — ứng dụng di động</td></tr>

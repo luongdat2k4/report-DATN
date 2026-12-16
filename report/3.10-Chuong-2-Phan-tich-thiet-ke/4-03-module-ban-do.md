@@ -47,7 +47,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 22a: Biểu đồ tuần tự xem lớp nhiệt độ trên bản đồ trên web**
+**Hình 2.34: Biểu đồ tuần tự xem lớp nhiệt độ trên bản đồ trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -169,7 +169,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 22b: Biểu đồ tuần tự xem lớp nhiệt độ trên bản đồ trên ứng dụng di động**
+**Hình 2.35: Biểu đồ tuần tự xem lớp nhiệt độ trên bản đồ trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

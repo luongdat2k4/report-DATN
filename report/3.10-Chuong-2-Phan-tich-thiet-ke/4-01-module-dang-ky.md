@@ -50,7 +50,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 20a: Biểu đồ tuần tự đăng ký trên web**
+**Hình 2.30: Biểu đồ tuần tự đăng ký trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -176,7 +176,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 20b: Biểu đồ tuần tự đăng ký trên ứng dụng di động**
+**Hình 2.31: Biểu đồ tuần tự đăng ký trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

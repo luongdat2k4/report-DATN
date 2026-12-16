@@ -43,7 +43,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 31a: Biểu đồ tuần tự đọc một thông báo trên web**
+**Hình 2.52: Biểu đồ tuần tự đọc một thông báo trên web**
 
 **Mã PlantUML tương ứng:**
 
@@ -164,7 +164,7 @@ sequenceDiagram
     deactivate UI
 ```
 
-**Hình 31b: Biểu đồ tuần tự đọc một thông báo trên ứng dụng di động**
+**Hình 2.53: Biểu đồ tuần tự đọc một thông báo trên ứng dụng di động**
 
 **Mã PlantUML tương ứng:**
 

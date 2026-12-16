@@ -4,9 +4,9 @@
 
 Chức năng đăng ký cho phép người dùng tạo tài khoản bằng thư điện tử, họ tên và mật khẩu. Tài khoản mới có vai trò người dùng thông thường và được đăng nhập ngay sau khi đăng ký thành công.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 4 và Bảng 5.
+Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.2 và Bảng 2.3.
 
-**Bảng 4: Kịch bản use case đăng ký tài khoản (trên web)**
+**Bảng 2.2: Kịch bản use case đăng ký tài khoản (trên web)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Đăng ký tài khoản (trên web)</td></tr>
@@ -31,7 +31,7 @@ Kịch bản trên web và ứng dụng di động lần lượt được trình
   </td></tr>
 </table>
 
-**Bảng 5: Kịch bản use case đăng ký tài khoản (trên ứng dụng di động)**
+**Bảng 2.3: Kịch bản use case đăng ký tài khoản (trên ứng dụng di động)**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
   <tr><td><strong>Tên use case</strong></td><td>Đăng ký tài khoản — ứng dụng di động</td></tr>
