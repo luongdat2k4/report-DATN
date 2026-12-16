@@ -1,34 +1,16 @@
 ## 2. Dữ liệu khí tượng
 
-### 2.1. Dữ liệu tái phân tích ERA5
-
-#### 2.1.1. Giới thiệu
-
 Tái phân tích kết hợp mô hình số và quan trắc để dựng lại trạng thái khí quyển trong quá khứ. ERA5 do ECMWF xây dựng, được phân phối qua Copernicus Climate Data Store và ARCO-ERA5 trên Google Cloud [3], [22], [23].
-
-#### 2.1.2. Đặc điểm
 
 ERA5 có dữ liệu theo giờ, lưới 0,25°, gồm các biến bề mặt và nhiều tầng khí áp [3], [22].
 
-#### 2.1.3. Lý do lựa chọn
-
 Chuỗi dữ liệu dài, tương đối đồng nhất và được cung cấp miễn phí, phù hợp cho huấn luyện và đánh giá mô hình học máy khí tượng [4], [16].
-
-### 2.2. Dữ liệu dự báo và lưu trữ Open-Meteo
-
-#### 2.2.1. Giới thiệu
 
 Forecast API cung cấp dữ liệu dự báo cho bản đồ và trang dự báo; Archive API cung cấp dữ liệu lịch sử để đối chiếu [14]. Archive là dữ liệu mô hình, không phải số đo tại trạm.
 
-#### 2.2.2. Đặc điểm
-
 Dữ liệu gồm các biến theo giờ, ngày và những API chuyên biệt về chất lượng không khí, biển. Hạn mức của gói miễn phí là 10.000 lượt gọi mỗi ngày.
 
-#### 2.2.3. Lý do lựa chọn
-
 API có thể dùng miễn phí không cần khóa trong phạm vi sử dụng phù hợp, hỗ trợ tra cứu theo tọa độ các tỉnh và xã trong phạm vi hệ thống.
-
-### 2.3. Tiền xử lý dữ liệu lưới
 
 Dữ liệu được thống nhất đơn vị, lấy mẫu theo bước thời gian cố định và xử lý giá trị thiếu. Với mưa có phân phối lệch mạnh về không, phép log1p giúp giảm độ lệch. Chuẩn hóa z-score dùng thống kê tính riêng trên tập train để tránh rò rỉ thông tin. Dữ liệu được chia theo thời gian thay vì ngẫu nhiên vì các mẫu gần nhau phụ thuộc lẫn nhau.
 

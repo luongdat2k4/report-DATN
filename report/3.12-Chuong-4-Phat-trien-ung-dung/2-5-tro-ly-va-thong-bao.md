@@ -1,27 +1,11 @@
 ### 4.2.5. Trợ lý thời tiết và thông báo
 
-Trợ lý trả lời câu hỏi thời tiết, dự báo, chất lượng không khí và cảnh báo qua khung chat web hoặc màn hình hội thoại app. Người dùng đăng nhập có thể quản lý và tiếp tục hội thoại trong bảy ngày.
+Hình 4.7 minh họa hội thoại với trợ lý thời tiết và thẻ đề xuất mô phỏng chờ xác nhận. Hai ảnh còn lại trong cột ứng dụng di động thể hiện hộp thông báo và phần cài đặt nhận thông báo.
 
-> **Mô tả ảnh cần bổ sung — Hình 4.19:** Chụp riêng khung chat web với câu hỏi đủ địa điểm, thời gian và câu trả lời dựa trên dữ liệu thực tế. Giữ đủ nội dung để đọc được ngữ cảnh.
+| Web | Ứng dụng di động |
+|---|---|
+| ![Hội thoại với trợ lý thời tiết trên web](hinh-anh/hinh-52.png)<br>**Hội thoại với trợ lý thời tiết trên web** | ![Đề xuất mô phỏng qua trợ lý trên ứng dụng di động](hinh-anh/hinh-53-de-xuat-mo-phong-app.png)<br>**Đề xuất mô phỏng qua trợ lý trên ứng dụng di động**<br><br>![Hộp thông báo trên ứng dụng di động](hinh-anh/hinh-54-hop-thong-bao-app.png)<br>**Hộp thông báo trên ứng dụng di động**<br><br>![Cài đặt thông báo trên ứng dụng di động](hinh-anh/hinh-55-cai-dat-thong-bao-app.png)<br>**Cài đặt thông báo trên ứng dụng di động** |
 
-*Hình 4.19: Giao diện hỏi đáp với trợ lý thời tiết trên web*
+*Hình 4.7: Giao diện trợ lý thời tiết và thông báo*
 
-Hệ thống xác định chủ đề, địa điểm, thời gian và hỏi thêm khi thiếu. Số liệu lấy từ dịch vụ nghiệp vụ; mô hình ngôn ngữ hỗ trợ hiểu, diễn đạt. Câu trả lời được kiểm tra và có mẫu dự phòng khi lỗi diễn đạt.
-
-Tài khoản nghiên cứu và quản trị có thể đề xuất mô phỏng qua trợ lý. Người dùng xác nhận hoặc hủy phạm vi, thời gian, tham số trên thẻ đề xuất. Backend kiểm tra quyền và trả trạng thái hoặc kết quả phiên.
-
-> **Mô tả ảnh cần bổ sung — Hình 4.20:** Chụp riêng thẻ đề xuất mô phỏng trên app, có vùng, thời hạn, tham số điều chỉnh và nút xác nhận/hủy. Dùng tài khoản đủ quyền, giữ trạng thái chờ nếu chưa chạy; thông số phải là phản hồi thực tế.
-
-*Hình 4.20: Giao diện xác nhận đề xuất mô phỏng trên app*
-
-Hộp thông báo hỗ trợ lọc, xem, đánh dấu đã đọc và ẩn. Nội dung gồm cảnh báo, bản tin ngày, giờ đi lại và thông báo hệ thống; trạng thái đọc lưu riêng theo tài khoản.
-
-> **Mô tả ảnh cần bổ sung — Hình 4.21:** Chụp riêng hộp thông báo trên app có bộ lọc và phân biệt đã đọc/chưa đọc. Dùng tài khoản thử nghiệm. Ảnh này minh họa hộp thông báo trong ứng dụng, chưa phải bằng chứng tiếp nhận thông báo đẩy.
-
-*Hình 4.21: Giao diện hộp thông báo trên app*
-
-Loại thông báo, mức nhận và giờ yên lặng được lưu tại backend, dùng chung cho web và app. Backend hỗ trợ Firebase Cloud Messaging; app cần hoàn thiện luồng nhận thông báo đẩy.
-
-> **Mô tả ảnh cần bổ sung — Hình 4.22:** Chụp riêng màn hình cài đặt nhận thông báo trên app, thể hiện loại thông báo, mức nhận hoặc giờ yên lặng. Giữ rõ trạng thái các lựa chọn.
-
-*Hình 4.22: Giao diện cài đặt nhận thông báo trên app*
+Trợ lý lấy số liệu từ dịch vụ tương ứng; đề xuất mô phỏng chỉ được thực hiện sau khi người dùng xác nhận. Hộp thông báo hỗ trợ đọc và lọc thông báo; ứng dụng di động còn cần hoàn thiện luồng tiếp nhận thông báo đẩy.

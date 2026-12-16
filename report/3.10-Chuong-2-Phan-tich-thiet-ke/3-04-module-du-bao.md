@@ -1,5 +1,10 @@
 ### 3.4. Module xem dự báo thời tiết theo vị trí
 
+> **Phần trình bày rút gọn đề xuất:** Chọn một biểu đồ hoạt động đại diện trên web. Người dùng chọn địa điểm và thời điểm; hệ thống truy xuất dự báo, sau đó hiển thị thông tin theo giờ hoặc ngày. App ưu tiên vị trí thiết bị.
+>
+> **Phần đầy đủ:** Các biểu đồ và mô tả hiện có được giữ bên dưới để đối chiếu và lựa chọn khi dàn trang.
+
+
 Luồng chọn vị trí và chế độ dự báo trên web được mô tả tại Hình 2.9; luồng dự báo theo vị trí thiết bị trên app được mô tả tại Hình 2.10.
 
 **Luồng trên web**

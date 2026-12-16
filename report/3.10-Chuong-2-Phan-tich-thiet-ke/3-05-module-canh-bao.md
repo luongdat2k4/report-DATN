@@ -1,5 +1,8 @@
 ### 3.5. Module xem cảnh báo thời tiết và quản lý địa điểm yêu thích
 
+> **Gợi ý trình bày rút gọn:** Không đưa biểu đồ của module này vào phần nội dung chính; giới thiệu ngắn luồng nghiệp vụ và khác biệt giữa web, app theo kịch bản ở mục 2. Các sơ đồ bên dưới được giữ nguyên để đối chiếu hoặc đưa vào phụ lục khi cần.
+
+
 Luồng cảnh báo và lưu địa điểm trên web được mô tả tại Hình 2.11; luồng xem cảnh báo và chỉnh giờ đi làm trên app được mô tả tại Hình 2.12.
 
 **Luồng trên web**

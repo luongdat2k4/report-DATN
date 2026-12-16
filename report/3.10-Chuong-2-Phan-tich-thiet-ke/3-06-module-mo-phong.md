@@ -1,5 +1,10 @@
 ### 3.6. Module tạo và chạy kịch bản mô phỏng thời tiết
 
+> **Phần trình bày rút gọn đề xuất:** Chọn một biểu đồ hoạt động đại diện trên web. Người có quyền thiết lập khu vực, thời gian và tham số; hệ thống kiểm tra, tiếp nhận phiên chạy nền và trả trạng thái, kết quả. Web cho lưu kịch bản trước; app khởi chạy từ bản đồ.
+>
+> **Phần đầy đủ:** Các biểu đồ và mô tả hiện có được giữ bên dưới để đối chiếu và lựa chọn khi dàn trang.
+
+
 Luồng lưu kịch bản rồi chạy trên web được mô tả tại Hình 2.13; luồng khởi chạy trực tiếp từ bản đồ trên app được mô tả tại Hình 2.14.
 
 **Luồng trên web**

@@ -1,5 +1,8 @@
 ### 3.8. Module tra cứu và xuất dữ liệu khí tượng
 
+> **Gợi ý trình bày rút gọn:** Không đưa biểu đồ của module này vào phần nội dung chính; giới thiệu ngắn luồng nghiệp vụ và khác biệt giữa web, app theo kịch bản ở mục 2. Các sơ đồ bên dưới được giữ nguyên để đối chiếu hoặc đưa vào phụ lục khi cần.
+
+
 Luồng tra cứu và tải tệp trên web được mô tả tại Hình 2.17; luồng Dữ liệu & AI và chia sẻ tệp trên app được mô tả tại Hình 2.18.
 
 **Luồng trên web**

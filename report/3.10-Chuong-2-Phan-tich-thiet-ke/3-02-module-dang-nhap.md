@@ -1,5 +1,8 @@
 ### 3.2. Module đăng nhập và cấp lại phiên đăng nhập
 
+> **Gợi ý trình bày rút gọn:** Không đưa biểu đồ của module này vào phần nội dung chính; giới thiệu ngắn luồng nghiệp vụ và khác biệt giữa web, app theo kịch bản ở mục 2. Các sơ đồ bên dưới được giữ nguyên để đối chiếu hoặc đưa vào phụ lục khi cần.
+
+
 Luồng đăng nhập trên web được mô tả tại Hình 2.5; luồng khởi động, kiểm tra phiên và đăng nhập trên app được mô tả tại Hình 2.6.
 
 **Luồng trên web**

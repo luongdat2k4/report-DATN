@@ -1,5 +1,10 @@
 ### 4.6. Module tạo và chạy kịch bản mô phỏng thời tiết
 
+> **Phần trình bày rút gọn đề xuất:** Chọn một biểu đồ tuần tự đại diện trên web. Giao diện tạo kịch bản và yêu cầu chạy; backend tạo phiên, xử lý nền và trả trạng thái để người dùng theo dõi kết quả.
+>
+> **Phần đầy đủ:** Các biểu đồ và mô tả hiện có được giữ bên dưới để đối chiếu và lựa chọn khi dàn trang.
+
+
 Các hình chọn kịch bản chuẩn thành công theo activity tại mục 3.6. Mỗi kịch bản giữ lời gọi phương thức và kết quả trả về, lược các xử lý nội bộ không cần thiết.
 
 **Luồng trên web**

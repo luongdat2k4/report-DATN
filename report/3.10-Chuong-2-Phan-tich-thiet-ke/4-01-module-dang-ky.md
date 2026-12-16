@@ -1,5 +1,8 @@
 ### 4.1. Module đăng ký tài khoản
 
+> **Gợi ý trình bày rút gọn:** Không đưa biểu đồ của module này vào phần nội dung chính; giới thiệu ngắn luồng nghiệp vụ và khác biệt giữa web, app theo kịch bản ở mục 2. Các sơ đồ bên dưới được giữ nguyên để đối chiếu hoặc đưa vào phụ lục khi cần.
+
+
 Các hình chọn kịch bản chuẩn thành công theo activity tại mục 3.1. Mỗi kịch bản giữ lời gọi phương thức và kết quả trả về, lược các xử lý nội bộ không cần thiết.
 
 **Luồng trên web**

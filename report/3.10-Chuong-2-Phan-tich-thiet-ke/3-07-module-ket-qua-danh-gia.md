@@ -1,5 +1,8 @@
 ### 3.7. Module xem kết quả và đánh giá sai số của mô phỏng
 
+> **Gợi ý trình bày rút gọn:** Không đưa biểu đồ của module này vào phần nội dung chính; giới thiệu ngắn luồng nghiệp vụ và khác biệt giữa web, app theo kịch bản ở mục 2. Các sơ đồ bên dưới được giữ nguyên để đối chiếu hoặc đưa vào phụ lục khi cần.
+
+
 Luồng xem lại phiên và yêu cầu đánh giá trên web được mô tả tại Hình 2.15; luồng xem kết quả ngay trên bản đồ app được mô tả tại Hình 2.16.
 
 **Luồng trên web**

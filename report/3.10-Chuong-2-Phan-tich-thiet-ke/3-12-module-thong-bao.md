@@ -1,5 +1,8 @@
 ### 3.12. Module quản lý thông báo
 
+> **Gợi ý trình bày rút gọn:** Không đưa biểu đồ của module này vào phần nội dung chính; giới thiệu ngắn luồng nghiệp vụ và khác biệt giữa web, app theo kịch bản ở mục 2. Các sơ đồ bên dưới được giữ nguyên để đối chiếu hoặc đưa vào phụ lục khi cần.
+
+
 Luồng thông báo trên web được mô tả tại Hình 2.25; luồng danh sách và cài đặt thông báo trên app được mô tả tại Hình 2.26.
 
 **Luồng trên web**

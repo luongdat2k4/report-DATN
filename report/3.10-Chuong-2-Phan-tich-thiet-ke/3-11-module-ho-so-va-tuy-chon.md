@@ -1,5 +1,8 @@
 ### 3.11. Module quản lý hồ sơ và tùy chọn cá nhân
 
+> **Gợi ý trình bày rút gọn:** Không đưa biểu đồ của module này vào phần nội dung chính; giới thiệu ngắn luồng nghiệp vụ và khác biệt giữa web, app theo kịch bản ở mục 2. Các sơ đồ bên dưới được giữ nguyên để đối chiếu hoặc đưa vào phụ lục khi cần.
+
+
 Luồng cập nhật tài khoản trên web được mô tả tại Hình 2.23; các nhánh hồ sơ, mật khẩu và tự lưu tùy chọn trên app được mô tả tại Hình 2.24.
 
 **Luồng trên web**

@@ -1,5 +1,8 @@
 ### 3.10. Module quản lý người dùng và nhật ký thao tác
 
+> **Gợi ý trình bày rút gọn:** Không đưa biểu đồ của module này vào phần nội dung chính; giới thiệu ngắn luồng nghiệp vụ và khác biệt giữa web, app theo kịch bản ở mục 2. Các sơ đồ bên dưới được giữ nguyên để đối chiếu hoặc đưa vào phụ lục khi cần.
+
+
 Luồng quản trị người dùng trên web được mô tả tại Hình 2.21. Trên app, phần tương ứng được triển khai là lịch sử hoạt động cá nhân, được mô tả tại Hình 2.22.
 
 **Luồng trên web**

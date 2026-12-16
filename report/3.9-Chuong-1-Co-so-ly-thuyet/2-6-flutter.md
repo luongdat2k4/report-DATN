@@ -9,7 +9,3 @@ Flutter là bộ công cụ phát triển giao diện sử dụng ngôn ngữ Da
 - **Tổ chức giao diện bằng widget:** thẻ thời tiết, danh sách dự báo, biểu đồ và thanh điều hướng được xây dựng thành các phần có thể dùng lại giữa các màn hình.
 - **Cập nhật theo trạng thái:** nội dung thay đổi theo vị trí, thời điểm xem, dữ liệu nhận được và trạng thái đăng nhập.
 - **Hỗ trợ giao diện di động và nhiều nền tảng:** bố cục có thể thích ứng với kích thước màn hình, thao tác cảm ứng; nhiều thành phần được dùng chung khi mở rộng sang nền tảng được hỗ trợ.
-
-#### 4.6.3. Lý do lựa chọn Flutter
-
-Ứng dụng thời tiết trên điện thoại cần thao tác nhanh và cách trình bày nhất quán giữa các màn hình. Flutter hỗ trợ xây dựng các thành phần phù hợp với nhu cầu này, đồng thời giảm công sức phát triển khi dùng chung mã nguồn. Việc kết nối API cho phép bản di động sử dụng dữ liệu và nghiệp vụ của hệ thống, còn giao diện được bố trí theo điều kiện sử dụng trên điện thoại. Phạm vi chức năng thực tế được trình bày trong phần kết quả phát triển ứng dụng.

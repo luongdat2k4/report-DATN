@@ -1,5 +1,10 @@
 ### 4.14. Module mô phỏng trên đợt thời tiết có thật
 
+> **Phần trình bày rút gọn đề xuất:** Đưa biểu đồ tuần tự trên web vào báo cáo. Giao diện gửi yêu cầu mô phỏng đợt thời tiết; hệ thống tạo phiên, xử lý trong nền, sau đó giao diện theo dõi trạng thái và lấy kết quả cùng số tỉnh rét hại.
+>
+> **Phần đầy đủ:** Biểu đồ và mô tả hiện có được giữ bên dưới để đối chiếu khi dàn trang.
+
+
 **Luồng trên web**
 
 **Kịch bản chuẩn:** Người dùng có quyền chọn một đợt thời tiết và độ mạnh khối khí; mô hình và dữ liệu đợt sẵn sàng, phiên chạy thành công.

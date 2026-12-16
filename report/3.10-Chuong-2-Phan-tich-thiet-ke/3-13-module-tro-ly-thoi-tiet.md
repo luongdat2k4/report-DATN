@@ -1,5 +1,10 @@
 ### 3.13. Module trao đổi với trợ lý thời tiết
 
+> **Phần trình bày rút gọn đề xuất:** Chọn một biểu đồ hoạt động đại diện trên web. Người dùng gửi câu hỏi; trợ lý xác định thông tin cần thiết, truy xuất dữ liệu và trả lời. Khi đề xuất mô phỏng, hệ thống chờ người dùng xác nhận trước khi chạy.
+>
+> **Phần đầy đủ:** Các biểu đồ và mô tả hiện có được giữ bên dưới để đối chiếu và lựa chọn khi dàn trang.
+
+
 Luồng khung chat trên web được mô tả tại Hình 2.27; luồng màn hình trợ lý riêng trên app được mô tả tại Hình 2.28.
 
 **Luồng trên web**

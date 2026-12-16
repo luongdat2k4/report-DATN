@@ -1,5 +1,10 @@
 ### 3.3. Module xem bản đồ thời tiết thời gian thực
 
+> **Phần trình bày rút gọn đề xuất:** Chọn một biểu đồ hoạt động đại diện trên web. Người dùng chọn lớp dữ liệu, khu vực và thời điểm; hệ thống tải và cập nhật bản đồ cùng chú giải. Trên app, người dùng thao tác cảm ứng và có thể mở chi tiết khu vực.
+>
+> **Phần đầy đủ:** Các biểu đồ và mô tả hiện có được giữ bên dưới để đối chiếu và lựa chọn khi dàn trang.
+
+
 Luồng xem bản đồ trên web được mô tả tại Hình 2.7; thao tác bản đồ bằng cảm ứng trên app được mô tả tại Hình 2.8.
 
 **Luồng trên web**

@@ -1,5 +1,10 @@
 ### 4.4. Module xem dự báo thời tiết theo vị trí
 
+> **Phần trình bày rút gọn đề xuất:** Chọn một biểu đồ tuần tự đại diện trên web. Giao diện gửi vị trí và yêu cầu dự báo theo giờ; dịch vụ truy xuất dữ liệu rồi trả kết quả để hiển thị; hình đại diện mô tả luồng web.
+>
+> **Phần đầy đủ:** Các biểu đồ và mô tả hiện có được giữ bên dưới để đối chiếu và lựa chọn khi dàn trang.
+
+
 Các hình chọn kịch bản chuẩn thành công theo activity tại mục 3.4. Mỗi kịch bản giữ lời gọi phương thức và kết quả trả về, lược các xử lý nội bộ không cần thiết.
 
 **Luồng trên web**

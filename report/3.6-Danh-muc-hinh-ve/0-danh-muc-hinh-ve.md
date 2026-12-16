@@ -7,62 +7,14 @@
 - Hình 1.5: Kiến trúc tổng thể của hệ thống
 - Hình 2.1: Biểu đồ use case tổng quát của hệ thống
 - Hình 2.2: Biểu đồ lớp tổng thể của hệ thống
-- Hình 2.3: Biểu đồ hoạt động module đăng ký tài khoản trên web
-- Hình 2.4: Biểu đồ hoạt động đăng ký tài khoản trên ứng dụng di động
-- Hình 2.5: Biểu đồ hoạt động module đăng nhập và cấp lại phiên đăng nhập trên web
-- Hình 2.6: Biểu đồ hoạt động đăng nhập và cấp lại phiên đăng nhập trên ứng dụng di động
-- Hình 2.7: Biểu đồ hoạt động module xem bản đồ thời tiết thời gian thực trên web
-- Hình 2.8: Biểu đồ hoạt động xem bản đồ thời tiết thời gian thực trên ứng dụng di động
-- Hình 2.9: Biểu đồ hoạt động module xem dự báo thời tiết theo vị trí trên web
-- Hình 2.10: Biểu đồ hoạt động xem dự báo thời tiết theo vị trí trên ứng dụng di động
-- Hình 2.11: Biểu đồ hoạt động module xem cảnh báo thời tiết và quản lý địa điểm yêu thích trên web
-- Hình 2.12: Biểu đồ hoạt động xem cảnh báo và quản lý giờ đi làm trên ứng dụng di động
-- Hình 2.13: Biểu đồ hoạt động module tạo và chạy kịch bản mô phỏng thời tiết trên web
-- Hình 2.14: Biểu đồ hoạt động tạo và chạy kịch bản mô phỏng thời tiết trên ứng dụng di động
-- Hình 2.15: Biểu đồ hoạt động module xem kết quả và đánh giá sai số của mô phỏng trên web
-- Hình 2.16: Biểu đồ hoạt động xem kết quả mô phỏng trên bản đồ ứng dụng di động
-- Hình 2.17: Biểu đồ hoạt động module tra cứu và xuất dữ liệu khí tượng trên web
-- Hình 2.18: Biểu đồ hoạt động tra cứu và xuất dữ liệu khí tượng trên ứng dụng di động
-- Hình 2.19: Biểu đồ hoạt động module quản lý nguồn dữ liệu và phiên bản mô hình AI trên web
-- Hình 2.20: Biểu đồ hoạt động quản lý nguồn dữ liệu và phiên bản mô hình AI trên ứng dụng di động
-- Hình 2.21: Biểu đồ hoạt động module quản lý người dùng và nhật ký thao tác trên web
-- Hình 2.22: Biểu đồ hoạt động xem lịch sử hoạt động cá nhân trên ứng dụng di động
-- Hình 2.23: Biểu đồ hoạt động module quản lý hồ sơ và tùy chọn cá nhân trên web
-- Hình 2.24: Biểu đồ hoạt động quản lý hồ sơ và tùy chọn cá nhân trên ứng dụng di động
-- Hình 2.25: Biểu đồ hoạt động module quản lý thông báo trên web
-- Hình 2.26: Biểu đồ hoạt động quản lý thông báo trên ứng dụng di động
-- Hình 2.27: Biểu đồ hoạt động module trao đổi với trợ lý thời tiết trên web
-- Hình 2.28: Biểu đồ hoạt động trao đổi với trợ lý thời tiết trên ứng dụng di động
-- Hình 2.29: Biểu đồ hoạt động mô phỏng trên đợt thời tiết có thật
-- Hình 2.30: Biểu đồ tuần tự đăng ký trên web
-- Hình 2.31: Biểu đồ tuần tự đăng ký trên ứng dụng di động
-- Hình 2.32: Biểu đồ tuần tự đăng nhập trên web
-- Hình 2.33: Biểu đồ tuần tự đăng nhập trên ứng dụng di động
-- Hình 2.34: Biểu đồ tuần tự xem lớp nhiệt độ trên bản đồ trên web
-- Hình 2.35: Biểu đồ tuần tự xem lớp nhiệt độ trên bản đồ trên ứng dụng di động
-- Hình 2.36: Biểu đồ tuần tự xem dự báo theo giờ trên web
-- Hình 2.37: Biểu đồ tuần tự xem dự báo tại vị trí thiết bị trên ứng dụng di động
-- Hình 2.38: Biểu đồ tuần tự xem cảnh báo thời tiết trên web
-- Hình 2.39: Biểu đồ tuần tự xem cảnh báo thời tiết trên ứng dụng di động
-- Hình 2.40: Biểu đồ tuần tự tạo và chạy mô phỏng trên web
-- Hình 2.41: Biểu đồ tuần tự tạo và chạy mô phỏng trên ứng dụng di động
-- Hình 2.42: Biểu đồ tuần tự xem kết quả và đánh giá sai số trên web
-- Hình 2.43: Biểu đồ tuần tự xem kết quả trên bản đồ trên ứng dụng di động
-- Hình 2.44: Biểu đồ tuần tự tra cứu và xuất Excel trên web
-- Hình 2.45: Biểu đồ tuần tự tra cứu và xuất Excel trên ứng dụng di động
-- Hình 2.46: Biểu đồ tuần tự triển khai mô hình AI trên web
-- Hình 2.47: Biểu đồ tuần tự triển khai mô hình AI trên ứng dụng di động
-- Hình 2.48: Biểu đồ tuần tự cấp vai trò nghiên cứu trên web
-- Hình 2.49: Biểu đồ tuần tự xem lịch sử cá nhân trên ứng dụng di động
-- Hình 2.50: Biểu đồ tuần tự cập nhật hồ sơ trên web
-- Hình 2.51: Biểu đồ tuần tự cập nhật hồ sơ trên ứng dụng di động
-- Hình 2.52: Biểu đồ tuần tự đọc một thông báo trên web
-- Hình 2.53: Biểu đồ tuần tự đọc một thông báo trên ứng dụng di động
-- Hình 2.54: Biểu đồ tuần tự hỏi đáp dự báo thời tiết trên web
-- Hình 2.55: Biểu đồ tuần tự xác nhận mô phỏng qua trợ lý trên web
-- Hình 2.56: Biểu đồ tuần tự hỏi đáp dự báo thời tiết trên ứng dụng di động
-- Hình 2.57: Biểu đồ tuần tự xác nhận mô phỏng qua trợ lý trên ứng dụng di động
-- Hình 2.58: Biểu đồ tuần tự mô phỏng trên đợt thời tiết có thật
+- Hình 2.3: Biểu đồ hoạt động module xem bản đồ thời tiết thời gian thực trên web
+- Hình 2.4: Biểu đồ hoạt động module xem dự báo thời tiết theo vị trí trên web
+- Hình 2.5: Biểu đồ hoạt động module tạo và chạy kịch bản mô phỏng thời tiết trên web
+- Hình 2.6: Biểu đồ hoạt động module trao đổi với trợ lý thời tiết trên web
+- Hình 2.7: Biểu đồ tuần tự xem lớp nhiệt độ trên bản đồ trên web
+- Hình 2.8: Biểu đồ tuần tự xem dự báo theo giờ trên web
+- Hình 2.9: Biểu đồ tuần tự tạo và chạy mô phỏng trên web
+- Hình 2.10: Biểu đồ tuần tự hỏi đáp dự báo thời tiết trên web
 - Hình 3.1: Quy trình xây dựng, huấn luyện và đánh giá mô hình mô phỏng thời tiết
 - Hình 3.2: Miền dữ liệu ERA5 và phạm vi đánh giá tại Việt Nam
 - Hình 3.3: Kiến trúc U-Net cho mô phỏng trường khí tượng
@@ -86,26 +38,11 @@
 - Hình 3.21: So sánh kết quả mô phỏng đợt thời tiết với dữ liệu thực tế
 - Hình 3.22: Số tỉnh rét hại theo ngày trong đợt thời tiết
 - Hình 4.1: Sơ đồ tổ chức triển khai WeatherTwin AI trên web và app
-- Hình 4.2: Giao diện đăng ký tài khoản trên web
-- Hình 4.3: Giao diện đăng nhập trên app
-- Hình 4.4: Giao diện hồ sơ cá nhân trên app
-- Hình 4.5: Giao diện tùy chọn đơn vị và ngôn ngữ trên app
-- Hình 4.6: Giao diện bản đồ thời tiết trên web
-- Hình 4.7: Giao diện bản đồ thời tiết trên app
-- Hình 4.8: Giao diện dự báo theo vị trí trên web
-- Hình 4.9: Giao diện thông tin dự báo trên app
-- Hình 4.10: Giao diện lọc và xem cảnh báo thời tiết trên app
-- Hình 4.11: Giao diện thiết lập kịch bản mô phỏng thời tiết trên web
-- Hình 4.12: Giao diện bản đồ kết quả mô phỏng trên web
-- Hình 4.13: Giao diện so sánh chuỗi nền và chuỗi mô phỏng trên web
-- Hình 4.14: Giao diện tra cứu dữ liệu khí tượng trên web
-- Hình 4.15: Giao diện theo dõi tác vụ xuất Excel trên app
-- Hình 4.16: Giao diện quản lý nguồn dữ liệu trên web
-- Hình 4.17: Giao diện quản lý phiên bản mô hình trên web
-- Hình 4.18: Giao diện quản lý người dùng và phân quyền trên web
-- Hình 4.19: Giao diện hỏi đáp với trợ lý thời tiết trên web
-- Hình 4.20: Giao diện xác nhận đề xuất mô phỏng trên app
-- Hình 4.21: Giao diện hộp thông báo trên app
-- Hình 4.22: Giao diện cài đặt nhận thông báo trên app
-- Hình 4.23: Luồng tích hợp mô hình và xử lý phiên mô phỏng
-- Hình 4.24: Giao diện đánh giá kết quả mô phỏng và phạm vi mẫu đối chiếu trên web
+- Hình 4.2: Giao diện tài khoản và cá nhân hóa trên web và ứng dụng di động
+- Hình 4.3: Giao diện bản đồ và cảnh báo thời tiết
+- Hình 4.4: Giao diện dự báo thời tiết trên web và ứng dụng di động
+- Hình 4.5: Thiết lập và xem kết quả mô phỏng trên web và ứng dụng di động
+- Hình 4.6: Giao diện dữ liệu và quản trị trên web và ứng dụng di động
+- Hình 4.7: Giao diện trợ lý thời tiết và thông báo
+- Hình 4.8: Luồng tích hợp mô hình và xử lý phiên mô phỏng
+- Hình 4.9: Giao diện đánh giá kết quả mô phỏng và phạm vi mẫu đối chiếu trên web

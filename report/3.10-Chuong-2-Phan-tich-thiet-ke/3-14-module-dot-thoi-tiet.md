@@ -1,5 +1,10 @@
 ### 3.14. Module mô phỏng trên đợt thời tiết có thật
 
+> **Phần trình bày rút gọn đề xuất:** Đưa biểu đồ hoạt động trên web vào báo cáo. Người dùng chọn đợt thời tiết và độ mạnh khối khí; hệ thống kiểm tra điều kiện, chạy mô phỏng trong nền và hiển thị kết quả so sánh.
+>
+> **Phần đầy đủ:** Biểu đồ và mô tả hiện có được giữ bên dưới để đối chiếu khi dàn trang.
+
+
 Luồng mô phỏng trên web được mô tả tại Hình 2.29.
 
 **Luồng trên web**

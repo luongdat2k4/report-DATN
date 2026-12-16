@@ -1,31 +1,17 @@
 ### 4.2.2. Bản đồ, dự báo và cảnh báo thời tiết
 
-Bản đồ hỗ trợ chọn địa điểm, lớp thời tiết và thời gian. Web có địa giới và dữ liệu không khí, biển, bão, lũ; app có sáu lớp nhiệt độ, mưa, gió, mây, dông, tia cực tím và bảng chi tiết địa điểm.
+Hình 4.3 trình bày bản đồ thời tiết với lớp dữ liệu, chú giải, thông tin địa điểm và thanh thời gian. Ảnh cảnh báo trên ứng dụng di động minh họa danh sách cảnh báo theo khu vực.
 
-> **Mô tả ảnh cần bổ sung — Hình 4.6:** Chụp riêng bản đồ web với lớp nhiệt độ hoặc mưa, chú giải, thanh thời gian và thông tin một địa điểm. Chọn phạm vi vừa đủ để đọc rõ các thành phần.
+| Web | Ứng dụng di động |
+|---|---|
+| ![Bản đồ thời tiết trên web](hinh-anh/hinh-39.png)<br>**Bản đồ thời tiết trên web** | ![Bản đồ thời tiết trên ứng dụng di động](hinh-anh/hinh-40-ban-do-thoi-tiet-app.png)<br>**Bản đồ thời tiết trên ứng dụng di động**<br><br>![Danh sách cảnh báo trên ứng dụng di động](hinh-anh/hinh-43-canh-bao-app.png)<br>**Danh sách cảnh báo trên ứng dụng di động** |
 
-*Hình 4.6: Giao diện bản đồ thời tiết trên web*
+*Hình 4.3: Giao diện bản đồ và cảnh báo thời tiết*
 
-> **Mô tả ảnh cần bổ sung — Hình 4.7:** Chụp riêng bản đồ app với tên lớp, chú giải và bảng chi tiết địa điểm. Ưu tiên cùng địa điểm hoặc cùng lớp với ảnh web để dễ đối chiếu.
+Hình 4.4 minh họa dự báo tại địa điểm được chọn, gồm thời tiết hiện tại và thông tin theo giờ hoặc ngày. Dữ liệu dự báo được cung cấp bởi Open-Meteo.
 
-*Hình 4.7: Giao diện bản đồ thời tiết trên app*
+| Web | Ứng dụng di động |
+|---|---|
+| ![Dự báo thời tiết trên web](hinh-anh/hinh-41.png)<br>**Dự báo thời tiết trên web** | ![Dự báo thời tiết trên ứng dụng di động](hinh-anh/hinh-42-du-bao-app.png)<br>**Dự báo thời tiết trên ứng dụng di động** |
 
-Lớp màu, chú giải và nội suy hỗ trợ hiển thị dữ liệu theo địa điểm, thời gian. Mức chi tiết phụ thuộc nguồn; bộ đệm giúp hạn chế tải lặp.
-
-Dự báo gồm tổng quan, theo giờ, theo ngày và đối chiếu hai ngày. Web cho tìm địa điểm, app ưu tiên GPS. Dữ liệu lấy từ Open-Meteo; AI phục vụ riêng mô phỏng kịch bản.
-
-> **Mô tả ảnh cần bổ sung — Hình 4.8:** Chụp riêng trang dự báo web có tên địa điểm, tổng quan, chuỗi giờ và phần danh sách ngày trong khung nhìn. Giữ giá trị, đơn vị và thời điểm cập nhật; không thu nhỏ toàn bộ trang cuộn dài.
-
-*Hình 4.8: Giao diện dự báo theo vị trí trên web*
-
-> **Mô tả ảnh cần bổ sung — Hình 4.9:** Chụp riêng màn hình dự báo hoặc chi tiết một ngày trên app. Giữ tên địa điểm, các chỉ số, đơn vị và thời gian để người đọc hiểu ngữ cảnh.
-
-*Hình 4.9: Giao diện thông tin dự báo trên app*
-
-Khi nguồn gián đoạn, hệ thống hiển thị dữ liệu lưu kèm trạng thái cũ hoặc báo chưa có dữ liệu. Người dùng có thể đối chiếu biến động giữa hai ngày.
-
-Cảnh báo dựa trên ngưỡng thời tiết và dữ liệu chuyên đề, gồm hiện tượng, mức độ, khu vực, thời gian hiệu lực. Web kết hợp địa điểm yêu thích và giờ đi lại; app hỗ trợ lọc, xem chi tiết theo vùng.
-
-> **Mô tả ảnh cần bổ sung — Hình 4.10:** Chụp một màn hình danh sách cảnh báo trên app có bộ lọc thời gian, mức độ và nội dung một vùng. Giữ hiện tượng, mức độ và thời gian hiệu lực đủ rõ. Nếu chưa có cảnh báo, giữ vị trí chờ hoặc chụp đúng trạng thái rỗng rồi điều chỉnh chú thích; không dựng số liệu.
-
-*Hình 4.10: Giao diện lọc và xem cảnh báo thời tiết trên app*
+*Hình 4.4: Giao diện dự báo thời tiết trên web và ứng dụng di động*

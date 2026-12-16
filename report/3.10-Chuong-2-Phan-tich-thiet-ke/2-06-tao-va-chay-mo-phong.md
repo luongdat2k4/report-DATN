@@ -2,65 +2,34 @@
 
 Chức năng mô phỏng cho phép người dùng có vai trò nghiên cứu hoặc quản trị chọn khu vực, thời gian và điều chỉnh tham số khí tượng để tạo kịch bản. Hệ thống lưu kịch bản và chạy mô phỏng khi có mô hình AI sẵn sàng.
 
-Kịch bản trên web và ứng dụng di động lần lượt được trình bày trong Bảng 2.12 và Bảng 2.13.
+Kịch bản chung cho chức năng được trình bày trong Bảng 2.7.
 
-**Bảng 2.12: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên web)**
+**Bảng 2.7: Kịch bản use case tạo và chạy kịch bản mô phỏng thời tiết**
 
 <table border="1" cellspacing="0" cellpadding="6" width="100%">
-  <tr><td><strong>Tên use case</strong></td><td>Tạo và chạy kịch bản mô phỏng thời tiết (trên web)</td></tr>
+  <tr><td><strong>Tên use case</strong></td><td>Tạo và chạy kịch bản mô phỏng thời tiết</td></tr>
   <tr><td><strong>Tác nhân chính</strong></td><td>Người dùng có vai trò nghiên cứu hoặc quản trị</td></tr>
   <tr><td><strong>Điều kiện</strong></td><td>Người dùng đã đăng nhập với vai trò nghiên cứu hoặc quản trị. Tạo và lưu kịch bản chỉ yêu cầu vùng, thời gian và tham số hợp lệ; khi yêu cầu chạy, người dùng phải được phép truy cập kịch bản và mô hình phù hợp phải được triển khai, nạp sẵn trong máy chủ suy luận đang khả dụng</td></tr>
   <tr><td><strong>Đảm bảo tối thiểu</strong></td><td>Không ghi phiên chạy khi tham số nằm ngoài khoảng cho phép hoặc vùng tác động không giao với đơn vị hành chính nào; phiên lỗi được ghi nhận kèm mã lỗi thay vì để treo</td></tr>
   <tr><td><strong>Đảm bảo thành công</strong></td><td>Kịch bản được lưu, phiên chạy hoàn tất với kết quả từng giờ cho từng tỉnh, có thể xem lại và đối chiếu với đường nền</td></tr>
-  <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên web:</strong><br>
-    1. Người dùng mở <strong>Mô phỏng</strong> và tạo kịch bản mới.<br>
-    2. Trang web hiển thị biểu mẫu gồm phạm vi tác động, thời gian, các tham số khí tượng và giới hạn cho phép.<br>
-    3. Người dùng chọn một tỉnh, một vùng khí hậu hoặc vẽ vùng tác động trên bản đồ.<br>
-    4. Người dùng chọn thời điểm bắt đầu, số giờ mô phỏng và điều chỉnh tham số.<br>
-    5. Trang web hiển thị dữ liệu nền để đối chiếu trước khi chạy.<br>
-    6. Người dùng chọn <strong>Lưu kịch bản</strong>; hệ thống xác nhận và đưa kịch bản vào danh sách đã lưu.<br>
-    7. Người dùng chọn <strong>Chạy mô phỏng</strong> trên kịch bản vừa lưu.<br>
-    8. Trang web hiển thị trạng thái chờ, tiến độ xử lý và thông báo khi phiên hoàn tất.<br>
-    9. Người dùng mở trang kết quả để xem tác động theo thời gian và khu vực.
+  <tr><td colspan="2"><strong>Chuỗi sự kiện chính:</strong><br>
+    1. Người dùng mở chức năng <strong>Mô phỏng</strong> và chọn phạm vi tác động theo các lựa chọn được hỗ trợ.<br>
+    2. Hệ thống hiển thị dữ liệu nền, tham số và giới hạn cho phép. Người dùng điều chỉnh tham số, thời điểm và thời lượng theo các lựa chọn được hỗ trợ.<br>
+    3. Hệ thống kiểm tra cấu hình và điều kiện chạy. Kịch bản được tạo và lưu trước khi hệ thống tiếp nhận yêu cầu chạy.<br>
+    4. Hệ thống tiếp nhận phiên, xử lý trong nền và hiển thị trạng thái chờ hoặc tiến độ.<br>
+    5. Khi phiên hoàn tất, người dùng mở kết quả để xem tác động theo thời gian và khu vực và xem kết quả trên bản đồ khi chức năng này khả dụng.
   </td></tr>
-  <tr><td colspan="2"><strong>Ngoại lệ trên web:</strong><br>
-    3.1 Vùng vẽ chưa khép kín hoặc không giao với tỉnh nào: giao diện web hướng dẫn chỉnh lại vùng.<br>
-    4.1 Tham số hoặc thời gian vượt giới hạn: giao diện web đánh dấu trường sai và không cho lưu.<br>
-    7.1 Chưa có mô hình sẵn sàng: giao diện web thông báo chưa thể chạy và giữ kịch bản đã lưu.<br>
-    8.1 Hàng đợi đầy: hệ thống không tiếp nhận tác vụ, xóa phiên vừa tạo và thông báo để người dùng thử lại; kịch bản đã lưu vẫn được giữ.<br>
-    8.2 Phiên đã được tiếp nhận nhưng xử lý thất bại: hệ thống lưu trạng thái thất bại cùng lý do, giao diện web hiển thị lỗi của phiên.
+  <tr><td colspan="2"><strong>Ngoại lệ:</strong><br>
+    1.1 Vùng vẽ chưa khép kín hoặc không giao với tỉnh nào: giao diện hướng dẫn chỉnh lại vùng.<br>
+    2.1 Tham số hoặc thời gian vượt giới hạn: giao diện đánh dấu trường sai và không cho lưu hoặc chạy.<br>
+    3.1 Chưa có mô hình sẵn sàng: hệ thống thông báo chưa thể chạy; kịch bản đã lưu được giữ lại.<br>
+    3.2 Khu vực chưa có dữ liệu, chưa xác định được tỉnh hoặc chưa thay đổi tham số: hệ thống không cho bắt đầu.<br>
+    4.1 Hàng đợi đầy: hệ thống không tiếp nhận tác vụ, xóa phiên vừa tạo và thông báo thử lại; kịch bản đã lưu vẫn được giữ.<br>
+    4.2 Phiên đã tiếp nhận nhưng xử lý thất bại: hệ thống lưu trạng thái cùng lý do và hiển thị lỗi. Khi lỗi mạng tạm thời lúc theo dõi, hệ thống tiếp tục kiểm tra trạng thái ở lần sau.
   </td></tr>
-  <tr><td colspan="2"><strong>Luồng thay thế trên web:</strong><br>
+  <tr><td colspan="2"><strong>Luồng thay thế:</strong><br>
     1. Người dùng có thể chỉ lưu kịch bản để chạy sau. Từ danh sách đã lưu, người dùng mở lại kịch bản, sửa tham số hoặc chạy thêm một phiên mới để so sánh kết quả.<br>
-    2. Người dùng có quyền nghiên cứu hoặc quản trị cũng có thể mở khung trợ lý thời tiết trên website để yêu cầu đề xuất mô phỏng theo tỉnh. Hệ thống kiểm tra tham số và hiển thị thẻ thông số; chỉ khi người dùng chọn xác nhận mới tạo kịch bản và chạy. Nếu chọn hủy thì không thực thi đề xuất. Luồng này dùng cùng dịch vụ mô phỏng và quyền của người dùng, vẫn yêu cầu mô hình sẵn sàng khi chạy.
-  </td></tr>
-</table>
-
-**Bảng 2.13: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên ứng dụng di động)**
-
-<table border="1" cellspacing="0" cellpadding="6" width="100%">
-  <tr><td><strong>Tên use case</strong></td><td>Tạo và chạy kịch bản mô phỏng thời tiết — ứng dụng di động</td></tr>
-  <tr><td><strong>Tác nhân chính</strong></td><td>Người dùng có vai trò nghiên cứu hoặc quản trị</td></tr>
-  <tr><td><strong>Điều kiện</strong></td><td>Người dùng có quyền RESEARCHER hoặc ADMIN, đã chọn khu vực có dữ liệu thời tiết và xác định được tỉnh chứa khu vực đó; khi chạy cần mô hình sẵn sàng.</td></tr>
-  <tr><td><strong>Đảm bảo thành công</strong></td><td>App tự tạo kịch bản theo tỉnh, gửi yêu cầu chạy và theo dõi phiên; kết quả hoàn tất được mở trên bản đồ.</td></tr>
-  <tr><td colspan="2"><strong>Chuỗi sự kiện chính trên app:</strong><br>
-    1. Người dùng mở Bản đồ, chọn tỉnh hoặc xã và mở bảng thông tin thời tiết.<br>
-    2. Người dùng có quyền nghiên cứu hoặc quản trị chọn Mô phỏng.<br>
-    3. App tạm dừng phát dự báo, lấy dữ liệu đang xem làm gốc, tải giới hạn tham số và kiểm tra khả năng chạy.<br>
-    4. Người dùng điều chỉnh một hoặc nhiều trong sáu tham số; có thể đặt lại.<br>
-    5. Người dùng chọn Bắt đầu; app kiểm tra lại khả năng chạy. Mô phỏng áp dụng toàn tỉnh đã chọn hoặc tỉnh chứa xã, từ giờ hiện tại trong 24 giờ.<br>
-    6. App tự đặt tên, tạo kịch bản và yêu cầu chạy liên tiếp, không cần lưu riêng.<br>
-    7. App hiển thị trạng thái chờ hoặc tiến độ xử lý và định kỳ lấy trạng thái phiên.<br>
-    8. Khi phiên hoàn tất, app tải và hiển thị kết quả trên bản đồ.
-  </td></tr>
-  <tr><td colspan="2"><strong>Ngoại lệ trên app:</strong><br>
-    1. Tài khoản thường: app không hiển thị nút Mô phỏng.<br>
-    2. Khu vực chưa có dữ liệu hoặc chưa xác định được tỉnh: không khởi tạo được bản nháp mô phỏng.<br>
-    3. Chưa thay đổi tham số hoặc hệ thống báo chưa sẵn sàng: nút Bắt đầu không khả dụng; app hiển thị lý do khi có.<br>
-    4. Tạo kịch bản, khởi chạy hoặc thực thi thất bại: app hiển thị lỗi; người dùng có thể thử lại hoặc trở về chỉnh tham số.<br>
-    5. Lỗi mạng tạm thời khi theo dõi phiên: app tiếp tục hỏi trạng thái ở nhịp sau.
-  </td></tr>
-  <tr><td colspan="2"><strong>Luồng thay thế trên app:</strong><br>
-    1. Người dùng chọn Hủy khi chỉnh tham số để bỏ bản nháp. Nút Dừng mô phỏng dừng theo dõi, bỏ dữ liệu mô phỏng trên giao diện và dừng phát kết quả; thao tác này không gửi yêu cầu hủy tác vụ đang chạy tại backend. Người dùng cũng có thể yêu cầu trợ lý đề xuất mô phỏng và xác nhận thông số trước khi chạy.
+    2. Người dùng có quyền nghiên cứu hoặc quản trị cũng có thể mở khung trợ lý thời tiết trên hệ thống để yêu cầu đề xuất mô phỏng theo tỉnh. Hệ thống kiểm tra tham số và hiển thị thẻ thông số; chỉ khi người dùng chọn xác nhận mới tạo kịch bản và chạy. Nếu chọn hủy thì không thực thi đề xuất. Luồng này dùng cùng dịch vụ mô phỏng và quyền của người dùng, vẫn yêu cầu mô hình sẵn sàng khi chạy.<br>
+    Người dùng có thể hủy khi chỉnh tham số để kết thúc mà không chạy mô phỏng.
   </td></tr>
 </table>

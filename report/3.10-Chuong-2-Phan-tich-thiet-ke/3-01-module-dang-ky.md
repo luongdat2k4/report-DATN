@@ -1,5 +1,8 @@
 ### 3.1. Module đăng ký tài khoản
 
+> **Gợi ý trình bày rút gọn:** Không đưa biểu đồ của module này vào phần nội dung chính; giới thiệu ngắn luồng nghiệp vụ và khác biệt giữa web, app theo kịch bản ở mục 2. Các sơ đồ bên dưới được giữ nguyên để đối chiếu hoặc đưa vào phụ lục khi cần.
+
+
 Luồng đăng ký trên web được mô tả tại Hình 2.3; luồng đăng ký trên ứng dụng di động được mô tả riêng tại Hình 2.4.
 
 **Luồng trên web**

@@ -1,5 +1,10 @@
 ### 4.3. Module xem bản đồ thời tiết thời gian thực
 
+> **Phần trình bày rút gọn đề xuất:** Chọn một biểu đồ tuần tự đại diện trên web. Giao diện gửi yêu cầu lớp nhiệt độ, dịch vụ lấy dữ liệu và trả kết quả để cập nhật bản đồ; hình đại diện mô tả luồng web.
+>
+> **Phần đầy đủ:** Các biểu đồ và mô tả hiện có được giữ bên dưới để đối chiếu và lựa chọn khi dàn trang.
+
+
 Các hình chọn kịch bản chuẩn thành công theo activity tại mục 3.3. Mỗi kịch bản giữ lời gọi phương thức và kết quả trả về, lược các xử lý nội bộ không cần thiết.
 
 **Luồng trên web**

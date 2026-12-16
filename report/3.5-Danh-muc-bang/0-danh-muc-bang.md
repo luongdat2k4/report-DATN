@@ -4,33 +4,20 @@
 - Bảng 1.2: Mức độ hiện thực bản sao số của WeatherTwin AI
 - Bảng 1.3: Các thành phần phía máy chủ
 - Bảng 2.1: Tác nhân của hệ thống
-- Bảng 2.2: Kịch bản use case đăng ký tài khoản (trên web)
-- Bảng 2.3: Kịch bản use case đăng ký tài khoản (trên ứng dụng di động)
-- Bảng 2.4: Kịch bản use case đăng nhập (trên web)
-- Bảng 2.5: Kịch bản use case đăng nhập (trên ứng dụng di động)
-- Bảng 2.6: Kịch bản use case xem bản đồ thời tiết (trên web)
-- Bảng 2.7: Kịch bản use case xem bản đồ thời tiết (trên ứng dụng di động)
-- Bảng 2.8: Kịch bản use case xem dự báo theo vị trí (trên web)
-- Bảng 2.9: Kịch bản use case xem dự báo theo vị trí (trên ứng dụng di động)
-- Bảng 2.10: Kịch bản use case xem cảnh báo thời tiết và quản lý địa điểm yêu thích (trên web)
-- Bảng 2.11: Kịch bản use case xem cảnh báo thời tiết và quản lý khung giờ đi làm (trên ứng dụng di động)
-- Bảng 2.12: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên web)
-- Bảng 2.13: Kịch bản use case tạo và chạy kịch bản mô phỏng (trên ứng dụng di động)
-- Bảng 2.14: Kịch bản use case xem kết quả và đánh giá sai số (trên web)
-- Bảng 2.15: Kịch bản use case xem kết quả mô phỏng trên bản đồ (trên ứng dụng di động)
-- Bảng 2.16: Kịch bản use case tra cứu và xuất dữ liệu khí tượng (trên web)
-- Bảng 2.17: Kịch bản use case tra cứu và xuất dữ liệu khí tượng (trên ứng dụng di động)
-- Bảng 2.18: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI (trên web)
-- Bảng 2.19: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI (trên ứng dụng di động)
-- Bảng 2.20: Kịch bản use case quản lý người dùng và nhật ký thao tác (trên web)
-- Bảng 2.21: Kịch bản use case xem lịch sử hoạt động cá nhân (trên ứng dụng di động)
-- Bảng 2.22: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân (trên web)
-- Bảng 2.23: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân (trên ứng dụng di động)
-- Bảng 2.24: Kịch bản use case quản lý thông báo (trên web)
-- Bảng 2.25: Kịch bản use case quản lý thông báo (trên ứng dụng di động)
-- Bảng 2.26: Kịch bản use case trao đổi với trợ lý thời tiết (trên web)
-- Bảng 2.27: Kịch bản use case trao đổi với trợ lý thời tiết (trên ứng dụng di động)
-- Bảng 2.28: Kịch bản use case mô phỏng trên đợt thời tiết có thật (trên web)
+- Bảng 2.2: Kịch bản use case đăng ký tài khoản
+- Bảng 2.3: Kịch bản use case đăng nhập và cấp lại phiên đăng nhập
+- Bảng 2.4: Kịch bản use case xem bản đồ thời tiết thời gian thực
+- Bảng 2.5: Kịch bản use case xem dự báo thời tiết theo vị trí
+- Bảng 2.6: Kịch bản use case xem cảnh báo thời tiết và quản lý địa điểm yêu thích
+- Bảng 2.7: Kịch bản use case tạo và chạy kịch bản mô phỏng thời tiết
+- Bảng 2.8: Kịch bản use case xem kết quả và đánh giá sai số của mô phỏng
+- Bảng 2.9: Kịch bản use case tra cứu và xuất dữ liệu khí tượng
+- Bảng 2.10: Kịch bản use case quản lý nguồn dữ liệu và phiên bản mô hình AI
+- Bảng 2.11: Kịch bản use case quản lý người dùng và nhật ký thao tác
+- Bảng 2.12: Kịch bản use case quản lý hồ sơ và tùy chọn cá nhân
+- Bảng 2.13: Kịch bản use case quản lý thông báo
+- Bảng 2.14: Kịch bản use case trao đổi với trợ lý thời tiết
+- Bảng 2.15: Kịch bản use case mô phỏng trên đợt thời tiết có thật
 - Bảng 3.1: Các biến bề mặt trong trạng thái mô phỏng
 - Bảng 3.2: Phân chia dữ liệu theo thời gian của kho thực nghiệm được ghi nhận
 - Bảng 3.3: Thiết lập huấn luyện trong cấu hình dùng chung
