@@ -11,6 +11,7 @@ Thư mục này gom tài liệu để **tự học và hiểu những gì dự �
 | 5 | Mô hình U-Net (mô hình thắng, đang chạy thật) | [05-unet.md](05-unet.md) |
 | 6 | Mô hình Swin U-Net | [06-swin-unet.md](06-swin-unet.md) |
 | 7 | Cách trả lời "4 mô hình này là gì, tại sao dùng" | [07-tra-loi-4-mo-hinh.md](07-tra-loi-4-mo-hinh.md) |
+| 8 | Tiền xử lý dữ liệu ERA5 (dùng chung cho 4 mô hình) | [08-tien-xu-ly-era5.md](08-tien-xu-ly-era5.md) |
 
 ## Bức tranh chung (đọc trước)
 
@@ -62,7 +63,8 @@ Hai ý quan trọng nhất của đề tài:
 
 1. Đọc file 01 để nắm luồng một request đi từ giao diện → gateway → service → MongoDB.
 2. Đọc file 02 để thấy cùng API đó được app di động dùng lại thế nào.
-3. Đọc các file mô hình để hiểu phần AI, nên theo thứ tự 05 (U-Net, là nền) → 03 (Attention U-Net) → 06 (Swin U-Net) →
+3. Đọc file 08 để biết dữ liệu ERA5 được chuẩn bị thế nào trước khi vào mô hình.
+   Sau đó đọc các file mô hình để hiểu phần AI, nên theo thứ tự 05 (U-Net, là nền) → 03 (Attention U-Net) → 06 (Swin U-Net) →
    04 (ConvLSTM). Mỗi file có Phase 1 (giải thích dễ hiểu, không cần nền kỹ thuật) và Phase 2 (kiến
    trúc, code, huấn luyện, đánh giá).
 4. Mỗi file có mục **"Tự kiểm tra"** ở cuối: trả lời được hết là đã hiểu phần đó.
