@@ -10,6 +10,7 @@ Thư mục này gom tài liệu để **tự học và hiểu những gì dự �
 | 4 | Xây dựng và huấn luyện mô hình ConvLSTM | [04-convlstm.md](04-convlstm.md) |
 | 5 | Mô hình U-Net (mô hình thắng, đang chạy thật) | [05-unet.md](05-unet.md) |
 | 6 | Mô hình Swin U-Net | [06-swin-unet.md](06-swin-unet.md) |
+| 7 | Cách trả lời "4 mô hình này là gì, tại sao dùng" | [07-tra-loi-4-mo-hinh.md](07-tra-loi-4-mo-hinh.md) |
 
 ## Bức tranh chung (đọc trước)
 
@@ -65,6 +66,7 @@ Hai ý quan trọng nhất của đề tài:
    04 (ConvLSTM). Mỗi file có Phase 1 (giải thích dễ hiểu, không cần nền kỹ thuật) và Phase 2 (kiến
    trúc, code, huấn luyện, đánh giá).
 4. Mỗi file có mục **"Tự kiểm tra"** ở cuối: trả lời được hết là đã hiểu phần đó.
+5. Đọc file 07 cuối cùng để luyện cách trình bày 4 mô hình khi bị hỏi.
 
 ## Tài liệu gốc trong repo (nguồn của các file ở đây)
 
