@@ -29,9 +29,7 @@ Các thành phần phía máy chủ có trách nhiệm chính như sau:
 | Cấu hình (`config-service`) | Cung cấp cấu hình tập trung. |
 | Máy chủ AI (`ai-engine`) | Tiếp nhận yêu cầu qua FastAPI, thực hiện suy luận bằng PyTorch và trả kết quả tính toán. |
 
-MongoDB lưu dữ liệu nghiệp vụ và lịch sử, còn Hazelcast lưu đệm một số kết quả truy cập thường xuyên. Service Registry (`service-registry`) hỗ trợ nhận diện dịch vụ; Config Service (`config-service`) cung cấp cấu hình dùng chung. Nguồn bên ngoài gồm Open-Meteo cho dữ liệu thời tiết, môi trường [14] và GDACS cho thông tin thiên tai [15].
-
-Luồng tra cứu bắt đầu từ lựa chọn địa điểm, thời gian hoặc chỉ số trên giao diện. Cổng API chuyển yêu cầu đến dịch vụ phụ trách; dịch vụ lấy dữ liệu từ bộ nhớ đệm, cơ sở dữ liệu hoặc nguồn bên ngoài tùy tác vụ, sau đó trả kết quả để hiển thị. Với mô phỏng, dịch vụ mô phỏng tiếp nhận kịch bản, gửi đầu vào đến máy chủ AI và lưu kết quả gắn với phiên chạy để phục vụ xem lại, so sánh.
+Khi người dùng chọn địa điểm, thời gian hoặc chỉ số trên giao diện, cổng API chuyển yêu cầu đến dịch vụ phụ trách để lấy dữ liệu từ bộ nhớ đệm Hazelcast, cơ sở dữ liệu MongoDB hoặc nguồn bên ngoài như Open-Meteo [14] và GDACS [15], sau đó trả kết quả để hiển thị. MongoDB lưu dữ liệu nghiệp vụ và lịch sử, còn Hazelcast lưu đệm một số kết quả truy cập thường xuyên. Với mô phỏng, dịch vụ mô phỏng tiếp nhận kịch bản, gửi đầu vào đến máy chủ AI và lưu kết quả gắn với phiên chạy để phục vụ xem lại, so sánh. Service Registry (`service-registry`) hỗ trợ nhận diện dịch vụ, trong khi Config Service (`config-service`) cung cấp cấu hình dùng chung.
 
 Thông báo đẩy sử dụng Firebase Cloud Messaging [25].
 

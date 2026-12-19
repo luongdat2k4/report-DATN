@@ -1,1 +1,1 @@
-WeatherTwin AI đã phát triển trên web và Android, dùng chung backend và tích hợp dịch vụ AI riêng. Kiểm thử xác nhận một phần nghiệp vụ backend; mô phỏng thực tế, đồng bộ hai nền tảng và hiệu năng cần tiếp tục kiểm chứng.
+WeatherTwin AI đã được phát triển trên web và Android với backend dùng chung cho tài khoản, thời tiết, mô phỏng, dữ liệu và trợ lý. Dịch vụ AI riêng hỗ trợ tích hợp mô hình vào quy trình tạo phiên và khai thác kết quả. Đây là cơ sở để tiếp tục hoàn thiện các chức năng và khả năng vận hành của ứng dụng.

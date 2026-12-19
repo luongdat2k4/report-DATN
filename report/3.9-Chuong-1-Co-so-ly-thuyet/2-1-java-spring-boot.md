@@ -2,10 +2,4 @@
 
 ### 4.1. Java và Spring Boot
 
-Java là ngôn ngữ lập trình hướng đối tượng chạy trên máy ảo Java (JVM), có hệ sinh thái thư viện phục vụ phát triển ứng dụng phía máy chủ. Spring Boot được xây dựng trên nền tảng Spring, hỗ trợ cấu hình tự động và triển khai ứng dụng Java độc lập [6]. Trong đồ án, Java 17 và Spring Boot 3.2.4 được dùng để xây dựng các dịch vụ nghiệp vụ cung cấp API cho ứng dụng web và di động.
-
-#### 4.1.1. Giới thiệu
-
-- **Tổ chức mã nguồn theo lớp:** kết hợp lập trình hướng đối tượng với các lớp điều khiển, nghiệp vụ và truy cập dữ liệu, giúp phân định trách nhiệm khi xử lý yêu cầu.
-- **Cấu hình và triển khai:** cấu hình tự động cùng máy chủ nhúng giúp giảm thao tác thiết lập, thuận tiện khởi chạy và kiểm tra từng dịch vụ.
-- **Xây dựng và kết nối dịch vụ:** hỗ trợ xử lý yêu cầu HTTP, kiểm tra dữ liệu và truy cập cơ sở dữ liệu; các thành phần Spring Cloud bổ sung khả năng định tuyến, khám phá dịch vụ và quản lý cấu hình [7].
+Java 17 và Spring Boot 3.2.4 được dùng xây dựng các dịch vụ nghiệp vụ và API cho ứng dụng web, di động [6]. Cấu trúc theo lớp phân tách xử lý yêu cầu, nghiệp vụ và truy cập dữ liệu; Spring Cloud hỗ trợ định tuyến, khám phá dịch vụ và quản lý cấu hình [7].
